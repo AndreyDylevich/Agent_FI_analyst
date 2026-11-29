@@ -237,20 +237,23 @@ def citation(data: dict, pages: dict[int, Page], *, max_lines: int = 20, max_cha
     return Citation(number, original.group())
 
 
-def check_year_column(evidence: Citation, page: Page, raw: str, number_pattern: str, year: int) -> None:
-    """Проверяет выбранное ИИ число под явным заголовком года в нативном layout.
-
-    Не извлекает финансовые значения. OCR и неоднозначные заголовки требуют других проверок.
-    """
-    if page.method != 'native' or evidence.start_line is None:
-        return
-    lines = page.text.splitlines()
+def year_columns(lines: list[str], before_line: int) -> list[tuple[int, int]]:
+    """Годы и удвоенные центры колонок ближайшего явного заголовка; суммы не читает."""
     columns = []
-    for line in lines[:evidence.start_line-1]:
+    for line in lines[:before_line-1]:
         if re.fullmatch(r'\s*(?:(?:Прим\.?|Notes?)\s+)?(?:20\d{2}\s+){1,3}20\d{2}\s*', line, re.I):
             found = [(int(m[0]), m.start()+m.end()) for m in re.finditer(r'20\d{2}', line)]
             if len({y for y, _ in found}) == len(found):
                 columns = found
+    return columns
+
+
+def check_year_column(evidence: Citation, page: Page, raw: str, number_pattern: str, year: int) -> None:
+    """Проверяет выбранное ИИ число под явным годом; суммы не извлекает, OCR не трактует."""
+    if page.method != 'native' or evidence.start_line is None:
+        return
+    lines = page.text.splitlines()
+    columns = year_columns(lines, evidence.start_line)
     if not columns:
         return
     possible = set()
