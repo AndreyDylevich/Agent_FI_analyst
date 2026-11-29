@@ -281,6 +281,7 @@ items:
     statement: income
     name: Себестоимость продаж
     sign: outflow
+    notes: Только отдельно раскрытая общая себестоимость. Себестоимость услуг или товаров не подменяет общий итог при раздельном представлении; отсутствующий итог не вычислять.
     ifrs_synonyms:
       ru: [Себестоимость продаж, Себестоимость реализации]
       en: [Cost of sales, Cost of revenue]
@@ -299,6 +300,7 @@ items:
     statement: income
     name: Коммерческие расходы
     sign: outflow
+    notes: Отдельные коммерческие расходы. Совмещённая сумма коммерческих, общехозяйственных и административных расходов не является этой статьёй.
     ifrs_synonyms:
       ru: [Коммерческие расходы, Расходы на продажу]
       en: [Selling expenses, Selling and distribution expenses]
@@ -308,6 +310,7 @@ items:
     statement: income
     name: Управленческие расходы
     sign: outflow
+    notes: Отдельные управленческие расходы. Совмещённая сумма коммерческих, общехозяйственных и административных расходов не является этой статьёй.
     ifrs_synonyms:
       ru: [Общехозяйственные и административные расходы, Управленческие расходы]
       en: [General and administrative expenses, Administrative expenses]
@@ -350,19 +353,20 @@ items:
     statement: income
     name: Процентные доходы
     sign: natural
+    notes: Только отдельно раскрытый процентный доход. Общие финансовые доходы могут включать другие компоненты и не подменяют проценты.
     ifrs_synonyms:
-      ru: [Процентные доходы, Финансовые доходы]
-      en: [Interest income, Finance income]
+      ru: [Процентные доходы]
+      en: [Interest income]
     rsbu_codes: ["2320"]
 
   - id: interest_expense
     statement: income
     name: Процентные расходы
     sign: outflow
-    notes: Расход по ОПУ/примечаниям; отличается от interest_paid (капитализация по IAS 23).
+    notes: Только отдельно раскрытый процентный расход по ОПУ/примечаниям. Общие финансовые расходы не подменяют проценты. Отличается от interest_paid (капитализация по IAS 23).
     ifrs_synonyms:
-      ru: [Процентные расходы, Финансовые расходы]
-      en: [Interest expense, Finance costs]
+      ru: [Процентные расходы]
+      en: [Interest expense]
     rsbu_codes: ["2330"]
 
   - id: profit_before_tax

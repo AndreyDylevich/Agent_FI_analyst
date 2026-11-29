@@ -237,6 +237,36 @@ def citation(data: dict, pages: dict[int, Page], *, max_lines: int = 20, max_cha
     return Citation(number, original.group())
 
 
+def check_year_column(evidence: Citation, page: Page, raw: str, number_pattern: str, year: int) -> None:
+    """Проверяет выбранное ИИ число под явным заголовком года в нативном layout.
+
+    Не извлекает финансовые значения. OCR и неоднозначные заголовки требуют других проверок.
+    """
+    if page.method != 'native' or evidence.start_line is None:
+        return
+    lines = page.text.splitlines()
+    columns = []
+    for line in lines[:evidence.start_line-1]:
+        if re.fullmatch(r'\s*(?:(?:Прим\.?|Notes?)\s+)?(?:20\d{2}\s+){1,3}20\d{2}\s*', line, re.I):
+            found = [(int(m[0]), m.start()+m.end()) for m in re.finditer(r'20\d{2}', line)]
+            if len({y for y, _ in found}) == len(found):
+                columns = found
+    if not columns:
+        return
+    possible = set()
+    for line in lines[evidence.start_line-1:evidence.end_line]:
+        for match in re.finditer(number_pattern, line.replace('\u00a0', ' ').replace('\u202f', ' ')):
+            if normalized_text(match[0]) != normalized_text(raw):
+                continue
+            position = match.start()+match.end()
+            distance = min(abs(position-center) for _, center in columns)
+            possible.update(y for y, center in columns if abs(position-center) == distance)
+    if possible and year not in possible:
+        raise ValueError(f'Число {raw!r} находится под годом {sorted(possible)}, а требуется колонка {year}. '
+                         'Проверь column_header; для начального остатка год колонки отличается от даты остатка. '
+                         'Выбери исходное число нужной колонки, ничего не вычисляй.')
+
+
 @dataclass(frozen=True)
 class ExtractedFact:
     item_id: str
@@ -308,6 +338,20 @@ def parse_extraction(content: str, pages: tuple[Page, ...], *, ticker: str, peri
             raise ValueError('Неизвестная каноническая статья')
         item = line_items[item_id]
         evidence, unit_evidence = citation(row['evidence'], by_number), citation(row['unit_evidence'], by_number)
+        if item_id in ('cf_cash_closing_gross','cf_cash_closing_after_hfs') and evidence.start_line is not None:
+            lines=by_number[evidence.page].text.splitlines()
+            deductions=[n for n,line in enumerate(lines,1)
+                        if re.search(r'за (?:минусом|вычетом)|\bless\b|\bdeduct',line,re.I)
+                        and re.search(r'продаж|held.for.sale',' '.join(lines[n-1:n+2]),re.I)]
+            closing=[n for n,line in enumerate(lines,1)
+                     if re.search(r'на конец|at (?:the )?end',line,re.I)]
+            if (len(deductions)==1 and any(n<deductions[0] for n in closing)
+                    and any(n>deductions[0] for n in closing)):
+                correct=(evidence.end_line<deductions[0] if item_id=='cf_cash_closing_gross'
+                         else evidence.start_line>deductions[0])
+                if not correct:
+                    raise ValueError(f'{item_id}: выбрана строка по другую сторону исключения денег активов для продажи. '
+                                     'gross — до исключения, after_hfs — после; совпадение сумм не заменяет выбор строки.')
         if item_id in ('cf_cash_change','cf_cash_change_before_fx'):
             expected='after_fx' if item_id=='cf_cash_change' else 'before_fx'
             if cash_change_basis(evidence,by_number[evidence.page])!=expected:
@@ -364,7 +408,8 @@ def parse_extraction(content: str, pages: tuple[Page, ...], *, ticker: str, peri
                 nearby=' Рядом в исходнике: '+'\n'.join(f'L{n:03d}|{lines[n-1]}' for n in range(first,last+1))[:1200]
             caption_errors.append(f'{item_id} / {row["column_header"]}: original_name {name!r} отсутствует в цитате. '
                                   'Скопируй дословную подпись из evidence без добавленных слов. '
-                                  'Включи все строки подписи и строку числа в evidence.'+nearby)
+                                  'Включи все строки подписи и строку числа в evidence. '
+                                  'Если отдельной исходной строки нет, верни null под соответствующим ключом observations.'+nearby)
             continue
         if normalized_text(raw) not in tokens:
             raise ValueError(f'{item_id}: подпись/число {raw!r} отсутствуют в цитате строки; скопируй исходную запись целиком')
@@ -391,6 +436,11 @@ def parse_extraction(content: str, pages: tuple[Page, ...], *, ticker: str, peri
         column_year = end.year + 1 if opening_stock(item) else end.year
         if end > period.end or str(column_year) not in row['column_header']:
             raise ValueError(f'{item_id}: дата {end} требует года колонки {column_year}; проверь reporting_windows/cash_stock_dates')
+        if row['statement'] in ('balance', 'income', 'cash_flow'):
+            try:
+                check_year_column(evidence, by_number[evidence.page], raw, number_pattern, column_year)
+            except ValueError as error:
+                raise ValueError(f'{item_id}: {error}') from None
         if is_stock(item) != (start is None):
             raise ValueError('Остаток/поток не соответствует периоду статьи')
         if item.get('date_role'):

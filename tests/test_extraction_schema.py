@@ -107,6 +107,14 @@ def test_number_substring_and_sign_are_not_evidence():
         if raw == '50':
             data['facts'][0].update(original_name='Себестоимость', evidence=cite('Себестоимость (50) (40)'))
         with pytest.raises(ValueError): parse(data)
+    # Число существует в цитате, но соседний год не подтверждает нужную колонку.
+    page=Page(2, f'{"":32}{"2026":>12}{"2025":>12}\n'
+                 f'{"Итого активы":32}{"1 234":>12}{"1 000":>12}')
+    data=payload();data['facts'][0].update(column_header='2026',
+        evidence={'page':2,'start_line':2,'end_line':2})
+    assert parse(data,(*PAGES,page)).facts[0].value==D('1234')
+    data['facts'][0]['raw_value']='1 000'
+    with pytest.raises(ValueError,match='колонка 2026'):parse(data,(*PAGES,page))
 
 
 @pytest.mark.parametrize('raw,value', [('0', '0'), ('1 234', '1234'), ('(1 234)', '-1234'),
