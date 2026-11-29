@@ -65,9 +65,6 @@ def main(argv=None):
         common=config.extraction_items()
         if default_balance:
             args.item=sorted(k for k,item in common.items() if 'balance' in config.source_forms(item))
-        elif args.forms_profile=='income_cash':
-            args.item=sorted(set(INCOME_CASH_ITEMS)|{k for k,item in common.items()
-                if set(config.source_forms(item)) & {'income','cash_flow'}})
     if args.db.resolve()==db.DB_PATH.resolve():parser.error('Для первичной истории нужна отдельная проверочная БД')
     if args.output.exists() and any(args.output.iterdir()):parser.error('Нужен новый/пустой каталог ответов')
     if args.cached_only and not args.reuse_from:parser.error('--cached-only требует --reuse-from')
