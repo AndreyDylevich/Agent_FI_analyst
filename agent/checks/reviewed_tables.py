@@ -52,7 +52,7 @@ def compile_reviewed_tables(pdf: PDFText, period: Period, catalog: dict | None =
         if not re.fullmatch(r'[a-z0-9_]+', alias):
             raise ValueError('Некорректный ключ исходного наблюдения')
         item = source['item_id']; form = source['statement']
-        if item not in items or form not in config.source_forms(items[item]):
+        if item not in items or form not in config.source_forms(items[item],reference_mode=True):
             raise ValueError('Неизвестная статья/форма проверенного наблюдения')
         start = date.fromisoformat(source['period_start']) if source['period_start'] else None
         end = date.fromisoformat(source['period_end'])

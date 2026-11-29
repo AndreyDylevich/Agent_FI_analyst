@@ -87,7 +87,7 @@ def compile_cash_sections(pdf: PDFText, period: Period, catalog: dict | None = N
                 raise ValueError('Некорректные годы прочерков в составе ОДДС')
             if kind not in ('component', 'total') or item not in items or item in seen_items:
                 raise ValueError('Неизвестная или повторная статья в составе ОДДС')
-            if 'cash_flow' not in config.source_forms(items[item]) or config.is_stock(items[item]):
+            if 'cash_flow' not in config.source_forms(items[item],reference_mode=True) or config.is_stock(items[item]):
                 raise ValueError('В состав потока нельзя включать остаток или несовместимую форму')
             # Амортизация хранится как положительный расход, но в косвенном CFO прибавляется.
             # Денежный отток с нормализованным модулем, напротив, вычитается из потока.

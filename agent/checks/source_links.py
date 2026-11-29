@@ -60,7 +60,7 @@ def compile_source_links(pdf: PDFText, period: Period, catalog: dict | None = No
         item, statement = binding['item_id'], binding['statement']
         expected_form = 'income' if alias.startswith('income_') else 'cash_flow' if alias.startswith('cf_') else 'notes'
         if (item not in items or config.is_stock(items[item]) or statement != expected_form
-                or statement not in config.source_forms(items[item])
+                or statement not in config.source_forms(items[item],reference_mode=True)
                 or item != ('d_and_a' if alias in ('income_da', 'cf_da') else alias)):
             raise ValueError('Неверная статья/форма проверенной связи')
         expected_section = ('investing' if alias.startswith('cf_capitalized_') else 'operating') if statement == 'cash_flow' and item != 'd_and_a' else None

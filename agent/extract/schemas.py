@@ -487,3 +487,31 @@ def parse_extraction(content: str, pages: tuple[Page, ...], *, ticker: str, peri
     for key,value in contexts.items():
         context[key]={'page':value.page,'quote':value.quote,'start_line':value.start_line,'end_line':value.end_line}
     return Extraction(context, tuple(facts), tuple(data['warnings']))
+
+
+def parse_compact_facts(content: str, pages: tuple[Page, ...], *, allow_partial: bool = False,
+                        **options) -> tuple[Extraction, list[dict]]:
+    """Изолирует неверные наблюдения после повтора; контекст и каждое число проверяет строго."""
+    data=json.loads(content,object_pairs_hook=_unique_object)
+    rows=data.get('facts')
+    if not isinstance(rows,list) or len(rows)>250:
+        raise ValueError('Нужен ограниченный список исходных значений')
+    # До проверки отдельных сумм подтверждается весь контекст, включая поля и warnings.
+    base=parse_extraction(json.dumps({**data,'facts':[]},ensure_ascii=False),pages,**options)
+    facts,rejected,seen=[],[],set()
+    for row in rows:
+        if not isinstance(row,dict):raise ValueError('Нужен объект исходного наблюдения')
+        key=tuple(row.get(k) for k in ('item_id','period_start','period_end','cash_flow_section'))
+        if key in seen:raise ValueError('Повтор статьи/периода: нельзя молча выбирать одну версию')
+        seen.add(key)
+        try:
+            parsed=parse_extraction(json.dumps({**data,'facts':[row]},ensure_ascii=False),pages,**options)
+            facts.extend(parsed.facts)
+        except (ValueError,TypeError,KeyError) as error:
+            rejected.append({'item_id':row.get('item_id'),'period_start':row.get('period_start'),
+                             'period_end':row.get('period_end'),'reason':str(error)})
+    messages=[f"{r['item_id']}@{r['period_end']}: {r['reason']}" for r in rejected]
+    if rejected and (not allow_partial or not facts):
+        raise ValueError('\n'.join(messages))
+    return Extraction(base.context,tuple(facts),(*base.warnings,
+                      *(f'Наблюдение отклонено после повтора: {message}' for message in messages))),rejected

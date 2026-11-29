@@ -330,10 +330,11 @@ items:
 
   - id: d_and_a
     statement: income
-    source_forms: [income, cash_flow]
+    source_forms: [income]
+    reference_source_forms: [income, cash_flow]
     name: Амортизация (ОС, НМА, права пользования)
     sign: outflow
-    notes: Источник — ОДДС (корректировки) или примечания. В основных формах РСБУ нет.
+    notes: Амортизация в том же охвате, что операционная прибыль. Корректировка ОДДС хранится отдельно в cf_depreciation_all_operations, поскольку может включать прекращённую деятельность. В основных формах РСБУ нет.
     ifrs_synonyms:
       ru: [Амортизация, Износ и амортизация, Амортизация основных средств и нематериальных активов]
       en: [Depreciation and amortisation, Depreciation and amortization, D&A]
@@ -4551,7 +4552,6 @@ items:
 
   - id: cf_depreciation_all_operations
     statement: cash_flow
-    reviewed_table: true
     name: Амортизация всех операций в сверке CFO
     sign: natural
     notes: Может включать прекращённую деятельность. Не подставлять в EBITDA продолжающейся деятельности без отдельной сверки охвата.

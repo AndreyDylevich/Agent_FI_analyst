@@ -98,6 +98,8 @@ def main(argv: list[str] | None = None) -> int:
                       missing_observations=run.missing_observations,
                       all_requested_observations_present=not run.missing_observations)
         report['reviewed_disclosure_gaps'] = run.reviewed_disclosure_gaps
+        report['rejected_observations'] = [row for batch in run.batches
+                                           for row in batch.get('rejected_observations',[])]
         conn = db.init_db(args.db)
         try:
             with conn:

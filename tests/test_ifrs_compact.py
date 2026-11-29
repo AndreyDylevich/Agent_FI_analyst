@@ -25,17 +25,22 @@ def test_compact_pipeline_binds_periods_and_keeps_missing_fact_missing(tmp_path)
         def extract(self,system,text,response_schema):
             assert set(response_schema['properties'])=={'number_format','unit','unit_evidence','observations'}
             assert set(response_schema['properties']['observations']['properties'])==set(compact_answer()['observations'])
-            request=json.loads(text)
+            request=json.JSONDecoder().raw_decode(text)[0]
             assert [page['page'] for page in request['pages']]==[2]
             assert 'verified_context' not in request
-            return Completion(json.dumps(compact_answer(),ensure_ascii=False),'test-model',123)
+            response=compact_answer()
+            response['observations']['total_assets__2025_12_31']={
+                **response['observations']['total_assets__2026_06_30'],'raw_value':'999'}
+            return Completion(json.dumps(response,ensure_ascii=False),'test-model',123)
     run=extract_pdf(pipeline_pdf(),Provider(),ticker='TEST',entity_token='Тест',period=PERIOD,
                     line_items={'total_assets':config.line_items()['total_assets']},output=tmp_path,sections=('balance',),compact=True)
     assert len(run.facts)==1 and run.facts[0].value==1234 and str(run.facts[0].end)=='2026-06-30'
     assert run.batches[0]['response_contract']=='compact_v1'
+    assert len(run.batches)==2
+    assert run.batches[-1]['rejected_observations'][0]['period_end']=='2025-12-31'
     assert run.batches[0]['sent_pages']==[2]
     assert run.facts[0].model_observation_key=='total_assets__2026_06_30'
-    assert any('не равно нулю' in warning for warning in run.warnings)
+    assert any('не равен нулю' in warning for warning in run.warnings)
     assert run.requested_observations_count==2
     assert run.missing_observations==({'item_id':'total_assets','period_start':None,'period_end':'2025-12-31','statement':'balance'},)
     assert 'observations' in json.loads((tmp_path/run.batches[0]['file']).read_text())

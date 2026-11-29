@@ -244,15 +244,15 @@ def test_equity_reconciles_same_dates_and_profit_without_assuming_movements():
 
 def test_amortization_can_be_requested_from_cash_flow(tmp_path):
     label='Амортизация основных средств, НМА и прав пользования'
-    data=pipeline_answer();data['facts'][0].update(item_id='d_and_a', original_name=label,
+    data=pipeline_answer();data['facts'][0].update(item_id='cf_depreciation_all_operations', original_name=label,
         raw_value='100',evidence={'page':2,'quote':label+' 100'},statement='cash_flow',
         period_start='2026-01-01',period_type='H1')
     pdf=PDFText('a'*64,(Page(1,TEXT),Page(2,'Консолидированный отчет о движении денежных средств\n'+TEXT+'\n'+label+' 100')))
     provider=Provider([data])
     run=extract_pdf(pdf,provider,ticker='TEST',entity_token='Тест',period=PERIOD,
-                    line_items={'d_and_a':config.line_items()['d_and_a']},output=tmp_path,sections=('cash_flow',))
-    assert len(provider.calls)==1 and run.facts[0].item_id=='d_and_a'
-    assert set(provider.calls[0]['line_items'])=={'d_and_a'}
+                    line_items={'cf_depreciation_all_operations':config.line_items()['cf_depreciation_all_operations']},output=tmp_path,sections=('cash_flow',))
+    assert len(provider.calls)==1 and run.facts[0].item_id=='cf_depreciation_all_operations'
+    assert set(provider.calls[0]['line_items'])=={'cf_depreciation_all_operations'}
 
 
 def test_equity_stock_packets_have_one_explicit_date_each(tmp_path):

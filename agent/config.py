@@ -36,9 +36,10 @@ def is_stock(item: dict[str, Any]) -> bool:
     return item.get('value_kind', 'stock' if item['statement'] == 'balance' else 'flow') == 'stock'
 
 
-def source_forms(item: dict[str, Any]) -> tuple[str, ...]:
+def source_forms(item: dict[str, Any], *, reference_mode: bool = False) -> tuple[str, ...]:
     """Где искать статью: форма источника может отличаться от её экономической категории."""
-    return tuple(item.get('source_forms', [item['statement']]))
+    forms=item.get('source_forms', [item['statement']])
+    return tuple(item.get('reference_source_forms',forms) if reference_mode else forms)
 
 
 def opening_stock(item: dict[str, Any]) -> bool:
