@@ -227,7 +227,10 @@ items:
   # Сумма по долгосрочной и краткосрочной частям = debt_long_term + debt_short_term.
   - id: bank_loans
     statement: balance
+    source_forms: [notes]
+    source_topics: [debt]
     name: Банковские кредиты
+    notes: Только отдельно раскрытые полученные банковские кредиты. Выданные займы, банковские депозиты и средства клиентов не подходят. Если отдельная сумма не раскрыта, пропусти статью.
     sign: natural
     component_of: debt
     optional: true
@@ -238,7 +241,10 @@ items:
 
   - id: bonds
     statement: balance
+    source_forms: [notes]
+    source_topics: [debt]
     name: Облигации
+    notes: Только отдельно раскрытые облигации. Общая строка долговых обязательств не подтверждает сумму облигаций. Если отдельной суммы нет, пропусти статью.
     sign: natural
     component_of: debt
     optional: true
@@ -249,7 +255,10 @@ items:
 
   - id: other_borrowings
     statement: balance
+    source_forms: [notes]
+    source_topics: [debt]
     name: Прочие займы
+    notes: Только отдельно раскрытые прочие займы. Не вычисляй их разностью общего долга и известных компонентов.
     sign: natural
     component_of: debt
     optional: true

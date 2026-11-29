@@ -91,7 +91,7 @@ def observation_key(row: dict) -> str:
 
 def schema(plan: list[dict], numbers: list[int], flow_items: set[str] | None = None) -> dict:
     ref=_object({**CITATION['properties'],'page':{'type':'integer','enum':numbers}})
-    found=_object({'original_name':{'type':'string'},'raw_value':{'type':'string','pattern':r'^[-+−(]?[0-9][0-9 ,.()]*$'},
+    found=_object({'original_name':{'type':'string','minLength':1},'raw_value':{'type':'string','pattern':r'^[-+−(]?[0-9][0-9 ,.()]*$'},
                    'evidence':ref,'cash_flow_section':{'type':['string','null'],
                      'enum':[None,'operating','investing','financing','mixed']}})
     found={**found,'type':['object','null']}

@@ -329,7 +329,8 @@ def parse_extraction(content: str, pages: tuple[Page, ...], *, ticker: str, peri
                            for source in unlabelled_sources))
         if not ((isinstance(name, str) and (name.strip() or unnamed))
                 and all(isinstance(v, str) and v.strip() for v in (raw, row['column_header']))):
-            raise ValueError('Нужны подпись строки, число и заголовок колонки')
+            raise ValueError(f'{item_id}: нужны непустая исходная подпись строки, число и год колонки. '
+                             'Если отдельной подтверждённой строки нет, пропусти факт; в компактном ответе верни null.')
         if raw.strip() in ('-','—','–','n/a','N/A'):
             raise ValueError(f'{item_id}: прочерк не является числовым фактом. Пропусти эту запись facts, не заменяй нулём')
         quote = normalized_text(amount_evidence)
