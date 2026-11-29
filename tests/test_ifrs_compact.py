@@ -26,6 +26,10 @@ def test_compact_pipeline_binds_periods_and_keeps_missing_fact_missing(tmp_path)
             assert set(response_schema['properties'])=={'number_format','unit','unit_evidence','observations'}
             assert set(response_schema['properties']['observations']['properties'])==set(compact_answer()['observations'])
             request=json.JSONDecoder().raw_decode(text)[0]
+            if '\nПовторная проверка Python:' in text:
+                assert response_schema['properties']['unit']['enum']==['млн руб.']
+                assert response_schema['properties']['unit_evidence']['enum']==[
+                    {'page':2,'start_line':3,'end_line':3}]
             assert [page['page'] for page in request['pages']]==[2]
             assert 'verified_context' not in request
             response=compact_answer()
