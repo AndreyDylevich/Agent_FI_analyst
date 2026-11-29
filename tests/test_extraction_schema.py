@@ -61,8 +61,11 @@ def test_source_and_normalization():
 def test_missing_caption_reports_original_neighbor_addresses_without_accepting_fact():
     data=payload();data['facts'][0].update(original_name='Синтезированная подпись',
         evidence={'page':1,'start_line':4,'end_line':4})
+    data['facts'].append({**data['facts'][0], 'item_id':'current_assets',
+                          'original_name':'Ещё одна неподтверждённая подпись'})
     with pytest.raises(ValueError,match='L004\\|Итого активы') as error:parse(data)
     assert 'L003|30.06.2026 31.12.2025' in str(error.value)
+    assert 'total_assets' in str(error.value) and 'current_assets' in str(error.value)
 
 
 def test_ocr_source_flag_not_hidden():

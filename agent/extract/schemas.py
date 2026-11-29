@@ -298,7 +298,7 @@ def parse_extraction(content: str, pages: tuple[Page, ...], *, ticker: str, peri
         raise ValueError('Окно отчётного периода не подтверждено датой/длительностью')
     if not isinstance(data['facts'], list) or len(data['facts']) > 250:
         raise ValueError('Нужен ограниченный список исходных значений')
-    facts, seen = [], set()
+    facts, seen, caption_errors = [], set(), []
     units = {'руб.': r'(?<!тыс\. )(?<!млн )рубл|\broubles\b|\brubles\b',
              'тыс. руб.': r'тыс|thousand', 'млн руб.': r'миллион|млн|million'}
     for row in data['facts']:
@@ -362,10 +362,10 @@ def parse_extraction(content: str, pages: tuple[Page, ...], *, ticker: str, peri
                 lines=by_number[evidence.page].text.splitlines()
                 first=max(1,evidence.start_line-2);last=min(len(lines),evidence.end_line+1)
                 nearby=' Рядом в исходнике: '+'\n'.join(f'L{n:03d}|{lines[n-1]}' for n in range(first,last+1))[:1200]
-            raise ValueError(f'{item_id}: original_name {name!r} отсутствует в цитате. '
-                             'Скопируй дословную подпись из evidence без добавленных слов, '
-                             'даже если название канонической статьи длиннее исходного. '
-                             'Если подпись перенесена выше числа, включи все её строки в evidence.'+nearby)
+            caption_errors.append(f'{item_id} / {row["column_header"]}: original_name {name!r} отсутствует в цитате. '
+                                  'Скопируй дословную подпись из evidence без добавленных слов. '
+                                  'Включи все строки подписи и строку числа в evidence.'+nearby)
+            continue
         if normalized_text(raw) not in tokens:
             raise ValueError(f'{item_id}: подпись/число {raw!r} отсутствуют в цитате строки; скопируй исходную запись целиком')
         if normalized_text(row['column_header']).casefold() not in normalized_text(by_number[evidence.page].text).casefold():
@@ -425,6 +425,9 @@ def parse_extraction(content: str, pages: tuple[Page, ...], *, ticker: str, peri
                                    row['column_header'], section,
                                    any(by_number[c.page].method == 'ocr' for c in (evidence, unit_evidence, *contexts.values())),
                                    model_raw if model_raw!=raw else None))
+    if caption_errors:
+        # Один повтор должен исправить все неполные подписи пакета, а не только первую.
+        raise ValueError('\n'.join(caption_errors))
     if not isinstance(data['warnings'], list) or any(not isinstance(w, str) for w in data['warnings']):
         raise ValueError('Неверный список ограничений извлечения')
     context={k:v for k,v in data.items() if k not in ('facts','warnings')}
