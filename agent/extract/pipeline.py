@@ -531,9 +531,10 @@ def extract_pdf(pdf: PDFText, provider: ExtractionProvider, *, ticker: str, enti
                 if use_compact and not is_compact_response and not reused:
                     raise ValueError('Ожидался компактный контракт observations')
                 if is_compact_response and not reference_mode:
+                    retried=attempt==2 or bool(reused and reused.record.get('rejected_observations'))
                     accepted,rejected=parse_compact_facts(parse_content,pages,ticker=ticker,period=period,
                         entity_token=entity_token,line_items=subset,
-                        allow_partial=attempt==2 and disputed_candidate is None)
+                        allow_partial=retried and disputed_candidate is None)
                     if rejected:record['rejected_observations']=rejected
                 else:
                     accepted = parse_extraction(parse_content, pages, ticker=ticker, period=period,
