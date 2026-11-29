@@ -159,7 +159,7 @@ def extract_pdf(pdf: PDFText, provider: ExtractionProvider, *, ticker: str, enti
                 period: Period, line_items: dict, output: Path,
                 sections: tuple[str, ...] = ('balance', 'income', 'cash_flow', 'equity', 'debt', 'leases', 'interest', 'segments'),
                 reuse_from: tuple[Path,...] = (), compact: bool = False,
-                reviewed_catalog: dict | None = None) -> ExtractionRun:
+                reviewed_catalog: dict | None = None, reference_mode: bool = False) -> ExtractionRun:
     """На неудачную проверку пакета — один повтор. История обоих ответов остаётся в output.
 
     Неполное покрытие форм явно возвращается; успешный JSON не делает этап извлечения завершённым.
@@ -168,14 +168,15 @@ def extract_pdf(pdf: PDFText, provider: ExtractionProvider, *, ticker: str, enti
         raise ValueError('Каталог извлечения уже содержит файлы; история не перезаписывается')
     output.mkdir(parents=True, exist_ok=True)
     (output/'pages.json').write_text(json.dumps(asdict(pdf),ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
-    equity_plans = compile_plans(pdf, period) if 'equity' in sections else ()
-    cash_plans = compile_cash_sections(pdf,period) if 'cash_flow' in sections else ()
+    reference_mode = reference_mode or reviewed_catalog is not None
+    equity_plans = compile_plans(pdf, period) if reference_mode and 'equity' in sections else ()
+    cash_plans = compile_cash_sections(pdf,period) if reference_mode and 'cash_flow' in sections else ()
     focus_cash = bool(cash_plans) and any(item.get('cash_component') for item in line_items.values())
-    debt_plans = compile_debt_bridges(pdf, period) if 'debt' in sections else ()
+    debt_plans = compile_debt_bridges(pdf, period) if reference_mode and 'debt' in sections else ()
     focus_debt = bool(debt_plans) and any(item.get('debt_bridge_role') for item in line_items.values())
-    source_review = compile_source_links(pdf, period) if any(item.get('source_link') for item in line_items.values()) else None
+    source_review = compile_source_links(pdf, period) if reference_mode and any(item.get('source_link') for item in line_items.values()) else None
     reviewed_document = compile_reviewed_tables(pdf, period, reviewed_catalog,
-        line_items={**config.line_items(),**line_items}) if reviewed_catalog is not None or any(item.get('reviewed_table') for item in line_items.values()) else None
+        line_items={**config.line_items(),**line_items}) if reference_mode and (reviewed_catalog is not None or any(item.get('reviewed_table') for item in line_items.values())) else None
     cache=ResponseCache(reuse_from,pdf.sha256)
     selected = find_sections(pdf)
     if set(sections) - set(selected.groups):
@@ -446,6 +447,7 @@ def extract_pdf(pdf: PDFText, provider: ExtractionProvider, *, ticker: str, enti
                 if number_format:
                     schema['properties']['number_format']={'type':'string','enum':[number_format]}
             record = {'batch': batch_index, 'attempt': attempt, 'target_pages': sorted(target_set),
+                      'extraction_mode':'reference' if reference_mode else 'general',
                       'context_pages': sorted(context_numbers), 'prompt_version': PROMPT_VERSION,
                       'sent_pages':[p['page'] for p in model_request['pages']],
                       'request_sha256': hashlib.sha256(request_text.encode()).hexdigest(),
@@ -454,7 +456,7 @@ def extract_pdf(pdf: PDFText, provider: ExtractionProvider, *, ticker: str, enti
                       'contract_sha256':hashlib.sha256(json.dumps({'system':active_system,'text':request_text,'schema':schema},ensure_ascii=False,sort_keys=True).encode()).hexdigest()}
             batches.append(record)
             try:
-                reused=cache.take(target_set,set(subset),page_hash,any(p.method=='ocr' for p in pages)) if attempt==1 else None
+                reused=cache.take(target_set,set(subset),page_hash,any(p.method=='ocr' for p in pages),general_only=not reference_mode) if attempt==1 else None
                 if reused:
                     completion=reused.completion
                     record.update(reused_from=reused.source,original_tokens=reused.record.get('tokens'),
@@ -585,6 +587,7 @@ def extract_pdf(pdf: PDFText, provider: ExtractionProvider, *, ticker: str, enti
                         (f'; ещё {len(missing)-20}' if len(missing)>20 else ''))
     checks, statuses = validate_financials(all_facts,equity_plans=equity_plans,cash_plans=cash_plans,debt_plans=debt_plans,source_review=source_review,reviewed_document=reviewed_document)
     processing={**pdf.processing}
+    processing['extraction_mode']='reference' if reference_mode else 'general'
     if reviewed_document:
         # A source-address profile may deliberately have no arithmetic identity.
         # Preserve its digest even then; a successful extraction is not approval.

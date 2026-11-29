@@ -129,7 +129,7 @@ def test_full_pipeline_uses_reviewed_rows_retries_once_and_preserves_all_source_
     selected={key:items[key] for key in {row['item_id'] for row in reference['rows']}}
     provider=ReferenceProvider(reference)
     run=extract_pdf(pdf,provider,ticker='MTSS',entity_token='МОБИЛЬНЫЕ ТЕЛЕСИСТЕМЫ',period=PERIOD,
-                    line_items=selected,sections=('equity',),output=tmp_path/'output',compact=True)
+                    line_items=selected,sections=('equity',),output=tmp_path/'output',compact=True,reference_mode=True)
     assert len(run.facts)==19 and len(run.missing_observations)==5
     assert set(run.statuses)=={'проверено_авто','расхождение'}
     values={(fact.item_id,str(fact.end)):str(fact.value) for fact in run.facts}
@@ -151,7 +151,7 @@ def test_repeat_cannot_hide_original_discrepancy_by_dropping_movement(tmp_path):
     provider=DroppingProvider(reference)
     run=extract_pdf(pdf,provider,ticker='MTSS',entity_token='МОБИЛЬНЫЕ ТЕЛЕСИСТЕМЫ',period=PERIOD,
                     line_items={key:items[key] for key in {row['item_id'] for row in reference['rows']}},
-                    sections=('equity',),output=tmp_path/'output',compact=True)
+                    sections=('equity',),output=tmp_path/'output',compact=True,reference_mode=True)
     assert len(run.facts)==19
     assert next(check for check in run.checks if check.rule=='complete_equity_rollforward' and check.end=='2025-06-30').result.delta==22468000000
     assert any(record.get('retained_with_discrepancy') for record in run.batches)

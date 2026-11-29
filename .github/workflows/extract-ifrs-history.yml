@@ -5,15 +5,15 @@ on:
     inputs:
       ticker:
         description: Компания
-        type: choice
-        options: [MTSS, MVID, SGZH]
+        type: string
+        default: MTSS
         required: true
       year:
         description: Год из манифеста истории
         default: '2025'
         required: true
       all_years:
-        description: Все доступные годовые балансы компании за 2021–2025 (поле года игнорируется)
+        description: Все годы компании из выбранного диапазона манифеста (поле года игнорируется)
         type: boolean
         default: false
       archive_run_id:
@@ -30,6 +30,10 @@ on:
         default: ''
       prepare_text_only:
         description: Только подготовка страниц без модели и финансовой приёмки
+        type: boolean
+        default: false
+      reference_mode:
+        description: Диагностика размеченных эталонов; для обычного извлечения оставьте выключенным
         type: boolean
         default: false
 concurrency:
@@ -50,15 +54,22 @@ jobs:
       HISTORY_PROFILE: ${{ inputs.forms_profile }}
       HISTORY_YEARS: ${{ inputs.years }}
       HISTORY_PREPARE: ${{ inputs.prepare_text_only }}
+      HISTORY_REFERENCE: ${{ inputs.reference_mode }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
       - run: pip install -r requirements.txt
-      - run: pytest -q
-      - name: Установить OCR для М.Видео
-        if: inputs.ticker == 'MVID'
+      - name: Проверить общий путь извлечения
+        run: >-
+          pytest -q tests/test_extraction_schema.py tests/test_ifrs_pipeline.py
+          tests/test_ifrs_compact.py tests/test_ifrs_cache.py tests/test_ifrs_extraction_cli.py
+          tests/test_ifrs_history_extraction.py tests/test_ifrs_history_batch.py
+      - name: Проверить выбранные эталонные структуры
+        if: inputs.reference_mode
+        run: pytest -q tests/test_native_history_forms.py tests/test_history_financing.py tests/test_mvid_history_forms.py
+      - name: Установить OCR для сканов
         run: sudo apt-get update -qq && sudo apt-get install -y poppler-utils tesseract-ocr tesseract-ocr-rus tesseract-ocr-eng
       - name: Получить ранее скачанный архив
         if: inputs.archive_run_id != ''
@@ -76,6 +87,7 @@ jobs:
           archive_args=()
           if [ -d validation/archive ]; then archive_args=(--archive validation/archive); fi
           if [ "$HISTORY_PREPARE" = true ]; then archive_args+=(--prepare-text-only); fi
+          if [ "$HISTORY_REFERENCE" = true ]; then archive_args+=(--reference-mode); fi
           if [ "$HISTORY_ALL_YEARS" = true ] || [ -n "$HISTORY_YEARS" ]; then
             if [ -n "$HISTORY_YEARS" ]; then archive_args+=(--years "$HISTORY_YEARS"); fi
             python -m agent.tools.extract_ifrs_history_batch --ticker "$HISTORY_TICKER" \
@@ -83,17 +95,14 @@ jobs:
               --forms-profile "$HISTORY_PROFILE" "${archive_args[@]}"
             exit $?
           fi
-          ocr_args=()
-          if [ "$HISTORY_TICKER" = MVID ]; then
-            ocr_pages=12
-            if [ "$HISTORY_PROFILE" = income_cash ]; then ocr_pages=20; fi
-            ocr_args=(--ocr --max-ocr-pages "$ocr_pages")
-          fi
+          ocr_pages=12
+          if [ "$HISTORY_PROFILE" = income_cash ]; then ocr_pages=20; fi
+          ocr_args=(--ocr --max-ocr-pages "$ocr_pages")
           python -m agent.tools.extract_ifrs_history --ticker "$HISTORY_TICKER" --year "$HISTORY_YEAR" \
             --db validation/history/check.db --output validation/history/report \
             --forms-profile "$HISTORY_PROFILE" "${ocr_args[@]}" "${archive_args[@]}"
       - name: Сверить выбранные балансы с независимыми эталонами
-        if: always() && !inputs.prepare_text_only
+        if: always() && !inputs.prepare_text_only && inputs.reference_mode
         shell: bash
         run: |
           if [ ! -f validation/history/check.db ]; then

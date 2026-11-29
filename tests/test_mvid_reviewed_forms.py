@@ -47,7 +47,7 @@ def test_visual_reference_keeps_380m_source_discrepancy_and_blocks_ocr_acceptanc
 def test_all_source_positions_are_requested_without_filling_dashes(tmp_path):
  pdf,ref,review,_=inputs();provider=ReferenceProvider(ref);items=config.line_items();selected={o['item_id']:items[o['item_id']] for o in review.observations.values()}
  run=extract_pdf(pdf,provider,ticker='MVID',entity_token='М.ВИДЕО',period=PERIOD,line_items=selected,
-  sections=('balance','income','cash_flow','equity','debt','leases','interest'),output=tmp_path/'out',compact=True)
+  sections=('balance','income','cash_flow','equity','debt','leases','interest'),output=tmp_path/'out',compact=True,reference_mode=True)
  assert len(run.facts)==281 and run.requested_observations_count==314 and len(run.missing_observations)==33
  assert_checks(run.checks,ref)
  assert Counter(run.statuses)=={'не_проверено':273,'расхождение':8}

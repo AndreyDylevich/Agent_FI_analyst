@@ -32,6 +32,13 @@ def test_same_source_response_revalidated_without_network(tmp_path):
     assert run.batches[0]['reused_from']
     assert (tmp_path/'new/batch_1_attempt_1.json').read_bytes()==(root/'extraction/batch_1_attempt_1.json').read_bytes()
     assert run.statuses==('не_проверено',)
+    for mode in (None,'reference'):
+        cache=ResponseCache((root,),pdf.sha256);entry=cache.entries[0]
+        record={**entry.record}
+        if mode is None:record.pop('extraction_mode',None)
+        else:record['extraction_mode']=mode
+        cache.entries[0]=replace(entry,record=record)
+        assert cache.take(set(record['target_pages']),set(entry.item_ids),record['page_text_sha256'],False,general_only=True) is None
 
 
 def test_different_pdf_or_modified_response_not_accepted(tmp_path):

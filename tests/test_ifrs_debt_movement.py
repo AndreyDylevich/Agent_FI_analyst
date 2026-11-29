@@ -117,7 +117,7 @@ def test_pipeline_extracts_21_source_values_and_keeps_15_undisclosed_comparative
     pdf,ref,_=inputs();items=config.line_items();provider=ReferenceProvider(ref)
     selected={key:items[key] for key in sorted({r['item_id'] for r in ref['rows']})}
     run=extract_pdf(pdf,provider,ticker='MTSS',entity_token='МОБИЛЬНЫЕ ТЕЛЕСИСТЕМЫ',period=PERIOD,
-        line_items=selected,sections=('debt',),output=tmp_path/'out',compact=True)
+        line_items=selected,sections=('debt',),output=tmp_path/'out',compact=True,reference_mode=True)
     assert len(run.facts)==21 and len(run.missing_observations)==15
     assert Counter(run.statuses)=={'проверено_авто':21}
     assert len(provider.calls)==4 and all(len(c['target_pages'])==1 for c in provider.calls)

@@ -113,7 +113,7 @@ def test_pipeline_extracts_84_values_without_filling_dashes_or_sending_wrong_sec
     pdf,reference,_=inputs();items=config.line_items();provider=ReferenceProvider(reference)
     selected={key:items[key] for key in sorted({row['item_id'] for row in reference['rows']})}
     run=extract_pdf(pdf,provider,ticker='MTSS',entity_token='МОБИЛЬНЫЕ ТЕЛЕСИСТЕМЫ',period=PERIOD,
-                    line_items=selected,sections=('cash_flow',),output=tmp_path/'out',compact=True)
+                    line_items=selected,sections=('cash_flow',),output=tmp_path/'out',compact=True,reference_mode=True)
     assert len(run.facts)==84 and len(run.missing_observations)==4
     assert Counter(run.statuses)=={'проверено_авто':33,'не_проверено':51}
     assert {(f.item_id,str(f.end)):str(f.value) for f in run.facts}=={(r['item_id'],r['end']):r['value'] for r in reference['rows']}

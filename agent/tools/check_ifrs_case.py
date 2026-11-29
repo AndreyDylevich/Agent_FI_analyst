@@ -70,7 +70,7 @@ def main(argv=None) -> int:
         db_path=args.output/'check.db'
         command=[pdf.path,'--ticker',case['ticker'],'--year',str(case['year']),'--period',case['period'],
                  '--source-url',reference['source_url'],'--db',str(db_path),'--output',str(args.output/'extraction'),
-                 '--sections',*case['sections'],'--metric','current_ratio']
+                 '--sections',*case['sections'],'--metric','current_ratio','--reference-mode']
         for item in items:command.extend(['--item',item])
         if case.get('compact',True):command.append('--compact-contract')
         for path in args.reuse_from or []:command.extend(['--reuse-from',str(path)])

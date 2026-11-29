@@ -100,12 +100,17 @@ def pipeline_answer():
     return data
 
 
-def test_one_retry_and_original_responses_preserved(tmp_path):
+def test_one_retry_and_original_responses_preserved(tmp_path,monkeypatch):
+    import agent.extract.pipeline as pipeline
+    def no_reference(*args,**kwargs):raise AssertionError("Обычное извлечение не читает схемы конкретного PDF")
+    for name in ("compile_plans","compile_cash_sections","compile_debt_bridges","compile_source_links","compile_reviewed_tables"):
+        monkeypatch.setattr(pipeline,name,no_reference)
     correct = pipeline_answer();wrong = copy.deepcopy(correct)
     wrong['facts'][0]['evidence']['quote'] = 'Итого активы 999'
     provider = Provider([wrong, correct])
     run = extract_pdf(pipeline_pdf(), provider, ticker='TEST', entity_token='Тест', period=PERIOD,
-                      line_items={"total_assets":config.line_items()["total_assets"]}, output=tmp_path, sections=('balance',))
+                      line_items={"total_assets":config.line_items()["total_assets"]}, output=tmp_path, sections=('balance','equity','cash_flow','debt'))
+    assert run.text_processing["extraction_mode"]=="general"
     assert len(provider.calls) == 2 and len(run.facts) == 1
     assert (tmp_path/'batch_1_attempt_1.json').exists() and (tmp_path/'batch_1_attempt_2.json').exists()
     assert run.batches[0]['accepted'] is False and run.batches[1]['accepted'] is True

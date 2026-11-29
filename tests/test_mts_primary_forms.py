@@ -48,7 +48,7 @@ class Provider:
 
 def test_pipeline_covers_both_columns_of_every_displayed_primary_row(tmp_path):
  pdf,ref,review,facts=inputs();items=config.line_items();selected={o['item_id']:items[o['item_id']] for o in review.observations.values()}
- run=extract_pdf(pdf,Provider(ref),ticker='MTSS',entity_token='МОБИЛЬНЫЕ ТЕЛЕСИСТЕМЫ',period=PERIOD,line_items=selected,sections=('balance','income'),output=tmp_path/'out',compact=True)
+ run=extract_pdf(pdf,Provider(ref),ticker='MTSS',entity_token='МОБИЛЬНЫЕ ТЕЛЕСИСТЕМЫ',period=PERIOD,line_items=selected,sections=('balance','income'),output=tmp_path/'out',compact=True,reference_mode=True)
  assert len(run.facts)==166 and run.requested_observations_count==168 and len(run.missing_observations)==2
  assert_checks(run.checks,ref)
  assert Counter(run.statuses)=={'проверено_авто':150,'не_проверено':16}

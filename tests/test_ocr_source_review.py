@@ -16,7 +16,7 @@ def setup(tmp_path):
  pdf,ref,structure,_=inputs();items=config.line_items()
  selected={o['item_id']:items[o['item_id']] for o in structure.observations.values()}
  run=extract_pdf(pdf,ReferenceProvider(ref),ticker='MVID',entity_token='М.ВИДЕО',period=PERIOD,line_items=selected,
-  sections=('balance','income','cash_flow','equity','debt','leases','interest'),output=tmp_path/'responses',compact=True)
+  sections=('balance','income','cash_flow','equity','debt','leases','interest'),output=tmp_path/'responses',compact=True,reference_mode=True)
  conn=db.init_db(tmp_path/'source.db')
  with conn:store_extraction(conn,run,ticker='MVID',name='М.Видео',source_url=ref['source_url'],period=PERIOD,local_path='scan.pdf')
  review={'version':2,'ticker':'MVID','reviewer':'Тест независимой приёмки','reason':'Просмотрены все выбранные строки и метаданные',

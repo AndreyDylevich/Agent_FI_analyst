@@ -99,7 +99,7 @@ def extract_reference(tmp_path):
  pdf,ref,_=inputs();items=config.line_items();provider=ReferenceProvider(ref)
  selected={key:items[key] for key in sorted({r['item_id'] for r in ref['rows']})}
  run=extract_pdf(pdf,provider,ticker='MTSS',entity_token='МОБИЛЬНЫЕ ТЕЛЕСИСТЕМЫ',period=PERIOD,
-  line_items=selected,sections=('income','cash_flow','interest','leases'),output=tmp_path/'out',compact=True)
+  line_items=selected,sections=('income','cash_flow','interest','leases'),output=tmp_path/'out',compact=True,reference_mode=True)
  return run,ref,provider
 
 
@@ -137,7 +137,7 @@ def test_missing_income_source_is_visible_even_when_cash_flow_has_same_amount(tm
  altered={**ref,'rows':[r for r in ref['rows'] if not (r['item_id']=='d_and_a' and r['statement']=='income' and r['end']=='2025-06-30')]}
  selected={key:items[key] for key in sorted({r['item_id'] for r in ref['rows']})}
  run=extract_pdf(pdf,ReferenceProvider(altered),ticker='MTSS',entity_token='МОБИЛЬНЫЕ ТЕЛЕСИСТЕМЫ',period=PERIOD,
-  line_items=selected,sections=('income','cash_flow','interest','leases'),output=tmp_path/'out',compact=True)
+  line_items=selected,sections=('income','cash_flow','interest','leases'),output=tmp_path/'out',compact=True,reference_mode=True)
  assert run.requested_observations_count==52 and len(run.facts)==51
  assert run.missing_observations==({'item_id':'d_and_a','period_start':'2025-01-01','period_end':'2025-06-30','statement':'income'},)
 

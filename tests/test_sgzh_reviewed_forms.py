@@ -61,7 +61,7 @@ class ReferenceProvider:
 def test_pipeline_requests_all_300_source_positions_without_filling_16_absences(tmp_path):
  pdf,ref,_=inputs();provider=ReferenceProvider(ref);items=config.line_items();selected={k:items[k] for k in sorted({r['item_id'] for r in ref['rows']})}
  run=extract_pdf(pdf,provider,ticker='SGZH',entity_token='СЕГЕЖА ГРУПП',period=PERIOD,line_items=selected,
-  sections=('balance','income','cash_flow','equity','debt','leases','interest'),output=tmp_path/'out',compact=True)
+  sections=('balance','income','cash_flow','equity','debt','leases','interest'),output=tmp_path/'out',compact=True,reference_mode=True)
  assert len(run.facts)==284 and run.requested_observations_count==300 and len(run.missing_observations)==16
  assert len(run.reviewed_disclosure_gaps)==8
  assert {(f.item_id,f.statement,str(f.end)):str(f.value) for f in run.facts}=={(r['item_id'],r['statement'],r['end']):r['value'] for r in ref['rows']}
@@ -80,6 +80,6 @@ def test_reviewed_numeric_source_cannot_silently_become_null(tmp_path):
    return result
  pdf,ref,_=inputs();provider=DropsOnce(ref);items=config.line_items();selected={k:items[k] for k in sorted({r['item_id'] for r in ref['rows']})}
  run=extract_pdf(pdf,provider,ticker='SGZH',entity_token='СЕГЕЖА ГРУПП',period=PERIOD,line_items=selected,
-  sections=('balance','income','cash_flow','equity','debt','leases','interest'),output=tmp_path/'out',compact=True)
+  sections=('balance','income','cash_flow','equity','debt','leases','interest'),output=tmp_path/'out',compact=True,reference_mode=True)
  assert len(run.facts)==284 and len(run.missing_observations)==16
  assert run.batches[0]['accepted'] is False and 'null' in run.batches[0]['error'] and run.batches[1]['accepted']

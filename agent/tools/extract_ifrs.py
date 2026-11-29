@@ -41,15 +41,17 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument('--sections', choices=list(HEADINGS), nargs='+')
     parser.add_argument('--item', choices=sorted(items), action='append')
     parser.add_argument('--metric', choices=sorted(REGISTRY), action='append')
-    parser.add_argument('--ocr', action='store_true')
+    parser.add_argument('--ocr', action=argparse.BooleanOptionalAction,default=True,help='OCR только для страниц без читаемого текста')
     parser.add_argument('--max-ocr-pages', type=int, default=20)
     parser.add_argument('--ocr-dpi',type=int,choices=[320,400],default=320)
     parser.add_argument('--reuse-from',type=Path,action='append',help='Артефакт прежнего прогона с pdf/ и extraction/; ответы проверяются заново')
     parser.add_argument('--reviewed-tables',action='store_true',help='Только отдельно просмотренная структура точного PDF/периода')
     parser.add_argument('--reviewed-catalog',type=Path,help='Отдельный просмотренный каталог точных PDF/периодов; суммы не задаются этим файлом')
-    parser.add_argument('--compact-contract',action='store_true',help='ИИ возвращает значения по фиксированным ключам статья/дата')
+    parser.add_argument('--reference-mode',action='store_true',help='Диагностика эталонов: разрешить схемы и OCR-правки конкретных PDF')
+    parser.add_argument('--compact-contract',action=argparse.BooleanOptionalAction,default=True,help='ИИ возвращает значения по фиксированным ключам статья/дата')
     parser.add_argument('--cached-only',action='store_true',help='Повторная проверка только сохранённых ответов, без ключа/API модели')
     args = parser.parse_args(argv)
+    reference_mode=args.reference_mode or args.reviewed_tables or args.reviewed_catalog is not None
     if args.cached_only and not args.reuse_from:
         parser.error('--cached-only требует --reuse-from')
     if args.output.exists() and any(args.output.iterdir()):
@@ -63,14 +65,17 @@ def main(argv: list[str] | None = None) -> int:
     entity_token = company.get('document_identity_token', company['legal_name'])
     if args.item:
         items = {key: items[key] for key in args.item}
+    elif not reference_mode:
+        items = config.extraction_items()
     report = {'ok': False, 'ticker': args.ticker, 'financial_audit_complete': False, 'messages_sent': 0,
-              'cached_only':args.cached_only}
+              'cached_only':args.cached_only,'extraction_mode':'reference' if reference_mode else 'general'}
     original_ocr = None
     try:
         text = read_pdf(args.pdf, use_ocr=args.ocr, max_ocr_pages=args.max_ocr_pages,ocr_dpi=args.ocr_dpi)
         if args.ocr:
             original_ocr = asdict(text)
-            text = apply_reviewed_ocr_punctuation(text)
+            if reference_mode:
+                text = apply_reviewed_ocr_punctuation(text)
         report.update(pdf_sha256=text.sha256,text_processing=text.processing,pdf_warnings=text.warnings)
         if args.reviewed_tables and args.reviewed_catalog:
             raise ValueError('Выберите один просмотренный каталог')
@@ -83,6 +88,7 @@ def main(argv: list[str] | None = None) -> int:
             if args.reuse_from:options['reuse_from']=tuple(args.reuse_from)
             if args.compact_contract:options['compact']=True
             if reviewed_catalog is not None:options['reviewed_catalog']=reviewed_catalog
+            if reference_mode:options['reference_mode']=True
             run = extract_pdf(text, provider, ticker=args.ticker, entity_token=entity_token, period=period,
                               line_items=items, output=args.output, **options)
         report.update(pdf_sha256=run.pdf_sha256, batches=run.batches, contexts=run.contexts,

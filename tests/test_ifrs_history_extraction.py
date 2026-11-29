@@ -102,7 +102,8 @@ def test_preparing_all_text_does_not_call_provider_or_accept_financial_values(mo
 
 @pytest.mark.parametrize('complete',[True,False])
 def test_income_cash_profile_requires_core_figures_for_both_full_years(monkeypatch,tmp_path,complete):
- monkeypatch.setattr(tool,'compile_reviewed_tables',lambda *a:SimpleNamespace(observations={str(i):{'item_id':item,'statement':'income' if item in ('revenue','operating_profit','net_profit','profit_before_tax','income_tax','income_tax_benefit','d_and_a') else 'cash_flow'} for i,item in enumerate(tool.INCOME_CASH_ITEMS)},basis={'source_structure_reviewed':True}))
+ def no_reference(*a):raise AssertionError('Годовая история не требует размеченного PDF')
+ monkeypatch.setattr(tool,'compile_reviewed_tables',no_reference)
  entry=next(row for row in json.loads(tool.MANIFEST.read_text())['documents'] if row['ticker']=='SGZH' and row['expected_year']==2025)
  text='ПАО СЕГЕЖА ГРУПП. Консолидированная финансовая отчетность по МСФО за 2025 год. В миллионах российских рублей'
  monkeypatch.setattr(tool,'download_pdf',lambda *a:SimpleNamespace(sha256=entry['pdf_sha256'],path='source.pdf'))
@@ -114,7 +115,8 @@ def test_income_cash_profile_requires_core_figures_for_both_full_years(monkeypat
   (folder/'extraction_check.json').write_text(json.dumps({'facts':facts,'statuses':[]}));return 0
  monkeypatch.setattr(tool,'extract_main',extract)
  assert tool.main(command(tmp_path)+['--forms-profile','income_cash'])==(0 if complete else 1)
- call=calls[0];assert call[call.index('--sections')+1:call.index('--metric')]==['income','cash_flow']
+ call=calls[0];assert '--reference-mode' not in call and '--reviewed-tables' not in call
+ assert call[call.index('--sections')+1:call.index('--metric')]==['income','cash_flow']
  assert all(item in call for item in tool.INCOME_CASH_ITEMS)
  report=json.loads((tmp_path/'out/history_extraction_check.json').read_text())
  assert report['forms_profile']=='income_cash' and not report['financial_history_validated']
