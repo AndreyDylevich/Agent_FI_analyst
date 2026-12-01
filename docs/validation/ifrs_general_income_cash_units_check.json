@@ -1,0 +1,72 @@
+{
+  "checked_date_moscow": "2026-12-01",
+  "run_url": "https://github.com/AndreyDylevich/Agent_FI_analyst/actions/runs/46303385105",
+  "source_commit": "1373316510f1599647ce5062a98a8e7280352362",
+  "extraction_mode": "general",
+  "has_pdf_profile": false,
+  "pdf_sha256": "ae2da2e15ca9706cc9888b17403bd2337c80b152078fa74b17b600757edb3251",
+  "independent_visual_source_pages": [
+    13,
+    17,
+    18
+  ],
+  "source_values_verified": 34,
+  "requested_observations_count": 44,
+  "statuses": {
+    "проверено_авто": 18,
+    "не_проверено": 16
+  },
+  "fresh_model_responses": 5,
+  "fresh_model_tokens": 24619,
+  "response_hashes_verified": true,
+  "database_integrity_verified": true,
+  "database_sha256": "4bb53fb4721e1d85718efd7faa6225f7642bb749d447de1f53457ebe4dfb1159",
+  "database_unchanged": true,
+  "source_numbers_and_statuses_changed": false,
+  "missing_observations_count": 10,
+  "rejected_observations_count": 2,
+  "independent_cash_checks": [
+    {
+      "year": 2022,
+      "flow_summary_delta_million_rub": 0,
+      "cash_rollforward_delta_million_rub": 0
+    },
+    {
+      "year": 2021,
+      "flow_summary_delta_million_rub": 0,
+      "cash_rollforward_delta_million_rub": 0
+    }
+  ],
+  "cash_flow_summary_complete": true,
+  "cash_flow_components_complete": false,
+  "profit_2022_vs_cfo_start_delta_rub": "1000000",
+  "cached_replay": {
+    "report": "validation/general-income-cash-review-20261201/replay-final/extraction/extraction_check.json",
+    "new_model_tokens": 0,
+    "prompt_versions": [
+      37
+    ],
+    "facts_statuses_checks_and_rejections_unchanged": true
+  },
+  "capex_source_accuracy_verified": true,
+  "capex_statuses_promoted": false,
+  "regression_checks": {
+    "passed": 1024,
+    "failed": 0,
+    "seconds": "168.18",
+    "log": "validation/pytest-general-units-20261201.log",
+    "new_test_files": 0,
+    "unit_guard_reproduced_before_fix": true
+  },
+  "financial_audit_complete": false,
+  "comparability_approved": false,
+  "stage4_complete": false,
+  "limitations": [
+    "Проверены выбранные 34 исходных значения, а не все строки форм и примечаний.",
+    "Сводные потоки с FX и движение денег сверены; полный состав CFO/CFI/CFF не принят.",
+    "CapEx ОС/НМА остаётся не_проверено; автоматический FCF этим не разрешён.",
+    "Общий CapEx и изменение до FX не раскрыты отдельными строками и не вычислялись моделью.",
+    "Амортизация ОПУ и всех операций CFO сохранена раздельно; одинаковый состав не доказан.",
+    "Свежий запуск относится к prompt 36; последующая защита Python проверяется локально."
+  ]
+}
