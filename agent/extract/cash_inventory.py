@@ -19,7 +19,7 @@ from agent.extract.schemas import (_keys,_object,_unique_object,citation,normali
 from agent.metrics.data import UNIT_MULTIPLIERS
 from agent.metrics.engine import Period
 
-VERSION=4
+VERSION=5
 SECTIONS={'operating':r'операционн|operating','investing':r'инвестиционн|investing',
           'financing':r'финансов|financing'}
 HEADER=r'^\s*(?:движени[ея]\s+денежн\w*\s+средств|денежн\w*\s+поток\w*|cash\s+flows?)\b'
@@ -45,6 +45,11 @@ children — номера НАЧАЛЬНЫХ СТРОК непосредстве
 Извлекай только строки region, не строки других разделов страницы. Служебные заголовки
 можно опустить: Python привяжет их из исходного текста. Неподписан только действительно
 безымянный числовой ряд; раскрытую подпись subtotal скопируй полностью.
+Пустой original_name запрещён, если в evidence есть буквы или подпись находится строкой
+выше числа: включи строку подписи в evidence и скопируй её. Подытог денежных средств
+после оборотного капитала включает предыдущий подытог до оборотного капитала!
+Пример дерева: прибыль L10, корректировки L11/L12, subtotal L13 children=[10,11,12];
+изменения капитала L14/L15, subtotal L16 children=[13,14,15], а не только [14,15].
 Все денежные числа извлекаешь ты; Python только проверяет их и считает тождества.'''
 
 
@@ -128,6 +133,16 @@ def _numeric_line(page: Page, proof, years: list[str], number_format: str) -> di
     if len(candidates)!=1:
         raise ValueError('Одна позиция должна покрывать ровно один денежный ряд; нельзя объединять суммы соседних строк')
     return candidates[0]
+
+
+def _source_caption(name: str, quote: str) -> str | None:
+    """Точная подпись; дефис в слове может быть разорван только переносом PDF."""
+    if normalized_text(name).casefold() in normalized_text(quote).casefold():return name
+    pattern=r'\s+'.join(re.escape(word) for word in name.split())
+    pattern=re.sub(r'(?<=[A-Za-zА-Яа-яЁё])\\-(?=[A-Za-zА-Яа-яЁё])',
+        lambda _:r'-(?:[ \t]*\n[ \t]*)?',pattern)
+    matches=list(re.finditer(pattern,quote,re.I))
+    return matches[0].group() if len(matches)==1 else None
 
 
 def _bind_source_rows(rows: list[dict], page: Page, region: CashRegion, years: list[str]) -> tuple[list[dict],list[dict]]:
@@ -273,10 +288,17 @@ def validate_inventory(content: str, pdf: PDFText, region: CashRegion, *, ticker
             raise ValueError('Неизвестная роль или повтор слагаемого')
         name=row['original_name']
         unnamed=(role=='subtotal' and name=='' and not re.search(r'[A-Za-zА-Яа-яЁё]',proof.quote))
-        if (not isinstance(name,str) or not (name.strip() or unnamed)
-                or normalized_text(name).casefold() not in normalized_text(proof.quote).casefold()):
+        source_name=_source_caption(name,proof.quote) if isinstance(name,str) else None
+        if (not isinstance(name,str) or not (name.strip() or unnamed) or source_name is None):
+            nearby='\n'.join(f'L{i:03d}|{lines[i-1]}' for i in
+                range(max(region.start_line,key-2),min(region.end_line,proof.end_line+1)+1))
             raise ValueError(f'L{key}: подпись {name!r} должна быть скопирована из ряда; '
-                             'пустая подпись допустима только для безымянного числового подытога. Источник: '+proof.quote[:800])
+                'пустая подпись допустима только для безымянного числового подытога. '
+                'Включи полную соседнюю подпись в evidence. Для каждого подытога проверь children, '
+                'включая начальную базу/предыдущий подытог, а не только последующие изменения. Источник: '+nearby[:1400])
+        if normalized_text(source_name)!=normalized_text(name):
+            binding_notes.append({'kind':'caption_typography_bound','row':key,
+                'model_caption':name,'source_caption':source_name})
         if (n==0 and (role!='heading' or key!=region.start_line)
                 or role=='total' and (n!=len(rows)-1 or key!=region.total_start_line or proof.end_line!=region.end_line)):
             raise ValueError('Опись должна начинаться заголовком и завершаться исходным чистым итогом')
@@ -299,7 +321,7 @@ def validate_inventory(content: str, pdf: PDFText, region: CashRegion, *, ticker
             if not isinstance(raw,str) or parse_amount(raw,data['number_format'])!=parse_amount(cell,data['number_format']):
                 raise ValueError(f'L{key}/{year}: число не совпадает с исходной ячейкой или было пропущено')
             window=period if year==years[0] else period.shift_years(-1)
-            source={'item_id':'cash_inventory_source','statement':'cash_flow','original_name':row['original_name'],
+            source={'item_id':'cash_inventory_source','statement':'cash_flow','original_name':source_name,
                 'raw_value':raw,'number_format':data['number_format'],'unit':data['unit'],'unit_evidence':data['unit_evidence'],
                 'evidence':row['evidence'],'period_start':str(window.start),'period_end':str(window.end),
                 'period_type':window.kind,'column_header':year,'cash_flow_section':region.section}
@@ -327,7 +349,7 @@ def validate_inventory(content: str, pdf: PDFText, region: CashRegion, *, ticker
                 checks.append({'row':key,'year':year,'role':role,**asdict(result)})
             del frontier[-len(children):]
         known[key]=values;frontier.append(key)
-        results.append({**row,'source_quote':proof.quote,'source_raw_values':source_raw,
+        results.append({**row,'source_quote':proof.quote,'source_caption':source_name,'source_raw_values':source_raw,
                         'values_normalized':values,'missing_years':missing})
     required={i for i in range(region.start_line,region.end_line+1) if lines[i-1].strip()}
     if not required<=occupied:raise ValueError('В описи пропущены непустые строки: '+str(sorted(required-occupied)))

@@ -114,6 +114,25 @@ def test_source_caption_binding_restores_only_metadata_not_financial_values():
     assert validate(pdf,missing,ctx,'investing')['rows'][2]['values_normalized']['2021'] is None
 
 
+def test_hyphenated_caption_wrap_preserves_model_text_and_requires_the_source_hyphen():
+    pdf,answers,ctx=inputs(wrap=True);answer=deepcopy(answers['operating'])
+    row=next(r for r in answer['rows'] if 'Амортизация' in r['original_name'])
+    first,last=row['evidence']['start_line'],row['evidence']['end_line']
+    lines=pdf.pages[0].text.splitlines()
+    lines[first-1]='Амортизация финансово-'
+    lines[last-1]=f'{" промышленных активов":<60}{"20":>12}{"10":>16}'
+    pdf=replace(pdf,pages=(replace(pdf.pages[0],text='\n'.join(lines)),))
+    row['original_name']='Амортизация финансово-промышленных активов'
+    before=deepcopy(answer);result=validate(pdf,answer,ctx)
+    assert answer==before and all(c['status']=='пройдено' for c in result['checks'])
+    bound=next(r for r in result['rows'] if r['evidence']['start_line']==first)
+    assert bound['original_name']==row['original_name']
+    assert bound['source_caption']=='Амортизация финансово-\n промышленных активов'
+    assert any(n['kind']=='caption_typography_bound' for n in result['source_binding_notes'])
+    row['original_name']='Амортизация финансовопромышленных активов'
+    with pytest.raises(ValueError):validate(pdf,answer,ctx)
+
+
 @pytest.mark.parametrize('base',[0,1])
 def test_unambiguous_metadata_indices_and_unit_address_are_bound_without_changing_scale(base):
     pdf,answers,ctx=inputs();answer=deepcopy(answers['financing'])
