@@ -173,9 +173,9 @@ def depreciation_asset_groups(text: str) -> tuple[bool,bool]:
     return bool(re.search(assets,normalized_text(text),re.I)),bool(re.search(rou,normalized_text(text),re.I))
 
 
-def depreciation_is_component(evidence, page: Page) -> bool:
+def depreciation_is_component(name: str, evidence, page: Page) -> bool:
     """Частичный состав по подписи и соседней строке ROU; денежные числа не читает."""
-    assets,rou=depreciation_asset_groups(evidence.quote)
+    assets,rou=depreciation_asset_groups(name)
     if rou and not assets:
         return True
     if rou or not assets:
@@ -186,6 +186,12 @@ def depreciation_is_component(evidence, page: Page) -> bool:
         if position<0:return False
         first=page.text[:position].count('\n')+1
         last=first+evidence.quote.count('\n')
+    # Широкая цитата может включать обе строки. Ищем соседей именно подписи,
+    # чтобы присутствие ROU в другом ряду не превращало выбранный компонент в итог.
+    caption=re.search(r'\s+'.join(re.escape(word) for word in name.split()),evidence.quote,re.I)
+    if caption:
+        first,last=(first+evidence.quote[:caption.start()].count('\n'),
+                    first+evidence.quote[:caption.end()].count('\n'))
     lines=page.text.splitlines()
     for index in range(max(0,first-4),min(len(lines),last+3)):
         if first<=index+1<=last:
@@ -460,14 +466,17 @@ def parse_extraction(content: str, pages: tuple[Page, ...], *, ticker: str, peri
             raise ValueError('interest_paid: частичный платёж за вычетом капитализированных процентов нельзя считать полным; пропусти факт и укажи ограничение')
         if item_id in ('cf_starting_net_profit','cf_starting_operating_profit','cf_starting_profit_before_tax') and cash_flow_profit_base(name)!=item_id:
             raise ValueError(f'{item_id}: подпись не подтверждает выбранную базу CFO; чистая, операционная и доналоговая прибыль сохраняются раздельно')
-        if item_id=='cf_depreciation_all_operations' and depreciation_is_component(evidence,by_number[evidence.page]):
+        if item_id=='cf_depreciation_all_operations' and depreciation_is_component(name,evidence,by_number[evidence.page]):
             raise ValueError('cf_depreciation_all_operations: выбран компонент амортизации ОС/НМА или ROU '
                              'вместо отдельно раскрытого полного итога. '
                              'Сохрани компоненты раздельно; не выдавай один компонент или их вычисленную сумму за исходный итог')
         if item_id in ('cf_depreciation_ppe_intangibles','cf_depreciation_rou'):
             assets,rou=depreciation_asset_groups(evidence.quote)
-            if (item_id=='cf_depreciation_ppe_intangibles' and rou
-                    or item_id=='cf_depreciation_rou' and assets):
+            name_assets,name_rou=depreciation_asset_groups(name)
+            different_name_group=(name_rou if item_id=='cf_depreciation_ppe_intangibles' else name_assets)
+            different_quote_group=(rou if item_id=='cf_depreciation_ppe_intangibles' else assets)
+            if (different_name_group or different_quote_group
+                    and not depreciation_is_component(name,evidence,by_number[evidence.page])):
                 raise ValueError(f'{item_id}: исходная подпись содержит другую группу активов; '
                                  'полный итог амортизации не подменяет отдельный компонент')
         value = parse_amount(raw, row['number_format'])

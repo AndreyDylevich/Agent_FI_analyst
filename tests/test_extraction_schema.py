@@ -72,10 +72,18 @@ def test_separate_depreciation_component_cannot_be_total(ppe_label,rou_label):
     pages=(Page(1,TEXT+'\n'+ppe_label+' 100 90\n'+rou_label+' 20 10\n'),)
     with pytest.raises(ValueError,match='компонент амортизации'):
         parse(data,pages)
+    data['facts'][0]['evidence']=cite(ppe_label+' 100 90\n'+rou_label+' 20 10')
+    with pytest.raises(ValueError,match='компонент амортизации'):
+        parse(data,pages)
+    data['facts'][0]['item_id']='cf_depreciation_ppe_intangibles'
+    assert parse(data,pages).facts[0].value==100
+    data['facts'][0]['evidence']=cite(ppe_label+' 100 90')
     data['facts'][0]['item_id']='cf_depreciation_ppe_intangibles'
     assert parse(data,pages).facts[0].value==100
     data['facts'][0].update(item_id='cf_depreciation_rou',original_name=rou_label,
         raw_value='20',evidence=cite(rou_label+' 20 10'))
+    assert parse(data,pages).facts[0].value==20
+    data['facts'][0]['evidence']=cite(ppe_label+' 100 90\n'+rou_label+' 20 10')
     assert parse(data,pages).facts[0].value==20
     data['facts'][0]['item_id']='cf_depreciation_all_operations'
     with pytest.raises(ValueError,match='компонент амортизации'):

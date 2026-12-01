@@ -1,0 +1,141 @@
+{
+  "checked_date_moscow": "2026-12-01",
+  "ticker": "SGZH",
+  "year": 2022,
+  "run_url": "https://github.com/AndreyDylevich/Agent_FI_analyst/actions/runs/46692346110",
+  "generation_source_commit": "3e123ae97d6e354b3985b16d73ff20bf3816cfd2",
+  "verification_scope": "fresh_responses_revalidated_with_corrected_general_validator",
+  "fresh_gigachat_on_final_validator": false,
+  "extraction_mode": "general",
+  "has_pdf_profile": false,
+  "pdf_sha256": "5fdc407326433bea53855e1aeaaf6e569e483bfac65cf93903a5901e930dbf90",
+  "independent_visual_source_pages": [
+    9,
+    12,
+    13
+  ],
+  "independent_visual_context_pages": [
+    1,
+    3
+  ],
+  "source_values_verified": 34,
+  "requested_observations_count": 48,
+  "statuses": {
+    "проверено_авто": 18,
+    "не_проверено": 16
+  },
+  "missing_observations_count": 14,
+  "rejected_observations_count": 6,
+  "fresh_model_responses": 6,
+  "fresh_model_tokens": 29471,
+  "response_hashes_verified": true,
+  "database_integrity_verified": true,
+  "database_sha256": "471aff06e53fc199902464d93dde165f24de521f0a860fd99c6e386952619a82",
+  "database_unchanged": true,
+  "source_statuses_promoted": false,
+  "original_generation_database_sha256": "179553ea2eb55780abaa3d7f4d22de3854b02b8ccce8dfc83ec957670b1030f0",
+  "original_generation_database_unchanged": true,
+  "original_generation_database_independently_accepted": false,
+  "independent_checks": [
+    {
+      "year": 2022,
+      "flow_summary_before_fx_delta_million_rub": 0,
+      "cash_rollforward_before_fx_delta_million_rub": 0,
+      "profit_vs_cfo_start_delta_million_rub": 0
+    },
+    {
+      "year": 2021,
+      "flow_summary_before_fx_delta_million_rub": 0,
+      "cash_rollforward_before_fx_delta_million_rub": 0,
+      "profit_vs_cfo_start_delta_million_rub": 0
+    }
+  ],
+  "depreciation_components_kept_separate": true,
+  "undisclosed_depreciation_total_not_created": true,
+  "fx_and_cash_change_not_misclassified_as_financing": true,
+  "cached_replay": {
+    "report": "validation/general-sgzh-review-20261201/replay-final/extraction/extraction_check.json",
+    "new_model_tokens": 0,
+    "prompt_versions": [
+      39
+    ],
+    "accepted_observation_set_changed": true,
+    "raw_numbers_rewritten": false,
+    "rejected_false_total_observations": [
+      [
+        "cf_depreciation_all_operations",
+        "2021-12-31"
+      ],
+      [
+        "cf_depreciation_all_operations",
+        "2022-12-31"
+      ]
+    ],
+    "restored_correctly_named_component_observations": [
+      [
+        "cf_depreciation_ppe_intangibles",
+        "2021-12-31"
+      ],
+      [
+        "cf_depreciation_ppe_intangibles",
+        "2022-12-31"
+      ]
+    ]
+  },
+  "post_generation_validation_changes": "После свежего prompt 38 уточнена широкая цитата: компонент не становится итогом из-за соседней строки. Повтор CLI prompt 39 отклоняет два ложных итога и принимает два правильно названных исходных компонента из тех же ответов, без API и изменения чисел.",
+  "regression_checks": {
+    "passed": 1032,
+    "failed": 0,
+    "seconds": "175.46",
+    "log": "validation/pytest-general-components-acceptance-20261201.log",
+    "new_test_files": 0
+  },
+  "previous_run_independently_rejected": {
+    "checked_date_moscow": "2026-12-01",
+    "run_url": "https://github.com/AndreyDylevich/Agent_FI_analyst/actions/runs/46689532484",
+    "source_commit": "b61eb8b580b88d0b8fdb29820aa79a4d0d06476e",
+    "extraction_mode": "general",
+    "workflow_success": true,
+    "independent_acceptance": false,
+    "response_hashes_verified": true,
+    "source_database_unchanged": true,
+    "saved_values": 30,
+    "requested": 44,
+    "rejected_observations": 6,
+    "errors": [
+      {
+        "item_id": "cf_depreciation_all_operations",
+        "period_ends": [
+          "2022-12-31",
+          "2021-12-31"
+        ],
+        "reason": "Компонент ОС/НМА принят за полный итог; ROU отдельно раскрыт на той же странице."
+      },
+      {
+        "item_id": "cf_cash_change_before_fx",
+        "reason": "Правильный исходный итог пропущен: модель вычитала FX и выбирала широкий диапазон строк."
+      },
+      {
+        "item_ids": [
+          "cf_fx_effect"
+        ],
+        "reason": "Валютный эффект неверно отнесён к financing, хотя находится в общей сверке денег."
+      }
+    ],
+    "financial_audit_complete": false,
+    "comparability_approved": false,
+    "limitations": "Успех workflow не принят за правильность финансовой интерпретации. Прежняя БД и ответы сохранены без исправления; нужна новая генерация после общего исправления."
+  },
+  "cash_flow_summary_complete": true,
+  "cash_flow_components_complete": false,
+  "financial_audit_complete": false,
+  "comparability_approved": false,
+  "stage4_complete": false,
+  "limitations": [
+    "Подтверждена точность выбранных 34 исходных сумм, а не полнота всех форм и примечаний.",
+    "Из сумм компонентов модель не создаёт исходный полный итог амортизации.",
+    "Состав амортизации для EBITDA и полный состав разделов CFO/CFI/CFF требуют отдельной проверки.",
+    "CapEx остаётся не_проверено; автоматический FCF не разрешён.",
+    "Баланс, капитал, историческая сопоставимость и отраслевой анализ этим запуском не приняты."
+  ]
+}
