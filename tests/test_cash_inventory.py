@@ -16,7 +16,7 @@ from agent.metrics.engine import Period
 PERIOD=Period(date(2022,1,1),date(2022,12,31),'FY')
 
 
-def inputs():
+def inputs(wrap=False):
     lines=['ПАО Тест. Консолидированная финансовая отчетность по МСФО за 2022 год.',
            'Консолидированный отчет о движении денежных средств',
            '(в миллионах российских рублей)',f'{"":60}{"2022":>12}{"2021":>16}']
@@ -38,13 +38,16 @@ def inputs():
             ('total','Чистые денежные средства от финансовой деятельности','30','20',[0,1])])}
     for section,(label,rows) in descriptions.items():
         heading='Движение денежных средств от '+label+' деятельности:'
-        lines.append(heading);start=len(lines);ids=[]
-        structured=[{'role':'heading','original_name':heading,'evidence':{'page':1,'start_line':start,'end_line':start},
+        if wrap and section=='operating':heading='Движение денежных средств\n от операционной деятельности:'
+        start=len(lines)+1;lines.extend(heading.splitlines());ids=[]
+        structured=[{'role':'heading','original_name':heading,'evidence':{'page':1,'start_line':start,'end_line':len(lines)},
                      'values':{'2022':None,'2021':None},'children':[]}]
         for role,name,a,b,children in rows:
-            lines.append(f'{name:<60}{a:>12}{b if b is not None else "—":>16}')
-            key=len(lines);ids.append(key)
-            structured.append({'role':role,'original_name':name,'evidence':{'page':1,'start_line':key,'end_line':key},
+            if wrap and name=='Амортизация':name='Амортизация основных средств\n и нематериальных активов'
+            key=len(lines)+1;parts=name.split('\n');lines.extend(parts[:-1])
+            lines.append(f'{parts[-1]:<60}{a:>12}{b if b is not None else "—":>16}')
+            ids.append(key)
+            structured.append({'role':role,'original_name':name,'evidence':{'page':1,'start_line':key,'end_line':len(lines)},
                 'values':{'2022':a,'2021':b},'children':[ids[i] for i in children]})
         answers[section]={'number_format':'space_grouped_decimal','unit':'млн руб.',
             'unit_evidence':{'page':1,'start_line':3,'end_line':3},'rows':structured}
@@ -95,11 +98,61 @@ def test_source_dash_is_not_a_zero_even_when_that_would_close_the_section():
     with pytest.raises(ValueError,match='Прочерк|прочерк'):validate(pdf,answer,ctx,'investing')
 
 
+def test_source_caption_binding_restores_only_metadata_not_financial_values():
+    pdf,answers,ctx=inputs(wrap=True);answer=deepcopy(answers['operating'])
+    answer['rows']=[r for r in answer['rows'] if r['role']!='heading']
+    row=next(r for r in answer['rows'] if 'Амортизация' in r['original_name'])
+    first,last=row['evidence']['start_line'],row['evidence']['end_line']
+    row['evidence']['start_line']=last
+    for r in answer['rows']:r['children']=[last if c==first else c for c in r['children']]
+    snapshot=deepcopy(answer)
+    result=validate(pdf,answer,ctx)
+    assert answer==snapshot and all(c['status']=='пройдено' for c in result['checks'])
+    assert next(r for r in result['rows'] if 'Амортизация' in r['original_name'])['evidence']['start_line']==first
+    assert {n['kind'] for n in result['source_binding_notes']}>={'caption_address_bound','child_addresses_bound','source_heading_bound'}
+    missing=deepcopy(answers['investing']);missing['rows'][2]['values']['2021']='—'
+    assert validate(pdf,missing,ctx,'investing')['rows'][2]['values_normalized']['2021'] is None
+
+
+@pytest.mark.parametrize('base',[0,1])
+def test_unambiguous_metadata_indices_and_unit_address_are_bound_without_changing_scale(base):
+    pdf,answers,ctx=inputs();answer=deepcopy(answers['financing'])
+    answer['unit_evidence']={'page':1,'start_line':4,'end_line':4}
+    answer['rows'][-1].update(role='subtotal',children=[base,base+1,base+2])
+    before=deepcopy(answer)
+    result=validate(pdf,answer,ctx,'financing')
+    assert answer==before and result['rows'][-1]['role']=='total'
+    assert result['unit']=='млн руб.' and all(r['status']=='пройдено' for r in result['annual_results'])
+    assert {n['kind'] for n in result['source_binding_notes']}>={'unit_address_bound','source_total_role_bound','child_addresses_bound'}
+
+
+def test_terminal_total_consumes_frontier_and_heading_cannot_hide_a_missing_value_row():
+    pdf,answers,ctx=inputs();answer=deepcopy(answers['operating'])
+    answer['rows'][-1]['children']=[]
+    result=validate(pdf,answer,ctx)
+    assert all(c['status']=='пройдено' for c in result['checks'])
+    assert any(n['kind']=='terminal_total_frontier' for n in result['source_binding_notes'])
+    answer['rows'][0]['evidence']['end_line']=answer['rows'][1]['evidence']['end_line']
+    answer['rows'].pop(1)
+    with pytest.raises(ValueError):validate(pdf,answer,ctx)
+
+
 def test_ambiguous_or_multipage_boundaries_are_not_declared_complete():
     pdf,answers,ctx=inputs()
     duplicated=replace(pdf,pages=(*pdf.pages,Page(2,pdf.pages[0].text)))
     regions,issues=find_cash_regions(duplicated)
     assert not regions and len(issues)==3
+
+
+def test_unit_is_validated_even_if_all_source_cells_are_dashes():
+    pdf,answers,ctx=inputs();answer=deepcopy(answers['investing'])
+    lines=pdf.pages[0].text.splitlines()
+    for row in answer['rows'][1:]:
+        row['values']={'2022':None,'2021':None}
+        lines[row['evidence']['start_line']-1]=f'{row["original_name"]:<60}{"—":>12}{"—":>16}'
+    pdf=replace(pdf,pages=(replace(pdf.pages[0],text='\n'.join(lines)),))
+    answer['unit']='тыс. руб.'
+    with pytest.raises(ValueError,match='Масштаб'):validate(pdf,answer,ctx,'investing')
 
 
 def test_fresh_inventory_replays_without_provider_and_modified_cache_fails(tmp_path):
@@ -117,6 +170,12 @@ def test_fresh_inventory_replays_without_provider_and_modified_cache_fails(tmp_p
         output=tmp_path/'new',reuse_from=old,cached_only=True)
     assert replay['ok'] and sum(b['tokens'] for b in replay['batches'])==0
     assert replay['sections']==first['sections']
+    history=json.loads((old/'cash_inventory_check.json').read_text())
+    for batch in history['batches']:batch.update(accepted=False,error='Прежняя версия валидатора')
+    (old/'cash_inventory_check.json').write_text(json.dumps(history,default=str))
+    recovered=run_cash_inventory(pdf,NoProvider(),ticker='TEST',entity_token='Тест',period=PERIOD,
+        output=tmp_path/'recovered',reuse_from=old,cached_only=True)
+    assert recovered['ok'] and all(not b['original_accepted'] for b in recovered['batches'])
     (old/'operating_attempt_1.json').write_text('{}')
     bad=run_cash_inventory(pdf,NoProvider(),ticker='TEST',entity_token='Тест',period=PERIOD,
         output=tmp_path/'bad',reuse_from=old,cached_only=True)
@@ -139,3 +198,17 @@ def test_real_source_discrepancy_is_retained_after_retry(tmp_path):
     section=next(s for s in report['sections'] if s['section']=='financing')
     assert section['annual_results'][0]['status']=='расхождение'
     assert section['rows'][-1]['values_normalized']['2022']==31000000
+
+
+def test_changed_pinned_archive_stops_before_creating_model_client(tmp_path,monkeypatch):
+    from agent.tools import check_ifrs_cash_inventory as tool
+    entry=json.loads(tool.MANIFEST.read_text())['documents'][0]
+    archive=tmp_path/'archive';(archive/'pdf').mkdir(parents=True)
+    (archive/'pdf'/f'{entry["pdf_sha256"]}.pdf').write_bytes(b'%PDF-corrupted')
+    def no_client(*args):raise AssertionError('Изменённый PDF нельзя отправлять провайдеру')
+    monkeypatch.setattr(tool.GigaChatProvider,'from_env',no_client)
+    output=tmp_path/'out'
+    assert tool.main(['--ticker',entry['ticker'],'--year',str(entry['expected_year']),
+        '--archive',str(archive),'--output',str(output)])==1
+    report=json.loads((output/'cash_inventory_source_check.json').read_text())
+    assert 'SHA256' in report['error'] and not report['canonical_values_promoted']
