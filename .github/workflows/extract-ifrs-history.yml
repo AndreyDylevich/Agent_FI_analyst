@@ -23,7 +23,7 @@ on:
       forms_profile:
         description: Выбранные формы
         type: choice
-        options: [balance, income_cash, balance_financing]
+        options: [balance, income_cash, balance_financing, cash_inventory]
         default: balance
       years:
         description: Необязательный явный список закреплённых лет через запятую
@@ -66,6 +66,7 @@ jobs:
           pytest -q tests/test_extraction_schema.py tests/test_ifrs_pipeline.py
           tests/test_ifrs_compact.py tests/test_ifrs_cache.py tests/test_ifrs_extraction_cli.py
           tests/test_ifrs_history_extraction.py tests/test_ifrs_history_batch.py
+          tests/test_cash_inventory.py
       - name: Проверить выбранные эталонные структуры
         if: inputs.reference_mode
         run: pytest -q tests/test_native_history_forms.py tests/test_history_financing.py tests/test_mvid_history_forms.py
@@ -86,6 +87,17 @@ jobs:
         run: |
           archive_args=()
           if [ -d validation/archive ]; then archive_args=(--archive validation/archive); fi
+          if [ "$HISTORY_PROFILE" = cash_inventory ]; then
+            if [ "$HISTORY_PREPARE" = true ] || [ "$HISTORY_REFERENCE" = true ] || [ "$HISTORY_ALL_YEARS" = true ]; then
+              echo 'Общая опись ОДДС принимает один год без режимов эталона и подготовки'
+              exit 1
+            fi
+            selected_year="$HISTORY_YEAR"
+            if [ -n "$HISTORY_YEARS" ]; then selected_year="$HISTORY_YEARS"; fi
+            python -m agent.tools.check_ifrs_cash_inventory --ticker "$HISTORY_TICKER" \
+              --year "$selected_year" --output validation/history/cash_inventory "${archive_args[@]}"
+            exit $?
+          fi
           if [ "$HISTORY_PREPARE" = true ]; then archive_args+=(--prepare-text-only); fi
           if [ "$HISTORY_REFERENCE" = true ]; then archive_args+=(--reference-mode); fi
           if [ "$HISTORY_ALL_YEARS" = true ] || [ -n "$HISTORY_YEARS" ]; then
