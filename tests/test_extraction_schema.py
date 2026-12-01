@@ -58,6 +58,59 @@ def test_source_and_normalization():
     assert not row.from_ocr
 
 
+@pytest.mark.parametrize('ppe_label,rou_label',[
+    ('Амортизация основных средств и нематериальных активов',
+     'Амортизация активов в форме права пользования'),
+    ('Depreciation of property, plant and equipment and intangible assets',
+     'Depreciation of right-of-use assets'),
+],ids=['ru','en'])
+def test_separate_depreciation_component_cannot_be_total(ppe_label,rou_label):
+    data=payload()
+    data['facts'][0].update(item_id='cf_depreciation_all_operations',original_name=ppe_label,
+        raw_value='100',evidence=cite(ppe_label+' 100 90'),statement='cash_flow',
+        period_start='2026-01-01',cash_flow_section='operating')
+    pages=(Page(1,TEXT+'\n'+ppe_label+' 100 90\n'+rou_label+' 20 10\n'),)
+    with pytest.raises(ValueError,match='компонент амортизации'):
+        parse(data,pages)
+    data['facts'][0]['item_id']='cf_depreciation_ppe_intangibles'
+    assert parse(data,pages).facts[0].value==100
+    data['facts'][0].update(item_id='cf_depreciation_rou',original_name=rou_label,
+        raw_value='20',evidence=cite(rou_label+' 20 10'))
+    assert parse(data,pages).facts[0].value==20
+    data['facts'][0]['item_id']='cf_depreciation_all_operations'
+    with pytest.raises(ValueError,match='компонент амортизации'):
+        parse(data,pages)
+
+
+@pytest.mark.parametrize('item_id',[
+    'cf_depreciation_all_operations','cf_depreciation_ppe_intangibles','cf_depreciation_rou'])
+def test_full_depreciation_row_is_not_a_separate_component(item_id):
+    label='Амортизация основных средств, НМА и активов в форме права пользования'
+    data=payload()
+    data['facts'][0].update(item_id=item_id,original_name=label,raw_value='120',
+        evidence=cite(label+' 120 90'),statement='cash_flow',period_start='2026-01-01',
+        cash_flow_section='operating')
+    pages=(Page(1,TEXT+'\n'+label+' 120 90\n'),)
+    if item_id=='cf_depreciation_all_operations':
+        assert parse(data,pages).facts[0].value==120
+    else:
+        with pytest.raises(ValueError,match='отдельный компонент'):
+            parse(data,pages)
+
+
+def test_fx_is_not_a_financing_cash_flow_even_when_it_follows_financing_section():
+    label='Влияние изменений курса иностранной валюты'
+    data=payload()
+    data['facts'][0].update(item_id='cf_fx_effect',original_name=label,raw_value='20',
+        evidence=cite(label+' 20 10'),statement='cash_flow',period_start='2026-01-01',
+        cash_flow_section='financing')
+    pages=(Page(1,TEXT+'\n'+label+' 20 10\n'),)
+    with pytest.raises(ValueError,match='не являются потоком'):
+        parse(data,pages)
+    data['facts'][0]['cash_flow_section']=None
+    assert parse(data,pages).facts[0].value==20
+
+
 def test_missing_caption_reports_original_neighbor_addresses_without_accepting_fact():
     data=payload();data['facts'][0].update(original_name='Синтезированная подпись',
         evidence={'page':1,'start_line':4,'end_line':4})

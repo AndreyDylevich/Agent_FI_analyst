@@ -4554,7 +4554,7 @@ items:
     statement: cash_flow
     name: Амортизация всех операций в сверке CFO
     sign: natural
-    notes: Может включать прекращённую деятельность. Не подставлять в EBITDA продолжающейся деятельности без отдельной сверки охвата.
+    notes: Только отдельно раскрытый полный итог амортизации в CFO. Если ОС/НМА и права пользования показаны раздельно, сохранять cf_depreciation_ppe_intangibles и cf_depreciation_rou; не подменять итог одним компонентом и не вычислять сумму моделью. Может включать прекращённую деятельность. Не подставлять в EBITDA продолжающейся деятельности без отдельной сверки охвата.
     ifrs_synonyms:
       ru: [Амортизация, Амортизация основных средств, активов в форме права пользования и нематериальных активов]
       en: [Depreciation and amortisation]
@@ -4562,9 +4562,10 @@ items:
 
   - id: cf_depreciation_ppe_intangibles
     statement: cash_flow
-    reviewed_table: true
     name: Амортизация ОС и НМА в сверке CFO без отдельной амортизации ROU
     sign: natural
+    component_of: cf_depreciation_all_operations
+    notes: Отдельно раскрытый компонент ОС/НМА при раздельной строке амортизации прав пользования. Полный итог с ROU сюда не относится.
     ifrs_synonyms:
       ru: [Амортизация основных средств и нематериальных активов]
       en: [Depreciation of property plant equipment and intangible assets]
@@ -4572,9 +4573,10 @@ items:
 
   - id: cf_depreciation_rou
     statement: cash_flow
-    reviewed_table: true
     name: Амортизация ROU в сверке CFO
     sign: natural
+    component_of: cf_depreciation_all_operations
+    notes: Только отдельно раскрытая амортизация прав пользования; не извлекать полный итог амортизации как этот компонент.
     ifrs_synonyms:
       ru: [Амортизация активов в форме права пользования]
       en: [Depreciation of right-of-use assets]

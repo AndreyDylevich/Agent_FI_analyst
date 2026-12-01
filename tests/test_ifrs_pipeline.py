@@ -255,6 +255,26 @@ def test_amortization_can_be_requested_from_cash_flow(tmp_path):
     assert set(provider.calls[0]['line_items'])=={'cf_depreciation_all_operations'}
 
 
+@pytest.mark.parametrize('fx_first',[False,True])
+def test_cash_change_hints_follow_source_order_without_deriving_another_total(fx_first):
+    from agent.extract.pipeline import cash_change_hints
+    label='ЧИСТОЕ УВЕЛИЧЕНИЕ/(УМЕНЬШЕНИЕ) ДЕНЕЖНЫХ СРЕДСТВ И\n ИХ ЭКВИВАЛЕНТОВ'
+    amount=label+' 100 90'
+    fx='Влияние изменений курса иностранной валюты\n на денежные средства 20 10'
+    text='\n'.join((fx,amount) if fx_first else (amount,fx))
+    page=Page(7,text)
+    correct='cf_cash_change' if fx_first else 'cf_cash_change_before_fx'
+    for item in ('cf_cash_change','cf_cash_change_before_fx'):
+        row={'item_id':item}
+        cash_change_hints(row,(page,))
+        if item==correct:
+            first=3 if fx_first else 1
+            assert row['source_row_hints']==[{'page':7,'start_line':first,'end_line':first+1}]
+            assert row['original_name_hints']==[' '.join(label.split())]
+        else:
+            assert row=={'item_id':item}
+
+
 def test_equity_stock_packets_have_one_explicit_date_each(tmp_path):
     values=[('2024-12-31','eq_opening_total','Сальдо на 31 декабря 2024 года','100','2025'),
             ('2025-06-30','eq_closing_total','Сальдо на 30 июня 2025 года','120','2025'),

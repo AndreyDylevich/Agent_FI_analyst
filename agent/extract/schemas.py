@@ -11,7 +11,7 @@ from agent.config import is_stock, opening_stock, source_forms
 from agent.metrics.data import UNIT_MULTIPLIERS, normalize_money
 from agent.metrics.engine import Period
 
-VERSION = 14
+VERSION = 15
 
 
 def _object(properties: dict) -> dict:
@@ -164,6 +164,37 @@ def cash_flow_profit_base(name: str) -> str | None:
     if re.search(r'чист.{0,12}(?:прибыл|убыт)|(?:прибыл|убыт).{0,15}за (?:год|период)|net.{0,8}(?:profit|loss)|(?:profit|loss) for (?:the )?(?:period|year)',name):
         return 'cf_starting_net_profit'
     return None
+
+
+def depreciation_asset_groups(text: str) -> tuple[bool,bool]:
+    """Явные группы активов в подписи амортизации; не определяет охват операций."""
+    rou=r'прав[а-я]*\s+пользован|right[\s-]*of[\s-]*use|\brou\b'
+    assets=r'основн|нематериаль|\bОС\b|\bНМА\b|property|intangible|\bPPE\b'
+    return bool(re.search(assets,normalized_text(text),re.I)),bool(re.search(rou,normalized_text(text),re.I))
+
+
+def depreciation_is_component(evidence, page: Page) -> bool:
+    """Частичный состав по подписи и соседней строке ROU; денежные числа не читает."""
+    assets,rou=depreciation_asset_groups(evidence.quote)
+    if rou and not assets:
+        return True
+    if rou or not assets:
+        return False
+    first,last=evidence.start_line,evidence.end_line
+    if first is None:
+        position=page.text.find(evidence.quote)
+        if position<0:return False
+        first=page.text[:position].count('\n')+1
+        last=first+evidence.quote.count('\n')
+    lines=page.text.splitlines()
+    for index in range(max(0,first-4),min(len(lines),last+3)):
+        if first<=index+1<=last:
+            continue
+        if not re.search(r'амортизац|износ|depreciat|amorti',lines[index],re.I):
+            continue
+        if depreciation_asset_groups(' '.join(lines[index:index+2]))[1]:
+            return True
+    return False
 
 
 def parse_amount(raw: str, number_format: str = 'space_grouped_decimal') -> Decimal:
@@ -429,6 +460,16 @@ def parse_extraction(content: str, pages: tuple[Page, ...], *, ticker: str, peri
             raise ValueError('interest_paid: частичный платёж за вычетом капитализированных процентов нельзя считать полным; пропусти факт и укажи ограничение')
         if item_id in ('cf_starting_net_profit','cf_starting_operating_profit','cf_starting_profit_before_tax') and cash_flow_profit_base(name)!=item_id:
             raise ValueError(f'{item_id}: подпись не подтверждает выбранную базу CFO; чистая, операционная и доналоговая прибыль сохраняются раздельно')
+        if item_id=='cf_depreciation_all_operations' and depreciation_is_component(evidence,by_number[evidence.page]):
+            raise ValueError('cf_depreciation_all_operations: выбран компонент амортизации ОС/НМА или ROU '
+                             'вместо отдельно раскрытого полного итога. '
+                             'Сохрани компоненты раздельно; не выдавай один компонент или их вычисленную сумму за исходный итог')
+        if item_id in ('cf_depreciation_ppe_intangibles','cf_depreciation_rou'):
+            assets,rou=depreciation_asset_groups(evidence.quote)
+            if (item_id=='cf_depreciation_ppe_intangibles' and rou
+                    or item_id=='cf_depreciation_rou' and assets):
+                raise ValueError(f'{item_id}: исходная подпись содержит другую группу активов; '
+                                 'полный итог амортизации не подменяет отдельный компонент')
         value = parse_amount(raw, row['number_format'])
         if item_id == 'income_tax' and value > 0 and not re.search(r'расход|expense|charge', name, re.I):
             raise ValueError('Положительная нейтральная строка налога не подтверждает расход; проверь налоговый доход')
@@ -467,6 +508,9 @@ def parse_extraction(content: str, pages: tuple[Page, ...], *, ticker: str, peri
         if row['statement'] not in allowed:
             raise ValueError('Статья извлечена из несовместимой формы')
         section = row['cash_flow_section']
+        if item_id in ('cf_cash_change','cf_cash_change_before_fx','cf_fx_effect') and section not in (None,'mixed'):
+            raise ValueError(f'{item_id}: сводное изменение денег и валютный эффект не являются потоком '
+                             'отдельного раздела CFO/CFI/CFF; используй null или mixed для общей сверки')
         if section not in (None, 'operating', 'investing', 'financing', 'mixed') or (section and (item['statement'] != 'cash_flow' or is_stock(item))):
             raise ValueError('Несогласованный раздел ОДДС')
         key = (item_id, start, end, section)
