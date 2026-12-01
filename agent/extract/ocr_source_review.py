@@ -1,4 +1,4 @@
-"""Адресная визуальная приёмка OCR разных форм, с сохранением исходных расхождений."""
+"""Явная приёмка точности native/OCR-источников, с сохранением исходных расхождений."""
 
 import json
 from dataclasses import asdict
@@ -8,10 +8,58 @@ from decimal import Decimal
 from agent import config
 from agent.checks.reviewed_tables import compile_reviewed_tables
 from agent.extract.ocr_review import reference_sha256
+from agent.extract.pdf_text import PDFText
 from agent.extract.restatements import original_status
-from agent.extract.schemas import _keys, citation, parse_amount
+from agent.extract.schemas import _keys, citation, parse_amount, parse_extraction
 from agent.metrics.data import normalize_money
 from agent.metrics.engine import Period
+
+
+def _address(proof: dict) -> dict:
+    """Адрес исходного текста без повторного копирования цитаты в контракт модели."""
+    if proof.get('start_line') is not None:
+        return {key:proof[key] for key in ('page','start_line','end_line')}
+    return {'page':proof['page'],'quote':proof['quote']}
+
+
+def _general_reference(reference: dict) -> None:
+    """Эталон выбранных сумм — отдельный вход приёмки, не схема извлечения PDF."""
+    _keys(reference,{'pdf_sha256','source_url','unit','rows'})
+    if not isinstance(reference['rows'],list) or not reference['rows']:
+        raise ValueError('Нужен непустой независимый эталон выбранных native-значений')
+    fields={'item_id','statement','start','end','value','normalized_value','status',
+            'cash_flow_section','original_name','raw_value','column_header','evidence','unit_evidence'}
+    for row in reference['rows']:
+        _keys(row,fields)
+        for field in ('evidence','unit_evidence'):
+            _keys(row[field],{'page','start_line','end_line'})
+
+
+def _revalidate_native_fact(pdf: PDFText, run: dict, fact: dict, context: dict,
+                            period: Period, ticker: str, expected: dict) -> None:
+    """Повторяет общий валидатор колонки/знака/единицы/периода по оригинальному PDF."""
+    if run['pdf_sha256']!=pdf.sha256:
+        raise ValueError('Исходный протокол относится к другой версии PDF')
+    if any(fact[key]!=expected[key] for key in ('original_name','raw_value','column_header')):
+        raise ValueError('Подпись, исходное число или колонка не совпадают с независимым эталоном')
+    for field in ('evidence','unit_evidence'):
+        if _address(fact[field])!=expected[field]:
+            raise ValueError('Адрес числа или единицы не совпадает с независимым эталоном')
+    pages={page.number:page for page in pdf.pages}
+    proofs=[fact['evidence'],fact['unit_evidence'],
+            *(context[key] for key in ('identity_evidence','standard_evidence','scope_evidence',
+                                      'currency_evidence','period_evidence'))]
+    if any(proof['page'] not in pages or pages[proof['page']].method!='native' for proof in proofs):
+        raise ValueError('Общая native-приёмка требует нативный текст числа, единицы и контекста')
+    payload={key:value for key,value in context.items()}
+    for key in ('identity_evidence','standard_evidence','scope_evidence','currency_evidence','period_evidence'):
+        payload[key]=_address(context[key])
+    row={key:fact[key] for key in ('item_id','original_name','raw_value','number_format','unit',
+                                  'column_header','statement','cash_flow_section','period_type')}
+    row.update(period_start=fact['start'],period_end=fact['end'],
+               evidence=_address(fact['evidence']),unit_evidence=_address(fact['unit_evidence']))
+    parse_extraction(json.dumps({**payload,'facts':[row],'warnings':[]},ensure_ascii=False),pdf.pages,
+        ticker=ticker,period=period,entity_token=context['entity_name'],line_items=config.line_items())
 
 
 def _apply_source_review(conn, pdf, reference, review, *, recognition, version, meta_prefix):
@@ -40,9 +88,14 @@ def _apply_source_review(conn, pdf, reference, review, *, recognition, version, 
         raise ValueError('Нет единственного выпуска IFRS этой компании')
     document = documents[0]
     period = Period(date.fromisoformat(document['period_start']),date.fromisoformat(document['period_end']),document['period_type'])
-    structure = compile_reviewed_tables(pdf,period)
-    if not structure or not all(pages[o['evidence']['page']].method==recognition for o in structure.observations.values()):
-        raise ValueError(f'Нужна отдельно просмотренная точная структура {recognition}-источника')
+    general=recognition=='native' and version==4
+    structure=None
+    if general:
+        _general_reference(reference)
+    else:
+        structure = compile_reviewed_tables(pdf,period)
+        if not structure or not all(pages[o['evidence']['page']].method==recognition for o in structure.observations.values()):
+            raise ValueError(f'Нужна отдельно просмотренная точная структура {recognition}-источника')
     fields = ('item_id','statement','start','end')
     signature = lambda r: tuple(r[k] for k in fields)
     reference_rows = {signature(r):r for r in reference['rows']}
@@ -56,7 +109,7 @@ def _apply_source_review(conn, pdf, reference, review, *, recognition, version, 
     if len(set(keys)) != len(keys):
         raise ValueError('Повтор выбранного наблюдения')
     if any(k not in reference_rows or reference_rows[k]['status'] != 'не_проверено' for k in keys):
-        raise ValueError('Расхождение источника нельзя одобрить визуальной приёмкой OCR')
+        raise ValueError('Приёмка точности допускается только для выбранных непроверенных исходных значений')
     digest = reference_sha256(review); meta_key = f'{meta_prefix}:{digest}'
     saved = conn.execute('SELECT value FROM meta WHERE key=?',(meta_key,)).fetchone()
     prior = json.loads(saved['value']) if saved else None
@@ -65,6 +118,7 @@ def _apply_source_review(conn, pdf, reference, review, *, recognition, version, 
     items = config.line_items()
     for key in keys:
         expected = reference_rows[key];item,form,start,end = key
+        expected_pages=[expected['evidence']['page']] if general else expected['pages']
         matches = []
         candidates = conn.execute('SELECT * FROM source_values_current WHERE document_id=? AND item_id=? '
                                   'AND period_start IS ? AND period_end=?',(document['id'],item,start,end)).fetchall()
@@ -73,7 +127,10 @@ def _apply_source_review(conn, pdf, reference, review, *, recognition, version, 
             original_status(conn,row)
             saved_run = conn.execute('SELECT value FROM meta WHERE key=?',
                 (f"ifrs_extraction:{document['id']}:{location['extraction_sha256']}",)).fetchone()
-            run = json.loads(saved_run['value']);index = location['fact_index'];fact = run['facts'][index]
+            run = json.loads(saved_run['value']);index = location['fact_index']
+            if type(index) is not int or index<0:
+                raise ValueError('Некорректный адрес исходного наблюдения')
+            fact = run['facts'][index]
             if fact['statement'] != form:
                 continue
             if (row['company_id'] != document['company_id'] or row['standard'] != 'IFRS'
@@ -87,10 +144,13 @@ def _apply_source_review(conn, pdf, reference, review, *, recognition, version, 
                     or Decimal(expected['normalized_value']) != Decimal(row['value_norm'])
                     or fact['original_name'] != row['original_name'] or fact['raw_value'] != location['raw_value']
                     or fact['number_format'] != location['number_format']
+                    or fact['column_header'] != location['column_header']
+                    or fact['unit_evidence'] != location['unit_evidence']
+                    or fact['period_type'] != row['period_type']
                     or parse_amount(fact['raw_value'],fact['number_format']) != Decimal(expected['value'])
                     or fact['cash_flow_section'] != expected['cash_flow_section']
                     or fact['cash_flow_section'] != row['cash_flow_section']
-                    or location['page'] not in expected['pages']):
+                    or location['page'] not in expected_pages):
                 raise ValueError('Число/знак/масштаб/форма/состав платежа не совпадают с независимым эталоном')
             if expected.get('evidence') and {k:fact['evidence'][k] for k in ('page','start_line','end_line')}!=expected['evidence']:
                 raise ValueError('Строка исходного наблюдения не соответствует независимому адресу')
@@ -108,6 +168,8 @@ def _apply_source_review(conn, pdf, reference, review, *, recognition, version, 
                     'period_start':document['period_start'],'period_end':document['period_end'],'period_type':document['period_type']}
                 if any(context.get(k)!=v for k,v in expected_context.items()):
                     raise ValueError('Метаданные исходного протокола не соответствуют выпуску')
+                if general:
+                    _revalidate_native_fact(pdf,run,fact,context,period,review['ticker'],expected)
                 for field in ('identity_evidence','standard_evidence','scope_evidence','currency_evidence','period_evidence'):
                     proof=context[field]
                     address=({k:proof[k] for k in ('page','start_line','end_line')} if proof.get('start_line') is not None
@@ -135,7 +197,9 @@ def _apply_source_review(conn, pdf, reference, review, *, recognition, version, 
             'reviewed_at_utc':datetime.now(timezone.utc).isoformat(),'source_numbers_modified':False,
             'comparability_approved':False,'financial_audit_complete':False,
             **({'source_recognition':'native'} if recognition=='native' else {}),
-            'structure_basis':structure.basis,'limitation':f'Подтверждена точность выбранных исходных {"OCR" if recognition=="ocr" else "native"}-значений. Полнота сверок, экономический смысл и сопоставимость этим решением не одобрены.'}
+            'structure_basis':structure.basis if structure else None,
+            **({'source_review_mode':'general'} if general else {}),
+            'limitation':f'Подтверждена точность выбранных исходных {"OCR" if recognition=="ocr" else "native"}-значений. Полнота сверок, экономический смысл и сопоставимость этим решением не одобрены.'}
     for change in changes:
         conn.execute("UPDATE source_values SET check_status='проверено_вручную' WHERE id=?",(change['source_id'],))
     conn.execute('INSERT INTO meta(key,value) VALUES (?,?)',(meta_key,json.dumps(result,ensure_ascii=False,sort_keys=True)))
@@ -148,5 +212,8 @@ def apply_ocr_source_review(conn,pdf,reference,review):
 
 
 def apply_native_source_review(conn,pdf,reference,review):
-    """Версия 3: точность непроверенных native-значений, отдельно от полноты тождеств."""
-    return _apply_source_review(conn,pdf,reference,review,recognition='native',version=3,meta_prefix='ifrs_source_review')
+    """v3 — просмотренные таблицы; v4 — общий валидатор без каталога разметки PDF."""
+    version=review.get('version')
+    if type(version) is not int or version not in (3,4):
+        raise ValueError('Неизвестная версия приёмки native-источников')
+    return _apply_source_review(conn,pdf,reference,review,recognition='native',version=version,meta_prefix='ifrs_source_review')

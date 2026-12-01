@@ -1,0 +1,212 @@
+{
+  "checked_date_moscow": "2026-12-01",
+  "ticker": "SGZH",
+  "report_year": 2022,
+  "pdf_sha256": "5fdc407326433bea53855e1aeaaf6e569e483bfac65cf93903a5901e930dbf90",
+  "source_url": "https://segezha-group.com/upload/iblock/91d/0r3xa6k330atuj72rx7prs6hbixb65st.pdf",
+  "review_version": 4,
+  "review_mode": "general",
+  "pdf_profile_required": false,
+  "reviewer": "Codex: независимая визуальная проверка оригинального PDF, 01.12.2026",
+  "review_sha256": "ddc6fd459537b54483bc18fa5857ddccfa084dfc07f7dd1506004bf8ad6e8975",
+  "independent_reference": {
+    "pdf_sha256": "5fdc407326433bea53855e1aeaaf6e569e483bfac65cf93903a5901e930dbf90",
+    "source_url": "https://segezha-group.com/upload/iblock/91d/0r3xa6k330atuj72rx7prs6hbixb65st.pdf",
+    "unit": "млн руб.",
+    "rows": [
+      {
+        "item_id": "capex_ppe",
+        "statement": "cash_flow",
+        "start": "2022-01-01",
+        "end": "2022-12-31",
+        "value": "-9958",
+        "normalized_value": "9958000000",
+        "status": "не_проверено",
+        "cash_flow_section": "investing",
+        "raw_value": "(9 958)",
+        "column_header": "2022",
+        "original_name": "Выплаты на приобретение основных средств",
+        "evidence": {
+          "page": 13,
+          "start_line": 10,
+          "end_line": 11
+        },
+        "unit_evidence": {
+          "page": 12,
+          "start_line": 4,
+          "end_line": 4
+        }
+      },
+      {
+        "item_id": "capex_ppe",
+        "statement": "cash_flow",
+        "start": "2021-01-01",
+        "end": "2021-12-31",
+        "value": "-20238",
+        "normalized_value": "20238000000",
+        "status": "не_проверено",
+        "cash_flow_section": "investing",
+        "raw_value": "(20 238)",
+        "column_header": "2021",
+        "original_name": "Выплаты на приобретение основных средств",
+        "evidence": {
+          "page": 13,
+          "start_line": 10,
+          "end_line": 11
+        },
+        "unit_evidence": {
+          "page": 12,
+          "start_line": 4,
+          "end_line": 4
+        }
+      },
+      {
+        "item_id": "capex_intangibles",
+        "statement": "cash_flow",
+        "start": "2022-01-01",
+        "end": "2022-12-31",
+        "value": "-223",
+        "normalized_value": "223000000",
+        "status": "не_проверено",
+        "cash_flow_section": "investing",
+        "raw_value": "(223)",
+        "column_header": "2022",
+        "original_name": "Выплаты на приобретение нематериальных активов",
+        "evidence": {
+          "page": 13,
+          "start_line": 11,
+          "end_line": 12
+        },
+        "unit_evidence": {
+          "page": 12,
+          "start_line": 4,
+          "end_line": 4
+        }
+      },
+      {
+        "item_id": "capex_intangibles",
+        "statement": "cash_flow",
+        "start": "2021-01-01",
+        "end": "2021-12-31",
+        "value": "-2878",
+        "normalized_value": "2878000000",
+        "status": "не_проверено",
+        "cash_flow_section": "investing",
+        "raw_value": "(2 878)",
+        "column_header": "2021",
+        "original_name": "Выплаты на приобретение нематериальных активов",
+        "evidence": {
+          "page": 13,
+          "start_line": 11,
+          "end_line": 12
+        },
+        "unit_evidence": {
+          "page": 12,
+          "start_line": 4,
+          "end_line": 4
+        }
+      }
+    ]
+  },
+  "explicit_review_decision": {
+    "version": 4,
+    "ticker": "SGZH",
+    "reviewer": "Codex: независимая визуальная проверка оригинального PDF, 01.12.2026",
+    "reason": "Страница 13: четыре суммы выплат на ОС/НМА, обе колонки, знаки и инвестиционный раздел сверены с оригиналом. Просмотрены страницы 1/3/9/12/13 для контекста и единиц. Разрешена точность только выбранных сумм. Полнота форм, весь состав CFO, сопоставимость и FCF для акционеров не одобряются.",
+    "pdf_sha256": "5fdc407326433bea53855e1aeaaf6e569e483bfac65cf93903a5901e930dbf90",
+    "reference_sha256": "cbb4da326b7af9d7e24cf7adf353be209a52b57dfed23f13d8bfa475a26d678e",
+    "reviewed_pages": [
+      1,
+      3,
+      9,
+      12,
+      13
+    ],
+    "source_context_reviewed": true,
+    "standard": "IFRS",
+    "scope": "group",
+    "selected_observations": [
+      {
+        "item_id": "capex_ppe",
+        "statement": "cash_flow",
+        "start": "2022-01-01",
+        "end": "2022-12-31"
+      },
+      {
+        "item_id": "capex_ppe",
+        "statement": "cash_flow",
+        "start": "2021-01-01",
+        "end": "2021-12-31"
+      },
+      {
+        "item_id": "capex_intangibles",
+        "statement": "cash_flow",
+        "start": "2022-01-01",
+        "end": "2022-12-31"
+      },
+      {
+        "item_id": "capex_intangibles",
+        "statement": "cash_flow",
+        "start": "2021-01-01",
+        "end": "2021-12-31"
+      }
+    ]
+  },
+  "selected_values_accepted": 4,
+  "source_values_count": 34,
+  "statuses_after": {
+    "проверено_авто": 18,
+    "не_проверено": 12,
+    "проверено_вручную": 4
+  },
+  "source_numbers_units_citations_and_periods_unchanged": true,
+  "original_extraction_protocols_unchanged": true,
+  "previous_blocked_fcf_preserved": true,
+  "original_database_unchanged": true,
+  "original_database_sha256": "471aff06e53fc199902464d93dde165f24de521f0a860fd99c6e386952619a82",
+  "reviewed_database": "validation/general-source-review-20261201/reviewed.db",
+  "repeated_cli_unchanged_database": true,
+  "read_only_document_review_revalidated_journal": true,
+  "calculation_method": "fcf_simple = cfo - capex_ppe - capex_intangibles",
+  "independent_annual_checks": [
+    {
+      "year": 2022,
+      "values_rub": {
+        "capex": "10181000000",
+        "fcf_simple": "-7922000000"
+      },
+      "independent_formula_million_rub": "2259 - 9958 - 223 = -7922"
+    },
+    {
+      "year": 2021,
+      "values_rub": {
+        "capex": "23116000000",
+        "fcf_simple": "-10048000000"
+      },
+      "independent_formula_million_rub": "13068 - 20238 - 2878 = -10048"
+    }
+  ],
+  "blocked_metrics": [
+    "fcf_to_equity",
+    "revenue_yoy"
+  ],
+  "new_model_requests": 0,
+  "messages_sent": 0,
+  "regression_checks": {
+    "passed": 1047,
+    "failed": 0,
+    "seconds": "180.86",
+    "log": "validation/pytest-general-source-review-final-20261201.log",
+    "new_test_files": 0
+  },
+  "financial_audit_complete": false,
+  "comparability_approved": false,
+  "stage4_complete": false,
+  "limitations": [
+    "Это явная приёмка точности четырёх выбранных строк после просмотра PDF, а не автоматическое одобрение всей отчётности.",
+    "Формы и примечания не проверены полностью; состав CFO и влияние учётной политики/периметра этим решением не одобрены.",
+    "Простой FCF не равен FCF для акционеров и не определяет допустимый объём дивидендов.",
+    "Годовые значения рассчитаны отдельно; сравнительная динамика без одобрения сопоставимости не разрешена.",
+    "Основная БД data/agent.db не использовалась и не изменялась."
+  ]
+}

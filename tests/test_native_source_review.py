@@ -60,3 +60,114 @@ def test_native_review_cannot_promote_wrong_source_discrepancy_or_unreviewed_ocr
  with pytest.raises(ValueError):
   with conn:apply_native_source_review(conn,pdf,ref,review)
  assert '\n'.join(conn.iterdump())==before;conn.close()
+
+
+def general_setup(tmp_path):
+ """Незнакомый PDF с тремя исходными потоками, без таблиц из каталога компаний."""
+ from dataclasses import asdict
+ from agent.extract.pdf_text import PDFText,Page
+ from tests.test_extraction_schema import TEXT
+ labels={'cfo':'Чистые денежные средства от операционной деятельности',
+         'capex_ppe':'Приобретение основных средств','capex_intangibles':'Приобретение нематериальных активов'}
+ raw={'cfo':'100','capex_ppe':'(40)','capex_intangibles':'(10)'}
+ rows=[' '*64+'2026      2025']
+ for item,label in labels.items():rows.append(f'{label:<60}{raw[item]:>8}        9')
+ page=TEXT+'\n'+'\n'.join(rows)+'\n'
+ pdf=PDFText('b'*64,(Page(1,page),))
+ ctx=source_context(pdf.pages,ticker='TEST',period=PERIOD,entity_token='Тест',line_items=config.line_items())
+ model_rows=[];reference_rows=[]
+ for item,label in labels.items():
+  line=next(n for n,text in enumerate(page.splitlines(),1) if text.startswith(label+' '))
+  evidence={'page':1,'start_line':line,'end_line':line}
+  row={'item_id':item,'original_name':label,'raw_value':raw[item],
+       'number_format':'space_grouped_decimal','unit':'млн руб.',
+       'unit_evidence':{'page':1,'start_line':2,'end_line':2},'evidence':evidence,
+       'column_header':'2026','period_start':'2026-01-01','period_end':'2026-06-30',
+       'period_type':'H1','statement':'cash_flow',
+       'cash_flow_section':'operating' if item=='cfo' else 'investing'}
+  model_rows.append(row)
+  value={'cfo':'100','capex_ppe':'-40','capex_intangibles':'-10'}[item]
+  normalized={'cfo':'100000000','capex_ppe':'40000000','capex_intangibles':'10000000'}[item]
+  reference_rows.append({k:row[k] for k in ('item_id','statement','cash_flow_section','original_name',
+                        'raw_value','column_header','evidence','unit_evidence')} |
+       {'start':row['period_start'],'end':row['period_end'],'value':value,
+        'normalized_value':normalized,'status':'не_проверено'})
+ parsed=parse_extraction(json.dumps({**ctx,'facts':model_rows,'warnings':[]},ensure_ascii=False),
+   pdf.pages,ticker='TEST',period=PERIOD,entity_token='Тест',line_items=config.line_items())
+ run=ExtractionRun(pdf.sha256,(),(parsed.context,),parsed.facts,(),('не_проверено',)*3,())
+ conn=db.init_db(tmp_path/'general.db')
+ with conn:store_extraction(conn,run,ticker='TEST',name='Тест',source_url='https://example.test/general.pdf',period=PERIOD,local_path='general.pdf')
+ reference={'pdf_sha256':pdf.sha256,'source_url':'https://example.test/general.pdf','unit':'млн руб.','rows':reference_rows}
+ review={'version':4,'ticker':'TEST','reviewer':'Независимый тест','reason':'Только выбранные исходные суммы; не полнота форм и не сопоставимость',
+   'pdf_sha256':pdf.sha256,'reference_sha256':reference_sha256(reference),'reviewed_pages':[1],
+   'source_context_reviewed':True,'standard':'IFRS','scope':'group',
+   'selected_observations':[{k:r[k] for k in ('item_id','statement','start','end')} for r in reference_rows]}
+ return conn,pdf,reference,review
+
+
+def test_general_native_review_without_catalog_unblocks_only_verified_inputs(tmp_path,monkeypatch):
+ from agent.extract import ocr_source_review
+ from agent.checks.document import load_document
+ def no_profile(*args,**kwargs):raise AssertionError('Общая native-приёмка не читает схемы PDF')
+ monkeypatch.setattr(ocr_source_review,'compile_reviewed_tables',no_profile)
+ conn,pdf,ref,review=general_setup(tmp_path);before=money(conn)
+ with conn:
+  accepted=apply_native_source_review(conn,pdf,ref,review)
+  results=recalculate_reviewed(conn,accepted,['capex','fcf_simple','fcf_to_equity'],
+    companies={'TEST':{'industry':{'id':'forestry'}}})
+ values={r['metric_id']:r for r in results}
+ assert values['capex']['value']=='50000000' and values['fcf_simple']['value']=='50000000'
+ assert values['fcf_to_equity']['status']=='недостаточно_данных'
+ assert accepted['source_review_mode']=='general' and accepted['structure_basis'] is None
+ assert money(conn)==before and not accepted['comparability_approved']
+ snapshot='\n'.join(conn.iterdump())
+ with conn:
+  assert apply_native_source_review(conn,pdf,ref,review)==accepted
+  assert recalculate_reviewed(conn,accepted,['capex','fcf_simple','fcf_to_equity'])==results
+ assert '\n'.join(conn.iterdump())==snapshot
+ path=tmp_path/'general.db';conn.close()
+ import sqlite3
+ conn=sqlite3.connect(path);conn.row_factory=sqlite3.Row
+ assert len(load_document(conn,pdf,'TEST')[1])==3
+ assert '\n'.join(conn.iterdump())==snapshot
+ conn.close()
+
+
+@pytest.mark.parametrize('change',[
+ 'value','raw_sign','column','address','unit_address','missing_column','section',
+ 'status','recognition','text','location','confirmation','version'])
+def test_general_native_review_rejects_bad_evidence_without_partial_approval(tmp_path,change):
+ from dataclasses import replace
+ conn,pdf,ref,review=general_setup(tmp_path)
+ if change=='value':ref['rows'][1]['value']='-41'
+ if change=='raw_sign':ref['rows'][1]['raw_value']='40'
+ if change=='column':ref['rows'][1]['column_header']='2025'
+ if change=='address':ref['rows'][1]['evidence']['start_line']-=1
+ if change=='unit_address':ref['rows'][1]['unit_evidence']['end_line']=3
+ if change=='missing_column':ref['rows'][1].pop('column_header')
+ if change=='section':ref['rows'][1]['cash_flow_section']='financing'
+ if change=='status':conn.execute("UPDATE source_values SET check_status='расхождение' WHERE item_id='capex_ppe'");conn.commit()
+ if change=='recognition':pdf=replace(pdf,pages=tuple(replace(p,method='ocr') for p in pdf.pages))
+ if change=='text':pdf=replace(pdf,pages=tuple(replace(p,text=p.text.replace('(40)','(41)')) for p in pdf.pages))
+ if change=='location':
+  row=conn.execute("SELECT id,location FROM source_values WHERE item_id='capex_ppe'").fetchone()
+  loc=json.loads(row['location']);loc['column_header']='2025'
+  conn.execute('UPDATE source_values SET location=? WHERE id=?',(json.dumps(loc),row['id']));conn.commit()
+ if change=='confirmation':review['source_context_reviewed']=False
+ if change=='version':review['version']=5
+ review['reference_sha256']=reference_sha256(ref)
+ before='\n'.join(conn.iterdump())
+ with pytest.raises(ValueError):
+  with conn:apply_native_source_review(conn,pdf,ref,review)
+ assert '\n'.join(conn.iterdump())==before
+ conn.close()
+
+
+def test_failed_recalculation_rolls_back_general_native_approval(tmp_path):
+ conn,pdf,ref,review=general_setup(tmp_path);before='\n'.join(conn.iterdump())
+ with pytest.raises(ValueError):
+  with conn:
+   accepted=apply_native_source_review(conn,pdf,ref,review)
+   recalculate_reviewed(conn,accepted,['unknown_metric'])
+ assert '\n'.join(conn.iterdump())==before
+ conn.close()
