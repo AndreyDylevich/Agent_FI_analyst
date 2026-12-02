@@ -191,6 +191,36 @@ def test_retry_keeps_source_amounts_visible_when_a_wrapped_subtotal_omits_its_ba
     assert all(c['status']=='пройдено' for c in report['sections'][0]['checks'])
 
 
+def test_running_subtotal_binds_the_whole_frontier_and_does_not_accept_explicit_children():
+    pdf,answers,ctx=inputs(second_subtotal=True);answer=deepcopy(answers['operating'])
+    for row in answer['rows']:
+        if row['role']=='subtotal':row.update(role='running_subtotal',children=[])
+    answer['rows'][-1]['children']=[]
+    result=validate(pdf,answer,ctx)
+    assert all(c['status']=='пройдено' for c in result['checks'])
+    subtotals=[r for r in result['rows'] if r['role']=='subtotal']
+    assert len(subtotals)==2 and all(r['model_role']=='running_subtotal' for r in subtotals)
+    assert len(subtotals[0]['children'])==2 and len(subtotals[1]['children'])==2
+    assert sum(n['kind']=='running_subtotal_frontier' for n in result['source_binding_notes'])==2
+    target=next(r for r in answer['rows'] if r['role']=='running_subtotal')
+    target['children']=[answer['rows'][1]['evidence']['start_line']]
+    with pytest.raises(ValueError,match='children='):validate(pdf,answer,ctx)
+
+
+def test_partial_subtotal_keeps_earlier_base_for_the_terminal_total():
+    pdf,answers,ctx=inputs();answer=deepcopy(answers['operating'])
+    row=next(r for r in answer['rows'] if r['role']=='subtotal');key=row['evidence']['start_line']
+    row.update(role='partial_subtotal',children=[row['children'][-1]],values={'2022':'20','2021':'10'})
+    lines=pdf.pages[0].text.splitlines();lines[key-1]=f'{"":<60}{"20":>12}{"10":>16}'
+    pdf=replace(pdf,pages=(replace(pdf.pages[0],text='\n'.join(lines)),))
+    answer['rows'][-1]['children']=[]
+    result=validate(pdf,answer,ctx)
+    subtotal=next(r for r in result['rows'] if r['role']=='subtotal')
+    assert subtotal['model_role']=='partial_subtotal' and len(subtotal['children'])==1
+    assert len(result['rows'][-1]['children'])==3
+    assert all(c['status']=='пройдено' for c in result['checks'])
+
+
 @pytest.mark.parametrize('base',[0,1])
 def test_unambiguous_metadata_indices_and_unit_address_are_bound_without_changing_scale(base):
     pdf,answers,ctx=inputs();answer=deepcopy(answers['financing'])

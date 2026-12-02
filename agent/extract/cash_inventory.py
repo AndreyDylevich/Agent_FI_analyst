@@ -19,7 +19,7 @@ from agent.extract.schemas import (_keys,_object,_unique_object,citation,normali
 from agent.metrics.data import UNIT_MULTIPLIERS
 from agent.metrics.engine import Period
 
-VERSION=7
+VERSION=8
 SECTIONS={'operating':r'операционн|operating','investing':r'инвестиционн|investing',
           'financing':r'финансов|financing'}
 HEADER=r'^\s*(?:движени[ея]\s+денежн\w*\s+средств|денежн\w*\s+поток\w*|cash\s+flows?)\b'
@@ -32,24 +32,25 @@ evidence — адрес физической страницы и полного 
 Раздели разные денежные ряды: один объект не может объединять два ряда сумм.
 Включи ВСЕ непустые строки между начальным заголовком и конечным итогом раздела.
 role: heading — только заголовок без сумм; component — исходное слагаемое;
-subtotal — раскрытый промежуточный итог; total — конечный чистый итог раздела.
+running_subtotal — накопленный промежуточный итог, включающий начальную базу и все
+предыдущие ещё не поглощённые слагаемые; partial_subtotal — итог только части слагаемых;
+total — конечный чистый итог раздела.
 original_name копируй дословно. Для неподписанного числового подытога верни пустую строку.
 values: исходные числа под нужными годами. Сохрани скобки и знак; прочерк или пустая ячейка
 требуют null, не нуля. Для heading все values=null. Никогда не вычисляй пропущенную сумму.
-children — номера НАЧАЛЬНЫХ СТРОК непосредственных слагаемых из evidence, не индексы массива.
-У heading/component children=[]. Подытог поглощает предыдущие слагаемые; затем используй
-сам подытог, а не его потомков повторно. Если промежуточный итог включает начальную базу
-или предыдущий подытог, включи его в children. Знаки уже есть в raw values: children
-содержит только положительные адреса строк, не коэффициенты и не отрицательные индексы.
-Для конечного total верни children=[]: Python свяжет его со всеми оставшимися слагаемыми.
+У heading/component/running_subtotal/total children=[]. Python сам связывает накопленный
+подытог и конечный итог со всеми оставшимися слагаемыми. После этого в следующем итоге
+участвует сам подытог, а не его потомки повторно. Только у partial_subtotal children —
+положительные номера НАЧАЛЬНЫХ СТРОК непосредственных слагаемых из evidence, не индексы
+массива, коэффициенты или отрицательные адреса. Не вычисляй значения подытогов.
 Извлекай только строки region, не строки других разделов страницы. Служебные заголовки
 можно опустить: Python привяжет их из исходного текста. Неподписан только действительно
 безымянный числовой ряд; раскрытую подпись subtotal скопируй полностью.
 Пустой original_name запрещён, если в evidence есть буквы или подпись находится строкой
-выше числа: включи строку подписи в evidence и скопируй её. Подытог денежных средств
-после оборотного капитала включает предыдущий подытог до оборотного капитала!
-Пример дерева: прибыль L10, корректировки L11/L12, subtotal L13 children=[10,11,12];
-изменения капитала L14/L15, subtotal L16 children=[13,14,15], а не только [14,15].
+выше числа: включи строку подписи в evidence и скопируй её. Накопленные денежные средства
+после оборотного капитала — running_subtotal, включающий подытог до оборотного капитала.
+Пример: прибыль, корректировки, running_subtotal children=[]; изменения капитала,
+running_subtotal children=[]; проценты/налог, total children=[]. Все суммы копируй из PDF.
 Все денежные числа извлекаешь ты; Python только проверяет их и считает тождества.'''
 
 
@@ -101,10 +102,10 @@ def inventory_schema(region: CashRegion, years: list[str]) -> dict:
     address=_object({'page':{'type':'integer','enum':[region.page]},
         'start_line':{'type':'integer','minimum':region.start_line,'maximum':region.end_line},
         'end_line':{'type':'integer','minimum':region.start_line,'maximum':region.end_line}})
-    row=_object({'role':{'type':'string','enum':['heading','component','subtotal','total']},
+    row=_object({'role':{'type':'string','enum':['heading','component','running_subtotal','partial_subtotal','total']},
         'original_name':{'type':'string'},'evidence':address,
         'values':_object({year:{'type':['string','null']} for year in years}),
-        'children':{'type':'array','items':{'type':'integer'},'maxItems':100}})
+        'children':{'type':'array','items':{'type':'integer','minimum':1},'uniqueItems':True,'maxItems':100}})
     return _object({'number_format':{'type':'string','enum':['space_grouped_decimal','comma_grouped_dot_decimal']},
         'unit':{'type':'string','enum':list(UNIT_MULTIPLIERS)},
         'unit_evidence':_object({'page':{'type':'integer','enum':[region.page]},
@@ -182,7 +183,7 @@ def _bind_source_rows(rows: list[dict], page: Page, region: CashRegion, years: l
         while last>first and not lines[last-1].strip():last-=1
         name=row['original_name']
         if not isinstance(name,str):raise ValueError('Нужна исходная строковая подпись')
-        if row['role']=='subtotal' and name=='':
+        if row['role'] in ('subtotal','running_subtotal','partial_subtotal') and name=='':
             # Модель уже выбрала денежный ряд. Дополняем только буквенные строки его
             # подписи; чужие строки/заголовки, числа и ссылки на примечания не переносим.
             for _ in range(3):
@@ -220,7 +221,7 @@ def _bind_source_rows(rows: list[dict], page: Page, region: CashRegion, years: l
             if containing:
                 index_starts[index]=containing[0];continue
             header_lines.update(range(first,last+1))
-        if first==region.total_start_line and last==region.end_line and row['role'] in ('component','subtotal'):
+        if first==region.total_start_line and last==region.end_line and row['role'] in ('component','subtotal','running_subtotal','partial_subtotal'):
             notes.append({'kind':'source_total_role_bound','row':first,'model_role':row['role'],'source_role':'total'})
             row['role']='total'
         index_starts[index]=first
@@ -304,10 +305,17 @@ def validate_inventory(content: str, pdf: PDFText, region: CashRegion, *, ticker
                 or proof.start_line<region.start_line or proof.end_line>region.end_line):
             raise ValueError('Нарушен исходный порядок или диапазон строк описи')
         previous=proof.end_line;occupied.update(range(proof.start_line,proof.end_line+1))
-        role=row['role'];children=row['children'];key=proof.start_line
+        model_role=row['role'];role='subtotal' if model_role in ('running_subtotal','partial_subtotal') else model_role
+        children=row['children'];key=proof.start_line
         if (role not in ('heading','component','subtotal','total') or not isinstance(children,list)
                 or any(type(c) is not int for c in children) or len(children)!=len(set(children))):
             raise ValueError('Неизвестная роль или повтор слагаемого')
+        if model_role=='running_subtotal':
+            if children:raise ValueError('Накопленный подытог требует children=[]; Python связывает весь предыдущий фронт')
+            children=list(frontier)
+            binding_notes.append({'kind':'running_subtotal_frontier','row':key,'source_children':children})
+        if model_role in ('running_subtotal','partial_subtotal'):
+            row={**row,'role':role,'children':children}
         name=row['original_name']
         unnamed=(role=='subtotal' and name=='' and not re.search(r'[A-Za-zА-Яа-яЁё]',proof.quote))
         source_name=_source_caption(name,proof.quote) if isinstance(name,str) else None
@@ -337,7 +345,11 @@ def validate_inventory(content: str, pdf: PDFText, region: CashRegion, *, ticker
                 raise ValueError('Денежную строку нельзя скрыть под видом заголовка')
             results.append({**row,'source_quote':proof.quote,'values_normalized':{y:None for y in years}});continue
         try:cells=_numeric_line(page,proof,years,data['number_format'])
-        except ValueError as error:raise ValueError(f'{region.section}/L{key}: {error}') from None
+        except ValueError as error:
+            nearby='\n'.join(f'L{i:03d}|{lines[i-1]}' for i in
+                range(max(region.start_line,key-1),min(region.end_line,proof.end_line+1)+1))
+            raise ValueError(f'{region.section}/L{key}: {error}. Подпись и денежный ряд могут занимать '
+                'соседние строки одного evidence; нельзя создавать отдельный вычисленный ряд. Источник: '+nearby[:1400]) from None
         values={};source_raw={};missing=[]
         for year in years:
             raw=row['values'][year];cell=cells[year]
@@ -376,7 +388,7 @@ def validate_inventory(content: str, pdf: PDFText, region: CashRegion, *, ticker
                 checks.append({'row':key,'year':year,'role':role,**asdict(result)})
             del frontier[-len(children):]
         known[key]=values;frontier.append(key)
-        results.append({**row,'source_quote':proof.quote,'source_caption':source_name,'source_raw_values':source_raw,
+        results.append({**row,'model_role':model_role,'source_quote':proof.quote,'source_caption':source_name,'source_raw_values':source_raw,
                         'values_normalized':values,'missing_years':missing})
     required={i for i in range(region.start_line,region.end_line+1) if lines[i-1].strip()}
     if not required<=occupied:raise ValueError('В описи пропущены непустые строки: '+str(sorted(required-occupied)))
