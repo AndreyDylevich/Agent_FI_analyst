@@ -1,0 +1,2739 @@
+{
+  "audit_date": "2026-12-02",
+  "ok": true,
+  "inventory_version": 6,
+  "scope": "Полная опись трёх разделов ОДДС и их деревьев для двух колонок двух PDF; не приёмка всех форм/канонических показателей.",
+  "reference_method": "Независимая визуальная транскрипция всех денежных рядов трёх разделов; порядок источника, без заголовков. None — исходный прочерк, не ноль. Не передаётся модели.",
+  "reference_sha256": "c20dbee7672b1b464ee8f3881a7c8cb9ba1598b3baef939d710c335409296a26",
+  "reviewed_physical_pages": {
+    "MTSS": [
+      17,
+      18
+    ],
+    "SGZH": [
+      12,
+      13
+    ]
+  },
+  "general_mode": true,
+  "pdf_specific_profiles_added": false,
+  "production_source_sha256": {
+    "agent/extract/cash_inventory.py": "b1c26cabe20e0c57cb45cbe51c3e769e002e7db8ed58befb5ac9df8741e7187a",
+    "agent/tools/check_ifrs_cash_inventory.py": "dc49d69c108934e26ab2205400a897e50620fd04473bd358191ba483bf13e6b6",
+    ".github/workflows/extract-ifrs-history.yml": "922cb3a5776a2a1e596bf855020053fc0af7cf140b5ae481e1874f029801a96a"
+  },
+  "source_positions": 194,
+  "numeric_values": 181,
+  "missing_cells": 13,
+  "annual_section_status_counts": {
+    "пройдено": 3,
+    "недостаточно_данных": 9
+  },
+  "arithmetic_node_status_counts": {
+    "пройдено": 7,
+    "недостаточно_данных": 9
+  },
+  "tests": {
+    "command": ".venv/bin/python -m pytest -q --tb=short",
+    "passed": 1069,
+    "seconds": "179.56",
+    "log_sha256": "c9df6287afb9cc28578a8b0817d443494475bdc60ceda37fd24c3a87ea956e6c",
+    "log": "validation/pytest-cash-inventory-v6-final-20261201.log",
+    "new_tests": "22 общие проверки контракта, источников, дерева, переноса/пропуска подписи и кэша; без профилей компаний."
+  },
+  "generations": [
+    {
+      "run": 46700720087,
+      "url": "https://github.com/AndreyDylevich/Agent_FI_analyst/actions/runs/46700720087",
+      "version": 1,
+      "ok": false,
+      "report": "validation/native-history-cash-inventory-mtss-20261201-artifacts/46700720087/cash_inventory/inventory/cash_inventory_check.json",
+      "report_sha256": "c88a82fb1968c7e0d01232c9831ca2baaba3a53a342950e736020051c052d7ff",
+      "fresh_responses": 6,
+      "tokens": 28984,
+      "attempts": [
+        {
+          "section": "operating",
+          "attempt": 1,
+          "accepted": false,
+          "tokens": 6546,
+          "response_sha256": "a74241c60494aa7669ad1bb0faaa5ab3c227c8e1fae33690372216b052429d3f",
+          "contract_sha256": "c45edd6078590d24d025a00a6f34ffdaa0ad0c3310f3915488bfd94d3bc28d10",
+          "error": "Исходная подпись должна быть скопирована из выбранного ряда"
+        },
+        {
+          "section": "operating",
+          "attempt": 2,
+          "accepted": false,
+          "tokens": 6585,
+          "response_sha256": "bb536a172b3b70b5c60bd8bebae56ce5af5d16bf3de93b58d3af28e60fcd4d29",
+          "contract_sha256": "c45edd6078590d24d025a00a6f34ffdaa0ad0c3310f3915488bfd94d3bc28d10",
+          "error": "Исходная подпись должна быть скопирована из выбранного ряда"
+        },
+        {
+          "section": "investing",
+          "attempt": 1,
+          "accepted": false,
+          "tokens": 4857,
+          "response_sha256": "65ab3a4ad7e51fd51b01df66878f27533b2d1bb109af9ede70e863b7e1d0e044",
+          "contract_sha256": "c6830c7cfb4545004fbce248c3ef462fb7b16d35629b8612de7fbd2003bc95d3",
+          "error": "Пустая ячейка или прочерк требуют null, не числового значения"
+        },
+        {
+          "section": "investing",
+          "attempt": 2,
+          "accepted": false,
+          "tokens": 4561,
+          "response_sha256": "f84876181f082f36eca7e3eb27ac487e63b6d3086d4a55c35f77faaa5a28ee08",
+          "contract_sha256": "c6830c7cfb4545004fbce248c3ef462fb7b16d35629b8612de7fbd2003bc95d3",
+          "error": "Исходная подпись должна быть скопирована из выбранного ряда"
+        },
+        {
+          "section": "financing",
+          "attempt": 1,
+          "accepted": false,
+          "tokens": 3194,
+          "response_sha256": "0eca0cc76cfdcc50ad33e63d0de458403abca88e73c1b3efc102375cfecb9968",
+          "contract_sha256": "db01223235ef744dd0627d510b661117b211db6082fce751586b819df9020fc2",
+          "error": "Исходная подпись должна быть скопирована из выбранного ряда"
+        },
+        {
+          "section": "financing",
+          "attempt": 2,
+          "accepted": false,
+          "tokens": 3241,
+          "response_sha256": "48941d22c85c8ea3c6096a9640bf0b3e00c06777b635f0c8b09f1ab9542e72e5",
+          "contract_sha256": "db01223235ef744dd0627d510b661117b211db6082fce751586b819df9020fc2",
+          "error": "Опись должна начинаться заголовком и завершаться исходным чистым итогом"
+        }
+      ]
+    },
+    {
+      "run": 46701043522,
+      "url": "https://github.com/AndreyDylevich/Agent_FI_analyst/actions/runs/46701043522",
+      "version": 1,
+      "ok": false,
+      "report": "validation/native-history-cash-inventory-sgzh-20261201-artifacts/46701043522/cash_inventory/inventory/cash_inventory_check.json",
+      "report_sha256": "7e94ea2bffe68c0e7416c86662d1cb36703dee1d208365c6379b943d195a462e",
+      "fresh_responses": 6,
+      "tokens": 24343,
+      "attempts": [
+        {
+          "section": "operating",
+          "attempt": 1,
+          "accepted": false,
+          "tokens": 5863,
+          "response_sha256": "ad7ce351bdc6b997f117f2129e54c58beee47c8eba0459599d622ad6a23fd0a1",
+          "contract_sha256": "a09b603a11d37bd233ee67f159f0234387ed7476fd4ac323753ba978e2905d11",
+          "error": "Пустая ячейка или прочерк требуют null, не числового значения"
+        },
+        {
+          "section": "operating",
+          "attempt": 2,
+          "accepted": false,
+          "tokens": 4497,
+          "response_sha256": "bfa22cb60861864bf68a668c69167a5576bd9da69247ab25b7f0ee7db7531672",
+          "contract_sha256": "a09b603a11d37bd233ee67f159f0234387ed7476fd4ac323753ba978e2905d11",
+          "error": "Пустая ячейка или прочерк требуют null, не числового значения"
+        },
+        {
+          "section": "investing",
+          "attempt": 1,
+          "accepted": false,
+          "tokens": 3139,
+          "response_sha256": "21f5e7cc4c91be4e050859b00f7d61f4cd1671753f81a86c122f4ab2726b67ae",
+          "contract_sha256": "fce9f0f9f999647994ac3caeafc28dfc42616db8d7a4c0ab2ab34093e599915f",
+          "error": "Пустая ячейка или прочерк требуют null, не числового значения"
+        },
+        {
+          "section": "investing",
+          "attempt": 2,
+          "accepted": false,
+          "tokens": 1944,
+          "response_sha256": "5ebe245a4f80d1b6e110fc7ced6f1304e9be1048227ff21442bd6b7710f0787b",
+          "contract_sha256": "fce9f0f9f999647994ac3caeafc28dfc42616db8d7a4c0ab2ab34093e599915f",
+          "error": "Пустая ячейка или прочерк требуют null, не числового значения"
+        },
+        {
+          "section": "financing",
+          "attempt": 1,
+          "accepted": false,
+          "tokens": 5143,
+          "response_sha256": "ddc36e408f096fe981a7073b532bb8b017a51bcfe9a66e37ded2f3bf42b157f0",
+          "contract_sha256": "2464c5966384e749ecd17d951f17dea0c8dbfc9155e5d264224733498e2cf6bc",
+          "error": "Исходная подпись должна быть скопирована из выбранного ряда"
+        },
+        {
+          "section": "financing",
+          "attempt": 2,
+          "accepted": false,
+          "tokens": 3757,
+          "response_sha256": "e2885305a2b2de61f45e7d8fbc363b60d32f3fff56fa81f9b78b39d7b0017322",
+          "contract_sha256": "2464c5966384e749ecd17d951f17dea0c8dbfc9155e5d264224733498e2cf6bc",
+          "error": "Исходная подпись должна быть скопирована из выбранного ряда"
+        }
+      ]
+    },
+    {
+      "run": 46705302413,
+      "url": "https://github.com/AndreyDylevich/Agent_FI_analyst/actions/runs/46705302413",
+      "version": 4,
+      "ok": false,
+      "report": "validation/native-history-cash-inventory-sgzh-focused-20261201-artifacts/46705302413/cash_inventory/inventory/cash_inventory_check.json",
+      "report_sha256": "828a6981687545d58dc04b6898e0b4749bf7cb3045f87b8032a456bebbbf9cf3",
+      "fresh_responses": 5,
+      "tokens": 18002,
+      "attempts": [
+        {
+          "section": "operating",
+          "attempt": 1,
+          "accepted": false,
+          "tokens": 5603,
+          "response_sha256": "6ff3734443181954af219541db79912cd654642970b5391c7bde44432f6c4411",
+          "contract_sha256": "5b2e9aaffeb4a1627a2c9c70dd0e89ce53a409419b0f268f4c37c33e817a0927",
+          "error": "L21: подпись '(Восстановление)/начисление резерва под обесценение товарно-материальных запасов' должна быть скопирована из ряда; пустая подпись допустима только для безымянного числового подытога. Источник: (Восстановление)/начисление резерва под обесценение товарно-\n материальных запасов                                                        9                  (179)                  649"
+        },
+        {
+          "section": "operating",
+          "attempt": 2,
+          "accepted": false,
+          "tokens": 5412,
+          "response_sha256": "111d6460c61ae7b3989302b3d1db961444e5d24d81da8a205b8749023ddc98f3",
+          "contract_sha256": "5b2e9aaffeb4a1627a2c9c70dd0e89ce53a409419b0f268f4c37c33e817a0927",
+          "error": "L21: подпись '(Восстановление)/начисление резерва под обесценение товарно-материальных запасов' должна быть скопирована из ряда; пустая подпись допустима только для безымянного числового подытога. Источник: (Восстановление)/начисление резерва под обесценение товарно-\n материальных запасов                                                        9                  (179)                  649"
+        },
+        {
+          "section": "investing",
+          "attempt": 1,
+          "accepted": true,
+          "tokens": 2438,
+          "response_sha256": "254e6c121db2c856a7cc4771e91bc4e1a2b522eb25de3157f78b53ee2f924270",
+          "contract_sha256": "759c18f09a81c6f886fe5d30ad7972b2556f6e51f5d157222bc0feaeb59514a3",
+          "error": null
+        },
+        {
+          "section": "financing",
+          "attempt": 1,
+          "accepted": false,
+          "tokens": 2287,
+          "response_sha256": "656c77c262d4f04aaad4b6a23dc5b29de780dfc8a1a33198efd409edd6dbe162",
+          "contract_sha256": "2393467088a45f4b39b02d8cc263edcb7098fdcb45413ebf8085d52e1afce399",
+          "error": "Неоднозначные адреса непосредственных слагаемых"
+        },
+        {
+          "section": "financing",
+          "attempt": 2,
+          "accepted": true,
+          "tokens": 2262,
+          "response_sha256": "0742b95b95253fe10c0c9f310db19fb3412cef8a465e35b5f90238e5d05e7329",
+          "contract_sha256": "2393467088a45f4b39b02d8cc263edcb7098fdcb45413ebf8085d52e1afce399",
+          "error": null
+        }
+      ]
+    },
+    {
+      "run": 46706952133,
+      "url": "https://github.com/AndreyDylevich/Agent_FI_analyst/actions/runs/46706952133",
+      "version": 5,
+      "ok": false,
+      "report": "validation/native-history-cash-inventory-sgzh-caption-20261201-artifacts/46706952133/cash_inventory/inventory/cash_inventory_check.json",
+      "report_sha256": "5e4a7a89b51a5bef843846f1a3b6bc4ba19002060405236206ed79b46e921443",
+      "fresh_responses": 4,
+      "tokens": 15609,
+      "attempts": [
+        {
+          "section": "operating",
+          "attempt": 1,
+          "accepted": false,
+          "tokens": 5458,
+          "response_sha256": "668610577cb477422cb0c86bf98bec12bd36157e7a246b5c9ae8bdc15052c01a",
+          "contract_sha256": "e8f2a846b9a12d25d7d5c447d754fd55e2d021aa79defb3b442b268eba5d5f33",
+          "error": "L36: подпись '' должна быть скопирована из ряда; пустая подпись допустима только для безымянного числового подытога. Включи полную соседнюю подпись в evidence. Для каждого подытога проверь children, включая начальную базу/предыдущий подытог, а не только последующие изменения. Источник: L034|(Уменьшение)/увеличение прочих обязательств                                                  (5 505)                 4 592\nL035|Денежные средства, полученные от операционной\nL036| деятельности                                                                                12 196                21 722\nL037|Проценты уплаченные                                                                           (8 258)               (2 548)"
+        },
+        {
+          "section": "operating",
+          "attempt": 2,
+          "accepted": false,
+          "tokens": 5642,
+          "response_sha256": "692c166dca65f9e619f45df156cd6595117f786385a8dcc50c99415104f1c8ee",
+          "contract_sha256": "e8f2a846b9a12d25d7d5c447d754fd55e2d021aa79defb3b442b268eba5d5f33",
+          "error": "L35: подпись '' должна быть скопирована из ряда; пустая подпись допустима только для безымянного числового подытога. Включи полную соседнюю подпись в evidence. Для каждого подытога проверь children, включая начальную базу/предыдущий подытог, а не только последующие изменения. Источник: L033| задолженности                                                                                 (618)                 1 584\nL034|(Уменьшение)/увеличение прочих обязательств                                                  (5 505)                 4 592\nL035|Денежные средства, полученные от операционной\nL036| деятельности                                                                                12 196                21 722\nL037|Проценты уплаченные                                                                           (8 258)               (2 548)"
+        },
+        {
+          "section": "investing",
+          "attempt": 1,
+          "accepted": true,
+          "tokens": 2281,
+          "response_sha256": "254e6c121db2c856a7cc4771e91bc4e1a2b522eb25de3157f78b53ee2f924270",
+          "contract_sha256": "2c487062e5a1e4bad5adbf880c6c3e14f14b1f2b28defe05e26755a7182267cb",
+          "error": null
+        },
+        {
+          "section": "financing",
+          "attempt": 1,
+          "accepted": true,
+          "tokens": 2228,
+          "response_sha256": "0742b95b95253fe10c0c9f310db19fb3412cef8a465e35b5f90238e5d05e7329",
+          "contract_sha256": "067d1b559c1e24fd9a17c3cc89e64b3d939839fc75385dd584ea8db70824a3f9",
+          "error": null
+        }
+      ]
+    }
+  ],
+  "generation_and_revalidation": "МТС: ответы неуспешного свежего v1 перепроверены v6 без API. Сегежа: ответы неуспешного свежего v5 перепроверены v6 без API. Полностью свежего успешного запуска окончательной v6 не было. Исходные неуспехи сохранены. Адреса и подписи уточнены только по источнику, без изменения сумм: стык букв через дефис/перенос подтверждён точным фрагментом, буквенная подпись выбранного подытога скопирована без чисел/примечаний; исходный текст модели также сохранён.",
+  "unchanged_database_sha256": {
+    "data/agent.db": "1e13a951dded6f3bbfce71f77fe37adcdcec9e051483bdc5faa8749b4ad3f143",
+    "validation/general-sgzh-review-20261201/replay-final.db": "471aff06e53fc199902464d93dde165f24de521f0a860fd99c6e386952619a82",
+    "validation/general-source-review-20261201/reviewed.db": "1822d6526ffc83dc6da80d0f135bab5f9cdd2aa0d7ff8741c0bfaa5b893eb3f1"
+  },
+  "canonical_values_promoted": false,
+  "financial_audit_complete": false,
+  "comparability_approved": false,
+  "messages_sent": 0,
+  "limitations": [
+    "Прочерки не равны нулю: девять годовых разделов остаются недостаточно_данных.",
+    "Новые цифры в основную SQLite не импортированы, статусы канонических фактов не повышены.",
+    "Нативная одностраничная структура разделов; переносы разделов и OCR ещё не поддержаны.",
+    "У МТС третья колонка 2020 года не проверяется.",
+    "Экономический смысл ролей независимо принят только для указанных PDF/двух колонок; автоматическая универсальная финансовая приёмка не объявлена.",
+    "Полнота остальных форм/примечаний, сопоставимость и завершение этапа 4 не одобрены."
+  ],
+  "cases": [
+    {
+      "ticker": "MTSS",
+      "pdf_sha256": "ae2da2e15ca9706cc9888b17403bd2337c80b152078fa74b17b600757edb3251",
+      "source_run": 46700720087,
+      "source_url": "https://static.mts.ru/mts_rf/contents/10677/mts_ifrs_cons_fs_21_22_rus.pdf",
+      "report": "validation/cash-inventory-final-v6-mtss-20261201/inventory/cash_inventory_check.json",
+      "report_sha256": "43601b04fae7ecf89882c4b2f8be7cdd83776512308788fa6dea80bd3beaa21f",
+      "cached_only": true,
+      "numeric_values": 94,
+      "missing_cells": 6,
+      "source_positions": 100,
+      "all_source_rows_and_columns_independently_matched": true,
+      "model_financial_captions_and_raw_values_unchanged": true,
+      "financial_roles_and_direct_children_independently_reviewed_for_this_audit": true,
+      "source_binding_notes_counts": {
+        "unit_address_bound": 1,
+        "caption_address_bound": 3,
+        "child_addresses_bound": 3,
+        "source_heading_bound": 5,
+        "source_header_range_bound": 1,
+        "source_total_role_bound": 1
+      },
+      "responses": [
+        {
+          "section": "operating",
+          "response_sha256": "bb536a172b3b70b5c60bd8bebae56ce5af5d16bf3de93b58d3af28e60fcd4d29",
+          "response": "validation/cash-inventory-final-v6-mtss-20261201/inventory/operating_attempt_1.json",
+          "original_response": "validation/native-history-cash-inventory-mtss-20261201-artifacts/46700720087/cash_inventory/inventory/operating_attempt_2.json",
+          "original_accepted": false,
+          "original_validation_error": "Исходная подпись должна быть скопирована из выбранного ряда",
+          "tokens_on_revalidation": 0
+        },
+        {
+          "section": "investing",
+          "response_sha256": "f84876181f082f36eca7e3eb27ac487e63b6d3086d4a55c35f77faaa5a28ee08",
+          "response": "validation/cash-inventory-final-v6-mtss-20261201/inventory/investing_attempt_1.json",
+          "original_response": "validation/native-history-cash-inventory-mtss-20261201-artifacts/46700720087/cash_inventory/inventory/investing_attempt_2.json",
+          "original_accepted": false,
+          "original_validation_error": "Исходная подпись должна быть скопирована из выбранного ряда",
+          "tokens_on_revalidation": 0
+        },
+        {
+          "section": "financing",
+          "response_sha256": "48941d22c85c8ea3c6096a9640bf0b3e00c06777b635f0c8b09f1ab9542e72e5",
+          "response": "validation/cash-inventory-final-v6-mtss-20261201/inventory/financing_attempt_1.json",
+          "original_response": "validation/native-history-cash-inventory-mtss-20261201-artifacts/46700720087/cash_inventory/inventory/financing_attempt_2.json",
+          "original_accepted": false,
+          "original_validation_error": "Опись должна начинаться заголовком и завершаться исходным чистым итогом",
+          "tokens_on_revalidation": 0
+        }
+      ],
+      "annual_section_results": [
+        {
+          "section": "operating",
+          "year": "2022",
+          "status": "пройдено",
+          "value": "190592000000"
+        },
+        {
+          "section": "operating",
+          "year": "2021",
+          "status": "пройдено",
+          "value": "142846000000"
+        },
+        {
+          "section": "investing",
+          "year": "2022",
+          "status": "недостаточно_данных",
+          "value": "-118238000000"
+        },
+        {
+          "section": "investing",
+          "year": "2021",
+          "status": "недостаточно_данных",
+          "value": "-116432000000"
+        },
+        {
+          "section": "financing",
+          "year": "2022",
+          "status": "недостаточно_данных",
+          "value": "-34622000000"
+        },
+        {
+          "section": "financing",
+          "year": "2021",
+          "status": "недостаточно_данных",
+          "value": "-71214000000"
+        }
+      ],
+      "independent_arithmetic": [
+        {
+          "section": "operating",
+          "row": 48,
+          "year": "2022",
+          "status": "пройдено",
+          "delta_rub": 0
+        },
+        {
+          "section": "operating",
+          "row": 48,
+          "year": "2021",
+          "status": "пройдено",
+          "delta_rub": 0
+        },
+        {
+          "section": "investing",
+          "row": 74,
+          "year": "2022",
+          "status": "недостаточно_данных",
+          "delta_rub": null
+        },
+        {
+          "section": "investing",
+          "row": 74,
+          "year": "2021",
+          "status": "недостаточно_данных",
+          "delta_rub": null
+        },
+        {
+          "section": "financing",
+          "row": 24,
+          "year": "2022",
+          "status": "недостаточно_данных",
+          "delta_rub": null
+        },
+        {
+          "section": "financing",
+          "row": 24,
+          "year": "2021",
+          "status": "недостаточно_данных",
+          "delta_rub": null
+        }
+      ],
+      "source_row_ledger": [
+        {
+          "section": "operating",
+          "source_row_index": 0,
+          "role": "component",
+          "children_source_row_indices": [],
+          "evidence": {
+            "page": 17,
+            "start_line": 12,
+            "end_line": 12
+          },
+          "model_caption": "Прибыль за год",
+          "source_caption": "Прибыль за год",
+          "model_raw_values": {
+            "2022": "33,434",
+            "2021": "64,269"
+          },
+          "independent_values_million_rub": {
+            "2022": 33434,
+            "2021": 64269
+          }
+        },
+        {
+          "section": "operating",
+          "source_row_index": 1,
+          "role": "component",
+          "children_source_row_indices": [],
+          "evidence": {
+            "page": 17,
+            "start_line": 15,
+            "end_line": 16
+          },
+          "model_caption": "Амортизация основных средств, активов в форме права пользования и нематериальных активов",
+          "source_caption": "Амортизация основных средств, активов в форме права пользования и нематериальных активов",
+          "model_raw_values": {
+            "2022": "114,491",
+            "2021": "111,088"
+          },
+          "independent_values_million_rub": {
+            "2022": 114491,
+            "2021": 111088
+          }
+        },
+        {
+          "section": "operating",
+          "source_row_index": 2,
+          "role": "component",
+          "children_source_row_indices": [],
+          "evidence": {
+            "page": 17,
+            "start_line": 17,
+            "end_line": 17
+          },
+          "model_caption": "Обесценение внеоборотных активов",
+          "source_caption": "Обесценение внеоборотных активов",
+          "model_raw_values": {
+            "2022": "489",
+            "2021": "(10)"
+          },
+          "independent_values_million_rub": {
+            "2022": 489,
+            "2021": -10
+          }
+        },
+        {
+          "section": "operating",
+          "source_row_index": 3,
+          "role": "component",
+          "children_source_row_indices": [],
+          "evidence": {
+            "page": 17,
+            "start_line": 18,
+            "end_line": 18
+          },
+          "model_caption": "Обесценение финансовых активов",
+          "source_caption": "Обесценение финансовых активов",
+          "model_raw_values": {
+            "2022": "26,359",
+            "2021": "12,983"
+          },
+          "independent_values_million_rub": {
+            "2022": 26359,
+            "2021": 12983
+          }
+        },
+        {
+          "section": "operating",
+          "source_row_index": 4,
+          "role": "component",
+          "children_source_row_indices": [],
+          "evidence": {
+            "page": 17,
+            "start_line": 19,
+            "end_line": 19
+          },
+          "model_caption": "Убыток/(доход) от продажи операций в Чехии / Украине (Прим. 10)",
+          "source_caption": "Убыток/(доход) от продажи операций в Чехии / Украине (Прим. 10)",
+          "model_raw_values": {
+            "2022": "1,367",
+            "2021": "54"
+          },
+          "independent_values_million_rub": {
+            "2022": 1367,
+            "2021": 54
+          }
+        },
+        {
+          "section": "operating",
+          "source_row_index": 5,
+          "role": "component",
+          "children_source_row_indices": [],
+          "evidence": {
+            "page": 17,
+            "start_line": 20,
+            "end_line": 20
+          },
+          "model_caption": "Финансовые доходы",
+          "source_caption": "Финансовые доходы",
+          "model_raw_values": {
+            "2022": "(1,774)",
+            "2021": "(2,518)"
+          },
+          "independent_values_million_rub": {
+            "2022": -1774,
+            "2021": -2518
+          }
+        },
+        {
+          "section": "operating",
+          "source_row_index": 6,
+          "role": "component",
+          "children_source_row_indices": [],
+          "evidence": {
+            "page": 17,
+            "start_line": 21,
+            "end_line": 21
+          },
+          "model_caption": "Финансовые расходы",
+          "source_caption": "Финансовые расходы",
+          "model_raw_values": {
+            "2022": "58,393",
+            "2021": "41,352"
+          },
+          "independent_values_million_rub": {
+            "2022": 58393,
+            "2021": 41352
+          }
+        },
+        {
+          "section": "operating",
+          "source_row_index": 7,
+          "role": "component",
+          "children_source_row_indices": [],
+          "evidence": {
+            "page": 17,
+            "start_line": 22,
+            "end_line": 22
+          },
+          "model_caption": "Расход по налогу на прибыль",
+          "source_caption": "Расход по налогу на прибыль",
+          "model_raw_values": {
+            "2022": "13,616",
+            "2021": "15,403"
+          },
+          "independent_values_million_rub": {
+            "2022": 13616,
+            "2021": 15403
+          }
+        },
+        {
+          "section": "operating",
+          "source_row_index": 8,
+          "role": "component",
+          "children_source_row_indices": [],
+          "evidence": {
+            "page": 17,
+            "start_line": 23,
+            "end_line": 23
+          },
+          "model_caption": "Доля в чистой прибыли зависимых и совместных предприятий",
+          "source_caption": "Доля в чистой прибыли зависимых и совместных предприятий",
+          "model_raw_values": {
+            "2022": "(4,805)",
+            "2021": "(5,746)"
+          },
+          "independent_values_million_rub": {
+            "2022": -4805,
+            "2021": -5746
+          }
+        },
+        {
+          "section": "operating",
+          "source_row_index": 9,
+          "role": "component",
+          "children_source_row_indices": [],
+          "evidence": {
+            "page": 17,
+            "start_line": 24,
+            "end_line": 25
+          },
+          "model_caption": "Чистый убыток / (прибыль) от курсовых разниц и изменение справедливой стоимости финансовых инструментов",
+          "source_caption": "Чистый убыток / (прибыль) от курсовых разниц и изменение справедливой стоимости финансовых инструментов",
+          "model_raw_values": {
+            "2022": "4,371",
+            "2021": "186"
+          },
+          "independent_values_million_rub": {
+            "2022": 4371,
+            "2021": 186
+          }
+        },
+        {
+          "section": "operating",
+          "source_row_index": 10,
+          "role": "component",
+          "children_source_row_indices": [],
+          "evidence": {
+            "page": 17,
+            "start_line": 26,
+            "end_line": 26
+          },
+          "model_caption": "Убыток от обесценения запасов",
+          "source_caption": "Убыток от обесценения запасов",
+          "model_raw_values": {
+            "2022": "2,920",
+            "2021": "1,456"
+          },
+          "independent_values_million_rub": {
+            "2022": 2920,
+            "2021": 1456
+          }
+        },
+        {
+          "section": "operating",
+          "source_row_index": 11,
+          "role": "component",
+          "children_source_row_indices": [],
+          "evidence": {
+            "page": 17,
+            "start_line": 27,
+            "end_line": 27
+          },
+          "model_caption": "Изменение в резервах",
+          "source_caption": "Изменение в резервах",
+          "model_raw_values": {
+            "2022": "6,468",
+            "2021": "3,620"
+          },
+          "independent_values_million_rub": {
+            "2022": 6468,
+            "2021": 3620
+          }
+        },
+        {
+          "section": "operating",
+          "source_row_index": 12,
+          "role": "component",
+          "children_source_row_indices": [],
+          "evidence": {
+            "page": 17,
+            "start_line": 28,
+            "end_line": 28
+          },
+          "model_caption": "Прочие неденежные корректировки",
+          "source_caption": "Прочие неденежные корректировки",
+          "model_raw_values": {
+            "2022": "(1,405)",
+            "2021": "(4,360)"
+          },
+          "independent_values_million_rub": {
+            "2022": -1405,
+            "2021": -4360
+          }
+        },
+        {
+          "section": "operating",
+          "source_row_index": 13,
+          "role": "component",
+          "children_source_row_indices": [],
+          "evidence": {
+            "page": 17,
+            "start_line": 31,
+            "end_line": 32
+          },
+          "model_caption": "(Увеличение) / Уменьшение торговой и прочей дебиторской задолженности",
+          "source_caption": "(Увеличение) / Уменьшение торговой и прочей дебиторской задолженности",
+          "model_raw_values": {
+            "2022": "(1,528)",
+            "2021": "(2,608)"
+          },
+          "independent_values_million_rub": {
+            "2022": -1528,
+            "2021": -2608
+          }
+        },
+        {
+          "section": "operating",
+          "source_row_index": 14,
+          "role": "component",
+          "children_source_row_indices": [],
+          "evidence": {
+            "page": 17,
+            "start_line": 33,
+            "end_line": 33
+          },
+          "model_caption": "Увеличение банковских депозитов и займов выданных",
+          "source_caption": "Увеличение банковских депозитов и займов выданных",
+          "model_raw_values": {
+            "2022": "(57,027)",
+            "2021": "(101,897)"
+          },
+          "independent_values_million_rub": {
+            "2022": -57027,
+            "2021": -101897
+          }
+        },
+        {
+          "section": "operating",
+          "source_row_index": 15,
+          "role": "component",
+          "children_source_row_indices": [],
+          "evidence": {
+            "page": 17,
+            "start_line": 34,
+            "end_line": 34
+          },
+          "model_caption": "Уменьшение / (Увеличение) товарно-материальных запасов",
+          "source_caption": "Уменьшение / (Увеличение) товарно-материальных запасов",
+          "model_raw_values": {
+            "2022": "810",
+            "2021": "(5,206)"
+          },
+          "independent_values_million_rub": {
+            "2022": 810,
+            "2021": -5206
+          }
+        },
+        {
+          "section": "operating",
+          "source_row_index": 16,
+          "role": "component",
+          "children_source_row_indices": [],
+          "evidence": {
+            "page": 17,
+            "start_line": 35,
+            "end_line": 35
+          },
+          "model_caption": "Увеличение авансов выданных и расходов будущих периодов",
+          "source_caption": "Увеличение авансов выданных и расходов будущих периодов",
+          "model_raw_values": {
+            "2022": "(4,009)",
+            "2021": "(2,526)"
+          },
+          "independent_values_million_rub": {
+            "2022": -4009,
+            "2021": -2526
+          }
+        },
+        {
+          "section": "operating",
+          "source_row_index": 17,
+          "role": "component",
+          "children_source_row_indices": [],
+          "evidence": {
+            "page": 17,
+            "start_line": 36,
+            "end_line": 36
+          },
+          "model_caption": "Уменьшение / (Увеличение) НДС к возмещению",
+          "source_caption": "Уменьшение / (Увеличение) НДС к возмещению",
+          "model_raw_values": {
+            "2022": "876",
+            "2021": "(2,821)"
+          },
+          "independent_values_million_rub": {
+            "2022": 876,
+            "2021": -2821
+          }
+        },
+        {
+          "section": "operating",
+          "source_row_index": 18,
+          "role": "component",
+          "children_source_row_indices": [],
+          "evidence": {
+            "page": 17,
+            "start_line": 37,
+            "end_line": 39
+          },
+          "model_caption": "Увеличение / (Уменьшение) торговой и прочей кредиторской задолженности, контрактных обязательств и прочих краткосрочных обязательств",
+          "source_caption": "Увеличение / (Уменьшение) торговой и прочей кредиторской задолженности, контрактных обязательств и прочих краткосрочных обязательств",
+          "model_raw_values": {
+            "2022": "7,036",
+            "2021": "16,544"
+          },
+          "independent_values_million_rub": {
+            "2022": 7036,
+            "2021": 16544
+          }
+        },
+        {
+          "section": "operating",
+          "source_row_index": 19,
+          "role": "component",
+          "children_source_row_indices": [],
+          "evidence": {
+            "page": 17,
+            "start_line": 40,
+            "end_line": 40
+          },
+          "model_caption": "Увеличение банковских депозитов и обязательств",
+          "source_caption": "Увеличение банковских депозитов и обязательств",
+          "model_raw_values": {
+            "2022": "50,464",
+            "2021": "53,765"
+          },
+          "independent_values_million_rub": {
+            "2022": 50464,
+            "2021": 53765
+          }
+        },
+        {
+          "section": "operating",
+          "source_row_index": 20,
+          "role": "component",
+          "children_source_row_indices": [],
+          "evidence": {
+            "page": 17,
+            "start_line": 42,
+            "end_line": 42
+          },
+          "model_caption": "Дивиденды полученные",
+          "source_caption": "Дивиденды полученные",
+          "model_raw_values": {
+            "2022": "4,614",
+            "2021": "4,794"
+          },
+          "independent_values_million_rub": {
+            "2022": 4614,
+            "2021": 4794
+          }
+        },
+        {
+          "section": "operating",
+          "source_row_index": 21,
+          "role": "component",
+          "children_source_row_indices": [],
+          "evidence": {
+            "page": 17,
+            "start_line": 43,
+            "end_line": 43
+          },
+          "model_caption": "Платежи по налогу на прибыль",
+          "source_caption": "Платежи по налогу на прибыль",
+          "model_raw_values": {
+            "2022": "(11,255)",
+            "2021": "(17,494)"
+          },
+          "independent_values_million_rub": {
+            "2022": -11255,
+            "2021": -17494
+          }
+        },
+        {
+          "section": "operating",
+          "source_row_index": 22,
+          "role": "component",
+          "children_source_row_indices": [],
+          "evidence": {
+            "page": 17,
+            "start_line": 44,
+            "end_line": 44
+          },
+          "model_caption": "Проценты полученные",
+          "source_caption": "Проценты полученные",
+          "model_raw_values": {
+            "2022": "1,914",
+            "2021": "3,150"
+          },
+          "independent_values_million_rub": {
+            "2022": 1914,
+            "2021": 3150
+          }
+        },
+        {
+          "section": "operating",
+          "source_row_index": 23,
+          "role": "component",
+          "children_source_row_indices": [],
+          "evidence": {
+            "page": 17,
+            "start_line": 45,
+            "end_line": 46
+          },
+          "model_caption": "Проценты выплаченные (за вычетом процентов, включенных в стоимость внеоборотных активов)",
+          "source_caption": "Проценты выплаченные (за вычетом процентов, включенных в стоимость внеоборотных активов)",
+          "model_raw_values": {
+            "2022": "(55,227)",
+            "2021": "(40,632)"
+          },
+          "independent_values_million_rub": {
+            "2022": -55227,
+            "2021": -40632
+          }
+        },
+        {
+          "section": "operating",
+          "source_row_index": 24,
+          "role": "total",
+          "children_source_row_indices": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23
+          ],
+          "evidence": {
+            "page": 17,
+            "start_line": 48,
+            "end_line": 49
+          },
+          "model_caption": "Чистый приток денежных средств от операционной деятельности",
+          "source_caption": "Чистый приток денежных средств от операционной деятельности",
+          "model_raw_values": {
+            "2022": "190,592",
+            "2021": "142,846"
+          },
+          "independent_values_million_rub": {
+            "2022": 190592,
+            "2021": 142846
+          }
+        },
+        {
+          "section": "investing",
+          "source_row_index": 0,
+          "role": "component",
+          "children_source_row_indices": [],
+          "evidence": {
+            "page": 17,
+            "start_line": 54,
+            "end_line": 55
+          },
+          "model_caption": "    Приобретение дочерних компаний, за вычетом приобретенных денежных средств (Прим. 4)",
+          "source_caption": "    Приобретение дочерних компаний, за вычетом приобретенных денежных средств (Прим. 4)",
+          "model_raw_values": {
+            "2022": "(13,948)",
+            "2021": "(10,186)"
+          },
+          "independent_values_million_rub": {
+            "2022": -13948,
+            "2021": -10186
+          }
+        },
+        {
+          "section": "investing",
+          "source_row_index": 1,
+          "role": "component",
+          "children_source_row_indices": [],
+          "evidence": {
+            "page": 17,
+            "start_line": 56,
+            "end_line": 58
+          },
+          "model_caption": "    Приобретение основных средств (включая капитализированные проценты в сумме 841 млн руб., 533 млн руб. и 550 млн руб. соответственно)",
+          "source_caption": "    Приобретение основных средств (включая капитализированные проценты в сумме 841 млн руб., 533 млн руб. и 550 млн руб. соответственно)",
+          "model_raw_values": {
+            "2022": "(70,624)",
+            "2021": "(73,081)"
+          },
+          "independent_values_million_rub": {
+            "2022": -70624,
+            "2021": -73081
+          }
+        },
+        {
+          "section": "investing",
+          "source_row_index": 2,
+          "role": "component",
+          "children_source_row_indices": [],
+          "evidence": {
+            "page": 17,
+            "start_line": 59,
+            "end_line": 59
+          },
+          "model_caption": "    Приобретение прочих нематериальных активов",
+          "source_caption": "    Приобретение прочих нематериальных активов",
+          "model_raw_values": {
+            "2022": "(41,957)",
+            "2021": "(38,602)"
+          },
+          "independent_values_million_rub": {
+            "2022": -41957,
+            "2021": -38602
+          }
+        },
+        {
+          "section": "investing",
+          "source_row_index": 3,
+          "role": "component",
+          "children_source_row_indices": [],
+          "evidence": {
+            "page": 17,
+            "start_line": 60,
+            "end_line": 60
+          },
+          "model_caption": "    Приобретение «Авантаж»",
+          "source_caption": "    Приобретение «Авантаж»",
+          "model_raw_values": {
+            "2022": "-",
+            "2021": "-"
+          },
+          "independent_values_million_rub": {
+            "2022": null,
+            "2021": null
+          }
+        },
+        {
+          "section": "investing",
+          "source_row_index": 4,
+          "role": "component",
+          "children_source_row_indices": [],
+          "evidence": {
+            "page": 17,
+            "start_line": 61,
+            "end_line": 61
+          },
+          "model_caption": "    Расходы на заключение и выполнение договоров",
+          "source_caption": "    Расходы на заключение и выполнение договоров",
+          "model_raw_values": {
+            "2022": "(4,358)",
+            "2021": "(4,218)"
+          },
+          "independent_values_million_rub": {
+            "2022": -4358,
+            "2021": -4218
+          }
+        },
+        {
+          "section": "investing",
+          "source_row_index": 5,
+          "role": "component",
+          "children_source_row_indices": [],
+          "evidence": {
+            "page": 17,
+            "start_line": 62,
+            "end_line": 63
+          },
+          "model_caption": "    Поступления от продажи основных средств и активов, предназначенных для продажи",
+          "source_caption": "    Поступления от продажи основных средств и активов, предназначенных для продажи",
+          "model_raw_values": {
+            "2022": "5,938",
+            "2021": "5,082"
+          },
+          "independent_values_million_rub": {
+            "2022": 5938,
+            "2021": 5082
+          }
+        },
+        {
+          "section": "investing",
+          "source_row_index": 6,
+          "role": "component",
+          "children_source_row_indices": [],
+          "evidence": {
+            "page": 17,
+            "start_line": 64,
+            "end_line": 64
+          },
+          "model_caption": "    Приобретение краткосрочных и прочих инвестиций",
+          "source_caption": "    Приобретение краткосрочных и прочих инвестиций",
+          "model_raw_values": {
+            "2022": "(2,567)",
+            "2021": "(13,765)"
+          },
+          "independent_values_million_rub": {
+            "2022": -2567,
+            "2021": -13765
+          }
+        },
+        {
+          "section": "investing",
+          "source_row_index": 7,
+          "role": "component",
+          "children_source_row_indices": [],
+          "evidence": {
+            "page": 17,
+            "start_line": 65,
+            "end_line": 65
+          },
+          "model_caption": "    Поступления от продажи краткосрочных и прочих инвестиций",
+          "source_caption": "    Поступления от продажи краткосрочных и прочих инвестиций",
+          "model_raw_values": {
+            "2022": "10,602",
+            "2021": "13,085"
+          },
+          "independent_values_million_rub": {
+            "2022": 10602,
+            "2021": 13085
+          }
+        },
+        {
+          "section": "investing",
+          "source_row_index": 8,
+          "role": "component",
+          "children_source_row_indices": [],
+          "evidence": {
+            "page": 17,
+            "start_line": 66,
+            "end_line": 66
+          },
+          "model_caption": "    Вложения в зависимые и совместные предприятия (Прим.15)",
+          "source_caption": "    Вложения в зависимые и совместные предприятия (Прим.15)",
+          "model_raw_values": {
+            "2022": "(1,587)",
+            "2021": "(1,087)"
+          },
+          "independent_values_million_rub": {
+            "2022": -1587,
+            "2021": -1087
+          }
+        },
+        {
+          "section": "investing",
+          "source_row_index": 9,
+          "role": "component",
+          "children_source_row_indices": [],
+          "evidence": {
+            "page": 17,
+            "start_line": 67,
+            "end_line": 67
+          },
+          "model_caption": "    (Выплаты) / Поступления по контрактам своп",
+          "source_caption": "    (Выплаты) / Поступления по контрактам своп",
+          "model_raw_values": {
+            "2022": "(242)",
+            "2021": "(657)"
+          },
+          "independent_values_million_rub": {
+            "2022": -242,
+            "2021": -657
+          }
+        },
+        {
+          "section": "investing",
+          "source_row_index": 10,
+          "role": "component",
+          "children_source_row_indices": [],
+          "evidence": {
+            "page": 17,
+            "start_line": 68,
+            "end_line": 69
+          },
+          "model_caption": "    Поступления от продажи дочерних компаний, за вычетом выбывших денежных средств (Прим. 10 и 30)",
+          "source_caption": "    Поступления от продажи дочерних компаний, за вычетом выбывших денежных средств (Прим. 10 и 30)",
+          "model_raw_values": {
+            "2022": "(149)",
+            "2021": "3,891"
+          },
+          "independent_values_million_rub": {
+            "2022": -149,
+            "2021": 3891
+          }
+        },
+        {
+          "section": "investing",
+          "source_row_index": 11,
+          "role": "component",
+          "children_source_row_indices": [],
+          "evidence": {
+            "page": 17,
+            "start_line": 70,
+            "end_line": 71
+          },
+          "model_caption": "    Поступления от продажи / ликвидации зависимых предприятий (Прим. 15)",
+          "source_caption": "    Поступления от продажи / ликвидации зависимых предприятий (Прим. 15)",
+          "model_raw_values": {
+            "2022": "-",
+            "2021": "3,014"
+          },
+          "independent_values_million_rub": {
+            "2022": null,
+            "2021": 3014
+          }
+        },
+        {
+          "section": "investing",
+          "source_row_index": 12,
+          "role": "component",
+          "children_source_row_indices": [],
+          "evidence": {
+            "page": 17,
+            "start_line": 72,
+            "end_line": 72
+          },
+          "model_caption": "    Прочие поступления от инвестиционной деятельности",
+          "source_caption": "    Прочие поступления от инвестиционной деятельности",
+          "model_raw_values": {
+            "2022": "654",
+            "2021": "92"
+          },
+          "independent_values_million_rub": {
+            "2022": 654,
+            "2021": 92
+          }
+        },
+        {
+          "section": "investing",
+          "source_row_index": 13,
+          "role": "total",
+          "children_source_row_indices": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12
+          ],
+          "evidence": {
+            "page": 17,
+            "start_line": 74,
+            "end_line": 75
+          },
+          "model_caption": "Чистый отток денежных средств по инвестиционной деятельности",
+          "source_caption": "Чистый отток денежных средств по инвестиционной деятельности",
+          "model_raw_values": {
+            "2022": "(118,238)",
+            "2021": "(116,432)"
+          },
+          "independent_values_million_rub": {
+            "2022": -118238,
+            "2021": -116432
+          }
+        },
+        {
+          "section": "financing",
+          "source_row_index": 0,
+          "role": "component",
+          "children_source_row_indices": [],
+          "evidence": {
+            "page": 18,
+            "start_line": 12,
+            "end_line": 12
+          },
+          "model_caption": "Погашение облигационных займов",
+          "source_caption": "Погашение облигационных займов",
+          "model_raw_values": {
+            "2022": "(56,767)",
+            "2021": "(20,813)"
+          },
+          "independent_values_million_rub": {
+            "2022": -56767,
+            "2021": -20813
+          }
+        },
+        {
+          "section": "financing",
+          "source_row_index": 1,
+          "role": "component",
+          "children_source_row_indices": [],
+          "evidence": {
+            "page": 18,
+            "start_line": 13,
+            "end_line": 13
+          },
+          "model_caption": "Поступления от выпуска облигационных займов",
+          "source_caption": "Поступления от выпуска облигационных займов",
+          "model_raw_values": {
+            "2022": "63,970",
+            "2021": "4,350"
+          },
+          "independent_values_million_rub": {
+            "2022": 63970,
+            "2021": 4350
+          }
+        },
+        {
+          "section": "financing",
+          "source_row_index": 2,
+          "role": "component",
+          "children_source_row_indices": [],
+          "evidence": {
+            "page": 18,
+            "start_line": 14,
+            "end_line": 14
+          },
+          "model_caption": "Оплата расходов по привлечению заемных средств",
+          "source_caption": "Оплата расходов по привлечению заемных средств",
+          "model_raw_values": {
+            "2022": "(263)",
+            "2021": "(96)"
+          },
+          "independent_values_million_rub": {
+            "2022": -263,
+            "2021": -96
+          }
+        },
+        {
+          "section": "financing",
+          "source_row_index": 3,
+          "role": "component",
+          "children_source_row_indices": [],
+          "evidence": {
+            "page": 18,
+            "start_line": 15,
+            "end_line": 15
+          },
+          "model_caption": "Погашение основной суммы обязательств по аренде",
+          "source_caption": "Погашение основной суммы обязательств по аренде",
+          "model_raw_values": {
+            "2022": "(16,443)",
+            "2021": "(16,516)"
+          },
+          "independent_values_million_rub": {
+            "2022": -16443,
+            "2021": -16516
+          }
+        },
+        {
+          "section": "financing",
+          "source_row_index": 4,
+          "role": "component",
+          "children_source_row_indices": [],
+          "evidence": {
+            "page": 18,
+            "start_line": 16,
+            "end_line": 16
+          },
+          "model_caption": "Выплата дивидендов",
+          "source_caption": "Выплата дивидендов",
+          "model_raw_values": {
+            "2022": "(40,959)",
+            "2021": "(61,955)"
+          },
+          "independent_values_million_rub": {
+            "2022": -40959,
+            "2021": -61955
+          }
+        },
+        {
+          "section": "financing",
+          "source_row_index": 5,
+          "role": "component",
+          "children_source_row_indices": [],
+          "evidence": {
+            "page": 18,
+            "start_line": 17,
+            "end_line": 18
+          },
+          "model_caption": "Денежные потоки от операций с предприятиями под общим контролем (Прим. 4)",
+          "source_caption": "Денежные потоки от операций с предприятиями под общим контролем (Прим. 4)",
+          "model_raw_values": {
+            "2022": "-",
+            "2021": "(3,474)"
+          },
+          "independent_values_million_rub": {
+            "2022": null,
+            "2021": -3474
+          }
+        },
+        {
+          "section": "financing",
+          "source_row_index": 6,
+          "role": "component",
+          "children_source_row_indices": [],
+          "evidence": {
+            "page": 18,
+            "start_line": 19,
+            "end_line": 19
+          },
+          "model_caption": "Привлечение кредитов и займов",
+          "source_caption": "Привлечение кредитов и займов",
+          "model_raw_values": {
+            "2022": "80,152",
+            "2021": "64,311"
+          },
+          "independent_values_million_rub": {
+            "2022": 80152,
+            "2021": 64311
+          }
+        },
+        {
+          "section": "financing",
+          "source_row_index": 7,
+          "role": "component",
+          "children_source_row_indices": [],
+          "evidence": {
+            "page": 18,
+            "start_line": 20,
+            "end_line": 20
+          },
+          "model_caption": "Погашение кредитов и займов",
+          "source_caption": "Погашение кредитов и займов",
+          "model_raw_values": {
+            "2022": "(62,412)",
+            "2021": "(15,538)"
+          },
+          "independent_values_million_rub": {
+            "2022": -62412,
+            "2021": -15538
+          }
+        },
+        {
+          "section": "financing",
+          "source_row_index": 8,
+          "role": "component",
+          "children_source_row_indices": [],
+          "evidence": {
+            "page": 18,
+            "start_line": 21,
+            "end_line": 21
+          },
+          "model_caption": "Выкуп собственных акций",
+          "source_caption": "Выкуп собственных акций",
+          "model_raw_values": {
+            "2022": "-",
+            "2021": "(21,483)"
+          },
+          "independent_values_million_rub": {
+            "2022": null,
+            "2021": -21483
+          }
+        },
+        {
+          "section": "financing",
+          "source_row_index": 9,
+          "role": "component",
+          "children_source_row_indices": [],
+          "evidence": {
+            "page": 18,
+            "start_line": 22,
+            "end_line": 22
+          },
+          "model_caption": "Прочие финансовые потоки",
+          "source_caption": "Прочие финансовые потоки",
+          "model_raw_values": {
+            "2022": "(1,900)",
+            "2021": "-"
+          },
+          "independent_values_million_rub": {
+            "2022": -1900,
+            "2021": null
+          }
+        },
+        {
+          "section": "financing",
+          "source_row_index": 10,
+          "role": "total",
+          "children_source_row_indices": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9
+          ],
+          "evidence": {
+            "page": 18,
+            "start_line": 24,
+            "end_line": 24
+          },
+          "model_caption": "Чистый отток денежных средств по финансовой деятельности",
+          "source_caption": "Чистый отток денежных средств по финансовой деятельности",
+          "model_raw_values": {
+            "2022": "(34,622)",
+            "2021": "(71,214)"
+          },
+          "independent_values_million_rub": {
+            "2022": -34622,
+            "2021": -71214
+          }
+        }
+      ]
+    },
+    {
+      "ticker": "SGZH",
+      "pdf_sha256": "5fdc407326433bea53855e1aeaaf6e569e483bfac65cf93903a5901e930dbf90",
+      "source_run": 46706952133,
+      "source_url": "https://segezha-group.com/upload/iblock/91d/0r3xa6k330atuj72rx7prs6hbixb65st.pdf",
+      "report": "validation/cash-inventory-final-v6-sgzh-20261201/inventory/cash_inventory_check.json",
+      "report_sha256": "013c6d9d0fa3793024634c075e04dbe1291733a4bc45836996067b9aed293473",
+      "cached_only": true,
+      "numeric_values": 87,
+      "missing_cells": 7,
+      "source_positions": 94,
+      "all_source_rows_and_columns_independently_matched": true,
+      "model_financial_captions_and_raw_values_unchanged": true,
+      "financial_roles_and_direct_children_independently_reviewed_for_this_audit": true,
+      "source_binding_notes_counts": {
+        "child_addresses_bound": 1,
+        "source_heading_bound": 5,
+        "caption_typography_bound": 1,
+        "subtotal_caption_bound": 1,
+        "terminal_total_frontier": 2,
+        "source_total_role_bound": 1
+      },
+      "responses": [
+        {
+          "section": "operating",
+          "response_sha256": "692c166dca65f9e619f45df156cd6595117f786385a8dcc50c99415104f1c8ee",
+          "response": "validation/cash-inventory-final-v6-sgzh-20261201/inventory/operating_attempt_1.json",
+          "original_response": "validation/cash-inventory-caption-tls12-artifact-20261201/cash_inventory/inventory/operating_attempt_2.json",
+          "original_accepted": false,
+          "original_validation_error": "L35: подпись '' должна быть скопирована из ряда; пустая подпись допустима только для безымянного числового подытога. Включи полную соседнюю подпись в evidence. Для каждого подытога проверь children, включая начальную базу/предыдущий подытог, а не только последующие изменения. Источник: L033| задолженности                                                                                 (618)                 1 584\nL034|(Уменьшение)/увеличение прочих обязательств                                                  (5 505)                 4 592\nL035|Денежные средства, полученные от операционной\nL036| деятельности                                                                                12 196                21 722\nL037|Проценты уплаченные                                                                           (8 258)               (2 548)",
+          "tokens_on_revalidation": 0
+        },
+        {
+          "section": "investing",
+          "response_sha256": "254e6c121db2c856a7cc4771e91bc4e1a2b522eb25de3157f78b53ee2f924270",
+          "response": "validation/cash-inventory-final-v6-sgzh-20261201/inventory/investing_attempt_1.json",
+          "original_response": "validation/cash-inventory-caption-tls12-artifact-20261201/cash_inventory/inventory/investing_attempt_1.json",
+          "original_accepted": true,
+          "original_validation_error": null,
+          "tokens_on_revalidation": 0
+        },
+        {
+          "section": "financing",
+          "response_sha256": "0742b95b95253fe10c0c9f310db19fb3412cef8a465e35b5f90238e5d05e7329",
+          "response": "validation/cash-inventory-final-v6-sgzh-20261201/inventory/financing_attempt_1.json",
+          "original_response": "validation/cash-inventory-caption-tls12-artifact-20261201/cash_inventory/inventory/financing_attempt_1.json",
+          "original_accepted": true,
+          "original_validation_error": null,
+          "tokens_on_revalidation": 0
+        }
+      ],
+      "annual_section_results": [
+        {
+          "section": "operating",
+          "year": "2022",
+          "status": "недостаточно_данных",
+          "value": "2259000000"
+        },
+        {
+          "section": "operating",
+          "year": "2021",
+          "status": "недостаточно_данных",
+          "value": "13068000000"
+        },
+        {
+          "section": "investing",
+          "year": "2022",
+          "status": "недостаточно_данных",
+          "value": "-32367000000"
+        },
+        {
+          "section": "investing",
+          "year": "2021",
+          "status": "пройдено",
+          "value": "-50473000000"
+        },
+        {
+          "section": "financing",
+          "year": "2022",
+          "status": "недостаточно_данных",
+          "value": "37682000000"
+        },
+        {
+          "section": "financing",
+          "year": "2021",
+          "status": "недостаточно_данных",
+          "value": "46154000000"
+        }
+      ],
+      "independent_arithmetic": [
+        {
+          "section": "operating",
+          "row": 27,
+          "year": "2022",
+          "status": "недостаточно_данных",
+          "delta_rub": null
+        },
+        {
+          "section": "operating",
+          "row": 27,
+          "year": "2021",
+          "status": "недостаточно_данных",
+          "delta_rub": null
+        },
+        {
+          "section": "operating",
+          "row": 35,
+          "year": "2022",
+          "status": "пройдено",
+          "delta_rub": 0
+        },
+        {
+          "section": "operating",
+          "row": 35,
+          "year": "2021",
+          "status": "пройдено",
+          "delta_rub": 0
+        },
+        {
+          "section": "operating",
+          "row": 39,
+          "year": "2022",
+          "status": "пройдено",
+          "delta_rub": 0
+        },
+        {
+          "section": "operating",
+          "row": 39,
+          "year": "2021",
+          "status": "пройдено",
+          "delta_rub": 0
+        },
+        {
+          "section": "investing",
+          "row": 21,
+          "year": "2022",
+          "status": "недостаточно_данных",
+          "delta_rub": null
+        },
+        {
+          "section": "investing",
+          "row": 21,
+          "year": "2021",
+          "status": "пройдено",
+          "delta_rub": 0
+        },
+        {
+          "section": "financing",
+          "row": 33,
+          "year": "2022",
+          "status": "недостаточно_данных",
+          "delta_rub": null
+        },
+        {
+          "section": "financing",
+          "row": 33,
+          "year": "2021",
+          "status": "недостаточно_данных",
+          "delta_rub": null
+        }
+      ],
+      "source_row_ledger": [
+        {
+          "section": "operating",
+          "source_row_index": 0,
+          "role": "component",
+          "children_source_row_indices": [],
+          "evidence": {
+            "page": 12,
+            "start_line": 9,
+            "end_line": 9
+          },
+          "model_caption": "Чистая прибыль за год",
+          "source_caption": "Чистая прибыль за год",
+          "model_raw_values": {
+            "2022": "6 052",
+            "2021": "15 237"
+          },
+          "independent_values_million_rub": {
+            "2022": 6052,
+            "2021": 15237
+          }
+        },
+        {
+          "section": "operating",
+          "source_row_index": 1,
+          "role": "component",
+          "children_source_row_indices": [],
+          "evidence": {
+            "page": 12,
+            "start_line": 11,
+            "end_line": 11
+          },
+          "model_caption": "Амортизация основных средств и нематериальных активов",
+          "source_caption": "Амортизация основных средств и нематериальных активов",
+          "model_raw_values": {
+            "2022": "10 963",
+            "2021": "5 786"
+          },
+          "independent_values_million_rub": {
+            "2022": 10963,
+            "2021": 5786
+          }
+        },
+        {
+          "section": "operating",
+          "source_row_index": 2,
+          "role": "component",
+          "children_source_row_indices": [],
+          "evidence": {
+            "page": 12,
+            "start_line": 12,
+            "end_line": 12
+          },
+          "model_caption": "Амортизация активов в форме права пользования",
+          "source_caption": "Амортизация активов в форме права пользования",
+          "model_raw_values": {
+            "2022": "3 588",
+            "2021": "1 116"
+          },
+          "independent_values_million_rub": {
+            "2022": 3588,
+            "2021": 1116
+          }
+        },
+        {
+          "section": "operating",
+          "source_row_index": 3,
+          "role": "component",
+          "children_source_row_indices": [],
+          "evidence": {
+            "page": 12,
+            "start_line": 13,
+            "end_line": 13
+          },
+          "model_caption": "Процентные доходы, отраженные в прибылях и убытках",
+          "source_caption": "Процентные доходы, отраженные в прибылях и убытках",
+          "model_raw_values": {
+            "2022": "(1 627)",
+            "2021": "(772)"
+          },
+          "independent_values_million_rub": {
+            "2022": -1627,
+            "2021": -772
+          }
+        },
+        {
+          "section": "operating",
+          "source_row_index": 4,
+          "role": "component",
+          "children_source_row_indices": [],
+          "evidence": {
+            "page": 12,
+            "start_line": 14,
+            "end_line": 14
+          },
+          "model_caption": "Процентные расходы, отраженные в прибылях и убытках",
+          "source_caption": "Процентные расходы, отраженные в прибылях и убытках",
+          "model_raw_values": {
+            "2022": "11 626",
+            "2021": "3 911"
+          },
+          "independent_values_million_rub": {
+            "2022": 11626,
+            "2021": 3911
+          }
+        },
+        {
+          "section": "operating",
+          "source_row_index": 5,
+          "role": "component",
+          "children_source_row_indices": [],
+          "evidence": {
+            "page": 12,
+            "start_line": 15,
+            "end_line": 15
+          },
+          "model_caption": "Прочие финансовые доходы",
+          "source_caption": "Прочие финансовые доходы",
+          "model_raw_values": {
+            "2022": "(2 892)",
+            "2021": "(380)"
+          },
+          "independent_values_million_rub": {
+            "2022": -2892,
+            "2021": -380
+          }
+        },
+        {
+          "section": "operating",
+          "source_row_index": 6,
+          "role": "component",
+          "children_source_row_indices": [],
+          "evidence": {
+            "page": 12,
+            "start_line": 16,
+            "end_line": 16
+          },
+          "model_caption": "Частичное прощение долга по приобретению компаний",
+          "source_caption": "Частичное прощение долга по приобретению компаний",
+          "model_raw_values": {
+            "2022": "(3 386)",
+            "2021": "-"
+          },
+          "independent_values_million_rub": {
+            "2022": -3386,
+            "2021": null
+          }
+        },
+        {
+          "section": "operating",
+          "source_row_index": 7,
+          "role": "component",
+          "children_source_row_indices": [],
+          "evidence": {
+            "page": 12,
+            "start_line": 17,
+            "end_line": 17
+          },
+          "model_caption": "Доход от приобретения бизнеса",
+          "source_caption": "Доход от приобретения бизнеса",
+          "model_raw_values": {
+            "2022": "-",
+            "2021": "(3 822)"
+          },
+          "independent_values_million_rub": {
+            "2022": null,
+            "2021": -3822
+          }
+        },
+        {
+          "section": "operating",
+          "source_row_index": 8,
+          "role": "component",
+          "children_source_row_indices": [],
+          "evidence": {
+            "page": 12,
+            "start_line": 18,
+            "end_line": 18
+          },
+          "model_caption": "Расходы по налогу на прибыль, отраженные в прибылях и убытках",
+          "source_caption": "Расходы по налогу на прибыль, отраженные в прибылях и убытках",
+          "model_raw_values": {
+            "2022": "1 405",
+            "2021": "5 115"
+          },
+          "independent_values_million_rub": {
+            "2022": 1405,
+            "2021": 5115
+          }
+        },
+        {
+          "section": "operating",
+          "source_row_index": 9,
+          "role": "component",
+          "children_source_row_indices": [],
+          "evidence": {
+            "page": 12,
+            "start_line": 19,
+            "end_line": 19
+          },
+          "model_caption": "Оценочный резерв под ожидаемые кредитные убытки",
+          "source_caption": "Оценочный резерв под ожидаемые кредитные убытки",
+          "model_raw_values": {
+            "2022": "(61)",
+            "2021": "339"
+          },
+          "independent_values_million_rub": {
+            "2022": -61,
+            "2021": 339
+          }
+        },
+        {
+          "section": "operating",
+          "source_row_index": 10,
+          "role": "component",
+          "children_source_row_indices": [],
+          "evidence": {
+            "page": 12,
+            "start_line": 20,
+            "end_line": 20
+          },
+          "model_caption": "Убыток от списания товарно-материальных запасов",
+          "source_caption": "Убыток от списания товарно-материальных запасов",
+          "model_raw_values": {
+            "2022": "117",
+            "2021": "45"
+          },
+          "independent_values_million_rub": {
+            "2022": 117,
+            "2021": 45
+          }
+        },
+        {
+          "section": "operating",
+          "source_row_index": 11,
+          "role": "component",
+          "children_source_row_indices": [],
+          "evidence": {
+            "page": 12,
+            "start_line": 21,
+            "end_line": 22
+          },
+          "model_caption": "(Восстановление)/начисление резерва под обесценение товарно-материальных запасов",
+          "source_caption": "(Восстановление)/начисление резерва под обесценение товарно-\n материальных запасов",
+          "model_raw_values": {
+            "2022": "(179)",
+            "2021": "649"
+          },
+          "independent_values_million_rub": {
+            "2022": -179,
+            "2021": 649
+          }
+        },
+        {
+          "section": "operating",
+          "source_row_index": 12,
+          "role": "component",
+          "children_source_row_indices": [],
+          "evidence": {
+            "page": 12,
+            "start_line": 23,
+            "end_line": 23
+          },
+          "model_caption": "Прибыль от выбытия основных средств и прочего имущества",
+          "source_caption": "Прибыль от выбытия основных средств и прочего имущества",
+          "model_raw_values": {
+            "2022": "(37)",
+            "2021": "(185)"
+          },
+          "independent_values_million_rub": {
+            "2022": -37,
+            "2021": -185
+          }
+        },
+        {
+          "section": "operating",
+          "source_row_index": 13,
+          "role": "component",
+          "children_source_row_indices": [],
+          "evidence": {
+            "page": 12,
+            "start_line": 24,
+            "end_line": 24
+          },
+          "model_caption": "Курсовые разницы, нетто",
+          "source_caption": "Курсовые разницы, нетто",
+          "model_raw_values": {
+            "2022": "(4 467)",
+            "2021": "(759)"
+          },
+          "independent_values_million_rub": {
+            "2022": -4467,
+            "2021": -759
+          }
+        },
+        {
+          "section": "operating",
+          "source_row_index": 14,
+          "role": "component",
+          "children_source_row_indices": [],
+          "evidence": {
+            "page": 12,
+            "start_line": 25,
+            "end_line": 25
+          },
+          "model_caption": "Обесценение основных средств",
+          "source_caption": "Обесценение основных средств",
+          "model_raw_values": {
+            "2022": "13",
+            "2021": "907"
+          },
+          "independent_values_million_rub": {
+            "2022": 13,
+            "2021": 907
+          }
+        },
+        {
+          "section": "operating",
+          "source_row_index": 15,
+          "role": "component",
+          "children_source_row_indices": [],
+          "evidence": {
+            "page": 12,
+            "start_line": 26,
+            "end_line": 26
+          },
+          "model_caption": "Прочее",
+          "source_caption": "Прочее",
+          "model_raw_values": {
+            "2022": "25",
+            "2021": "178"
+          },
+          "independent_values_million_rub": {
+            "2022": 25,
+            "2021": 178
+          }
+        },
+        {
+          "section": "operating",
+          "source_row_index": 16,
+          "role": "subtotal",
+          "children_source_row_indices": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ],
+          "evidence": {
+            "page": 12,
+            "start_line": 27,
+            "end_line": 27
+          },
+          "model_caption": "",
+          "source_caption": "",
+          "model_raw_values": {
+            "2022": "21 140",
+            "2021": "27 365"
+          },
+          "independent_values_million_rub": {
+            "2022": 21140,
+            "2021": 27365
+          }
+        },
+        {
+          "section": "operating",
+          "source_row_index": 17,
+          "role": "component",
+          "children_source_row_indices": [],
+          "evidence": {
+            "page": 12,
+            "start_line": 29,
+            "end_line": 29
+          },
+          "model_caption": "Увеличение торговой и прочей дебиторской задолженности",
+          "source_caption": "Увеличение торговой и прочей дебиторской задолженности",
+          "model_raw_values": {
+            "2022": "(4 212)",
+            "2021": "(1 429)"
+          },
+          "independent_values_million_rub": {
+            "2022": -4212,
+            "2021": -1429
+          }
+        },
+        {
+          "section": "operating",
+          "source_row_index": 18,
+          "role": "component",
+          "children_source_row_indices": [],
+          "evidence": {
+            "page": 12,
+            "start_line": 30,
+            "end_line": 30
+          },
+          "model_caption": "Увеличение товарно-материальных запасов",
+          "source_caption": "Увеличение товарно-материальных запасов",
+          "model_raw_values": {
+            "2022": "(3 060)",
+            "2021": "(5 573)"
+          },
+          "independent_values_million_rub": {
+            "2022": -3060,
+            "2021": -5573
+          }
+        },
+        {
+          "section": "operating",
+          "source_row_index": 19,
+          "role": "component",
+          "children_source_row_indices": [],
+          "evidence": {
+            "page": 12,
+            "start_line": 31,
+            "end_line": 31
+          },
+          "model_caption": "Уменьшение/(увеличение) прочих активов",
+          "source_caption": "Уменьшение/(увеличение) прочих активов",
+          "model_raw_values": {
+            "2022": "4 451",
+            "2021": "(4 817)"
+          },
+          "independent_values_million_rub": {
+            "2022": 4451,
+            "2021": -4817
+          }
+        },
+        {
+          "section": "operating",
+          "source_row_index": 20,
+          "role": "component",
+          "children_source_row_indices": [],
+          "evidence": {
+            "page": 12,
+            "start_line": 32,
+            "end_line": 33
+          },
+          "model_caption": "(Уменьшение)/увеличение торговой и прочей кредиторской задолженности",
+          "source_caption": "(Уменьшение)/увеличение торговой и прочей кредиторской задолженности",
+          "model_raw_values": {
+            "2022": "(618)",
+            "2021": "1 584"
+          },
+          "independent_values_million_rub": {
+            "2022": -618,
+            "2021": 1584
+          }
+        },
+        {
+          "section": "operating",
+          "source_row_index": 21,
+          "role": "component",
+          "children_source_row_indices": [],
+          "evidence": {
+            "page": 12,
+            "start_line": 34,
+            "end_line": 34
+          },
+          "model_caption": "(Уменьшение)/увеличение прочих обязательств",
+          "source_caption": "(Уменьшение)/увеличение прочих обязательств",
+          "model_raw_values": {
+            "2022": "(5 505)",
+            "2021": "4 592"
+          },
+          "independent_values_million_rub": {
+            "2022": -5505,
+            "2021": 4592
+          }
+        },
+        {
+          "section": "operating",
+          "source_row_index": 22,
+          "role": "subtotal",
+          "children_source_row_indices": [
+            16,
+            17,
+            18,
+            19,
+            20,
+            21
+          ],
+          "evidence": {
+            "page": 12,
+            "start_line": 35,
+            "end_line": 36
+          },
+          "model_caption": "",
+          "source_caption": "Денежные средства, полученные от операционной деятельности",
+          "model_raw_values": {
+            "2022": "12 196",
+            "2021": "21 722"
+          },
+          "independent_values_million_rub": {
+            "2022": 12196,
+            "2021": 21722
+          }
+        },
+        {
+          "section": "operating",
+          "source_row_index": 23,
+          "role": "component",
+          "children_source_row_indices": [],
+          "evidence": {
+            "page": 12,
+            "start_line": 37,
+            "end_line": 37
+          },
+          "model_caption": "Проценты уплаченные",
+          "source_caption": "Проценты уплаченные",
+          "model_raw_values": {
+            "2022": "(8 258)",
+            "2021": "(2 548)"
+          },
+          "independent_values_million_rub": {
+            "2022": -8258,
+            "2021": -2548
+          }
+        },
+        {
+          "section": "operating",
+          "source_row_index": 24,
+          "role": "component",
+          "children_source_row_indices": [],
+          "evidence": {
+            "page": 12,
+            "start_line": 38,
+            "end_line": 38
+          },
+          "model_caption": "Налог на прибыль уплаченный",
+          "source_caption": "Налог на прибыль уплаченный",
+          "model_raw_values": {
+            "2022": "(1 679)",
+            "2021": "(6 106)"
+          },
+          "independent_values_million_rub": {
+            "2022": -1679,
+            "2021": -6106
+          }
+        },
+        {
+          "section": "operating",
+          "source_row_index": 25,
+          "role": "total",
+          "children_source_row_indices": [
+            22,
+            23,
+            24
+          ],
+          "evidence": {
+            "page": 12,
+            "start_line": 39,
+            "end_line": 40
+          },
+          "model_caption": "Чистые денежные средства, полученные от операционной деятельности",
+          "source_caption": "Чистые денежные средства, полученные от операционной деятельности",
+          "model_raw_values": {
+            "2022": "2 259",
+            "2021": "13 068"
+          },
+          "independent_values_million_rub": {
+            "2022": 2259,
+            "2021": 13068
+          }
+        },
+        {
+          "section": "investing",
+          "source_row_index": 0,
+          "role": "component",
+          "children_source_row_indices": [],
+          "evidence": {
+            "page": 13,
+            "start_line": 10,
+            "end_line": 10
+          },
+          "model_caption": "Выплаты на приобретение основных средств",
+          "source_caption": "Выплаты на приобретение основных средств",
+          "model_raw_values": {
+            "2022": "(9 958)",
+            "2021": "(20 238)"
+          },
+          "independent_values_million_rub": {
+            "2022": -9958,
+            "2021": -20238
+          }
+        },
+        {
+          "section": "investing",
+          "source_row_index": 1,
+          "role": "component",
+          "children_source_row_indices": [],
+          "evidence": {
+            "page": 13,
+            "start_line": 11,
+            "end_line": 11
+          },
+          "model_caption": "Выплаты на приобретение нематериальных активов",
+          "source_caption": "Выплаты на приобретение нематериальных активов",
+          "model_raw_values": {
+            "2022": "(223)",
+            "2021": "(2 878)"
+          },
+          "independent_values_million_rub": {
+            "2022": -223,
+            "2021": -2878
+          }
+        },
+        {
+          "section": "investing",
+          "source_row_index": 2,
+          "role": "component",
+          "children_source_row_indices": [],
+          "evidence": {
+            "page": 13,
+            "start_line": 12,
+            "end_line": 12
+          },
+          "model_caption": "Поступления от продажи основных средств",
+          "source_caption": "Поступления от продажи основных средств",
+          "model_raw_values": {
+            "2022": "439",
+            "2021": "451"
+          },
+          "independent_values_million_rub": {
+            "2022": 439,
+            "2021": 451
+          }
+        },
+        {
+          "section": "investing",
+          "source_row_index": 3,
+          "role": "component",
+          "children_source_row_indices": [],
+          "evidence": {
+            "page": 13,
+            "start_line": 13,
+            "end_line": 13
+          },
+          "model_caption": "Займы, выданные совместным предприятиям",
+          "source_caption": "Займы, выданные совместным предприятиям",
+          "model_raw_values": {
+            "2022": "(3 052)",
+            "2021": "(6 968)"
+          },
+          "independent_values_million_rub": {
+            "2022": -3052,
+            "2021": -6968
+          }
+        },
+        {
+          "section": "investing",
+          "source_row_index": 4,
+          "role": "component",
+          "children_source_row_indices": [],
+          "evidence": {
+            "page": 13,
+            "start_line": 14,
+            "end_line": 14
+          },
+          "model_caption": "Погашение займов, выданных совместным предприятиям",
+          "source_caption": "Погашение займов, выданных совместным предприятиям",
+          "model_raw_values": {
+            "2022": "-",
+            "2021": "50"
+          },
+          "independent_values_million_rub": {
+            "2022": null,
+            "2021": 50
+          }
+        },
+        {
+          "section": "investing",
+          "source_row_index": 5,
+          "role": "component",
+          "children_source_row_indices": [],
+          "evidence": {
+            "page": 13,
+            "start_line": 15,
+            "end_line": 15
+          },
+          "model_caption": "Проценты полученные",
+          "source_caption": "Проценты полученные",
+          "model_raw_values": {
+            "2022": "648",
+            "2021": "447"
+          },
+          "independent_values_million_rub": {
+            "2022": 648,
+            "2021": 447
+          }
+        },
+        {
+          "section": "investing",
+          "source_row_index": 6,
+          "role": "component",
+          "children_source_row_indices": [],
+          "evidence": {
+            "page": 13,
+            "start_line": 16,
+            "end_line": 16
+          },
+          "model_caption": "Инвестиции в совместные предприятия",
+          "source_caption": "Инвестиции в совместные предприятия",
+          "model_raw_values": {
+            "2022": "(1 578)",
+            "2021": "(536)"
+          },
+          "independent_values_million_rub": {
+            "2022": -1578,
+            "2021": -536
+          }
+        },
+        {
+          "section": "investing",
+          "source_row_index": 7,
+          "role": "component",
+          "children_source_row_indices": [],
+          "evidence": {
+            "page": 13,
+            "start_line": 17,
+            "end_line": 17
+          },
+          "model_caption": "Вмененные дивиденды выплаченные",
+          "source_caption": "Вмененные дивиденды выплаченные",
+          "model_raw_values": {
+            "2022": "(295)",
+            "2021": "(644)"
+          },
+          "independent_values_million_rub": {
+            "2022": -295,
+            "2021": -644
+          }
+        },
+        {
+          "section": "investing",
+          "source_row_index": 8,
+          "role": "component",
+          "children_source_row_indices": [],
+          "evidence": {
+            "page": 13,
+            "start_line": 18,
+            "end_line": 19
+          },
+          "model_caption": "Чистое выбытие денежных средств на приобретение дочерних предприятий Группы",
+          "source_caption": "Чистое выбытие денежных средств на приобретение дочерних предприятий Группы",
+          "model_raw_values": {
+            "2022": "(18 390)",
+            "2021": "(20 161)"
+          },
+          "independent_values_million_rub": {
+            "2022": -18390,
+            "2021": -20161
+          }
+        },
+        {
+          "section": "investing",
+          "source_row_index": 9,
+          "role": "component",
+          "children_source_row_indices": [],
+          "evidence": {
+            "page": 13,
+            "start_line": 20,
+            "end_line": 20
+          },
+          "model_caption": "Прочие движения",
+          "source_caption": "Прочие движения",
+          "model_raw_values": {
+            "2022": "42",
+            "2021": "4"
+          },
+          "independent_values_million_rub": {
+            "2022": 42,
+            "2021": 4
+          }
+        },
+        {
+          "section": "investing",
+          "source_row_index": 10,
+          "role": "total",
+          "children_source_row_indices": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9
+          ],
+          "evidence": {
+            "page": 13,
+            "start_line": 21,
+            "end_line": 22
+          },
+          "model_caption": "Чистые денежные средства, использованные в инвестиционной деятельности",
+          "source_caption": "Чистые денежные средства, использованные в инвестиционной деятельности",
+          "model_raw_values": {
+            "2022": "(32 367)",
+            "2021": "(50 473)"
+          },
+          "independent_values_million_rub": {
+            "2022": -32367,
+            "2021": -50473
+          }
+        },
+        {
+          "section": "financing",
+          "source_row_index": 0,
+          "role": "component",
+          "children_source_row_indices": [],
+          "evidence": {
+            "page": 13,
+            "start_line": 24,
+            "end_line": 24
+          },
+          "model_caption": "Поступления от эмиссии и размещения акций",
+          "source_caption": "Поступления от эмиссии и размещения акций",
+          "model_raw_values": {
+            "2022": "-",
+            "2021": "30 000"
+          },
+          "independent_values_million_rub": {
+            "2022": null,
+            "2021": 30000
+          }
+        },
+        {
+          "section": "financing",
+          "source_row_index": 1,
+          "role": "component",
+          "children_source_row_indices": [],
+          "evidence": {
+            "page": 13,
+            "start_line": 25,
+            "end_line": 25
+          },
+          "model_caption": "Затраты по сделкам, связанным с размещением акций",
+          "source_caption": "Затраты по сделкам, связанным с размещением акций",
+          "model_raw_values": {
+            "2022": "-",
+            "2021": "(1 025)"
+          },
+          "independent_values_million_rub": {
+            "2022": null,
+            "2021": -1025
+          }
+        },
+        {
+          "section": "financing",
+          "source_row_index": 2,
+          "role": "component",
+          "children_source_row_indices": [],
+          "evidence": {
+            "page": 13,
+            "start_line": 26,
+            "end_line": 26
+          },
+          "model_caption": "Поступления от кредитов и займов",
+          "source_caption": "Поступления от кредитов и займов",
+          "model_raw_values": {
+            "2022": "54 704",
+            "2021": "21 242"
+          },
+          "independent_values_million_rub": {
+            "2022": 54704,
+            "2021": 21242
+          }
+        },
+        {
+          "section": "financing",
+          "source_row_index": 3,
+          "role": "component",
+          "children_source_row_indices": [],
+          "evidence": {
+            "page": 13,
+            "start_line": 27,
+            "end_line": 27
+          },
+          "model_caption": "Поступления от выпуска облигаций",
+          "source_caption": "Поступления от выпуска облигаций",
+          "model_raw_values": {
+            "2022": "46 399",
+            "2021": "20 000"
+          },
+          "independent_values_million_rub": {
+            "2022": 46399,
+            "2021": 20000
+          }
+        },
+        {
+          "section": "financing",
+          "source_row_index": 4,
+          "role": "component",
+          "children_source_row_indices": [],
+          "evidence": {
+            "page": 13,
+            "start_line": 28,
+            "end_line": 28
+          },
+          "model_caption": "Погашение основной суммы кредитов и займов",
+          "source_caption": "Погашение основной суммы кредитов и займов",
+          "model_raw_values": {
+            "2022": "(44 472)",
+            "2021": "(22 637)"
+          },
+          "independent_values_million_rub": {
+            "2022": -44472,
+            "2021": -22637
+          }
+        },
+        {
+          "section": "financing",
+          "source_row_index": 5,
+          "role": "component",
+          "children_source_row_indices": [],
+          "evidence": {
+            "page": 13,
+            "start_line": 29,
+            "end_line": 29
+          },
+          "model_caption": "Поступления по процентно-валютным свопам",
+          "source_caption": "Поступления по процентно-валютным свопам",
+          "model_raw_values": {
+            "2022": "1 579",
+            "2021": "411"
+          },
+          "independent_values_million_rub": {
+            "2022": 1579,
+            "2021": 411
+          }
+        },
+        {
+          "section": "financing",
+          "source_row_index": 6,
+          "role": "component",
+          "children_source_row_indices": [],
+          "evidence": {
+            "page": 13,
+            "start_line": 30,
+            "end_line": 30
+          },
+          "model_caption": "Дивиденды выплаченные",
+          "source_caption": "Дивиденды выплаченные",
+          "model_raw_values": {
+            "2022": "(16 385)",
+            "2021": "-"
+          },
+          "independent_values_million_rub": {
+            "2022": -16385,
+            "2021": null
+          }
+        },
+        {
+          "section": "financing",
+          "source_row_index": 7,
+          "role": "component",
+          "children_source_row_indices": [],
+          "evidence": {
+            "page": 13,
+            "start_line": 31,
+            "end_line": 31
+          },
+          "model_caption": "Платежи по обязательствам по аренде",
+          "source_caption": "Платежи по обязательствам по аренде",
+          "model_raw_values": {
+            "2022": "(4 143)",
+            "2021": "(1 710)"
+          },
+          "independent_values_million_rub": {
+            "2022": -4143,
+            "2021": -1710
+          }
+        },
+        {
+          "section": "financing",
+          "source_row_index": 8,
+          "role": "component",
+          "children_source_row_indices": [],
+          "evidence": {
+            "page": 13,
+            "start_line": 32,
+            "end_line": 32
+          },
+          "model_caption": "Выплаты на основе акций",
+          "source_caption": "Выплаты на основе акций",
+          "model_raw_values": {
+            "2022": "-",
+            "2021": "(127)"
+          },
+          "independent_values_million_rub": {
+            "2022": null,
+            "2021": -127
+          }
+        },
+        {
+          "section": "financing",
+          "source_row_index": 9,
+          "role": "total",
+          "children_source_row_indices": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ],
+          "evidence": {
+            "page": 13,
+            "start_line": 33,
+            "end_line": 34
+          },
+          "model_caption": "Чистые денежные средства, полученные в финансовой деятельности",
+          "source_caption": "Чистые денежные средства, полученные в финансовой деятельности",
+          "model_raw_values": {
+            "2022": "37 682",
+            "2021": "46 154"
+          },
+          "independent_values_million_rub": {
+            "2022": 37682,
+            "2021": 46154
+          }
+        }
+      ]
+    }
+  ]
+}

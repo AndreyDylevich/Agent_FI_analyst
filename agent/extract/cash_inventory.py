@@ -19,7 +19,7 @@ from agent.extract.schemas import (_keys,_object,_unique_object,citation,normali
 from agent.metrics.data import UNIT_MULTIPLIERS
 from agent.metrics.engine import Period
 
-VERSION=5
+VERSION=6
 SECTIONS={'operating':r'операционн|operating','investing':r'инвестиционн|investing',
           'financing':r'финансов|financing'}
 HEADER=r'^\s*(?:движени[ея]\s+денежн\w*\s+средств|денежн\w*\s+поток\w*|cash\s+flows?)\b'
@@ -143,6 +143,17 @@ def _source_caption(name: str, quote: str) -> str | None:
         lambda _:r'-(?:[ \t]*\n[ \t]*)?',pattern)
     matches=list(re.finditer(pattern,quote,re.I))
     return matches[0].group() if len(matches)==1 else None
+
+
+def _subtotal_caption(page: Page, proof, years: list[str]) -> str | None:
+    """Копирует только буквенную подпись уже выбранного подытога, без чисел/примечаний."""
+    lines=page.text.splitlines();columns=year_columns(lines,proof.start_line)
+    if len(columns)<2 or not {int(y) for y in years}<={y for y,_ in columns}:return None
+    left=min(max(0,(columns[i-1][1]+center)//4 if i else (3*center-columns[i+1][1])//4)
+             for i,(year,center) in enumerate(columns) if str(year) in years)
+    text=normalized_text('\n'.join(line[:left] for line in lines[proof.start_line-1:proof.end_line]))
+    if not re.search(r'[A-Za-zА-Яа-яЁё]',text) or re.search(r'\d',text):return None
+    return text if text.casefold() in normalized_text(proof.quote).casefold() else None
 
 
 def _bind_source_rows(rows: list[dict], page: Page, region: CashRegion, years: list[str]) -> tuple[list[dict],list[dict]]:
@@ -289,14 +300,19 @@ def validate_inventory(content: str, pdf: PDFText, region: CashRegion, *, ticker
         name=row['original_name']
         unnamed=(role=='subtotal' and name=='' and not re.search(r'[A-Za-zА-Яа-яЁё]',proof.quote))
         source_name=_source_caption(name,proof.quote) if isinstance(name,str) else None
-        if (not isinstance(name,str) or not (name.strip() or unnamed) or source_name is None):
+        if role=='subtotal' and name=='' and not unnamed:
+            source_name=_subtotal_caption(page,proof,years)
+            if source_name:
+                binding_notes.append({'kind':'subtotal_caption_bound','row':key,
+                    'model_caption':name,'source_caption':source_name})
+        if (not isinstance(name,str) or source_name is None or not (source_name.strip() or unnamed)):
             nearby='\n'.join(f'L{i:03d}|{lines[i-1]}' for i in
                 range(max(region.start_line,key-2),min(region.end_line,proof.end_line+1)+1))
             raise ValueError(f'L{key}: подпись {name!r} должна быть скопирована из ряда; '
                 'пустая подпись допустима только для безымянного числового подытога. '
                 'Включи полную соседнюю подпись в evidence. Для каждого подытога проверь children, '
                 'включая начальную базу/предыдущий подытог, а не только последующие изменения. Источник: '+nearby[:1400])
-        if normalized_text(source_name)!=normalized_text(name):
+        if name and normalized_text(source_name)!=normalized_text(name):
             binding_notes.append({'kind':'caption_typography_bound','row':key,
                 'model_caption':name,'source_caption':source_name})
         if (n==0 and (role!='heading' or key!=region.start_line)

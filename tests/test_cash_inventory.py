@@ -133,6 +133,27 @@ def test_hyphenated_caption_wrap_preserves_model_text_and_requires_the_source_hy
     with pytest.raises(ValueError):validate(pdf,answer,ctx)
 
 
+def test_empty_subtotal_caption_is_copied_from_selected_source_without_changing_model_values():
+    pdf,answers,ctx=inputs();answer=deepcopy(answers['operating'])
+    row=next(r for r in answer['rows'] if r['role']=='subtotal')
+    line=row['evidence']['start_line'];lines=pdf.pages[0].text.splitlines()
+    lines[line-1]=f'{"Средства до изменения оборотного капитала":<60}{"120":>12}{"100":>16}'
+    pdf=replace(pdf,pages=(replace(pdf.pages[0],text='\n'.join(lines)),))
+    snapshot=deepcopy(answer);result=validate(pdf,answer,ctx)
+    bound=next(r for r in result['rows'] if r['role']=='subtotal')
+    assert answer==snapshot and bound['original_name']==''
+    assert bound['source_caption']=='Средства до изменения оборотного капитала'
+    assert bound['values']==row['values'] and all(c['status']=='пройдено' for c in result['checks'])
+    assert any(n['kind']=='subtotal_caption_bound' for n in result['source_binding_notes'])
+    # Отсутствие слагаемого и неправильное число этим уточнением не исправляются.
+    row['children']=row['children'][1:]
+    with pytest.raises(ValueError):validate(pdf,answer,ctx)
+    row['values']['2022']='121'
+    with pytest.raises(ValueError):validate(pdf,answer,ctx)
+    row['role']='component';row['children']=[]
+    with pytest.raises(ValueError):validate(pdf,answer,ctx)
+
+
 @pytest.mark.parametrize('base',[0,1])
 def test_unambiguous_metadata_indices_and_unit_address_are_bound_without_changing_scale(base):
     pdf,answers,ctx=inputs();answer=deepcopy(answers['financing'])
