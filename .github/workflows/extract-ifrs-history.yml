@@ -23,10 +23,14 @@ on:
       forms_profile:
         description: Выбранные формы
         type: choice
-        options: [balance, income_cash, balance_financing, cash_inventory]
+        options: [balance, income_cash, balance_financing, cash_inventory, cash_mapping]
         default: balance
       years:
         description: Необязательный явный список закреплённых лет через запятую
+        default: ''
+      inventory_run_id:
+        description: Для cash_mapping — запуск с исходной описью cash_inventory
+        required: false
         default: ''
       prepare_text_only:
         description: Только подготовка страниц без модели и финансовой приёмки
@@ -55,6 +59,7 @@ jobs:
       HISTORY_YEARS: ${{ inputs.years }}
       HISTORY_PREPARE: ${{ inputs.prepare_text_only }}
       HISTORY_REFERENCE: ${{ inputs.reference_mode }}
+      HISTORY_INVENTORY_RUN: ${{ inputs.inventory_run_id }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -67,20 +72,29 @@ jobs:
           tests/test_ifrs_compact.py tests/test_ifrs_cache.py tests/test_ifrs_extraction_cli.py
           tests/test_ifrs_history_extraction.py tests/test_ifrs_history_batch.py
           tests/test_cash_inventory.py
+          tests/test_cash_mapping.py
       - name: Проверить выбранные эталонные структуры
         if: inputs.reference_mode
         run: pytest -q tests/test_native_history_forms.py tests/test_history_financing.py tests/test_mvid_history_forms.py
       - name: Установить OCR для сканов
-        if: inputs.forms_profile != 'cash_inventory'
+        if: inputs.forms_profile != 'cash_inventory' && inputs.forms_profile != 'cash_mapping'
         run: sudo apt-get update -qq && sudo apt-get install -y poppler-utils tesseract-ocr tesseract-ocr-rus tesseract-ocr-eng
       - name: Получить ранее скачанный архив
-        if: inputs.archive_run_id != ''
+        if: inputs.archive_run_id != '' && inputs.forms_profile != 'cash_mapping'
         uses: actions/download-artifact@v4
         with:
           name: ifrs-history-download
           path: validation/archive
           github-token: ${{ github.token }}
           run-id: ${{ inputs.archive_run_id }}
+      - name: Получить исходную опись ОДДС
+        if: inputs.forms_profile == 'cash_mapping' && inputs.inventory_run_id != ''
+        uses: actions/download-artifact@v4
+        with:
+          name: ifrs-history-extraction
+          path: validation/source-inventory
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.inventory_run_id }}
       - name: Извлечь только закреплённую версию годового PDF
         env:
           GIGACHAT_KEY: ${{ secrets.GIGACHAT_KEY }}
@@ -88,6 +102,18 @@ jobs:
         run: |
           archive_args=()
           if [ -d validation/archive ]; then archive_args=(--archive validation/archive); fi
+          if [ "$HISTORY_PROFILE" = cash_mapping ]; then
+            if [ -z "$HISTORY_INVENTORY_RUN" ] || [ "$HISTORY_PREPARE" = true ] || [ "$HISTORY_REFERENCE" = true ] || [ "$HISTORY_ALL_YEARS" = true ]; then
+              echo 'Сопоставление принимает один год и ID исходной описи без режимов эталона/подготовки'
+              exit 1
+            fi
+            selected_year="$HISTORY_YEAR"
+            if [ -n "$HISTORY_YEARS" ]; then selected_year="$HISTORY_YEARS"; fi
+            python -m agent.tools.map_ifrs_cash_inventory --ticker "$HISTORY_TICKER" \
+              --year "$selected_year" --inventory validation/source-inventory/cash_inventory/inventory \
+              --archive validation/source-inventory/cash_inventory --output validation/history/cash_mapping
+            exit $?
+          fi
           if [ "$HISTORY_PROFILE" = cash_inventory ]; then
             if [ "$HISTORY_PREPARE" = true ] || [ "$HISTORY_REFERENCE" = true ] || [ "$HISTORY_ALL_YEARS" = true ]; then
               echo 'Общая опись ОДДС принимает один год без режимов эталона и подготовки'

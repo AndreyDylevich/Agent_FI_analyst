@@ -422,6 +422,7 @@ items:
 
   # ---------- Отчёт о движении денежных средств ----------
   - id: cfo
+    inventory_match: {roles: [total], sections: [operating]}
     rsbu_cash_flow_section: operating
     statement: cash_flow
     name: Денежный поток от операционной деятельности
@@ -432,15 +433,17 @@ items:
     rsbu_codes: ["4100"]
 
   - id: capex_ppe
+    inventory_match: {roles: [component, subtotal], sections: [investing]}
     statement: cash_flow
     name: Приобретение основных средств
     sign: outflow
     ifrs_synonyms:
       ru: [Приобретение основных средств, Покупка основных средств]
-      en: [Purchase of property, plant and equipment, Acquisition of property, plant and equipment]
+      en: ["Purchase of property, plant and equipment", "Acquisition of property, plant and equipment"]
     rsbu_codes: []
 
   - id: capex_intangibles
+    inventory_match: {roles: [component, subtotal], sections: [investing]}
     statement: cash_flow
     name: Приобретение нематериальных активов
     sign: outflow
@@ -450,26 +453,29 @@ items:
     rsbu_codes: []
 
   - id: cfi
+    inventory_match: {roles: [total], sections: [investing]}
     rsbu_cash_flow_section: investing
     statement: cash_flow
     name: Денежный поток от инвестиционной деятельности
     sign: natural
     ifrs_synonyms:
-      ru: [Чистые денежные средства, использованные в инвестиционной деятельности]
+      ru: ["Чистые денежные средства, использованные в инвестиционной деятельности"]
       en: [Net cash used in investing activities]
     rsbu_codes: ["4200"]
 
   - id: cff
+    inventory_match: {roles: [total], sections: [financing]}
     rsbu_cash_flow_section: financing
     statement: cash_flow
     name: Денежный поток от финансовой деятельности
     sign: natural
     ifrs_synonyms:
-      ru: [Чистые денежные средства от финансовой деятельности, Чистые денежные средства, использованные в финансовой деятельности]
+      ru: [Чистые денежные средства от финансовой деятельности, "Чистые денежные средства, использованные в финансовой деятельности"]
       en: [Net cash from financing activities, Net cash used in financing activities]
     rsbu_codes: ["4300"]
 
   - id: interest_paid
+    inventory_match: {roles: [component, subtotal]}
     rsbu_cash_flow_section: operating
     statement: cash_flow
     name: Проценты уплаченные
@@ -485,6 +491,7 @@ items:
     rsbu_codes: ["4123"]
 
   - id: lease_principal_paid
+    inventory_match: {roles: [component, subtotal], caption_required: 'основн.{0,30}сумм|principal'}
     statement: cash_flow
     name: Погашение основной суммы обязательств по аренде
     sign: outflow
@@ -494,6 +501,7 @@ items:
     rsbu_codes: []
 
   - id: dividends_paid
+    inventory_match: {roles: [component, subtotal], exact_caption_forbidden: 'вмененн|deemed|неконтролир|non-controlling|\bNCI\b'}
     rsbu_cash_flow_section: financing
     statement: cash_flow
     name: Дивиденды уплаченные
@@ -504,6 +512,7 @@ items:
     rsbu_codes: ["4322"]
 
   - id: debt_proceeds
+    inventory_match: {roles: [component, subtotal], sections: [financing]}
     statement: cash_flow
     name: Привлечение кредитов, займов и облигаций
     sign: natural
@@ -513,6 +522,7 @@ items:
     rsbu_codes: []
 
   - id: debt_repayments
+    inventory_match: {roles: [component, subtotal], sections: [financing]}
     statement: cash_flow
     name: Погашение кредитов, займов и облигаций
     sign: outflow
@@ -532,6 +542,7 @@ items:
     rsbu_codes: []
 
   - id: cf_starting_net_profit
+    inventory_match: {roles: [component], sections: [operating], position: first_monetary}
     statement: cash_flow
     name: Чистая прибыль в начале косвенной сверки CFO
     sign: natural
@@ -542,6 +553,7 @@ items:
     rsbu_codes: []
 
   - id: cf_cash_change
+    inventory_match: {enabled: false}
     statement: cash_flow
     name: Изменение денег, включая валютный эффект и все корректировки ОДДС
     sign: natural
@@ -552,6 +564,7 @@ items:
     rsbu_codes: []
 
   - id: cf_fx_effect
+    inventory_match: {enabled: false}
     statement: cash_flow
     name: Валютный эффект на деньги в ОДДС
     sign: natural
@@ -561,6 +574,7 @@ items:
     rsbu_codes: []
 
   - id: cf_cash_change_before_fx
+    inventory_match: {enabled: false}
     statement: cash_flow
     name: Изменение денег до отдельно представленного валютного эффекта
     sign: natural
@@ -571,6 +585,7 @@ items:
     rsbu_codes: []
 
   - id: cf_other_cash_changes
+    inventory_match: {enabled: false}
     statement: cash_flow
     name: Прочие отдельно раскрытые изменения денег вне CFO/CFI/CFF и валютного эффекта
     sign: natural
@@ -4551,6 +4566,7 @@ items:
     rsbu_codes: []
 
   - id: cf_depreciation_all_operations
+    inventory_match: {roles: [component, subtotal], sections: [operating]}
     statement: cash_flow
     name: Амортизация всех операций в сверке CFO
     sign: natural
@@ -4561,6 +4577,7 @@ items:
     rsbu_codes: []
 
   - id: cf_depreciation_ppe_intangibles
+    inventory_match: {roles: [component, subtotal], sections: [operating]}
     statement: cash_flow
     name: Амортизация ОС и НМА в сверке CFO без отдельной амортизации ROU
     sign: natural
@@ -4572,6 +4589,7 @@ items:
     rsbu_codes: []
 
   - id: cf_depreciation_rou
+    inventory_match: {roles: [component, subtotal], sections: [operating]}
     statement: cash_flow
     name: Амортизация ROU в сверке CFO
     sign: natural
@@ -5253,6 +5271,7 @@ items:
 
   # IAS 7 / IFRS 18: distinct published starting points of the indirect cash-flow statement.
   - id: cf_starting_operating_profit
+    inventory_match: {roles: [component], sections: [operating], position: first_monetary}
     statement: cash_flow
     name: Операционная прибыль в начале косвенной сверки CFO
     sign: natural
@@ -5263,6 +5282,7 @@ items:
     rsbu_codes: []
 
   - id: cf_starting_profit_before_tax
+    inventory_match: {roles: [component], sections: [operating], position: first_monetary}
     statement: cash_flow
     name: Прибыль до налогообложения в начале косвенной сверки CFO
     sign: natural
