@@ -19,7 +19,14 @@ def original_status(conn,row):
     if not saved:raise ValueError('Нет исходного протокола проверок значения')
     if hashlib.sha256(saved['value'].encode()).hexdigest()!=digest:
         raise ValueError('Контрольная сумма протокола извлечения изменилась')
-    run=json.loads(saved['value']);fact=run['facts'][index]
+    run=json.loads(saved['value'])
+    if type(index) is not int or not 0<=index<len(run['facts']):
+        raise ValueError('Некорректный адрес исходного факта')
+    if run.get('protocol_kind'):
+        from agent.extract.cash_import import KIND,verify_saved_run
+        if run['protocol_kind']!=KIND:raise ValueError('Неизвестный тип исходного протокола')
+        verify_saved_run(run)
+    fact=run['facts'][index]
     if row['scope'] != run.get('data_scope','group') or row['segment_name'] != run.get('segment_name'):
         raise ValueError('Охват/сегмент в БД не совпадает с исходным протоколом')
     if (fact['item_id']!=row['item_id'] or fact['normalized']!=row['value_norm']

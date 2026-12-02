@@ -13,13 +13,29 @@ from agent.metrics.engine import Period
 
 def store_extraction(conn: sqlite3.Connection, run: ExtractionRun, *, ticker: str, name: str,
                      source_url: str, period: Period, local_path: str,
-                     scope: str = 'group', segment_name: str | None = None) -> dict:
+                     scope: str = 'group', segment_name: str | None = None,
+                     cash_mapping_provenance: dict | None = None) -> dict:
     """Транзакция у вызывающего. Разные ответы не перезаписывают историю и не создают рестейтмент."""
     if len(run.facts) != len(run.statuses):
         raise ValueError('Количество исходных значений и статусов проверки различается')
     if scope not in ('group','segment') or (scope == 'group' and segment_name is not None
             or scope == 'segment' and (not isinstance(segment_name,str) or not segment_name.strip())):
         raise ValueError('Групповой итог и именованный сегмент требуют отдельного охвата')
+    origin = {}
+    if cash_mapping_provenance is not None:
+        from agent.extract.cash_import import KIND, VERSION as IMPORT_VERSION, import_fingerprint, verify_envelope
+        report, _, _, _ = verify_envelope(cash_mapping_provenance)
+        if (scope != 'group' or segment_name is not None or any(s != 'не_проверено' for s in run.statuses)
+                or run.checks or run.pdf_sha256 != cash_mapping_provenance['pdf_sha256']
+                or cash_mapping_provenance['ticker'] != ticker
+                or cash_mapping_provenance['source_url'] != source_url
+                or cash_mapping_provenance['period'] != {'start': str(period.start), 'end': str(period.end), 'kind': period.kind}
+                or json.dumps([asdict(f) for f in run.facts], sort_keys=True, default=str) !=
+                   json.dumps([c['fact'] for c in report['candidate_facts']], sort_keys=True, default=str)):
+            raise ValueError('Импорт типизации не соответствует исходным фактам или пытается повысить статусы')
+        origin = {'protocol_kind': KIND, 'cash_mapping_import_version': IMPORT_VERSION,
+                  'cash_mapping_import_fingerprint': import_fingerprint(cash_mapping_provenance),
+                  'cash_mapping_provenance': cash_mapping_provenance}
     conn.execute('INSERT OR IGNORE INTO companies (ticker,name) VALUES (?,?)', (ticker, name))
     company_id = conn.execute('SELECT id FROM companies WHERE ticker=?', (ticker,)).fetchone()['id']
     row = conn.execute('SELECT * FROM documents WHERE url=? AND sha256=?', (source_url, run.pdf_sha256)).fetchone()
@@ -34,8 +50,8 @@ def store_extraction(conn: sqlite3.Connection, run: ExtractionRun, *, ticker: st
                               (company_id, source_url, run.pdf_sha256, name+' МСФО '+period.kind,
                                str(period.start), str(period.end), period.kind, local_path))
         document_id = cursor.lastrowid
-    payload = {'schema_version': VERSION, 'prompt_version': PROMPT_VERSION, **asdict(run),
-               'data_scope':scope, 'segment_name':segment_name}
+    payload = {'schema_version': VERSION, 'prompt_version': None if origin else PROMPT_VERSION, **asdict(run),
+               'data_scope':scope, 'segment_name':segment_name, **origin}
     serialized = json.dumps(payload, ensure_ascii=False, sort_keys=True, default=str)
     digest = hashlib.sha256(serialized.encode()).hexdigest()
     key = f'ifrs_extraction:{document_id}:{digest}'

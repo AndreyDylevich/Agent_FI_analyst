@@ -115,7 +115,7 @@ def _apply_source_review(conn, pdf, reference, review, *, recognition, version, 
     prior = json.loads(saved['value']) if saved else None
     known_ids = {c['source_id'] for c in prior['changes']} if prior else set()
     changes, required_pages = [], set()
-    items = config.line_items()
+    items = config.line_items(); verified_imports = set()
     for key in keys:
         expected = reference_rows[key];item,form,start,end = key
         expected_pages=[expected['evidence']['page']] if general else expected['pages']
@@ -128,6 +128,10 @@ def _apply_source_review(conn, pdf, reference, review, *, recognition, version, 
             saved_run = conn.execute('SELECT value FROM meta WHERE key=?',
                 (f"ifrs_extraction:{document['id']}:{location['extraction_sha256']}",)).fetchone()
             run = json.loads(saved_run['value']);index = location['fact_index']
+            if run.get('protocol_kind') and location['extraction_sha256'] not in verified_imports:
+                from agent.extract.cash_import import KIND,verify_saved_run
+                if run['protocol_kind']!=KIND:raise ValueError('Неизвестный тип исходного протокола')
+                verify_saved_run(run,pdf);verified_imports.add(location['extraction_sha256'])
             if type(index) is not int or index<0:
                 raise ValueError('Некорректный адрес исходного наблюдения')
             fact = run['facts'][index]

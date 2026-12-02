@@ -83,10 +83,16 @@ def load_document(conn: sqlite3.Connection, pdf: PDFText, ticker: str) -> tuple[
         location = json.loads(row['location'])
         if type(location['fact_index']) is not int or location['fact_index'] < 0:
             raise ValueError('Некорректный адрес факта в исходном протоколе')
-        original_status(conn, row)
+        status_at_extraction = original_status(conn, row)
+        if row['check_status']=='проверено_авто' and status_at_extraction!='проверено_авто':
+            raise ValueError('Автоматический статус не подтверждён исходным протоколом')
         key = f"ifrs_extraction:{document['id']}:{location['extraction_sha256']}"
         if key not in contexts:
             contexts[key] = json.loads(conn.execute('SELECT value FROM meta WHERE key=?', (key,)).fetchone()['value'])
+            if contexts[key].get('protocol_kind'):
+                from agent.extract.cash_import import KIND,verify_saved_run
+                if contexts[key]['protocol_kind']!=KIND:raise ValueError('Неизвестный тип исходного протокола')
+                verify_saved_run(contexts[key],pdf)
         run = contexts[key]
         fact = _fact(run['facts'][location['fact_index']])
         if (run['pdf_sha256'] != pdf.sha256 or not run['contexts'] or fact.item_id not in items
