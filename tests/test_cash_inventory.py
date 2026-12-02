@@ -16,7 +16,7 @@ from agent.metrics.engine import Period
 PERIOD=Period(date(2022,1,1),date(2022,12,31),'FY')
 
 
-def inputs(wrap=False):
+def inputs(wrap=False,second_subtotal=False):
     lines=['ПАО Тест. Консолидированная финансовая отчетность по МСФО за 2022 год.',
            'Консолидированный отчет о движении денежных средств',
            '(в миллионах российских рублей)',f'{"":60}{"2022":>12}{"2021":>16}']
@@ -36,6 +36,10 @@ def inputs(wrap=False):
             ('component','Получение кредитов','50','30',[]),
             ('component','Погашение кредитов','(20)','(10)',[]),
             ('total','Чистые денежные средства от финансовой деятельности','30','20',[0,1])])}
+    if second_subtotal:
+        operating=descriptions['operating'][1]
+        operating.insert(-1,('subtotal','Денежные средства после\n изменений капитала','110','95',[2,3]))
+        role,name,a,b,_=operating[-1];operating[-1]=(role,name,a,b,[4])
     for section,(label,rows) in descriptions.items():
         heading='Движение денежных средств от '+label+' деятельности:'
         if wrap and section=='operating':heading='Движение денежных средств\n от операционной деятельности:'
@@ -152,6 +156,39 @@ def test_empty_subtotal_caption_is_copied_from_selected_source_without_changing_
     with pytest.raises(ValueError):validate(pdf,answer,ctx)
     row['role']='component';row['children']=[]
     with pytest.raises(ValueError):validate(pdf,answer,ctx)
+
+
+def test_retry_keeps_source_amounts_visible_when_a_wrapped_subtotal_omits_its_base(tmp_path):
+    pdf,answers,ctx=inputs(second_subtotal=True)
+    correct=deepcopy(answers['operating']);correct['rows'][-1]['children']=[]
+    second=next(r for r in correct['rows'] if r['role']=='subtotal' and r['original_name'])
+    first,last=second['evidence']['start_line'],second['evidence']['end_line']
+    second['original_name']='';second['evidence']['start_line']=last
+    correct['rows'][-1]['children']=[]
+    bad=deepcopy(correct)
+    subtotal=next(r for r in bad['rows'] if r['evidence']['end_line']==last)
+    subtotal['children']=subtotal['children'][1:]
+    checked=validate(pdf,bad,ctx)
+    assert any(c['status']=='расхождение' for c in checked['checks'])
+    bound=next(r for r in checked['rows'] if r['evidence']['start_line']==first)
+    assert bound['source_caption']=='Денежные средства после изменений капитала'
+    assert bound['values']=={'2022':'110','2021':'95'}
+    class Provider:
+        calls=0
+        def extract(self,system,text,schema):
+            request,end=json.JSONDecoder().raw_decode(text)
+            if request['section']=='operating':
+                self.calls+=1
+                if self.calls==2:
+                    assert 'Проверенные исходные суммы' in text[end:]
+                    assert '"2022": "110"' in text[end:] and '"2022": "120"' in text[end:]
+                answer=bad if self.calls==1 else correct
+            else:answer=answers[request['section']]
+            return Completion(json.dumps(answer,ensure_ascii=False),'test',17)
+    report=run_cash_inventory(pdf,Provider(),ticker='TEST',entity_token='Тест',period=PERIOD,output=tmp_path/'out')
+    assert report['ok'] and len(report['batches'])==4
+    assert report['batches'][0]['accepted'] is False
+    assert all(c['status']=='пройдено' for c in report['sections'][0]['checks'])
 
 
 @pytest.mark.parametrize('base',[0,1])

@@ -19,7 +19,7 @@ from agent.extract.schemas import (_keys,_object,_unique_object,citation,normali
 from agent.metrics.data import UNIT_MULTIPLIERS
 from agent.metrics.engine import Period
 
-VERSION=6
+VERSION=7
 SECTIONS={'operating':r'операционн|operating','investing':r'инвестиционн|investing',
           'financing':r'финансов|financing'}
 HEADER=r'^\s*(?:движени[ея]\s+денежн\w*\s+средств|денежн\w*\s+поток\w*|cash\s+flows?)\b'
@@ -168,6 +168,7 @@ def _bind_source_rows(rows: list[dict], page: Page, region: CashRegion, years: l
             'evidence':{'page':page.number,'start_line':first,'end_line':last},
             'values':{year:None for year in years},'children':[]})
     bound=[];aliases={};index_starts={};header_lines={line for a,b in refs for line in range(a,b+1)}
+    model_ranges=[(r['evidence']['start_line'],r['evidence']['end_line']) for r in rows]
     for index,original in enumerate(rows):
         _keys(original,{'role','original_name','evidence','values','children'})
         _keys(original['values'],set(years))
@@ -181,6 +182,16 @@ def _bind_source_rows(rows: list[dict], page: Page, region: CashRegion, years: l
         while last>first and not lines[last-1].strip():last-=1
         name=row['original_name']
         if not isinstance(name,str):raise ValueError('Нужна исходная строковая подпись')
+        if row['role']=='subtotal' and name=='':
+            # Модель уже выбрала денежный ряд. Дополняем только буквенные строки его
+            # подписи; чужие строки/заголовки, числа и ссылки на примечания не переносим.
+            for _ in range(3):
+                previous=first-1
+                if (previous<region.start_line or previous in header_lines
+                        or any(i!=index and a<=previous<=b for i,(a,b) in enumerate(model_ranges))):break
+                text=lines[previous-1]
+                if not re.search(r'[A-Za-zА-Яа-яЁё]',text) or re.search(r'\d',text):break
+                first=previous
         if name.strip() and normalized_text(name).casefold() not in normalized_text(' '.join(lines[first-1:last])).casefold():
             begin=max(region.start_line,first-3)
             text='\n'.join(lines[begin-1:last]);pattern=r'\s+'.join(re.escape(word) for word in name.split())
@@ -448,7 +459,10 @@ def run_cash_inventory(pdf: PDFText, provider: ExtractionProvider, *, ticker: st
                             for c in checked['checks'] if c['status']=='расхождение']
                     raise ValueError('Не сошлась арифметика '+json.dumps(failed,ensure_ascii=False)+
                         '. Проверь непосредственные слагаемые подытога, включая предыдущий подытог/начальную базу. '
-                        'Не меняй исходные числа ради равенства')
+                        'Не меняй исходные числа ради равенства. Проверенные исходные суммы (копия ответа, '
+                        'сверенная с ячейками PDF; исправляй children, не вычисляй новые values): '+
+                        json.dumps([{'row':r['evidence']['start_line'],'values':r['values']}
+                            for r in checked['rows'] if r['role']!='heading'],ensure_ascii=False))
                 accepted=checked;record['accepted']=True;break
             except (ValueError,TypeError,KeyError,OSError,ProviderError) as error:
                 record['error']=str(error)
