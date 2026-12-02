@@ -220,6 +220,19 @@ def test_complete_borrowing_captions_are_allowed_but_bond_loans_are_still_one_ca
         validate_mapping(json.dumps({'selections': choice}), section, mapping_items())
 
 
+def test_positive_adjustment_or_receipt_is_not_an_outflow_component_and_request_has_sign_only(tmp_path):
+    pdf, inventory, selections, _ = build(tmp_path)
+    section = inventory['sections'][0]; choice = deepcopy(selections['operating'])
+    keys = list(choice); choice[keys[1]].update(item_id='interest_paid', relation='component')
+    with pytest.raises(ValueError, match='ни как exact, ни как component'):
+        validate_mapping(json.dumps({'selections': choice}), section, mapping_items())
+    request = mapping_request(inventory, section, mapping_items())
+    assert request['source_rows'][1]['source_sign'] == 'positive'
+    assert all('values' not in row and 'source_signed_value_rub' not in row for row in request['source_rows'])
+    request = mapping_request(inventory, inventory['sections'][1], mapping_items())
+    assert request['source_rows'][0]['source_sign'] == 'negative'
+
+
 def test_changed_pdf_is_rejected_before_provider_creation(tmp_path, monkeypatch):
     from agent.tools import map_ifrs_cash_inventory as tool
     entry = json.loads(tool.MANIFEST.read_text())['documents'][0]

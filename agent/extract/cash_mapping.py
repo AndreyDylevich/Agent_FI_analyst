@@ -14,7 +14,7 @@ from agent.extract.pdf_text import PDFText
 from agent.extract.schemas import _keys, _object, _unique_object, parse_extraction
 from agent.metrics.engine import Period
 
-VERSION = 2
+VERSION = 3
 class MappingCacheError(ValueError):
     """Повреждённый ответ не заменяется другим ответом или новым вызовом API."""
 
@@ -36,6 +36,11 @@ reason — короткое обоснование выбора по подпи�
 Промежуточный подытог не является конечным CFO/CFI/CFF. Итоги разделов и компоненты различай.
 Пропуск в словаре — unmapped, даже когда строка нужна для полного состава исходного раздела.
 Классифицируй экономический смысл. Не выводи правильность сопоставления из равенства сумм.'''
+SYSTEM += '''
+source_sign показывает знак исходного ряда, включая неденежные корректировки, а не
+обязательно денежный приток/отток. Для статьи sign=outflow положительный или смешанный
+исходный ряд не подтверждает платёж даже как component. Полученные проценты не являются
+компонентом уплаченных процентов. Такой ряд оставь unmapped, если подходящего аналога нет.'''
 
 
 def _json(value) -> str:
@@ -67,6 +72,14 @@ def money_rows(section: dict) -> dict:
     return {row_key(row): row for row in section['rows'] if row['role'] != 'heading'}
 
 
+def source_sign(row: dict) -> str:
+    """Только признак знака проверенных значений, не новая финансовая сумма."""
+    values = [Decimal(v) for v in row['values_normalized'].values() if v is not None]
+    if not values: return 'missing'
+    signs = {(v > 0) - (v < 0) for v in values if v != 0}
+    return 'positive' if signs == {1} else 'negative' if signs == {-1} else 'mixed' if signs else 'zero'
+
+
 def mapping_request(inventory: dict, section: dict, items: dict) -> dict:
     """Модель получает подписи/структуру и определения; денежные значения не передаются."""
     headings = []; rows = []
@@ -79,6 +92,7 @@ def mapping_request(inventory: dict, section: dict, items: dict) -> dict:
             headings.append(caption(row['original_name'])); continue
         rows.append({'source_row_id': row_key(row), 'caption': caption(row['source_caption']),
                      'model_caption': caption(row['original_name']), 'role': row['role'],
+                     'source_sign': source_sign(row),
                      'context_headings': list(headings), 'children': row['children']})
     definitions = {key: {k: item[k] for k in ('name', 'sign', 'notes', 'ifrs_synonyms', 'inventory_match') if k in item}
                    for key, item in items.items()}
@@ -112,6 +126,9 @@ def validate_mapping(content: str, section: dict, items: dict) -> dict:
         if not isinstance(item_id, str) or item_id not in items:
             errors.append(f'{key}: статья не входит в общий потоковый словарь'); continue
         rule = items[item_id].get('inventory_match', {})
+        if items[item_id]['sign'] == 'outflow' and source_sign(rows[key]) in ('positive', 'mixed'):
+            errors.append(f'{key}: положительный исходный ряд нельзя связывать с платежом {item_id} '
+                          'ни как exact, ни как component; выбери unmapped или подходящее определение')
         if (rule.get('roles') and rows[key]['role'] not in rule['roles']
                 or rule.get('sections') and section['section'] not in rule['sections']
                 or rule.get('position') == 'first_monetary' and key != first
