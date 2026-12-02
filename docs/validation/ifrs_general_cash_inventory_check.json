@@ -1,7 +1,7 @@
 {
   "audit_date": "2026-12-02",
   "ok": true,
-  "inventory_version": 6,
+  "inventory_version": 8,
   "scope": "Полная опись трёх разделов ОДДС и их деревьев для двух колонок двух PDF; не приёмка всех форм/канонических показателей.",
   "reference_method": "Независимая визуальная транскрипция всех денежных рядов трёх разделов; порядок источника, без заголовков. None — исходный прочерк, не ноль. Не передаётся модели.",
   "reference_sha256": "c20dbee7672b1b464ee8f3881a7c8cb9ba1598b3baef939d710c335409296a26",
@@ -18,9 +18,9 @@
   "general_mode": true,
   "pdf_specific_profiles_added": false,
   "production_source_sha256": {
-    "agent/extract/cash_inventory.py": "b1c26cabe20e0c57cb45cbe51c3e769e002e7db8ed58befb5ac9df8741e7187a",
+    "agent/extract/cash_inventory.py": "152d43c4fcc697bb954ba8c0f57d8de11e33e47d03b84e038363ddc5269140e3",
     "agent/tools/check_ifrs_cash_inventory.py": "dc49d69c108934e26ab2205400a897e50620fd04473bd358191ba483bf13e6b6",
-    ".github/workflows/extract-ifrs-history.yml": "922cb3a5776a2a1e596bf855020053fc0af7cf140b5ae481e1874f029801a96a"
+    ".github/workflows/extract-ifrs-history.yml": "fa4198af33fd2b02038c640586781151acc9d1c316623fdde699c5938514a71a"
   },
   "source_positions": 194,
   "numeric_values": 181,
@@ -35,11 +35,11 @@
   },
   "tests": {
     "command": ".venv/bin/python -m pytest -q --tb=short",
-    "passed": 1069,
-    "seconds": "179.56",
-    "log_sha256": "c9df6287afb9cc28578a8b0817d443494475bdc60ceda37fd24c3a87ea956e6c",
-    "log": "validation/pytest-cash-inventory-v6-final-20261201.log",
-    "new_tests": "22 общие проверки контракта, источников, дерева, переноса/пропуска подписи и кэша; без профилей компаний."
+    "passed": 1072,
+    "seconds": "180.53",
+    "log_sha256": "794f40a7fa8dce141ae535c69b6bc888bd5bb30255d8b1f3336f629347135c4e",
+    "log": "validation/pytest-cash-inventory-v8-final-20261202.log",
+    "new_tests": "25 общих проверок, включая восстановление буквенного переноса и повтор с исходными суммами; без профилей компаний."
   },
   "generations": [
     {
@@ -278,9 +278,153 @@
           "error": null
         }
       ]
+    },
+    {
+      "run": 46823793563,
+      "url": "https://github.com/AndreyDylevich/Agent_FI_analyst/actions/runs/46823793563",
+      "version": 6,
+      "ok": false,
+      "report": "validation/native-history-cash-inventory-sgzh-v6-20261202-artifacts/46823793563/cash_inventory/inventory/cash_inventory_check.json",
+      "report_sha256": "1a5ea8854c7c3663b8c4cbcace71a18df0dfe4b9a9a1c5c604b826f6a7debd52",
+      "fresh_responses": 4,
+      "tokens": 17142,
+      "attempts": [
+        {
+          "section": "operating",
+          "attempt": 1,
+          "accepted": false,
+          "tokens": 5865,
+          "response_sha256": "0106b5a35146c0191f7ec50af7e640f1163c61db93a2b5a599bf7fa0395640f7",
+          "contract_sha256": "e8f2a846b9a12d25d7d5c447d754fd55e2d021aa79defb3b442b268eba5d5f33",
+          "error": "В описи пропущены непустые строки: [35]"
+        },
+        {
+          "section": "operating",
+          "attempt": 2,
+          "accepted": false,
+          "tokens": 6138,
+          "response_sha256": "be7a0e22c779ab34aa2f3bd192fc06edd2d40661b43e0dc9e8940f1658caa448",
+          "contract_sha256": "e8f2a846b9a12d25d7d5c447d754fd55e2d021aa79defb3b442b268eba5d5f33",
+          "error": "operating/L35: Одна позиция должна покрывать ровно один денежный ряд; нельзя объединять суммы соседних строк"
+        },
+        {
+          "section": "investing",
+          "attempt": 1,
+          "accepted": true,
+          "tokens": 2280,
+          "response_sha256": "254e6c121db2c856a7cc4771e91bc4e1a2b522eb25de3157f78b53ee2f924270",
+          "contract_sha256": "2c487062e5a1e4bad5adbf880c6c3e14f14b1f2b28defe05e26755a7182267cb",
+          "error": null
+        },
+        {
+          "section": "financing",
+          "attempt": 1,
+          "accepted": true,
+          "tokens": 2859,
+          "response_sha256": "0742b95b95253fe10c0c9f310db19fb3412cef8a465e35b5f90238e5d05e7329",
+          "contract_sha256": "067d1b559c1e24fd9a17c3cc89e64b3d939839fc75385dd584ea8db70824a3f9",
+          "error": null
+        }
+      ]
+    },
+    {
+      "run": 46825826079,
+      "url": "https://github.com/AndreyDylevich/Agent_FI_analyst/actions/runs/46825826079",
+      "version": 7,
+      "ok": false,
+      "report": "validation/native-history-cash-inventory-sgzh-v7-20261202-artifacts/46825826079/cash_inventory/inventory/cash_inventory_check.json",
+      "report_sha256": "b19b3aaf54e948837a85d02f8b131bdc7cc2ffcf167d14b5a4869796ca1f3333",
+      "fresh_responses": 5,
+      "tokens": 15999,
+      "attempts": [
+        {
+          "section": "operating",
+          "attempt": 1,
+          "accepted": false,
+          "tokens": 5462,
+          "response_sha256": "68bb60ce8f67824df291b6c4ef19a08447c7b885faa31a7f17f086e0f80a8907",
+          "contract_sha256": "e8f2a846b9a12d25d7d5c447d754fd55e2d021aa79defb3b442b268eba5d5f33",
+          "error": "Неоднозначные адреса непосредственных слагаемых"
+        },
+        {
+          "section": "operating",
+          "attempt": 2,
+          "accepted": false,
+          "tokens": 4298,
+          "response_sha256": "7c1ef933269ce7908b072929b0f7db121fae5206c2b171dcd3e6217f6ac61b6c",
+          "contract_sha256": "e8f2a846b9a12d25d7d5c447d754fd55e2d021aa79defb3b442b268eba5d5f33",
+          "error": "Неоднозначные адреса непосредственных слагаемых"
+        },
+        {
+          "section": "investing",
+          "attempt": 1,
+          "accepted": true,
+          "tokens": 2281,
+          "response_sha256": "254e6c121db2c856a7cc4771e91bc4e1a2b522eb25de3157f78b53ee2f924270",
+          "contract_sha256": "2c487062e5a1e4bad5adbf880c6c3e14f14b1f2b28defe05e26755a7182267cb",
+          "error": null
+        },
+        {
+          "section": "financing",
+          "attempt": 1,
+          "accepted": false,
+          "tokens": 2224,
+          "response_sha256": "b5735e5c06e5cc28d084078f7bdece248423c5662968219c2dc6c5ea76ad05e6",
+          "contract_sha256": "067d1b559c1e24fd9a17c3cc89e64b3d939839fc75385dd584ea8db70824a3f9",
+          "error": "Неоднозначные адреса непосредственных слагаемых"
+        },
+        {
+          "section": "financing",
+          "attempt": 2,
+          "accepted": true,
+          "tokens": 1734,
+          "response_sha256": "0742b95b95253fe10c0c9f310db19fb3412cef8a465e35b5f90238e5d05e7329",
+          "contract_sha256": "067d1b559c1e24fd9a17c3cc89e64b3d939839fc75385dd584ea8db70824a3f9",
+          "error": null
+        }
+      ]
+    },
+    {
+      "run": 46827009051,
+      "url": "https://github.com/AndreyDylevich/Agent_FI_analyst/actions/runs/46827009051",
+      "version": 8,
+      "ok": true,
+      "report": "validation/native-history-cash-inventory-sgzh-v8-20261202-artifacts/46827009051/cash_inventory/inventory/cash_inventory_check.json",
+      "report_sha256": "8232d37c028633563490bf50f62fad7af51a0e885f4303711ed9d576e4547f5f",
+      "fresh_responses": 3,
+      "tokens": 10500,
+      "attempts": [
+        {
+          "section": "operating",
+          "attempt": 1,
+          "accepted": true,
+          "tokens": 5524,
+          "response_sha256": "316f9d58a6e6a3d7febcb82d1d770e9ac54093a6385140ed4ebccbe3e3424531",
+          "contract_sha256": "11bfe1f7f93e9828ee4d5b046a5a8fbfb80939262fc2c25f5b4db1a3b8e764e6",
+          "error": null
+        },
+        {
+          "section": "investing",
+          "attempt": 1,
+          "accepted": true,
+          "tokens": 2832,
+          "response_sha256": "254e6c121db2c856a7cc4771e91bc4e1a2b522eb25de3157f78b53ee2f924270",
+          "contract_sha256": "46ab3140986eeb9e99bf32660d152fc6c981092d35e24ef9f2973741692cff2d",
+          "error": null
+        },
+        {
+          "section": "financing",
+          "attempt": 1,
+          "accepted": true,
+          "tokens": 2144,
+          "response_sha256": "8b78bfa00492d1645991945a8a5b82cfc4fff70572392c1d5efa5ffd56d796ad",
+          "contract_sha256": "52bcd63fc12f98b8134fbeac15a5433552b4956cef58338d3e8184bda3fb93e6",
+          "error": null
+        }
+      ]
     }
   ],
-  "generation_and_revalidation": "МТС: ответы неуспешного свежего v1 перепроверены v6 без API. Сегежа: ответы неуспешного свежего v5 перепроверены v6 без API. Полностью свежего успешного запуска окончательной v6 не было. Исходные неуспехи сохранены. Адреса и подписи уточнены только по источнику, без изменения сумм: стык букв через дефис/перенос подтверждён точным фрагментом, буквенная подпись выбранного подытога скопирована без чисел/примечаний; исходный текст модели также сохранён.",
+  "generation_and_revalidation": "МТС: ответы неуспешного свежего v1 перепроверены v8 без API. Сегежа: независимая приёмка полностью свежего успешного v8 на окончательном коде и идентичного cached-only воспроизведения. Прежняя приёмка ответов v5 и все шесть неуспешных запусков сохранены. Метаданные уточнены только по источнику; исходные ответы и денежные значения модели не изменены.",
   "unchanged_database_sha256": {
     "data/agent.db": "1e13a951dded6f3bbfce71f77fe37adcdcec9e051483bdc5faa8749b4ad3f143",
     "validation/general-sgzh-review-20261201/replay-final.db": "471aff06e53fc199902464d93dde165f24de521f0a860fd99c6e386952619a82",
@@ -304,8 +448,8 @@
       "pdf_sha256": "ae2da2e15ca9706cc9888b17403bd2337c80b152078fa74b17b600757edb3251",
       "source_run": 46700720087,
       "source_url": "https://static.mts.ru/mts_rf/contents/10677/mts_ifrs_cons_fs_21_22_rus.pdf",
-      "report": "validation/cash-inventory-final-v6-mtss-20261201/inventory/cash_inventory_check.json",
-      "report_sha256": "43601b04fae7ecf89882c4b2f8be7cdd83776512308788fa6dea80bd3beaa21f",
+      "report": "validation/cash-inventory-final-v8-mtss-20261202/inventory/cash_inventory_check.json",
+      "report_sha256": "927b66e8def2b88d625c99136d141414d235b89a482af4a918ad9cdee35bd205",
       "cached_only": true,
       "numeric_values": 94,
       "missing_cells": 6,
@@ -325,7 +469,7 @@
         {
           "section": "operating",
           "response_sha256": "bb536a172b3b70b5c60bd8bebae56ce5af5d16bf3de93b58d3af28e60fcd4d29",
-          "response": "validation/cash-inventory-final-v6-mtss-20261201/inventory/operating_attempt_1.json",
+          "response": "validation/cash-inventory-final-v8-mtss-20261202/inventory/operating_attempt_1.json",
           "original_response": "validation/native-history-cash-inventory-mtss-20261201-artifacts/46700720087/cash_inventory/inventory/operating_attempt_2.json",
           "original_accepted": false,
           "original_validation_error": "Исходная подпись должна быть скопирована из выбранного ряда",
@@ -334,7 +478,7 @@
         {
           "section": "investing",
           "response_sha256": "f84876181f082f36eca7e3eb27ac487e63b6d3086d4a55c35f77faaa5a28ee08",
-          "response": "validation/cash-inventory-final-v6-mtss-20261201/inventory/investing_attempt_1.json",
+          "response": "validation/cash-inventory-final-v8-mtss-20261202/inventory/investing_attempt_1.json",
           "original_response": "validation/native-history-cash-inventory-mtss-20261201-artifacts/46700720087/cash_inventory/inventory/investing_attempt_2.json",
           "original_accepted": false,
           "original_validation_error": "Исходная подпись должна быть скопирована из выбранного ряда",
@@ -343,7 +487,7 @@
         {
           "section": "financing",
           "response_sha256": "48941d22c85c8ea3c6096a9640bf0b3e00c06777b635f0c8b09f1ab9542e72e5",
-          "response": "validation/cash-inventory-final-v6-mtss-20261201/inventory/financing_attempt_1.json",
+          "response": "validation/cash-inventory-final-v8-mtss-20261202/inventory/financing_attempt_1.json",
           "original_response": "validation/native-history-cash-inventory-mtss-20261201-artifacts/46700720087/cash_inventory/inventory/financing_attempt_2.json",
           "original_accepted": false,
           "original_validation_error": "Опись должна начинаться заголовком и завершаться исходным чистым итогом",
@@ -437,6 +581,7 @@
           "section": "operating",
           "source_row_index": 0,
           "role": "component",
+          "model_role": "component",
           "children_source_row_indices": [],
           "evidence": {
             "page": 17,
@@ -458,6 +603,7 @@
           "section": "operating",
           "source_row_index": 1,
           "role": "component",
+          "model_role": "component",
           "children_source_row_indices": [],
           "evidence": {
             "page": 17,
@@ -479,6 +625,7 @@
           "section": "operating",
           "source_row_index": 2,
           "role": "component",
+          "model_role": "component",
           "children_source_row_indices": [],
           "evidence": {
             "page": 17,
@@ -500,6 +647,7 @@
           "section": "operating",
           "source_row_index": 3,
           "role": "component",
+          "model_role": "component",
           "children_source_row_indices": [],
           "evidence": {
             "page": 17,
@@ -521,6 +669,7 @@
           "section": "operating",
           "source_row_index": 4,
           "role": "component",
+          "model_role": "component",
           "children_source_row_indices": [],
           "evidence": {
             "page": 17,
@@ -542,6 +691,7 @@
           "section": "operating",
           "source_row_index": 5,
           "role": "component",
+          "model_role": "component",
           "children_source_row_indices": [],
           "evidence": {
             "page": 17,
@@ -563,6 +713,7 @@
           "section": "operating",
           "source_row_index": 6,
           "role": "component",
+          "model_role": "component",
           "children_source_row_indices": [],
           "evidence": {
             "page": 17,
@@ -584,6 +735,7 @@
           "section": "operating",
           "source_row_index": 7,
           "role": "component",
+          "model_role": "component",
           "children_source_row_indices": [],
           "evidence": {
             "page": 17,
@@ -605,6 +757,7 @@
           "section": "operating",
           "source_row_index": 8,
           "role": "component",
+          "model_role": "component",
           "children_source_row_indices": [],
           "evidence": {
             "page": 17,
@@ -626,6 +779,7 @@
           "section": "operating",
           "source_row_index": 9,
           "role": "component",
+          "model_role": "component",
           "children_source_row_indices": [],
           "evidence": {
             "page": 17,
@@ -647,6 +801,7 @@
           "section": "operating",
           "source_row_index": 10,
           "role": "component",
+          "model_role": "component",
           "children_source_row_indices": [],
           "evidence": {
             "page": 17,
@@ -668,6 +823,7 @@
           "section": "operating",
           "source_row_index": 11,
           "role": "component",
+          "model_role": "component",
           "children_source_row_indices": [],
           "evidence": {
             "page": 17,
@@ -689,6 +845,7 @@
           "section": "operating",
           "source_row_index": 12,
           "role": "component",
+          "model_role": "component",
           "children_source_row_indices": [],
           "evidence": {
             "page": 17,
@@ -710,6 +867,7 @@
           "section": "operating",
           "source_row_index": 13,
           "role": "component",
+          "model_role": "component",
           "children_source_row_indices": [],
           "evidence": {
             "page": 17,
@@ -731,6 +889,7 @@
           "section": "operating",
           "source_row_index": 14,
           "role": "component",
+          "model_role": "component",
           "children_source_row_indices": [],
           "evidence": {
             "page": 17,
@@ -752,6 +911,7 @@
           "section": "operating",
           "source_row_index": 15,
           "role": "component",
+          "model_role": "component",
           "children_source_row_indices": [],
           "evidence": {
             "page": 17,
@@ -773,6 +933,7 @@
           "section": "operating",
           "source_row_index": 16,
           "role": "component",
+          "model_role": "component",
           "children_source_row_indices": [],
           "evidence": {
             "page": 17,
@@ -794,6 +955,7 @@
           "section": "operating",
           "source_row_index": 17,
           "role": "component",
+          "model_role": "component",
           "children_source_row_indices": [],
           "evidence": {
             "page": 17,
@@ -815,6 +977,7 @@
           "section": "operating",
           "source_row_index": 18,
           "role": "component",
+          "model_role": "component",
           "children_source_row_indices": [],
           "evidence": {
             "page": 17,
@@ -836,6 +999,7 @@
           "section": "operating",
           "source_row_index": 19,
           "role": "component",
+          "model_role": "component",
           "children_source_row_indices": [],
           "evidence": {
             "page": 17,
@@ -857,6 +1021,7 @@
           "section": "operating",
           "source_row_index": 20,
           "role": "component",
+          "model_role": "component",
           "children_source_row_indices": [],
           "evidence": {
             "page": 17,
@@ -878,6 +1043,7 @@
           "section": "operating",
           "source_row_index": 21,
           "role": "component",
+          "model_role": "component",
           "children_source_row_indices": [],
           "evidence": {
             "page": 17,
@@ -899,6 +1065,7 @@
           "section": "operating",
           "source_row_index": 22,
           "role": "component",
+          "model_role": "component",
           "children_source_row_indices": [],
           "evidence": {
             "page": 17,
@@ -920,6 +1087,7 @@
           "section": "operating",
           "source_row_index": 23,
           "role": "component",
+          "model_role": "component",
           "children_source_row_indices": [],
           "evidence": {
             "page": 17,
@@ -941,6 +1109,7 @@
           "section": "operating",
           "source_row_index": 24,
           "role": "total",
+          "model_role": "total",
           "children_source_row_indices": [
             0,
             1,
@@ -987,6 +1156,7 @@
           "section": "investing",
           "source_row_index": 0,
           "role": "component",
+          "model_role": "component",
           "children_source_row_indices": [],
           "evidence": {
             "page": 17,
@@ -1008,6 +1178,7 @@
           "section": "investing",
           "source_row_index": 1,
           "role": "component",
+          "model_role": "component",
           "children_source_row_indices": [],
           "evidence": {
             "page": 17,
@@ -1029,6 +1200,7 @@
           "section": "investing",
           "source_row_index": 2,
           "role": "component",
+          "model_role": "component",
           "children_source_row_indices": [],
           "evidence": {
             "page": 17,
@@ -1050,6 +1222,7 @@
           "section": "investing",
           "source_row_index": 3,
           "role": "component",
+          "model_role": "component",
           "children_source_row_indices": [],
           "evidence": {
             "page": 17,
@@ -1071,6 +1244,7 @@
           "section": "investing",
           "source_row_index": 4,
           "role": "component",
+          "model_role": "component",
           "children_source_row_indices": [],
           "evidence": {
             "page": 17,
@@ -1092,6 +1266,7 @@
           "section": "investing",
           "source_row_index": 5,
           "role": "component",
+          "model_role": "component",
           "children_source_row_indices": [],
           "evidence": {
             "page": 17,
@@ -1113,6 +1288,7 @@
           "section": "investing",
           "source_row_index": 6,
           "role": "component",
+          "model_role": "component",
           "children_source_row_indices": [],
           "evidence": {
             "page": 17,
@@ -1134,6 +1310,7 @@
           "section": "investing",
           "source_row_index": 7,
           "role": "component",
+          "model_role": "component",
           "children_source_row_indices": [],
           "evidence": {
             "page": 17,
@@ -1155,6 +1332,7 @@
           "section": "investing",
           "source_row_index": 8,
           "role": "component",
+          "model_role": "component",
           "children_source_row_indices": [],
           "evidence": {
             "page": 17,
@@ -1176,6 +1354,7 @@
           "section": "investing",
           "source_row_index": 9,
           "role": "component",
+          "model_role": "component",
           "children_source_row_indices": [],
           "evidence": {
             "page": 17,
@@ -1197,6 +1376,7 @@
           "section": "investing",
           "source_row_index": 10,
           "role": "component",
+          "model_role": "component",
           "children_source_row_indices": [],
           "evidence": {
             "page": 17,
@@ -1218,6 +1398,7 @@
           "section": "investing",
           "source_row_index": 11,
           "role": "component",
+          "model_role": "component",
           "children_source_row_indices": [],
           "evidence": {
             "page": 17,
@@ -1239,6 +1420,7 @@
           "section": "investing",
           "source_row_index": 12,
           "role": "component",
+          "model_role": "component",
           "children_source_row_indices": [],
           "evidence": {
             "page": 17,
@@ -1260,6 +1442,7 @@
           "section": "investing",
           "source_row_index": 13,
           "role": "total",
+          "model_role": "total",
           "children_source_row_indices": [
             0,
             1,
@@ -1295,6 +1478,7 @@
           "section": "financing",
           "source_row_index": 0,
           "role": "component",
+          "model_role": "component",
           "children_source_row_indices": [],
           "evidence": {
             "page": 18,
@@ -1316,6 +1500,7 @@
           "section": "financing",
           "source_row_index": 1,
           "role": "component",
+          "model_role": "component",
           "children_source_row_indices": [],
           "evidence": {
             "page": 18,
@@ -1337,6 +1522,7 @@
           "section": "financing",
           "source_row_index": 2,
           "role": "component",
+          "model_role": "component",
           "children_source_row_indices": [],
           "evidence": {
             "page": 18,
@@ -1358,6 +1544,7 @@
           "section": "financing",
           "source_row_index": 3,
           "role": "component",
+          "model_role": "component",
           "children_source_row_indices": [],
           "evidence": {
             "page": 18,
@@ -1379,6 +1566,7 @@
           "section": "financing",
           "source_row_index": 4,
           "role": "component",
+          "model_role": "component",
           "children_source_row_indices": [],
           "evidence": {
             "page": 18,
@@ -1400,6 +1588,7 @@
           "section": "financing",
           "source_row_index": 5,
           "role": "component",
+          "model_role": "component",
           "children_source_row_indices": [],
           "evidence": {
             "page": 18,
@@ -1421,6 +1610,7 @@
           "section": "financing",
           "source_row_index": 6,
           "role": "component",
+          "model_role": "component",
           "children_source_row_indices": [],
           "evidence": {
             "page": 18,
@@ -1442,6 +1632,7 @@
           "section": "financing",
           "source_row_index": 7,
           "role": "component",
+          "model_role": "component",
           "children_source_row_indices": [],
           "evidence": {
             "page": 18,
@@ -1463,6 +1654,7 @@
           "section": "financing",
           "source_row_index": 8,
           "role": "component",
+          "model_role": "component",
           "children_source_row_indices": [],
           "evidence": {
             "page": 18,
@@ -1484,6 +1676,7 @@
           "section": "financing",
           "source_row_index": 9,
           "role": "component",
+          "model_role": "component",
           "children_source_row_indices": [],
           "evidence": {
             "page": 18,
@@ -1505,6 +1698,7 @@
           "section": "financing",
           "source_row_index": 10,
           "role": "total",
+          "model_role": "subtotal",
           "children_source_row_indices": [
             0,
             1,
@@ -1538,11 +1732,11 @@
     {
       "ticker": "SGZH",
       "pdf_sha256": "5fdc407326433bea53855e1aeaaf6e569e483bfac65cf93903a5901e930dbf90",
-      "source_run": 46706952133,
+      "source_run": 46827009051,
       "source_url": "https://segezha-group.com/upload/iblock/91d/0r3xa6k330atuj72rx7prs6hbixb65st.pdf",
-      "report": "validation/cash-inventory-final-v6-sgzh-20261201/inventory/cash_inventory_check.json",
-      "report_sha256": "013c6d9d0fa3793024634c075e04dbe1291733a4bc45836996067b9aed293473",
-      "cached_only": true,
+      "report": "validation/native-history-cash-inventory-sgzh-v8-20261202-artifacts/46827009051/cash_inventory/inventory/cash_inventory_check.json",
+      "report_sha256": "8232d37c028633563490bf50f62fad7af51a0e885f4303711ed9d576e4547f5f",
+      "cached_only": false,
       "numeric_values": 87,
       "missing_cells": 7,
       "source_positions": 94,
@@ -1550,40 +1744,40 @@
       "model_financial_captions_and_raw_values_unchanged": true,
       "financial_roles_and_direct_children_independently_reviewed_for_this_audit": true,
       "source_binding_notes_counts": {
-        "child_addresses_bound": 1,
+        "caption_address_bound": 1,
         "source_heading_bound": 5,
         "caption_typography_bound": 1,
+        "running_subtotal_frontier": 2,
         "subtotal_caption_bound": 1,
-        "terminal_total_frontier": 2,
-        "source_total_role_bound": 1
+        "terminal_total_frontier": 3
       },
       "responses": [
         {
           "section": "operating",
-          "response_sha256": "692c166dca65f9e619f45df156cd6595117f786385a8dcc50c99415104f1c8ee",
-          "response": "validation/cash-inventory-final-v6-sgzh-20261201/inventory/operating_attempt_1.json",
-          "original_response": "validation/cash-inventory-caption-tls12-artifact-20261201/cash_inventory/inventory/operating_attempt_2.json",
-          "original_accepted": false,
-          "original_validation_error": "L35: подпись '' должна быть скопирована из ряда; пустая подпись допустима только для безымянного числового подытога. Включи полную соседнюю подпись в evidence. Для каждого подытога проверь children, включая начальную базу/предыдущий подытог, а не только последующие изменения. Источник: L033| задолженности                                                                                 (618)                 1 584\nL034|(Уменьшение)/увеличение прочих обязательств                                                  (5 505)                 4 592\nL035|Денежные средства, полученные от операционной\nL036| деятельности                                                                                12 196                21 722\nL037|Проценты уплаченные                                                                           (8 258)               (2 548)",
-          "tokens_on_revalidation": 0
+          "response_sha256": "316f9d58a6e6a3d7febcb82d1d770e9ac54093a6385140ed4ebccbe3e3424531",
+          "response": "validation/native-history-cash-inventory-sgzh-v8-20261202-artifacts/46827009051/cash_inventory/inventory/operating_attempt_1.json",
+          "original_response": "validation/native-history-cash-inventory-sgzh-v8-20261202-artifacts/46827009051/cash_inventory/inventory/operating_attempt_1.json",
+          "original_accepted": true,
+          "original_validation_error": null,
+          "fresh_tokens": 5524
         },
         {
           "section": "investing",
           "response_sha256": "254e6c121db2c856a7cc4771e91bc4e1a2b522eb25de3157f78b53ee2f924270",
-          "response": "validation/cash-inventory-final-v6-sgzh-20261201/inventory/investing_attempt_1.json",
-          "original_response": "validation/cash-inventory-caption-tls12-artifact-20261201/cash_inventory/inventory/investing_attempt_1.json",
+          "response": "validation/native-history-cash-inventory-sgzh-v8-20261202-artifacts/46827009051/cash_inventory/inventory/investing_attempt_1.json",
+          "original_response": "validation/native-history-cash-inventory-sgzh-v8-20261202-artifacts/46827009051/cash_inventory/inventory/investing_attempt_1.json",
           "original_accepted": true,
           "original_validation_error": null,
-          "tokens_on_revalidation": 0
+          "fresh_tokens": 2832
         },
         {
           "section": "financing",
-          "response_sha256": "0742b95b95253fe10c0c9f310db19fb3412cef8a465e35b5f90238e5d05e7329",
-          "response": "validation/cash-inventory-final-v6-sgzh-20261201/inventory/financing_attempt_1.json",
-          "original_response": "validation/cash-inventory-caption-tls12-artifact-20261201/cash_inventory/inventory/financing_attempt_1.json",
+          "response_sha256": "8b78bfa00492d1645991945a8a5b82cfc4fff70572392c1d5efa5ffd56d796ad",
+          "response": "validation/native-history-cash-inventory-sgzh-v8-20261202-artifacts/46827009051/cash_inventory/inventory/financing_attempt_1.json",
+          "original_response": "validation/native-history-cash-inventory-sgzh-v8-20261202-artifacts/46827009051/cash_inventory/inventory/financing_attempt_1.json",
           "original_accepted": true,
           "original_validation_error": null,
-          "tokens_on_revalidation": 0
+          "fresh_tokens": 2144
         }
       ],
       "annual_section_results": [
@@ -1701,6 +1895,7 @@
           "section": "operating",
           "source_row_index": 0,
           "role": "component",
+          "model_role": "component",
           "children_source_row_indices": [],
           "evidence": {
             "page": 12,
@@ -1710,8 +1905,8 @@
           "model_caption": "Чистая прибыль за год",
           "source_caption": "Чистая прибыль за год",
           "model_raw_values": {
-            "2022": "6 052",
-            "2021": "15 237"
+            "2022": "6 052",
+            "2021": "15 237"
           },
           "independent_values_million_rub": {
             "2022": 6052,
@@ -1722,6 +1917,7 @@
           "section": "operating",
           "source_row_index": 1,
           "role": "component",
+          "model_role": "component",
           "children_source_row_indices": [],
           "evidence": {
             "page": 12,
@@ -1731,8 +1927,8 @@
           "model_caption": "Амортизация основных средств и нематериальных активов",
           "source_caption": "Амортизация основных средств и нематериальных активов",
           "model_raw_values": {
-            "2022": "10 963",
-            "2021": "5 786"
+            "2022": "10 963",
+            "2021": "5 786"
           },
           "independent_values_million_rub": {
             "2022": 10963,
@@ -1743,6 +1939,7 @@
           "section": "operating",
           "source_row_index": 2,
           "role": "component",
+          "model_role": "component",
           "children_source_row_indices": [],
           "evidence": {
             "page": 12,
@@ -1752,8 +1949,8 @@
           "model_caption": "Амортизация активов в форме права пользования",
           "source_caption": "Амортизация активов в форме права пользования",
           "model_raw_values": {
-            "2022": "3 588",
-            "2021": "1 116"
+            "2022": "3 588",
+            "2021": "1 116"
           },
           "independent_values_million_rub": {
             "2022": 3588,
@@ -1764,6 +1961,7 @@
           "section": "operating",
           "source_row_index": 3,
           "role": "component",
+          "model_role": "component",
           "children_source_row_indices": [],
           "evidence": {
             "page": 12,
@@ -1773,7 +1971,7 @@
           "model_caption": "Процентные доходы, отраженные в прибылях и убытках",
           "source_caption": "Процентные доходы, отраженные в прибылях и убытках",
           "model_raw_values": {
-            "2022": "(1 627)",
+            "2022": "(1 627)",
             "2021": "(772)"
           },
           "independent_values_million_rub": {
@@ -1785,6 +1983,7 @@
           "section": "operating",
           "source_row_index": 4,
           "role": "component",
+          "model_role": "component",
           "children_source_row_indices": [],
           "evidence": {
             "page": 12,
@@ -1794,8 +1993,8 @@
           "model_caption": "Процентные расходы, отраженные в прибылях и убытках",
           "source_caption": "Процентные расходы, отраженные в прибылях и убытках",
           "model_raw_values": {
-            "2022": "11 626",
-            "2021": "3 911"
+            "2022": "11 626",
+            "2021": "3 911"
           },
           "independent_values_million_rub": {
             "2022": 11626,
@@ -1806,6 +2005,7 @@
           "section": "operating",
           "source_row_index": 5,
           "role": "component",
+          "model_role": "component",
           "children_source_row_indices": [],
           "evidence": {
             "page": 12,
@@ -1815,7 +2015,7 @@
           "model_caption": "Прочие финансовые доходы",
           "source_caption": "Прочие финансовые доходы",
           "model_raw_values": {
-            "2022": "(2 892)",
+            "2022": "(2 892)",
             "2021": "(380)"
           },
           "independent_values_million_rub": {
@@ -1827,6 +2027,7 @@
           "section": "operating",
           "source_row_index": 6,
           "role": "component",
+          "model_role": "component",
           "children_source_row_indices": [],
           "evidence": {
             "page": 12,
@@ -1836,7 +2037,7 @@
           "model_caption": "Частичное прощение долга по приобретению компаний",
           "source_caption": "Частичное прощение долга по приобретению компаний",
           "model_raw_values": {
-            "2022": "(3 386)",
+            "2022": "(3 386)",
             "2021": "-"
           },
           "independent_values_million_rub": {
@@ -1848,6 +2049,7 @@
           "section": "operating",
           "source_row_index": 7,
           "role": "component",
+          "model_role": "component",
           "children_source_row_indices": [],
           "evidence": {
             "page": 12,
@@ -1858,7 +2060,7 @@
           "source_caption": "Доход от приобретения бизнеса",
           "model_raw_values": {
             "2022": "-",
-            "2021": "(3 822)"
+            "2021": "(3 822)"
           },
           "independent_values_million_rub": {
             "2022": null,
@@ -1869,6 +2071,7 @@
           "section": "operating",
           "source_row_index": 8,
           "role": "component",
+          "model_role": "component",
           "children_source_row_indices": [],
           "evidence": {
             "page": 12,
@@ -1878,8 +2081,8 @@
           "model_caption": "Расходы по налогу на прибыль, отраженные в прибылях и убытках",
           "source_caption": "Расходы по налогу на прибыль, отраженные в прибылях и убытках",
           "model_raw_values": {
-            "2022": "1 405",
-            "2021": "5 115"
+            "2022": "1 405",
+            "2021": "5 115"
           },
           "independent_values_million_rub": {
             "2022": 1405,
@@ -1890,6 +2093,7 @@
           "section": "operating",
           "source_row_index": 9,
           "role": "component",
+          "model_role": "component",
           "children_source_row_indices": [],
           "evidence": {
             "page": 12,
@@ -1911,6 +2115,7 @@
           "section": "operating",
           "source_row_index": 10,
           "role": "component",
+          "model_role": "component",
           "children_source_row_indices": [],
           "evidence": {
             "page": 12,
@@ -1932,6 +2137,7 @@
           "section": "operating",
           "source_row_index": 11,
           "role": "component",
+          "model_role": "component",
           "children_source_row_indices": [],
           "evidence": {
             "page": 12,
@@ -1953,6 +2159,7 @@
           "section": "operating",
           "source_row_index": 12,
           "role": "component",
+          "model_role": "component",
           "children_source_row_indices": [],
           "evidence": {
             "page": 12,
@@ -1974,6 +2181,7 @@
           "section": "operating",
           "source_row_index": 13,
           "role": "component",
+          "model_role": "component",
           "children_source_row_indices": [],
           "evidence": {
             "page": 12,
@@ -1983,7 +2191,7 @@
           "model_caption": "Курсовые разницы, нетто",
           "source_caption": "Курсовые разницы, нетто",
           "model_raw_values": {
-            "2022": "(4 467)",
+            "2022": "(4 467)",
             "2021": "(759)"
           },
           "independent_values_million_rub": {
@@ -1995,6 +2203,7 @@
           "section": "operating",
           "source_row_index": 14,
           "role": "component",
+          "model_role": "component",
           "children_source_row_indices": [],
           "evidence": {
             "page": 12,
@@ -2016,6 +2225,7 @@
           "section": "operating",
           "source_row_index": 15,
           "role": "component",
+          "model_role": "component",
           "children_source_row_indices": [],
           "evidence": {
             "page": 12,
@@ -2037,6 +2247,7 @@
           "section": "operating",
           "source_row_index": 16,
           "role": "subtotal",
+          "model_role": "running_subtotal",
           "children_source_row_indices": [
             0,
             1,
@@ -2063,8 +2274,8 @@
           "model_caption": "",
           "source_caption": "",
           "model_raw_values": {
-            "2022": "21 140",
-            "2021": "27 365"
+            "2022": "21 140",
+            "2021": "27 365"
           },
           "independent_values_million_rub": {
             "2022": 21140,
@@ -2075,6 +2286,7 @@
           "section": "operating",
           "source_row_index": 17,
           "role": "component",
+          "model_role": "component",
           "children_source_row_indices": [],
           "evidence": {
             "page": 12,
@@ -2084,8 +2296,8 @@
           "model_caption": "Увеличение торговой и прочей дебиторской задолженности",
           "source_caption": "Увеличение торговой и прочей дебиторской задолженности",
           "model_raw_values": {
-            "2022": "(4 212)",
-            "2021": "(1 429)"
+            "2022": "(4 212)",
+            "2021": "(1 429)"
           },
           "independent_values_million_rub": {
             "2022": -4212,
@@ -2096,6 +2308,7 @@
           "section": "operating",
           "source_row_index": 18,
           "role": "component",
+          "model_role": "component",
           "children_source_row_indices": [],
           "evidence": {
             "page": 12,
@@ -2105,8 +2318,8 @@
           "model_caption": "Увеличение товарно-материальных запасов",
           "source_caption": "Увеличение товарно-материальных запасов",
           "model_raw_values": {
-            "2022": "(3 060)",
-            "2021": "(5 573)"
+            "2022": "(3 060)",
+            "2021": "(5 573)"
           },
           "independent_values_million_rub": {
             "2022": -3060,
@@ -2117,6 +2330,7 @@
           "section": "operating",
           "source_row_index": 19,
           "role": "component",
+          "model_role": "component",
           "children_source_row_indices": [],
           "evidence": {
             "page": 12,
@@ -2126,8 +2340,8 @@
           "model_caption": "Уменьшение/(увеличение) прочих активов",
           "source_caption": "Уменьшение/(увеличение) прочих активов",
           "model_raw_values": {
-            "2022": "4 451",
-            "2021": "(4 817)"
+            "2022": "4 451",
+            "2021": "(4 817)"
           },
           "independent_values_million_rub": {
             "2022": 4451,
@@ -2138,6 +2352,7 @@
           "section": "operating",
           "source_row_index": 20,
           "role": "component",
+          "model_role": "component",
           "children_source_row_indices": [],
           "evidence": {
             "page": 12,
@@ -2148,7 +2363,7 @@
           "source_caption": "(Уменьшение)/увеличение торговой и прочей кредиторской задолженности",
           "model_raw_values": {
             "2022": "(618)",
-            "2021": "1 584"
+            "2021": "1 584"
           },
           "independent_values_million_rub": {
             "2022": -618,
@@ -2159,6 +2374,7 @@
           "section": "operating",
           "source_row_index": 21,
           "role": "component",
+          "model_role": "component",
           "children_source_row_indices": [],
           "evidence": {
             "page": 12,
@@ -2168,8 +2384,8 @@
           "model_caption": "(Уменьшение)/увеличение прочих обязательств",
           "source_caption": "(Уменьшение)/увеличение прочих обязательств",
           "model_raw_values": {
-            "2022": "(5 505)",
-            "2021": "4 592"
+            "2022": "(5 505)",
+            "2021": "4 592"
           },
           "independent_values_million_rub": {
             "2022": -5505,
@@ -2180,6 +2396,7 @@
           "section": "operating",
           "source_row_index": 22,
           "role": "subtotal",
+          "model_role": "running_subtotal",
           "children_source_row_indices": [
             16,
             17,
@@ -2196,8 +2413,8 @@
           "model_caption": "",
           "source_caption": "Денежные средства, полученные от операционной деятельности",
           "model_raw_values": {
-            "2022": "12 196",
-            "2021": "21 722"
+            "2022": "12 196",
+            "2021": "21 722"
           },
           "independent_values_million_rub": {
             "2022": 12196,
@@ -2208,6 +2425,7 @@
           "section": "operating",
           "source_row_index": 23,
           "role": "component",
+          "model_role": "component",
           "children_source_row_indices": [],
           "evidence": {
             "page": 12,
@@ -2217,8 +2435,8 @@
           "model_caption": "Проценты уплаченные",
           "source_caption": "Проценты уплаченные",
           "model_raw_values": {
-            "2022": "(8 258)",
-            "2021": "(2 548)"
+            "2022": "(8 258)",
+            "2021": "(2 548)"
           },
           "independent_values_million_rub": {
             "2022": -8258,
@@ -2229,6 +2447,7 @@
           "section": "operating",
           "source_row_index": 24,
           "role": "component",
+          "model_role": "component",
           "children_source_row_indices": [],
           "evidence": {
             "page": 12,
@@ -2238,8 +2457,8 @@
           "model_caption": "Налог на прибыль уплаченный",
           "source_caption": "Налог на прибыль уплаченный",
           "model_raw_values": {
-            "2022": "(1 679)",
-            "2021": "(6 106)"
+            "2022": "(1 679)",
+            "2021": "(6 106)"
           },
           "independent_values_million_rub": {
             "2022": -1679,
@@ -2250,6 +2469,7 @@
           "section": "operating",
           "source_row_index": 25,
           "role": "total",
+          "model_role": "total",
           "children_source_row_indices": [
             22,
             23,
@@ -2263,8 +2483,8 @@
           "model_caption": "Чистые денежные средства, полученные от операционной деятельности",
           "source_caption": "Чистые денежные средства, полученные от операционной деятельности",
           "model_raw_values": {
-            "2022": "2 259",
-            "2021": "13 068"
+            "2022": "2 259",
+            "2021": "13 068"
           },
           "independent_values_million_rub": {
             "2022": 2259,
@@ -2275,6 +2495,7 @@
           "section": "investing",
           "source_row_index": 0,
           "role": "component",
+          "model_role": "component",
           "children_source_row_indices": [],
           "evidence": {
             "page": 13,
@@ -2296,6 +2517,7 @@
           "section": "investing",
           "source_row_index": 1,
           "role": "component",
+          "model_role": "component",
           "children_source_row_indices": [],
           "evidence": {
             "page": 13,
@@ -2317,6 +2539,7 @@
           "section": "investing",
           "source_row_index": 2,
           "role": "component",
+          "model_role": "component",
           "children_source_row_indices": [],
           "evidence": {
             "page": 13,
@@ -2338,6 +2561,7 @@
           "section": "investing",
           "source_row_index": 3,
           "role": "component",
+          "model_role": "component",
           "children_source_row_indices": [],
           "evidence": {
             "page": 13,
@@ -2359,6 +2583,7 @@
           "section": "investing",
           "source_row_index": 4,
           "role": "component",
+          "model_role": "component",
           "children_source_row_indices": [],
           "evidence": {
             "page": 13,
@@ -2380,6 +2605,7 @@
           "section": "investing",
           "source_row_index": 5,
           "role": "component",
+          "model_role": "component",
           "children_source_row_indices": [],
           "evidence": {
             "page": 13,
@@ -2401,6 +2627,7 @@
           "section": "investing",
           "source_row_index": 6,
           "role": "component",
+          "model_role": "component",
           "children_source_row_indices": [],
           "evidence": {
             "page": 13,
@@ -2422,6 +2649,7 @@
           "section": "investing",
           "source_row_index": 7,
           "role": "component",
+          "model_role": "component",
           "children_source_row_indices": [],
           "evidence": {
             "page": 13,
@@ -2443,6 +2671,7 @@
           "section": "investing",
           "source_row_index": 8,
           "role": "component",
+          "model_role": "component",
           "children_source_row_indices": [],
           "evidence": {
             "page": 13,
@@ -2464,6 +2693,7 @@
           "section": "investing",
           "source_row_index": 9,
           "role": "component",
+          "model_role": "component",
           "children_source_row_indices": [],
           "evidence": {
             "page": 13,
@@ -2485,6 +2715,7 @@
           "section": "investing",
           "source_row_index": 10,
           "role": "total",
+          "model_role": "total",
           "children_source_row_indices": [
             0,
             1,
@@ -2517,6 +2748,7 @@
           "section": "financing",
           "source_row_index": 0,
           "role": "component",
+          "model_role": "component",
           "children_source_row_indices": [],
           "evidence": {
             "page": 13,
@@ -2538,6 +2770,7 @@
           "section": "financing",
           "source_row_index": 1,
           "role": "component",
+          "model_role": "component",
           "children_source_row_indices": [],
           "evidence": {
             "page": 13,
@@ -2559,6 +2792,7 @@
           "section": "financing",
           "source_row_index": 2,
           "role": "component",
+          "model_role": "component",
           "children_source_row_indices": [],
           "evidence": {
             "page": 13,
@@ -2580,6 +2814,7 @@
           "section": "financing",
           "source_row_index": 3,
           "role": "component",
+          "model_role": "component",
           "children_source_row_indices": [],
           "evidence": {
             "page": 13,
@@ -2601,6 +2836,7 @@
           "section": "financing",
           "source_row_index": 4,
           "role": "component",
+          "model_role": "component",
           "children_source_row_indices": [],
           "evidence": {
             "page": 13,
@@ -2622,6 +2858,7 @@
           "section": "financing",
           "source_row_index": 5,
           "role": "component",
+          "model_role": "component",
           "children_source_row_indices": [],
           "evidence": {
             "page": 13,
@@ -2643,6 +2880,7 @@
           "section": "financing",
           "source_row_index": 6,
           "role": "component",
+          "model_role": "component",
           "children_source_row_indices": [],
           "evidence": {
             "page": 13,
@@ -2664,6 +2902,7 @@
           "section": "financing",
           "source_row_index": 7,
           "role": "component",
+          "model_role": "component",
           "children_source_row_indices": [],
           "evidence": {
             "page": 13,
@@ -2685,6 +2924,7 @@
           "section": "financing",
           "source_row_index": 8,
           "role": "component",
+          "model_role": "component",
           "children_source_row_indices": [],
           "evidence": {
             "page": 13,
@@ -2706,6 +2946,7 @@
           "section": "financing",
           "source_row_index": 9,
           "role": "total",
+          "model_role": "total",
           "children_source_row_indices": [
             0,
             1,
@@ -2735,5 +2976,17 @@
         }
       ]
     }
-  ]
+  ],
+  "fresh_v8_run": {
+    "id": 46827009051,
+    "status": "completed",
+    "conclusion": "success",
+    "head_sha": "fe19bcc029238280d36e5dad2ef1dec198e4338d",
+    "html_url": "https://github.com/AndreyDylevich/Agent_FI_analyst/actions/runs/46827009051",
+    "model_tokens": 10500,
+    "fresh_responses": 3,
+    "cached_only_replay": "validation/cash-inventory-fresh-v8-sgzh-replay-20261202",
+    "replay_tokens": 0,
+    "replay_sections_identical": true
+  }
 }
