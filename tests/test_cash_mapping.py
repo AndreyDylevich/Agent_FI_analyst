@@ -197,6 +197,29 @@ def test_caption_notes_are_redacted_for_model_only_and_unspecified_lease_is_not_
         validate_mapping(json.dumps({'selections': choice}), section, mapping_items())
 
 
+def test_all_partial_scope_errors_are_reported_together_for_one_retry(tmp_path):
+    pdf, inventory, selections, _ = build(tmp_path)
+    section = inventory['sections'][2]; choice = deepcopy(selections['financing']); keys = list(choice)
+    for key in keys[:2]: choice[key]['relation'] = 'exact'
+    with pytest.raises(ValueError) as error:
+        validate_mapping(json.dumps({'selections': choice}), section, mapping_items())
+    assert all(key in str(error.value) for key in keys[:2])
+    assert str(error.value).count('component, не общий итог') == 2
+
+
+def test_complete_borrowing_captions_are_allowed_but_bond_loans_are_still_one_category(tmp_path):
+    pdf, inventory, selections, _ = build(tmp_path)
+    section = inventory['sections'][2]; choice = deepcopy(selections['financing']); key = next(iter(choice))
+    row = money_rows(section)[key]; choice[key]['relation'] = 'exact'
+    for caption in ('Поступления от заимствований', 'Привлечение кредитов, займов и облигаций',
+                    'Proceeds from loans and bonds'):
+        row['source_caption'] = caption
+        assert validate_mapping(json.dumps({'selections': choice}), section, mapping_items())[key]['relation'] == 'exact'
+    row['source_caption'] = 'Proceeds from bond loans'
+    with pytest.raises(ValueError, match='component'):
+        validate_mapping(json.dumps({'selections': choice}), section, mapping_items())
+
+
 def test_changed_pdf_is_rejected_before_provider_creation(tmp_path, monkeypatch):
     from agent.tools import map_ifrs_cash_inventory as tool
     entry = json.loads(tool.MANIFEST.read_text())['documents'][0]

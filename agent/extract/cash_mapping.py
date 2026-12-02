@@ -14,7 +14,7 @@ from agent.extract.pdf_text import PDFText
 from agent.extract.schemas import _keys, _object, _unique_object, parse_extraction
 from agent.metrics.engine import Period
 
-VERSION = 1
+VERSION = 2
 class MappingCacheError(ValueError):
     """Повреждённый ответ не заменяется другим ответом или новым вызовом API."""
 
@@ -97,18 +97,20 @@ def validate_mapping(content: str, section: dict, items: dict) -> dict:
     data = json.loads(content, object_pairs_hook=_unique_object)
     _keys(data, {'selections'}); rows = money_rows(section)
     _keys(data['selections'], set(rows))
-    first = next(iter(rows))
+    first = next(iter(rows)); errors = []
     for key, choice in data['selections'].items():
-        _keys(choice, {'item_id', 'relation', 'reason'})
+        try: _keys(choice, {'item_id', 'relation', 'reason'})
+        except (ValueError, TypeError) as error:
+            errors.append(f'{key}: {error}'); continue
         item_id, relation = choice['item_id'], choice['relation']
         if (relation not in ('exact', 'component', 'unmapped')
                 or not isinstance(choice['reason'], str) or not 1 <= len(choice['reason'].strip()) <= 400):
-            raise ValueError(f'{key}: неизвестная связь или отсутствует обоснование')
+            errors.append(f'{key}: неизвестная связь или отсутствует обоснование'); continue
         if relation == 'unmapped':
-            if item_id is not None: raise ValueError(f'{key}: unmapped требует item_id=null')
+            if item_id is not None: errors.append(f'{key}: unmapped требует item_id=null')
             continue
         if not isinstance(item_id, str) or item_id not in items:
-            raise ValueError(f'{key}: статья не входит в общий потоковый словарь')
+            errors.append(f'{key}: статья не входит в общий потоковый словарь'); continue
         rule = items[item_id].get('inventory_match', {})
         if (rule.get('roles') and rows[key]['role'] not in rule['roles']
                 or rule.get('sections') and section['section'] not in rule['sections']
@@ -116,7 +118,13 @@ def validate_mapping(content: str, section: dict, items: dict) -> dict:
                 or rule.get('caption_required') and not re.search(rule['caption_required'], rows[key]['source_caption'], re.I)
                 or relation == 'exact' and rule.get('exact_caption_forbidden')
                     and re.search(rule['exact_caption_forbidden'], rows[key]['source_caption'], re.I)):
-            raise ValueError(f'{key}: роль/раздел/положение не соответствует определению {item_id}')
+            errors.append(f'{key}: роль/раздел/положение/подпись не соответствует определению {item_id}; '
+                          'при отсутствии подтверждения выбери unmapped')
+        if (relation == 'exact' and rule.get('exact_caption_required')
+                and not re.search(rule['exact_caption_required'], rows[key]['source_caption'], re.I)):
+            errors.append(f'{key}: exact не подтверждает полный охват {item_id}. Отдельная категория — '
+                          'component, не общий итог; выбери component или unmapped, не меняй определения')
+    if errors: raise ValueError('Ошибки классификации:\n' + '\n'.join(errors))
     return data['selections']
 
 

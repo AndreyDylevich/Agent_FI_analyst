@@ -512,9 +512,10 @@ items:
     rsbu_codes: ["4322"]
 
   - id: debt_proceeds
-    inventory_match: {roles: [component, subtotal], sections: [financing]}
+    inventory_match: {roles: [component, subtotal], sections: [financing], exact_caption_required: 'за[её]мн\w*\s+средств|заимствован|borrowings|кредит.{0,100}облигац|облигац.{0,100}кредит|loans?\s*(?:,|and|&|/).{0,30}bonds?|bonds?\s*(?:,|and|&|/).{0,30}loans?'}
     statement: cash_flow
     name: Привлечение кредитов, займов и облигаций
+    notes: Для общей описи это полный денежный агрегат заимствований. Поступления от одного вида кредитов/займов или облигаций без явного общего охвата — только component. Не превращать отдельную категорию в итог, даже если другой вид не раскрыт.
     sign: natural
     ifrs_synonyms:
       ru: [Поступления от кредитов и займов, Привлечение кредитов и займов, Поступления от выпуска облигаций]
@@ -522,9 +523,10 @@ items:
     rsbu_codes: []
 
   - id: debt_repayments
-    inventory_match: {roles: [component, subtotal], sections: [financing]}
+    inventory_match: {roles: [component, subtotal], sections: [financing], exact_caption_required: 'за[её]мн\w*\s+средств|заимствован|borrowings|кредит.{0,100}облигац|облигац.{0,100}кредит|loans?\s*(?:,|and|&|/).{0,30}bonds?|bonds?\s*(?:,|and|&|/).{0,30}loans?'}
     statement: cash_flow
     name: Погашение кредитов, займов и облигаций
+    notes: Для общей описи это полный денежный агрегат погашения заимствований. Погашение одного вида кредитов/займов или облигаций без явного общего охвата — только component. Отсутствие других категорий не равно раскрытому нулю.
     sign: outflow
     ifrs_synonyms:
       ru: [Погашение кредитов и займов, Погашение облигаций]
