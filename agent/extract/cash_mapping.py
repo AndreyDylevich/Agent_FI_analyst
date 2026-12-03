@@ -14,7 +14,8 @@ from agent.extract.pdf_text import PDFText
 from agent.extract.schemas import _keys, _object, _unique_object, parse_extraction
 from agent.metrics.engine import Period
 
-VERSION = 3
+VERSION = 4
+SUPPORTED_VERSIONS = (3, 4)
 class MappingCacheError(ValueError):
     """Повреждённый ответ не заменяется другим ответом или новым вызовом API."""
 
@@ -42,6 +43,22 @@ source_sign показывает знак исходного ряда, вклю�
 исходный ряд не подтверждает платёж даже как component. Полученные проценты не являются
 компонентом уплаченных процентов. Такой ряд оставь unmapped, если подходящего аналога нет.'''
 
+LEGACY_SYSTEM = SYSTEM
+SYSTEM += '''
+Полученные проценты и дивиденды — отдельные денежные поступления, не уплаченные суммы
+и не начисленные доходы в корректировках CFO. Уплаченный налог на прибыль — денежный
+платёж, не расход по налогу в прибыли и убытках. Эти определения действуют в любом
+разделе ОДДС: сохраняй раздел источника. Налоговый возврат не превращай в платёж модулем.
+Не выбирай component только из-за отсутствия подробной разбивки: связь определяется
+подписью и полным определением статьи. Если подпись ограничивает охват, сохраняй component
+либо unmapped; не исправляй прежние ответы и не создавай отсутствующие денежные значения.'''
+
+
+def system_for_version(version: int) -> str:
+    if type(version) is not int or version not in SUPPORTED_VERSIONS:
+        raise ValueError('Неизвестная версия классификации описи')
+    return LEGACY_SYSTEM if version == 3 else SYSTEM
+
 
 def _json(value) -> str:
     return json.dumps(value, ensure_ascii=False, sort_keys=True, default=str)
@@ -51,11 +68,14 @@ def digest(value) -> str:
     return hashlib.sha256(_json(value).encode()).hexdigest()
 
 
-def mapping_items() -> dict:
+def mapping_items(version: int | None = None) -> dict:
     """Только общий потоковый словарь; контрольные статьи просмотренных PDF исключены."""
+    selected = VERSION if version is None else version
+    system_for_version(selected)
     return {key: item for key, item in config.extraction_items().items()
             if 'cash_flow' in config.source_forms(item) and not config.is_stock(item)
-            and item.get('inventory_match', {}).get('enabled') is not False}
+            and item.get('inventory_match', {}).get('enabled') is not False
+            and item.get('inventory_match', {}).get('since_version', 3) <= selected}
 
 
 def source_snapshot(inventory: dict) -> dict:
@@ -94,7 +114,7 @@ def mapping_request(inventory: dict, section: dict, items: dict) -> dict:
                      'model_caption': caption(row['original_name']), 'role': row['role'],
                      'source_sign': source_sign(row),
                      'context_headings': list(headings), 'children': row['children']})
-    definitions = {key: {k: item[k] for k in ('name', 'sign', 'notes', 'ifrs_synonyms', 'inventory_match') if k in item}
+    definitions = {key: {k: item[k] for k in ('name', 'sign', 'notes', 'ifrs_synonyms', 'inventory_match', 'source_match') if k in item}
                    for key, item in items.items()}
     return {'section': section['section'], 'source_rows': rows, 'canonical_items': definitions}
 
@@ -125,7 +145,11 @@ def validate_mapping(content: str, section: dict, items: dict) -> dict:
             continue
         if not isinstance(item_id, str) or item_id not in items:
             errors.append(f'{key}: статья не входит в общий потоковый словарь'); continue
-        rule = items[item_id].get('inventory_match', {})
+        rule = {**items[item_id].get('source_match', {}), **items[item_id].get('inventory_match', {})}
+        allowed_signs = {'nonnegative': ('positive', 'zero', 'missing'),
+                         'nonpositive': ('negative', 'zero', 'missing')}.get(rule.get('value_sign'))
+        if allowed_signs and source_sign(rows[key]) not in allowed_signs:
+            errors.append(f'{key}: знак исходного ряда не соответствует определению {item_id}')
         if items[item_id]['sign'] == 'outflow' and source_sign(rows[key]) in ('positive', 'mixed'):
             errors.append(f'{key}: положительный исходный ряд нельзя связывать с платежом {item_id} '
                           'ни как exact, ни как component; выбери unmapped или подходящее определение')

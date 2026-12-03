@@ -345,3 +345,42 @@ def test_source_parenthesis_spacing_preserves_negative_value():
                evidence=cite('Себестоимость (50 ) (40)'),statement='income',period_start='2026-01-01')
     result=parse_extraction(json.dumps(data), (Page(1,TEXT+'\nСебестоимость (50 ) (40)'),),ticker='TEST',period=PERIOD,entity_token='Тест',line_items=config.line_items()).facts[0]
     assert result.raw_value=='(50 )' and result.value==D('-50')
+
+
+@pytest.mark.parametrize('item,label,raw,expected',[
+ ('interest_received','Проценты полученные','100','100000000'),
+ ('interest_received','Interest received','100','100000000'),
+ ('dividends_received','Дивиденды полученные','100','100000000'),
+ ('dividends_received','Dividends received','100','100000000'),
+ ('income_tax_paid','Налог на прибыль уплаченный','(10)','10000000'),
+ ('income_tax_paid','Income taxes paid','(10)','10000000'),
+ ('interest_received','Проценты полученные','0','0'),
+ ('dividends_received','Дивиденды полученные','0','0'),
+ ('income_tax_paid','Платежи по налогу на прибыль','0','0'),
+])
+def test_cash_receipts_and_tax_paid_preserve_source_direction_and_zero(item,label,raw,expected):
+ data=payload();row=data['facts'][0]
+ row.update(item_id=item,original_name=label,raw_value=raw,evidence=cite(label+' '+raw+' 9'),
+  column_header='2026',statement='cash_flow',period_start='2026-01-01',cash_flow_section='operating')
+ page=Page(1,TEXT+'\n'+label+' '+raw+' 9\n')
+ fact=parse(data,(page,)).facts[0]
+ assert fact.normalized==D(expected) and fact.raw_value==raw and fact.cash_flow_section=='operating'
+
+
+@pytest.mark.parametrize('item,label,raw',[
+ ('interest_received','Проценты уплаченные','(10)'),
+ ('interest_received','Процентные доходы, отраженные в прибыли','100'),
+ ('dividends_received','Дивиденды выплаченные','(10)'),
+ ('dividends_received','Вмененные дивиденды полученные','100'),
+ ('income_tax_paid','Расход по налогу на прибыль','(10)'),
+ ('income_tax_paid','Возврат налога на прибыль','100'),
+ ('interest_received','Проценты полученные','(10)'),
+ ('dividends_received','Дивиденды полученные','(10)'),
+ ('income_tax_paid','Налог на прибыль уплаченный','100'),
+])
+def test_new_cash_definitions_reject_accruals_opposite_payments_and_refunds(item,label,raw):
+ data=payload();data['facts'][0].update(item_id=item,original_name=label,raw_value=raw,
+  evidence=cite(label+' '+raw+' 9'),column_header='2026',statement='cash_flow',
+  period_start='2026-01-01',cash_flow_section='operating')
+ with pytest.raises(ValueError,match='подпись|знак'):
+  parse(data,(Page(1,TEXT+'\n'+label+' '+raw+' 9\n'),))

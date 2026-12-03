@@ -20,8 +20,9 @@ from tests.test_cash_inventory import PERIOD
 
 
 @pytest.fixture
-def source(tmp_path, request):
+def source(tmp_path, request, monkeypatch):
     options=dict(getattr(request, 'param', {}));all_unmapped=options.pop('all_unmapped',False)
+    legacy_version=options.pop('legacy_version',False)
     pdf, inventory, selections, folder = build(tmp_path, **options)
     if all_unmapped:
         for choices in selections.values():
@@ -35,8 +36,15 @@ def source(tmp_path, request):
             if self.calls == 1: chosen[next(iter(chosen))]['item_id'] = 'invented'
             return Completion(json.dumps({'selections': chosen}, ensure_ascii=False), 'test', 1)
     root = tmp_path / 'portable'
-    cash_mapping.run_cash_mapping(inventory, Provider(), pdf=pdf, period=PERIOD,
-        entity_token='Тест', output=root / 'mapping')
+    if legacy_version:
+        legacy_items=cash_mapping.mapping_items(version=3)
+        with monkeypatch.context() as old:
+            old.setattr(cash_mapping,'VERSION',3);old.setattr(cash_mapping,'SYSTEM',cash_mapping.LEGACY_SYSTEM)
+            old.setattr(cash_mapping,'mapping_items',lambda:legacy_items)
+            cash_mapping.run_cash_mapping(inventory,Provider(),pdf=pdf,period=PERIOD,entity_token='Тест',output=root/'mapping')
+    else:
+        cash_mapping.run_cash_mapping(inventory, Provider(), pdf=pdf, period=PERIOD,
+            entity_token='Тест', output=root / 'mapping')
     shutil.copytree(folder, root / 'source_revalidation')
     bundle = load_bundle(root, ticker='TEST', period=PERIOD, entity_token='Тест',
                          source_url='https://example.test/annual.pdf',allow_empty_candidates=all_unmapped)
@@ -57,6 +65,7 @@ def revise(bundle, stage, mutate):
     bundle[stage + '_report_sha256'] = hashlib.sha256(content.encode()).hexdigest()
 
 
+@pytest.mark.parametrize('source',[{}, {'legacy_version':True}],indirect=True)
 def test_portable_import_and_repeat_preserve_source_fields_and_database_bytes(source, tmp_path):
     pdf, bundle, root = source; path = tmp_path / 'import.db'; conn = db.init_db(path)
     with conn: first = save(conn, pdf, bundle)

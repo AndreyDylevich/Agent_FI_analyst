@@ -490,6 +490,65 @@ items:
       en: [Interest paid]
     rsbu_codes: ["4123"]
 
+  - id: interest_received
+    inventory_match:
+      since_version: 4
+      roles: [component, subtotal]
+    source_match:
+      caption_required: '(?=[\s\S]*(?:процент|interest))(?=[\s\S]*(?:получ|received))'
+      value_sign: nonnegative
+    statement: cash_flow
+    name: Проценты полученные
+    sign: natural
+    notes: >-
+      Денежное поступление процентов в указанном разделе ОДДС. Не начисленный процентный
+      или финансовый доход в прибыли и убытках и не неденежная корректировка CFO.
+      Не подменяет уплаченные проценты. Отрицательный/смешанный нетто-поток не является
+      полным поступлением; такой ряд не превращается в приток модулем суммы.
+    ifrs_synonyms:
+      ru: [Проценты полученные, Полученные проценты]
+      en: [Interest received]
+    rsbu_codes: []
+
+  - id: income_tax_paid
+    inventory_match:
+      since_version: 4
+      roles: [component, subtotal]
+    source_match:
+      caption_required: '(?=[\s\S]*(?:налог[\s\S]{0,30}прибыл|income[\s\S]{0,20}tax))(?=[\s\S]*(?:уплач|плат[её]ж|paid))'
+      value_sign: nonpositive
+    statement: cash_flow
+    name: Налог на прибыль уплаченный
+    sign: outflow
+    notes: >-
+      Денежная уплата налога на прибыль в исходном разделе ОДДС. Не расход по налогу
+      в ОПУ и не его неденежная корректировка в начале CFO. Возврат налога и смешанный
+      нетто-приток не нормализуются в платёж. Отсутствие платежа не означает ноль.
+    ifrs_synonyms:
+      ru: [Налог на прибыль уплаченный, Уплаченный налог на прибыль, Платежи по налогу на прибыль]
+      en: [Income taxes paid, Income tax paid]
+    rsbu_codes: []
+
+  - id: dividends_received
+    inventory_match:
+      since_version: 4
+      roles: [component, subtotal]
+    source_match:
+      caption_required: '(?=[\s\S]*(?:дивиденд|dividend))(?=[\s\S]*(?:получ|received))'
+      exact_caption_forbidden: 'вмененн|deemed'
+      value_sign: nonnegative
+    statement: cash_flow
+    name: Дивиденды полученные
+    sign: natural
+    notes: >-
+      Денежное поступление дивидендов в указанном разделе ОДДС. Не выплата акционерам,
+      не начисленный доход и не вменённый дивиденд. Отрицательный/смешанный ряд не
+      подменяет полное поступление. Компоненты отдельно раскрытых категорий не суммируются.
+    ifrs_synonyms:
+      ru: [Дивиденды полученные, Полученные дивиденды]
+      en: [Dividends received]
+    rsbu_codes: []
+
   - id: lease_principal_paid
     inventory_match: {roles: [component, subtotal], caption_required: 'основн.{0,30}сумм|principal'}
     statement: cash_flow

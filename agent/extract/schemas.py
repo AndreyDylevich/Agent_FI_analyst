@@ -480,6 +480,13 @@ def parse_extraction(content: str, pages: tuple[Page, ...], *, ticker: str, peri
                 raise ValueError(f'{item_id}: исходная подпись содержит другую группу активов; '
                                  'полный итог амортизации не подменяет отдельный компонент')
         value = parse_amount(raw, row['number_format'])
+        source_rule = item.get('source_match', {})
+        if (source_rule.get('caption_required') and not re.search(source_rule['caption_required'], name, re.I)
+                or source_rule.get('exact_caption_forbidden') and re.search(source_rule['exact_caption_forbidden'], name, re.I)):
+            raise ValueError(f'{item_id}: подпись не подтверждает денежное определение статьи')
+        if (source_rule.get('value_sign') == 'nonnegative' and value < 0
+                or source_rule.get('value_sign') == 'nonpositive' and value > 0):
+            raise ValueError(f'{item_id}: знак исходного значения не подтверждает направление платежа')
         if item_id == 'income_tax' and value > 0 and not re.search(r'расход|expense|charge', name, re.I):
             raise ValueError('Положительная нейтральная строка налога не подтверждает расход; проверь налоговый доход')
         if item_id == 'income_tax_benefit' and value < 0:

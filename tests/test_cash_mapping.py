@@ -178,7 +178,7 @@ def test_mapping_cache_is_bound_to_source_and_dictionary(tmp_path, monkeypatch):
 
 def test_general_dictionary_preserves_compound_synonyms_and_excludes_global_reconciliation():
     items = mapping_items()
-    assert len(items) == 16
+    assert len(items) == 19 and len(mapping_items(version=3)) == 16
     assert 'Purchase of property, plant and equipment' in items['capex_ppe']['ifrs_synonyms']['en']
     assert not {'cf_fx_effect', 'cf_cash_change', 'cf_other_adjustments_sgzh'} & set(items)
 
@@ -278,3 +278,25 @@ def test_cli_revalidates_source_and_mapping_with_no_api_or_status_promotion(tmp_
     assert sum(b['tokens'] for b in result['batches']) == 0
     source = json.loads((output / 'source_revalidation/cash_inventory_check.json').read_text())
     assert source['ok'] and source['cached_only'] and sum(b['tokens'] for b in source['batches']) == 0
+
+
+@pytest.mark.parametrize('item,caption',[
+ ('interest_received','Проценты полученные'),('dividends_received','Дивиденды полученные')])
+def test_received_cash_cannot_use_negative_or_mixed_source_even_as_component(tmp_path,item,caption):
+ pdf,inventory,selections,_=build(tmp_path);section=inventory['sections'][0]
+ key=next(iter(selections['operating']));row=money_rows(section)[key];row['source_caption']=caption
+ for relation in ('exact','component'):
+  choice=deepcopy(selections['operating']);choice[key].update(item_id=item,relation=relation)
+  for values in ({'2022':-10,'2021':-9},{'2022':10,'2021':-9}):
+   row['values_normalized']=values
+   with pytest.raises(ValueError,match='знак'):validate_mapping(json.dumps({'selections':choice}),section,mapping_items())
+
+
+def test_legacy_dictionary_and_prompt_remain_addressable_after_extension():
+ from agent.extract import cash_mapping as m
+ legacy=m.mapping_items(version=3);current=m.mapping_items()
+ assert set(current)-set(legacy)=={'interest_received','income_tax_paid','dividends_received'}
+ assert all(current[k]==v for k,v in legacy.items())
+ assert m.system_for_version(3)==m.LEGACY_SYSTEM and m.system_for_version(4)!=m.LEGACY_SYSTEM
+ for invalid in (2,5,True):
+  with pytest.raises(ValueError):m.mapping_items(version=invalid)

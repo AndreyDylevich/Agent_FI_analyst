@@ -64,12 +64,13 @@ def load_bundle(folder: Path, *, ticker: str, period: Period, entity_token: str,
     if report['ticker'] != ticker or report['period'] != {
             'start': str(period.start), 'end': str(period.end), 'kind': period.kind}:
         raise ValueError('Компания/окно не соответствуют входному сопоставлению')
-    items = cash_mapping.mapping_items()
+    items = cash_mapping.mapping_items(version=report['version'])
     if cash_mapping.digest(items) != report['dictionary_fingerprint']:
         raise ValueError('Общий словарь изменился; сначала нужна новая типизация')
     bundle = {'version': VERSION, 'kind': KIND, 'ticker': ticker, 'period': report['period'],
         'pdf_sha256': report['pdf_sha256'], 'source_url': source_url, 'entity_token': entity_token,
-        'dictionary': items, 'dictionary_order': list(items), 'mapping_system': cash_mapping.SYSTEM,
+        'dictionary': items, 'dictionary_order': list(items),
+        'mapping_system': cash_mapping.system_for_version(report['version']),
         'mapping_report_json': mapping_text, 'mapping_report_sha256': _hash(mapping_text),
         'inventory_report_json': inventory_text, 'inventory_report_sha256': _hash(inventory_text),
         'source_records': _records(folder / 'source_revalidation', inventory['batches']),
@@ -106,7 +107,8 @@ def verify_envelope(bundle: dict, *, allow_empty_candidates: bool = False) -> tu
         if _hash(bundle[f'{stage}_report_json']) != bundle[f'{stage}_report_sha256']:
             raise ValueError('Контрольная сумма исходного протокола изменилась')
     report, inventory = _load(bundle['mapping_report_json']), _load(bundle['inventory_report_json'])
-    if (report['version'] != cash_mapping.VERSION or inventory['version'] != cash_inventory.VERSION
+    if (type(report['version']) is not int or report['version'] not in cash_mapping.SUPPORTED_VERSIONS
+            or inventory['version'] != cash_inventory.VERSION
             or not report['ok'] or not inventory['ok']):
         raise ValueError('Нужны поддерживаемые успешные опись и типизация')
     for data in (report, inventory):
