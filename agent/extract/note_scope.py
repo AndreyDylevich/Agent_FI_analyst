@@ -7,6 +7,13 @@ from agent.extract.pdf_text import HEADINGS, PDFText, Page
 from agent.extract.schemas import check_year_column, year_columns
 
 VERSION = 1
+
+
+def feedback_summary(error: Exception) -> str:
+    """Подробная локальная ошибка может содержать соседние строки; модели нужен безопасный итог."""
+    return str(error).split('Рядом в исходнике:',1)[0].split('\n',1)[0][:1400]
+
+
 INSTRUCTION = '''
 Для notes используй source_note_regions: это границы соответствующих примечаний.
 Другие строки target_pages скрыты; не используй контекст или соседнее примечание как источник

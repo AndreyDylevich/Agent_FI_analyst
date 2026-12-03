@@ -31,8 +31,8 @@
         "ifrs_mts_source_links_fresh_check.json",
         "ifrs_segments_fresh_check.json"
       ],
-      "done": "Долг, аренда, проценты и сегменты проверены на эталонных наборах; составы и адресные связи реализованы.",
-      "remaining": "Доказать общий путь примечаний без индивидуальных структур PDF и расширить общие финансовые определения."
+      "done": "Долг, аренда, проценты и сегменты проверены на эталонных наборах; составы и адресные связи реализованы. Общий путь трёх выбранных процентных статей двух годовых PDF прошёл свежую проверку с автоматическими границами исходного примечания.",
+      "remaining": "Развить общий охват долга/аренды и остальных строк процентных примечаний, подтвердить его на дополнительных PDF. Три выбранных определения не равны полному составу финансовых расходов."
     },
     {
       "id": "checks",
@@ -95,23 +95,24 @@
     "docs/validation/ifrs_native_history_forms_fresh_check.json": "f1df4bbd6dc90da9c78a4242251fc5e44450641c89ac356938fbd3f2e68daa2b",
     "docs/validation/ifrs_segments_fresh_check.json": "ce930fe883207a8b90363b636dbb7e6411df3a019498d5e9c27698e5cabe57c7",
     "docs/validation/ifrs_source_position_coverage_check.json": "b9682b9d21d732f35c9b6799b598d97d47b74df13c372bc981f2e336b88ff2be",
-    "docs/validation/ifrs_general_cash_definitions_check.json": "07d8ef5e92ba15d95304b3a9721dfcfee67ab7db9c0cbc81e9fbd0ff3a8c439a"
+    "docs/validation/ifrs_general_cash_definitions_check.json": "07d8ef5e92ba15d95304b3a9721dfcfee67ab7db9c0cbc81e9fbd0ff3a8c439a",
+    "docs/validation/ifrs_general_interest_notes_check.json": "c769093f69bd873a062f4cb56b551bf6a4eededfdc273c89da0403ec1ef08259"
   },
   "next_priorities": [
-    "Общий полный состав остальных форм/примечаний и проверка на дополнительных незнакомых PDF.",
-    "Оставшиеся общие определения корректировок CFO, оборотного капитала и инвестиционных потоков.",
+    "Общий состав долга/аренды и остальных строк примечаний без индивидуальных структур PDF.",
+    "Остальные формы и определения CFO/оборотного капитала/инвестиций; проверка дополнительных незнакомых PDF.",
     "Полный требуемый охват истории 3–5 лет и итоговые решения по сопоставимости."
   ],
-  "current_increment": "Три общих определения ОДДС, правила source_match также в обычном извлечении, версия классификации 4 с поддержкой v3. Свежие ответы МТС/Сегежи независимо проверены: 47 кандидатов вместо 36, включая десять новых значений и прежний консервативный дивиденд. История/прочерки/прежний допуск сохранены; финансовой автоприёмки нет.",
+  "current_increment": "Общие границы нумерованных примечаний, маскирование соседнего текста и проверка цитаты/единицы/года, включая повторное чтение и native-приёмку. Выбранные три определения процентных расходов извлечены свежими ответами из МТС/Сегежи FY2022: 10 значений и 2 пропуска подтверждены независимо; никаких индивидуальных профилей PDF.",
   "model_requests": 0,
   "source_values_modified": false,
   "messages_sent": 0,
   "zero_candidate_coverage_audit_supported": true,
   "latest_local_tests": {
-    "passed": 1159,
-    "seconds": "280.97",
-    "log_sha256": "68d30de52dc7f579639323a775466044dcfe19f3ee2bcb6ea25eba7d94726b01",
-    "new_general_cases": 22,
-    "new_company_specific_test_modules": false
+    "passed": 1174,
+    "seconds": "285.19",
+    "new_general_cases": 15,
+    "log_sha256": "573b1d2cf49eff8fb394f17bc3dde206912f05ce801a91c2a5ac58c14331565e",
+    "company_specific_test_modules_added": false
   }
 }

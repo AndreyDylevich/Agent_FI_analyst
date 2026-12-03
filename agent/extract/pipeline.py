@@ -682,7 +682,7 @@ def extract_pdf(pdf: PDFText, provider: ExtractionProvider, *, ticker: str, enti
                     pass
                 context_feedback=('Сохрани компактный контракт observations по той же схеме. '
                                   if use_compact else 'verified_context уже проверен по PDF: скопируй все его поля без изменений. ')
-                feedback = ('\nПовторная проверка Python: '+str(error)+
+                feedback = ('\nПовторная проверка Python: '+(note_scope.feedback_summary(error) if scoped_notes else str(error))+
                             '. Исправь извлечение по тем же страницам. Верни полный JSON. '+context_feedback+
                             'Не удаляй числовую сравнительную пару, исправляя прочерк текущей пары. '
                             'Ошибочный прежний ответ не является источником. Если отдельной строки нет в PDF, '

@@ -1,0 +1,575 @@
+{
+  "checked_date_moscow": "2026-12-03",
+  "ok": true,
+  "canonical_prompt_version": 40,
+  "note_scope_version": 1,
+  "compact_contract_version_unchanged": 14,
+  "fact_schema_version_unchanged": 15,
+  "sqlite_schema_version_unchanged": 3,
+  "general_algorithm": true,
+  "pdf_specific_profiles_added": false,
+  "forms_profile": "interest_notes",
+  "selected_items": [
+    "note_interest_borrowings",
+    "note_interest_leases",
+    "note_capitalized_interest_expense"
+  ],
+  "source_commit": "634d55069478ee14ce0b81a9fd07bbcdaa2dfa52",
+  "source_values_reference_sha256": "064c0c89aa9d7ef88144905654c20ba3ef1aef326eb83d366c92eaf66feb2409",
+  "reviewer": "Codex",
+  "review_method": "До запуска модели сохранены независимые исходные значения и два отсутствия раскрытия. Полные исходные страницы 40 МТС/31 Сегежи просмотрены визуально. Сверены все десять значений, типы, знаки, масштаб, обе годовые колонки, исходные подписи и цитаты. Границы выведены из заголовков PDF без координат в конфиге.",
+  "requested_positions": 12,
+  "verified_values": 10,
+  "missing_positions": 2,
+  "missing_not_replaced_by_zero": true,
+  "source_status": "не_проверено",
+  "financial_statuses_promoted": false,
+  "fresh_responses": 3,
+  "fresh_tokens": 10747,
+  "neighbors_excluded_from_model_input": true,
+  "retries_do_not_send_unverified_previous_facts": true,
+  "feedback_hardening": "Диагностика локально сохраняет соседние строки PDF; в обратную связь модели передаётся только краткая причина без source-neighbor snippets. Это дополнение после генерации не меняет финансовые проверки или принятые значения и проверено отдельной общей регрессией.",
+  "old_whole_page_note_cache_rejected": true,
+  "scoped_cached_replay_identical": true,
+  "cached_replay_model_requests": 0,
+  "saved_scope_checked_by_document_reader": true,
+  "saved_scope_checked_before_separate_native_review": true,
+  "legacy_runs_without_scope_tags_not_reinterpreted": true,
+  "reference_mode_behavior_unchanged": true,
+  "prior_databases_before": {
+    "data/agent.db": "1e13a951dded6f3bbfce71f77fe37adcdcec9e051483bdc5faa8749b4ad3f143",
+    "validation/general-sgzh-review-20261201/replay-final.db": "471aff06e53fc199902464d93dde165f24de521f0a860fd99c6e386952619a82",
+    "validation/general-source-review-20261201/reviewed.db": "1822d6526ffc83dc6da80d0f135bab5f9cdd2aa0d7ff8741c0bfaa5b893eb3f1",
+    "validation/general-income-cash-review-20261201/replay-final.db": "f1f29780e29bfa0934a95db590d2f4b79d73976849e70c52a442c5e838620481",
+    "validation/cash-import-sgzh-final-20261202.db": "9fbf37a6c570875beb1061e1bb272f2166567b1bd84235755575a5eba887948e",
+    "validation/cash-import-mtss-final-20261202.db": "b82465812616b4a983f6fd1cc30fc26fe143cc8b192593b06cb20484054ea56a",
+    "validation/cash-financial-review-20261203/sgzh/reviewed.db": "859dafd6a64f873c7247d61c2846331fd2a3cece596fded9736e8f947b5f8574",
+    "validation/cash-financial-review-20261203/mtss/reviewed.db": "32dfda801a0a4566c7cab4df071078e08c9f8535d2e89f7179cfca3e6f090714",
+    "validation/cash-definitions-independent-20261203/sgzh/candidates.db": "4ddb122b8b8fa650a9b007e753da55f03fb8269ae4837b6d70b451046564e6d6",
+    "validation/cash-definitions-independent-20261203/mtss/candidates.db": "017d7eb09f9b035f60c20df06a6da7e343717064971e61251438fe14b002219e"
+  },
+  "prior_databases_after": {
+    "data/agent.db": "1e13a951dded6f3bbfce71f77fe37adcdcec9e051483bdc5faa8749b4ad3f143",
+    "validation/general-sgzh-review-20261201/replay-final.db": "471aff06e53fc199902464d93dde165f24de521f0a860fd99c6e386952619a82",
+    "validation/general-source-review-20261201/reviewed.db": "1822d6526ffc83dc6da80d0f135bab5f9cdd2aa0d7ff8741c0bfaa5b893eb3f1",
+    "validation/general-income-cash-review-20261201/replay-final.db": "f1f29780e29bfa0934a95db590d2f4b79d73976849e70c52a442c5e838620481",
+    "validation/cash-import-sgzh-final-20261202.db": "9fbf37a6c570875beb1061e1bb272f2166567b1bd84235755575a5eba887948e",
+    "validation/cash-import-mtss-final-20261202.db": "b82465812616b4a983f6fd1cc30fc26fe143cc8b192593b06cb20484054ea56a",
+    "validation/cash-financial-review-20261203/sgzh/reviewed.db": "859dafd6a64f873c7247d61c2846331fd2a3cece596fded9736e8f947b5f8574",
+    "validation/cash-financial-review-20261203/mtss/reviewed.db": "32dfda801a0a4566c7cab4df071078e08c9f8535d2e89f7179cfca3e6f090714",
+    "validation/cash-definitions-independent-20261203/sgzh/candidates.db": "4ddb122b8b8fa650a9b007e753da55f03fb8269ae4837b6d70b451046564e6d6",
+    "validation/cash-definitions-independent-20261203/mtss/candidates.db": "017d7eb09f9b035f60c20df06a6da7e343717064971e61251438fe14b002219e"
+  },
+  "all_ten_prior_databases_byte_identical": true,
+  "financial_audit_complete": false,
+  "comparability_approved": false,
+  "stage4_complete": false,
+  "messages_sent": 0,
+  "limitations": [
+    "Проверены три выбранных определения за 2022/2021 в двух годовых PDF, не все строки процентных примечаний и не весь состав финансовых расходов.",
+    "Строка кредитов/облигаций МТС сохранена отдельно от соседней амортизации затрат на привлечение. Полный процентный расход из компонентов не вычислялся.",
+    "Капитализированные начисленные расходы не являются капитализированными денежными процентами CapEx; разные исходные значения не исправлялись ради равенства.",
+    "У Сегежи капитализация в выбранном примечании не раскрыта; это не подтверждает её отсутствие в прочих частях PDF и не является нулём.",
+    "Автоматическое выделение границ требует читаемых нумерованных заголовков и notes-заголовка страницы. Нераспознанный/нечитаемый переход не продолжает старое примечание по догадке.",
+    "Горизонтальная проверка года добавлена для явной строки годов; сложные многоярусные даты требуют дальнейшего общего развития.",
+    "Суммы сохранены как не_проверено, автоматические метрики недостаточно_данных. Полнота иных форм/примечаний, история 3–5 лет и сопоставимость открыты."
+  ],
+  "cases": [
+    {
+      "ticker": "MTSS",
+      "run_id": 47180518482,
+      "run_url": "https://github.com/AndreyDylevich/Agent_FI_analyst/actions/runs/47180518482",
+      "source_commit": "634d55069478ee14ce0b81a9fd07bbcdaa2dfa52",
+      "pdf_sha256": "ae2da2e15ca9706cc9888b17403bd2337c80b152078fa74b17b600757edb3251",
+      "source_url": "https://static.mts.ru/mts_rf/contents/10677/mts_ifrs_cons_fs_21_22_rus.pdf",
+      "source_page": 40,
+      "selected_note_regions": [
+        {
+          "page": 40,
+          "start_line": 6,
+          "end_line": 42,
+          "note_number": 8,
+          "title": "ФИНАНСОВЫЕ ДОХОДЫ И РАСХОДЫ",
+          "topics": [
+            "interest"
+          ]
+        },
+        {
+          "page": 40,
+          "start_line": 6,
+          "end_line": 42,
+          "note_number": 8,
+          "title": "ФИНАНСОВЫЕ ДОХОДЫ И РАСХОДЫ",
+          "topics": [
+            "interest"
+          ]
+        }
+      ],
+      "facts": [
+        {
+          "item_id": "note_interest_borrowings",
+          "original_name": "Кредиты и облигации",
+          "raw_value": "45,838",
+          "number_format": "comma_grouped_dot_decimal",
+          "value": "45838",
+          "normalized": "45838000000",
+          "unit": "млн руб.",
+          "start": "2022-01-01",
+          "end": "2022-12-31",
+          "period_type": "FY",
+          "statement": "notes",
+          "evidence": {
+            "page": 40,
+            "quote": "      - Кредиты и облигации                                            45,838                29,430                 28,174",
+            "start_line": 12,
+            "end_line": 12
+          },
+          "unit_evidence": {
+            "page": 40,
+            "quote": "(в миллионах российских рублей, если не указано иное)",
+            "start_line": 4,
+            "end_line": 4
+          },
+          "column_header": "2022",
+          "cash_flow_section": null,
+          "from_ocr": false,
+          "model_raw_value": null,
+          "model_observation_key": "note_interest_borrowings__2022_12_31"
+        },
+        {
+          "item_id": "note_interest_borrowings",
+          "original_name": "Кредиты и облигации",
+          "raw_value": "29,430",
+          "number_format": "comma_grouped_dot_decimal",
+          "value": "29430",
+          "normalized": "29430000000",
+          "unit": "млн руб.",
+          "start": "2021-01-01",
+          "end": "2021-12-31",
+          "period_type": "FY",
+          "statement": "notes",
+          "evidence": {
+            "page": 40,
+            "quote": "      - Кредиты и облигации                                            45,838                29,430                 28,174",
+            "start_line": 12,
+            "end_line": 12
+          },
+          "unit_evidence": {
+            "page": 40,
+            "quote": "(в миллионах российских рублей, если не указано иное)",
+            "start_line": 4,
+            "end_line": 4
+          },
+          "column_header": "2021",
+          "cash_flow_section": null,
+          "from_ocr": false,
+          "model_raw_value": null,
+          "model_observation_key": "note_interest_borrowings__2021_12_31"
+        },
+        {
+          "item_id": "note_interest_leases",
+          "original_name": "Обязательства по аренде",
+          "raw_value": "12,791",
+          "number_format": "comma_grouped_dot_decimal",
+          "value": "12791",
+          "normalized": "12791000000",
+          "unit": "млн руб.",
+          "start": "2022-01-01",
+          "end": "2022-12-31",
+          "period_type": "FY",
+          "statement": "notes",
+          "evidence": {
+            "page": 40,
+            "quote": "      - Обязательства по аренде                                        12,791                11,816                 12,272",
+            "start_line": 15,
+            "end_line": 15
+          },
+          "unit_evidence": {
+            "page": 40,
+            "quote": "(в миллионах российских рублей, если не указано иное)",
+            "start_line": 4,
+            "end_line": 4
+          },
+          "column_header": "2022",
+          "cash_flow_section": null,
+          "from_ocr": false,
+          "model_raw_value": null,
+          "model_observation_key": "note_interest_leases__2022_12_31"
+        },
+        {
+          "item_id": "note_interest_leases",
+          "original_name": "Обязательства по аренде",
+          "raw_value": "11,816",
+          "number_format": "comma_grouped_dot_decimal",
+          "value": "11816",
+          "normalized": "11816000000",
+          "unit": "млн руб.",
+          "start": "2021-01-01",
+          "end": "2021-12-31",
+          "period_type": "FY",
+          "statement": "notes",
+          "evidence": {
+            "page": 40,
+            "quote": "      - Обязательства по аренде                                        12,791                11,816                 12,272",
+            "start_line": 15,
+            "end_line": 15
+          },
+          "unit_evidence": {
+            "page": 40,
+            "quote": "(в миллионах российских рублей, если не указано иное)",
+            "start_line": 4,
+            "end_line": 4
+          },
+          "column_header": "2021",
+          "cash_flow_section": null,
+          "from_ocr": false,
+          "model_raw_value": null,
+          "model_observation_key": "note_interest_leases__2021_12_31"
+        },
+        {
+          "item_id": "note_capitalized_interest_expense",
+          "original_name": "за вычетом капитализированных процентных расходов на создание активов",
+          "raw_value": "(850)",
+          "number_format": "comma_grouped_dot_decimal",
+          "value": "-850",
+          "normalized": "850000000",
+          "unit": "млн руб.",
+          "start": "2022-01-01",
+          "end": "2022-12-31",
+          "period_type": "FY",
+          "statement": "notes",
+          "evidence": {
+            "page": 40,
+            "quote": "      за вычетом капитализированных процентных\n       расходов на создание активов       (1)                            (850)                  (534)                 (426)",
+            "start_line": 23,
+            "end_line": 24
+          },
+          "unit_evidence": {
+            "page": 40,
+            "quote": "(в миллионах российских рублей, если не указано иное)",
+            "start_line": 4,
+            "end_line": 4
+          },
+          "column_header": "2022",
+          "cash_flow_section": null,
+          "from_ocr": false,
+          "model_raw_value": null,
+          "model_observation_key": "note_capitalized_interest_expense__2022_12_31"
+        },
+        {
+          "item_id": "note_capitalized_interest_expense",
+          "original_name": "за вычетом капитализированных процентных расходов на создание активов",
+          "raw_value": "(534)",
+          "number_format": "comma_grouped_dot_decimal",
+          "value": "-534",
+          "normalized": "534000000",
+          "unit": "млн руб.",
+          "start": "2021-01-01",
+          "end": "2021-12-31",
+          "period_type": "FY",
+          "statement": "notes",
+          "evidence": {
+            "page": 40,
+            "quote": "      за вычетом капитализированных процентных\n       расходов на создание активов       (1)                            (850)                  (534)                 (426)",
+            "start_line": 23,
+            "end_line": 24
+          },
+          "unit_evidence": {
+            "page": 40,
+            "quote": "(в миллионах российских рублей, если не указано иное)",
+            "start_line": 4,
+            "end_line": 4
+          },
+          "column_header": "2021",
+          "cash_flow_section": null,
+          "from_ocr": false,
+          "model_raw_value": null,
+          "model_observation_key": "note_capitalized_interest_expense__2021_12_31"
+        }
+      ],
+      "facts_count": 6,
+      "all_amounts_types_signs_units_periods_independently_verified": true,
+      "missing_observations": [],
+      "statuses": {
+        "не_проверено": 6
+      },
+      "batches": [
+        {
+          "accepted": false,
+          "tokens": 3597,
+          "response_sha256": "18718a040a55942a8a3986aa96b6212be3dbd4f43578541f97a3daf0b6d18713",
+          "error": "note_capitalized_interest_expense@2022-12-31: note_capitalized_interest_expense / 2022: original_name 'капитализированных процентных расходов на создание активов' отсутствует в цитате. Скопируй дословную подпись из evidence без добавленных слов. Включи все строки подписи и строку числа в evidence. Если отдельной исходной строки нет, верни null под соответствующим ключом observations. Рядом в исходнике: L022|      Итого финансовые расходы                                         58,834                41,660                 41,138\nL023|      за вычетом капитализированных процентных\nL024|       расходов на создание активов       (1)                            (850)                  (534)                 (426)\nL025|      модификация займов/прекращение признания и\nnote_capitalized_interest_expense@2021-12-31: note_capitalized_interest_expense / 2021: original_name 'капитализированных процентных расходов на создание активов' отсутствует в цитате. Скопируй дословную подпись из evidence без добавленных слов. Включи все строки подписи и строку числа в evidence. Если отдельной исходной строки нет, верни null под соответствующим ключом observations. Рядом в исходнике: L022|      Итого финансовые расходы                                         58,834                41,660                 41,138\nL023|      за вычетом капитализированных процентных\nL024|       расходов на создание активов       (1)                            (850)                  (534)                 (426)\nL025|      модификация займов/прекращение признания и",
+          "source_note_regions": [
+            {
+              "page": 40,
+              "start_line": 6,
+              "end_line": 42,
+              "note_number": 8,
+              "title": "ФИНАНСОВЫЕ ДОХОДЫ И РАСХОДЫ",
+              "topics": [
+                "interest"
+              ]
+            }
+          ]
+        },
+        {
+          "accepted": true,
+          "tokens": 4114,
+          "response_sha256": "7de7d143ea36ed3dda8cb126634bc0a0fc1928d436ef2223c20b51843781fb37",
+          "error": null,
+          "source_note_regions": [
+            {
+              "page": 40,
+              "start_line": 6,
+              "end_line": 42,
+              "note_number": 8,
+              "title": "ФИНАНСОВЫЕ ДОХОДЫ И РАСХОДЫ",
+              "topics": [
+                "interest"
+              ]
+            }
+          ]
+        }
+      ],
+      "fresh_responses": 2,
+      "fresh_tokens": 7711,
+      "neighbors_excluded_from_model_input": true,
+      "saved_note_regions_revalidated_from_pdf": true,
+      "database": "validation/native-history-general-interest-notes-mtss-20261203-artifacts/47180518482/check.db",
+      "database_sha256": "94a4531493885ebe60789574e6785c5f57932b251094d2c374327da0c504d399",
+      "database_readonly_audit_byte_identical": true,
+      "metric_attempts": [
+        {
+          "metric_id": "current_ratio",
+          "status": "недостаточно_данных",
+          "value": null
+        }
+      ],
+      "no_calculated_metrics": true,
+      "cached_replay_identical": true,
+      "cached_replay_model_requests": 0,
+      "replay_database": "validation/general-interest-notes-independent-20261203/mtss/replay.db",
+      "replay_database_sha256": "c597878fc60ea9eed635c00817a7563659a9e12b21792ffb62e5fb4eaa902c56",
+      "source_integrity_verified": true,
+      "cross_form_complete": false,
+      "comparability_approved": false,
+      "financial_audit_complete": false,
+      "financial_statuses_promoted": false,
+      "messages_sent": 0
+    },
+    {
+      "ticker": "SGZH",
+      "run_id": 47180531637,
+      "run_url": "https://github.com/AndreyDylevich/Agent_FI_analyst/actions/runs/47180531637",
+      "source_commit": "634d55069478ee14ce0b81a9fd07bbcdaa2dfa52",
+      "pdf_sha256": "5fdc407326433bea53855e1aeaaf6e569e483bfac65cf93903a5901e930dbf90",
+      "source_url": "https://segezha-group.com/upload/iblock/91d/0r3xa6k330atuj72rx7prs6hbixb65st.pdf",
+      "source_page": 31,
+      "selected_note_regions": [
+        {
+          "page": 31,
+          "start_line": 29,
+          "end_line": 39,
+          "note_number": 10,
+          "title": "ФИНАНСОВЫЕ ДОХОДЫ И РАСХОДЫ, НЕТТО",
+          "topics": [
+            "interest"
+          ]
+        }
+      ],
+      "facts": [
+        {
+          "item_id": "note_interest_borrowings",
+          "original_name": "Процентный расход по кредитам     и займам полученным",
+          "raw_value": "(9 353)",
+          "number_format": "space_grouped_decimal",
+          "value": "-9353",
+          "normalized": "9353000000",
+          "unit": "млн руб.",
+          "start": "2022-01-01",
+          "end": "2022-12-31",
+          "period_type": "FY",
+          "statement": "notes",
+          "evidence": {
+            "page": 31,
+            "quote": "     Процентный расход по кредитам     и займам полученным                          (9 353)              (2 765)",
+            "start_line": 32,
+            "end_line": 32
+          },
+          "unit_evidence": {
+            "page": 31,
+            "quote": "(в миллионах российских рублей, если не указано иное)",
+            "start_line": 4,
+            "end_line": 4
+          },
+          "column_header": "2022",
+          "cash_flow_section": null,
+          "from_ocr": false,
+          "model_raw_value": null,
+          "model_observation_key": "note_interest_borrowings__2022_12_31"
+        },
+        {
+          "item_id": "note_interest_borrowings",
+          "original_name": "Процентный расход по кредитам     и займам полученным",
+          "raw_value": "(2 765)",
+          "number_format": "space_grouped_decimal",
+          "value": "-2765",
+          "normalized": "2765000000",
+          "unit": "млн руб.",
+          "start": "2021-01-01",
+          "end": "2021-12-31",
+          "period_type": "FY",
+          "statement": "notes",
+          "evidence": {
+            "page": 31,
+            "quote": "     Процентный расход по кредитам     и займам полученным                          (9 353)              (2 765)",
+            "start_line": 32,
+            "end_line": 32
+          },
+          "unit_evidence": {
+            "page": 31,
+            "quote": "(в миллионах российских рублей, если не указано иное)",
+            "start_line": 4,
+            "end_line": 4
+          },
+          "column_header": "2021",
+          "cash_flow_section": null,
+          "from_ocr": false,
+          "model_raw_value": null,
+          "model_observation_key": "note_interest_borrowings__2021_12_31"
+        },
+        {
+          "item_id": "note_interest_leases",
+          "original_name": "Процентный расход по арендным обязательствам",
+          "raw_value": "(2 273)",
+          "number_format": "space_grouped_decimal",
+          "value": "-2273",
+          "normalized": "2273000000",
+          "unit": "млн руб.",
+          "start": "2022-01-01",
+          "end": "2022-12-31",
+          "period_type": "FY",
+          "statement": "notes",
+          "evidence": {
+            "page": 31,
+            "quote": "     Процентный расход по арендным обязательствам                                   (2 273)              (1 146)",
+            "start_line": 33,
+            "end_line": 33
+          },
+          "unit_evidence": {
+            "page": 31,
+            "quote": "(в миллионах российских рублей, если не указано иное)",
+            "start_line": 4,
+            "end_line": 4
+          },
+          "column_header": "2022",
+          "cash_flow_section": null,
+          "from_ocr": false,
+          "model_raw_value": null,
+          "model_observation_key": "note_interest_leases__2022_12_31"
+        },
+        {
+          "item_id": "note_interest_leases",
+          "original_name": "Процентный расход по арендным обязательствам",
+          "raw_value": "(1 146)",
+          "number_format": "space_grouped_decimal",
+          "value": "-1146",
+          "normalized": "1146000000",
+          "unit": "млн руб.",
+          "start": "2021-01-01",
+          "end": "2021-12-31",
+          "period_type": "FY",
+          "statement": "notes",
+          "evidence": {
+            "page": 31,
+            "quote": "     Процентный расход по арендным обязательствам                                   (2 273)              (1 146)",
+            "start_line": 33,
+            "end_line": 33
+          },
+          "unit_evidence": {
+            "page": 31,
+            "quote": "(в миллионах российских рублей, если не указано иное)",
+            "start_line": 4,
+            "end_line": 4
+          },
+          "column_header": "2021",
+          "cash_flow_section": null,
+          "from_ocr": false,
+          "model_raw_value": null,
+          "model_observation_key": "note_interest_leases__2021_12_31"
+        }
+      ],
+      "facts_count": 4,
+      "all_amounts_types_signs_units_periods_independently_verified": true,
+      "missing_observations": [
+        {
+          "item_id": "note_capitalized_interest_expense",
+          "period_start": "2021-01-01",
+          "period_end": "2021-12-31",
+          "statement": "notes"
+        },
+        {
+          "item_id": "note_capitalized_interest_expense",
+          "period_start": "2022-01-01",
+          "period_end": "2022-12-31",
+          "statement": "notes"
+        }
+      ],
+      "statuses": {
+        "не_проверено": 4
+      },
+      "batches": [
+        {
+          "accepted": true,
+          "tokens": 3036,
+          "response_sha256": "ee0f65ea97a5269b20bd94344dd095cb254cf496047b42f9656dad7b36d54e89",
+          "error": null,
+          "source_note_regions": [
+            {
+              "page": 31,
+              "start_line": 29,
+              "end_line": 39,
+              "note_number": 10,
+              "title": "ФИНАНСОВЫЕ ДОХОДЫ И РАСХОДЫ, НЕТТО",
+              "topics": [
+                "interest"
+              ]
+            }
+          ]
+        }
+      ],
+      "fresh_responses": 1,
+      "fresh_tokens": 3036,
+      "neighbors_excluded_from_model_input": true,
+      "saved_note_regions_revalidated_from_pdf": true,
+      "database": "validation/native-history-general-interest-notes-sgzh-20261203-artifacts/47180531637/check.db",
+      "database_sha256": "ded2a4cd9e9d635dcf9877eca1c8908fddabb301c5a94f9646db1a1bb0f446c9",
+      "database_readonly_audit_byte_identical": true,
+      "metric_attempts": [
+        {
+          "metric_id": "current_ratio",
+          "status": "недостаточно_данных",
+          "value": null
+        }
+      ],
+      "no_calculated_metrics": true,
+      "cached_replay_identical": true,
+      "cached_replay_model_requests": 0,
+      "replay_database": "validation/general-interest-notes-independent-20261203/sgzh/replay.db",
+      "replay_database_sha256": "66e17098358b9c698720ef92f0a31647d8a4d3a5ff518e97a362085f62c8752e",
+      "source_integrity_verified": true,
+      "cross_form_complete": false,
+      "comparability_approved": false,
+      "financial_audit_complete": false,
+      "financial_statuses_promoted": false,
+      "messages_sent": 0
+    }
+  ],
+  "tests": {
+    "passed": 1174,
+    "seconds": "285.19",
+    "new_general_cases": 15,
+    "log_sha256": "573b1d2cf49eff8fb394f17bc3dde206912f05ce801a91c2a5ac58c14331565e",
+    "company_specific_test_modules_added": false
+  }
+}

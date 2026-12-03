@@ -367,3 +367,19 @@ def test_saved_note_scope_is_rechecked_against_pdf_before_reading(tmp_path):
  saved=json.loads(json.dumps(asdict(run),default=str));saved['facts'][0]['evidence'].update(start_line=10,end_line=10)
  with pytest.raises(ValueError,match='вне выбранного'):verify_saved_note_run(saved,pdf,config.line_items())
  conn.close()
+
+
+def test_note_retry_feedback_does_not_reveal_hidden_neighbor_lines(tmp_path):
+ pdf,bad=note_inputs('outside');_,good=note_inputs()
+ bad['facts'][0]['original_name']='Несуществующая подпись'
+ class Recording(Provider):
+  texts=[]
+  def extract(self,system,text,schema):
+   self.texts.append(text);return super().extract(system,text,schema)
+ provider=Recording([bad,good])
+ run=extract_pdf(pdf,provider,ticker='TEST',entity_token='Тест',period=PERIOD,
+  line_items={'note_interest_borrowings':config.line_items()['note_interest_borrowings']},output=tmp_path,sections=('interest',))
+ assert len(run.facts)==1 and len(provider.texts)==2
+ assert '999' not in provider.texts[1] and '888' not in provider.texts[1]
+ attempts=json.loads((tmp_path/'attempts.json').read_text())
+ assert '999' in attempts[0]['error']  # Полная диагностика остаётся только локально.
