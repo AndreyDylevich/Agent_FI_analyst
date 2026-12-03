@@ -21,7 +21,11 @@ from tests.test_cash_inventory import PERIOD
 
 @pytest.fixture
 def source(tmp_path, request):
-    pdf, inventory, selections, folder = build(tmp_path, **getattr(request, 'param', {}))
+    options=dict(getattr(request, 'param', {}));all_unmapped=options.pop('all_unmapped',False)
+    pdf, inventory, selections, folder = build(tmp_path, **options)
+    if all_unmapped:
+        for choices in selections.values():
+            for choice in choices.values():choice.update(item_id=None,relation='unmapped')
     class Provider:
         calls = 0
         def extract(self, system, text, schema):
@@ -35,7 +39,7 @@ def source(tmp_path, request):
         entity_token='Тест', output=root / 'mapping')
     shutil.copytree(folder, root / 'source_revalidation')
     bundle = load_bundle(root, ticker='TEST', period=PERIOD, entity_token='Тест',
-                         source_url='https://example.test/annual.pdf')
+                         source_url='https://example.test/annual.pdf',allow_empty_candidates=all_unmapped)
     return pdf, bundle, root
 
 
@@ -334,3 +338,72 @@ def test_failure_in_second_window_rolls_back_both_calculations_and_review(source
             review=apply_native_source_review(conn,pdf,reference,decision)
             recalculate_reviewed(conn,review,['fcf_simple'],companies={'TEST':{'industry':{'id':'forestry'}}},include_comparative=True)
     assert calls[:2]==['2022-12-31','2021-12-31'] and dump(conn)==before;conn.close()
+
+
+@pytest.mark.parametrize('source',[{}, {'explicit_zero':True}],indirect=True)
+def test_coverage_accounts_for_every_source_position_without_promoting_components(source):
+    pdf,bundle,_=source;before=deepcopy(bundle)
+    report=cash_import.mapping_coverage(bundle)
+    assert bundle==before and report['source_rows']==11 and report['source_positions']==22
+    assert sum(report['cell_states'].values())==22
+    explicit_zero=report['missing_positions']==0
+    assert report['canonical_candidates']==(14 if explicit_zero else 13)
+    assert report['numeric_positions']==(22 if explicit_zero else 21)
+    assert report['cell_states']['component']==4
+    assert report['cell_states']['structural_unmapped']==2 and report['cell_states']['unmapped']==2
+    assert report['numeric_positions_with_canonical_candidate_percent']==('63.64' if explicit_zero else '61.90')
+    assert not report['financial_audit_complete'] and not report['stage4_complete']
+    assert sum(sum(s['cell_states'].values()) for s in report['sections'])==22
+    assert all(len(r['cell_states'])==2 for r in report['rows'])
+
+
+def test_coverage_rejects_an_exact_numeric_position_lost_from_proposals(source):
+    _,bundle,_=source;bundle=deepcopy(bundle)
+    revise(bundle,'mapping',lambda r:r['candidate_facts'].pop())
+    with pytest.raises(ValueError,match='потерян'):cash_import.mapping_coverage(bundle)
+
+
+@pytest.mark.parametrize('source',[{}, {'all_unmapped':True}],indirect=True)
+def test_audit_cli_validates_pdf_and_reports_coverage_without_opening_sqlite(source,tmp_path,monkeypatch):
+    from types import SimpleNamespace
+    from agent.tools import import_ifrs_cash_mapping as cli
+    pdf,bundle,root=source;binary=b'synthetic PDF bytes';pdf_path=tmp_path/'source.pdf';pdf_path.write_bytes(binary)
+    digest=hashlib.sha256(binary).hexdigest();pdf=replace(pdf,sha256=digest)
+    manifest=tmp_path/'manifest.json';manifest.write_text(json.dumps({'documents':[{
+        'ticker':'TEST','expected_year':2022,'pdf_sha256':digest,'source_page':'https://example.test/ir',
+        'source_url':bundle['source_url'],'discovery_hint':'Отчётность 2022'}]}))
+    # CLI проверяет SHA256 и титул; реальное воспроизведение bundle отдельно покрыто выше.
+    company={'ticker':'TEST','legal_name':'Тест','ir_pages':[{'url':'https://example.test/ir','allowed_hosts':['example.test']} ]}
+    original_load=cli.config.load
+    monkeypatch.setattr(cli.config,'load',lambda name:{'companies':[company]} if name=='watchlist' else original_load(name))
+    monkeypatch.setattr(cli,'MANIFEST',manifest);monkeypatch.setattr(cli,'read_pdf',lambda *a,**k:pdf)
+    monkeypatch.setattr(cli,'classify_document',lambda *a,**k:SimpleNamespace(doc_type='ifrs',standard='IFRS',period_type='FY',period_end='2022-12-31',needs_review=False,basis='pdf_first_page'))
+    monkeypatch.setattr(cli,'load_bundle',lambda *a,**k:bundle)
+    verified=replay_bundle(source[0],bundle,allow_empty_candidates=True)
+    monkeypatch.setattr(cli,'replay_bundle',lambda *a,**k:verified)
+    def no_database(*a,**k):raise AssertionError('Audit must not open SQLite')
+    monkeypatch.setattr(cli.sqlite3,'connect',no_database);monkeypatch.setattr(cli.db,'init_db',no_database)
+    out=tmp_path/'audit.json'
+    args=['--ticker','TEST','--year','2022','--source',str(root),'--pdf',str(pdf_path),'--audit-only','--output',str(out)]
+    assert cli.main(args)==0
+    report=json.loads(out.read_text());assert report['ok'] and report['audit_only'] and report['pdf_revalidated']
+    assert report['coverage']['canonical_candidates']==len(verified.facts) and report['model_requests']==0
+    assert 'import_result' not in report and 'database_sha256' not in report
+    with pytest.raises(SystemExit):cli.main(args+['--db',str(tmp_path/'forbidden.db')])
+    assert not (tmp_path/'forbidden.db').exists()
+
+
+@pytest.mark.parametrize('source',[{'all_unmapped':True}],indirect=True)
+def test_zero_candidate_inventory_can_be_audited_but_not_imported(source,tmp_path):
+    pdf,bundle,root=source
+    assert replay_bundle(pdf,bundle,allow_empty_candidates=True).facts==()
+    report=cash_import.mapping_coverage(bundle)
+    assert report['canonical_candidates']==0 and report['numeric_positions_with_canonical_candidate_percent']=='0.00'
+    assert report['source_positions']==22 and report['missing_positions']==1
+    assert report['cell_states']=={'unmapped':19,'structural_unmapped':2,'source_missing':1}
+    with pytest.raises(ValueError,match='Нет точных'):
+        load_bundle(root,ticker='TEST',period=PERIOD,entity_token='Тест',source_url=bundle['source_url'])
+    conn=db.init_db(tmp_path/'empty.db');before=dump(conn)
+    with pytest.raises(ValueError,match='Нет точных'):
+        with conn:save(conn,pdf,bundle)
+    assert dump(conn)==before;conn.close()

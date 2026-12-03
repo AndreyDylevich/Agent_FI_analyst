@@ -1,0 +1,2083 @@
+{
+  "checked_date_moscow": "2026-12-03",
+  "ok": true,
+  "audit_version": 1,
+  "mode": "audit_only",
+  "pdf_specific_profiles_added": false,
+  "model_requests": 0,
+  "database_connections_opened": 0,
+  "source_rows": 97,
+  "source_positions": 194,
+  "source_numeric_positions": 181,
+  "source_missing_positions": 13,
+  "canonical_candidate_positions": 36,
+  "cell_state_counts": {
+    "canonical_candidate": 36,
+    "unmapped": 126,
+    "source_missing": 13,
+    "component": 15,
+    "structural_unmapped": 4
+  },
+  "numeric_positions_with_canonical_candidate_percent": "19.89",
+  "stage4_progress_percent": null,
+  "explicit_scope": "Покрытие каноническими кандидатами двух проверенных описей ОДДС, не полнота исходного извлечения и не готовность этапа 4.",
+  "known_reviewed_dictionary_gaps": [
+    {
+      "definition": "Проценты полученные",
+      "rows": [
+        {
+          "ticker": "MTSS",
+          "source_row_id": "p17_l44"
+        },
+        {
+          "ticker": "SGZH",
+          "source_row_id": "p13_l15"
+        }
+      ]
+    },
+    {
+      "definition": "Налог на прибыль уплаченный",
+      "rows": [
+        {
+          "ticker": "MTSS",
+          "source_row_id": "p17_l43"
+        },
+        {
+          "ticker": "SGZH",
+          "source_row_id": "p12_l38"
+        }
+      ]
+    },
+    {
+      "definition": "Дивиденды полученные",
+      "rows": [
+        {
+          "ticker": "MTSS",
+          "source_row_id": "p17_l42"
+        }
+      ]
+    }
+  ],
+  "known_conservative_classifier_gap": {
+    "ticker": "SGZH",
+    "source_row_id": "p13_l30",
+    "year": "2022",
+    "item_id": "dividends_paid",
+    "existing_relation": "component",
+    "source_values_modified": false
+  },
+  "dictionary_or_classifier_gap_is_not_inferred_automatically": true,
+  "all_source_rows_and_missing_values_retained": true,
+  "protected_databases": {
+    "data/agent.db": "1e13a951dded6f3bbfce71f77fe37adcdcec9e051483bdc5faa8749b4ad3f143",
+    "validation/general-sgzh-review-20261201/replay-final.db": "471aff06e53fc199902464d93dde165f24de521f0a860fd99c6e386952619a82",
+    "validation/general-source-review-20261201/reviewed.db": "1822d6526ffc83dc6da80d0f135bab5f9cdd2aa0d7ff8741c0bfaa5b893eb3f1",
+    "validation/general-income-cash-review-20261201/replay-final.db": "f1f29780e29bfa0934a95db590d2f4b79d73976849e70c52a442c5e838620481",
+    "validation/cash-import-sgzh-final-20261202.db": "9fbf37a6c570875beb1061e1bb272f2166567b1bd84235755575a5eba887948e",
+    "validation/cash-import-mtss-final-20261202.db": "b82465812616b4a983f6fd1cc30fc26fe143cc8b192593b06cb20484054ea56a",
+    "validation/cash-financial-review-20261203/sgzh/reviewed.db": "859dafd6a64f873c7247d61c2846331fd2a3cece596fded9736e8f947b5f8574",
+    "validation/cash-financial-review-20261203/mtss/reviewed.db": "32dfda801a0a4566c7cab4df071078e08c9f8535d2e89f7179cfca3e6f090714"
+  },
+  "all_eight_databases_byte_identical": true,
+  "financial_statuses_promoted": false,
+  "financial_audit_complete": false,
+  "comparability_approved": false,
+  "stage4_complete": false,
+  "messages_sent": 0,
+  "cases": [
+    {
+      "ticker": "MTSS",
+      "report": "validation/cash-coverage-mtss-final-20261203.json",
+      "report_sha256": "af008ab859a83162a94aab9daa208724c2fe9432c20f04182cef09fc338691ac",
+      "pdf_sha256": "ae2da2e15ca9706cc9888b17403bd2337c80b152078fa74b17b600757edb3251",
+      "coverage": {
+        "version": 1,
+        "source_rows": 50,
+        "source_positions": 100,
+        "numeric_positions": 94,
+        "missing_positions": 6,
+        "canonical_candidates": 18,
+        "relation_counts": {
+          "exact": 9,
+          "unmapped": 37,
+          "component": 4
+        },
+        "cell_states": {
+          "canonical_candidate": 18,
+          "unmapped": 68,
+          "source_missing": 6,
+          "component": 8
+        },
+        "sections": [
+          {
+            "section": "operating",
+            "source_rows": 25,
+            "cell_states": {
+              "canonical_candidate": 6,
+              "unmapped": 44
+            }
+          },
+          {
+            "section": "investing",
+            "source_rows": 14,
+            "cell_states": {
+              "unmapped": 19,
+              "canonical_candidate": 6,
+              "source_missing": 3
+            }
+          },
+          {
+            "section": "financing",
+            "source_rows": 11,
+            "cell_states": {
+              "component": 8,
+              "unmapped": 5,
+              "canonical_candidate": 6,
+              "source_missing": 3
+            }
+          }
+        ],
+        "rows": [
+          {
+            "section": "operating",
+            "source_row_id": "p17_l12",
+            "role": "component",
+            "caption": "Прибыль за год",
+            "evidence": {
+              "page": 17,
+              "start_line": 12,
+              "end_line": 12
+            },
+            "item_id": "cf_starting_net_profit",
+            "relation": "exact",
+            "reason": "Полностью соответствует названию 'Прибыль за период'.",
+            "cell_states": {
+              "2022": "canonical_candidate",
+              "2021": "canonical_candidate"
+            },
+            "blocked_reasons": {}
+          },
+          {
+            "section": "operating",
+            "source_row_id": "p17_l15",
+            "role": "component",
+            "caption": "Амортизация основных средств, активов в форме права пользования и нематериальных активов",
+            "evidence": {
+              "page": 17,
+              "start_line": 15,
+              "end_line": 16
+            },
+            "item_id": "cf_depreciation_all_operations",
+            "relation": "exact",
+            "reason": "Совпадает с полным определением амортизации всех операций в сверке CFO.",
+            "cell_states": {
+              "2022": "canonical_candidate",
+              "2021": "canonical_candidate"
+            },
+            "blocked_reasons": {}
+          },
+          {
+            "section": "operating",
+            "source_row_id": "p17_l17",
+            "role": "component",
+            "caption": "Обесценение внеоборотных активов",
+            "evidence": {
+              "page": 17,
+              "start_line": 17,
+              "end_line": 17
+            },
+            "item_id": null,
+            "relation": "unmapped",
+            "reason": "Нет точного соответствия в словаре для этой строки.",
+            "cell_states": {
+              "2022": "unmapped",
+              "2021": "unmapped"
+            },
+            "blocked_reasons": {}
+          },
+          {
+            "section": "operating",
+            "source_row_id": "p17_l18",
+            "role": "component",
+            "caption": "Обесценение финансовых активов",
+            "evidence": {
+              "page": 17,
+              "start_line": 18,
+              "end_line": 18
+            },
+            "item_id": null,
+            "relation": "unmapped",
+            "reason": "Отсутствует точное соответствие в словаре.",
+            "cell_states": {
+              "2022": "unmapped",
+              "2021": "unmapped"
+            },
+            "blocked_reasons": {}
+          },
+          {
+            "section": "operating",
+            "source_row_id": "p17_l19",
+            "role": "component",
+            "caption": "Убыток/(доход) от продажи операций в Чехии / Украине (Прим. 10)",
+            "evidence": {
+              "page": 17,
+              "start_line": 19,
+              "end_line": 19
+            },
+            "item_id": null,
+            "relation": "unmapped",
+            "reason": "Строка специфична и отсутствует в общем словаре.",
+            "cell_states": {
+              "2022": "unmapped",
+              "2021": "unmapped"
+            },
+            "blocked_reasons": {}
+          },
+          {
+            "section": "operating",
+            "source_row_id": "p17_l20",
+            "role": "component",
+            "caption": "Финансовые доходы",
+            "evidence": {
+              "page": 17,
+              "start_line": 20,
+              "end_line": 20
+            },
+            "item_id": null,
+            "relation": "unmapped",
+            "reason": "Полученные финансовые доходы не соответствуют расходам по уплате процентов или другим статьям.",
+            "cell_states": {
+              "2022": "unmapped",
+              "2021": "unmapped"
+            },
+            "blocked_reasons": {}
+          },
+          {
+            "section": "operating",
+            "source_row_id": "p17_l21",
+            "role": "component",
+            "caption": "Финансовые расходы",
+            "evidence": {
+              "page": 17,
+              "start_line": 21,
+              "end_line": 21
+            },
+            "item_id": null,
+            "relation": "unmapped",
+            "reason": "Общие финансовые расходы не эквивалентны конкретно уплаченным процентам.",
+            "cell_states": {
+              "2022": "unmapped",
+              "2021": "unmapped"
+            },
+            "blocked_reasons": {}
+          },
+          {
+            "section": "operating",
+            "source_row_id": "p17_l22",
+            "role": "component",
+            "caption": "Расход по налогу на прибыль",
+            "evidence": {
+              "page": 17,
+              "start_line": 22,
+              "end_line": 22
+            },
+            "item_id": null,
+            "relation": "unmapped",
+            "reason": "Расходы по налогу на прибыль отличаются от фактических платежей по налогу.",
+            "cell_states": {
+              "2022": "unmapped",
+              "2021": "unmapped"
+            },
+            "blocked_reasons": {}
+          },
+          {
+            "section": "operating",
+            "source_row_id": "p17_l23",
+            "role": "component",
+            "caption": "Доля в чистой прибыли зависимых и совместных предприятий",
+            "evidence": {
+              "page": 17,
+              "start_line": 23,
+              "end_line": 23
+            },
+            "item_id": null,
+            "relation": "unmapped",
+            "reason": "Эта статья не имеет прямого эквивалента в стандартном словаре.",
+            "cell_states": {
+              "2022": "unmapped",
+              "2021": "unmapped"
+            },
+            "blocked_reasons": {}
+          },
+          {
+            "section": "operating",
+            "source_row_id": "p17_l24",
+            "role": "component",
+            "caption": "Чистый убыток / (прибыль) от курсовых разниц и изменение справедливой стоимости финансовых инструментов",
+            "evidence": {
+              "page": 17,
+              "start_line": 24,
+              "end_line": 25
+            },
+            "item_id": null,
+            "relation": "unmapped",
+            "reason": "Специфичная корректировка, отсутствующая в общем списке статей.",
+            "cell_states": {
+              "2022": "unmapped",
+              "2021": "unmapped"
+            },
+            "blocked_reasons": {}
+          },
+          {
+            "section": "operating",
+            "source_row_id": "p17_l26",
+            "role": "component",
+            "caption": "Убыток от обесценения запасов",
+            "evidence": {
+              "page": 17,
+              "start_line": 26,
+              "end_line": 26
+            },
+            "item_id": null,
+            "relation": "unmapped",
+            "reason": "Статья специфична и не отображена в словаре.",
+            "cell_states": {
+              "2022": "unmapped",
+              "2021": "unmapped"
+            },
+            "blocked_reasons": {}
+          },
+          {
+            "section": "operating",
+            "source_row_id": "p17_l27",
+            "role": "component",
+            "caption": "Изменение в резервах",
+            "evidence": {
+              "page": 17,
+              "start_line": 27,
+              "end_line": 27
+            },
+            "item_id": null,
+            "relation": "unmapped",
+            "reason": "Изменения в резервах не имеют отдельного определения в словаре.",
+            "cell_states": {
+              "2022": "unmapped",
+              "2021": "unmapped"
+            },
+            "blocked_reasons": {}
+          },
+          {
+            "section": "operating",
+            "source_row_id": "p17_l28",
+            "role": "component",
+            "caption": "Прочие неденежные корректировки",
+            "evidence": {
+              "page": 17,
+              "start_line": 28,
+              "end_line": 28
+            },
+            "item_id": null,
+            "relation": "unmapped",
+            "reason": "Категория слишком общая и неопределённая для однозначного сопоставления.",
+            "cell_states": {
+              "2022": "unmapped",
+              "2021": "unmapped"
+            },
+            "blocked_reasons": {}
+          },
+          {
+            "section": "operating",
+            "source_row_id": "p17_l31",
+            "role": "component",
+            "caption": "(Увеличение) / Уменьшение торговой и прочей дебиторской задолженности",
+            "evidence": {
+              "page": 17,
+              "start_line": 31,
+              "end_line": 32
+            },
+            "item_id": null,
+            "relation": "unmapped",
+            "reason": "Нет точной статьи в словаре для изменения дебиторской задолженности.",
+            "cell_states": {
+              "2022": "unmapped",
+              "2021": "unmapped"
+            },
+            "blocked_reasons": {}
+          },
+          {
+            "section": "operating",
+            "source_row_id": "p17_l33",
+            "role": "component",
+            "caption": "Увеличение банковских депозитов и займов выданных",
+            "evidence": {
+              "page": 17,
+              "start_line": 33,
+              "end_line": 33
+            },
+            "item_id": null,
+            "relation": "unmapped",
+            "reason": "Данная категория не представлена в словаре.",
+            "cell_states": {
+              "2022": "unmapped",
+              "2021": "unmapped"
+            },
+            "blocked_reasons": {}
+          },
+          {
+            "section": "operating",
+            "source_row_id": "p17_l34",
+            "role": "component",
+            "caption": "Уменьшение / (Увеличение) товарно-материальных запасов",
+            "evidence": {
+              "page": 17,
+              "start_line": 34,
+              "end_line": 34
+            },
+            "item_id": null,
+            "relation": "unmapped",
+            "reason": "Нет точного соответствия для изменений товарно-материальных запасов.",
+            "cell_states": {
+              "2022": "unmapped",
+              "2021": "unmapped"
+            },
+            "blocked_reasons": {}
+          },
+          {
+            "section": "operating",
+            "source_row_id": "p17_l35",
+            "role": "component",
+            "caption": "Увеличение авансов выданных и расходов будущих периодов",
+            "evidence": {
+              "page": 17,
+              "start_line": 35,
+              "end_line": 35
+            },
+            "item_id": null,
+            "relation": "unmapped",
+            "reason": "Увеличение авансов и расходов будущих периодов не представлено в словаре.",
+            "cell_states": {
+              "2022": "unmapped",
+              "2021": "unmapped"
+            },
+            "blocked_reasons": {}
+          },
+          {
+            "section": "operating",
+            "source_row_id": "p17_l36",
+            "role": "component",
+            "caption": "Уменьшение / (Увеличение) НДС к возмещению",
+            "evidence": {
+              "page": 17,
+              "start_line": 36,
+              "end_line": 36
+            },
+            "item_id": null,
+            "relation": "unmapped",
+            "reason": "Нет подходящей статьи для изменений НДС к возмещению.",
+            "cell_states": {
+              "2022": "unmapped",
+              "2021": "unmapped"
+            },
+            "blocked_reasons": {}
+          },
+          {
+            "section": "operating",
+            "source_row_id": "p17_l37",
+            "role": "component",
+            "caption": "Увеличение / (Уменьшение) торговой и прочей кредиторской задолженности, контрактных обязательств и прочих краткосрочных обязательств",
+            "evidence": {
+              "page": 17,
+              "start_line": 37,
+              "end_line": 39
+            },
+            "item_id": null,
+            "relation": "unmapped",
+            "reason": "Общая строка для изменений кредиторской задолженности не отражена в словаре.",
+            "cell_states": {
+              "2022": "unmapped",
+              "2021": "unmapped"
+            },
+            "blocked_reasons": {}
+          },
+          {
+            "section": "operating",
+            "source_row_id": "p17_l40",
+            "role": "component",
+            "caption": "Увеличение банковских депозитов и обязательств",
+            "evidence": {
+              "page": 17,
+              "start_line": 40,
+              "end_line": 40
+            },
+            "item_id": null,
+            "relation": "unmapped",
+            "reason": "Нет соответствующего элемента для увеличения банковских депозитов и обязательств.",
+            "cell_states": {
+              "2022": "unmapped",
+              "2021": "unmapped"
+            },
+            "blocked_reasons": {}
+          },
+          {
+            "section": "operating",
+            "source_row_id": "p17_l42",
+            "role": "component",
+            "caption": "Дивиденды полученные",
+            "evidence": {
+              "page": 17,
+              "start_line": 42,
+              "end_line": 42
+            },
+            "item_id": null,
+            "relation": "unmapped",
+            "reason": "Полученные дивиденды не относятся к выплатам дивидендов и не представлены в словаре.",
+            "cell_states": {
+              "2022": "unmapped",
+              "2021": "unmapped"
+            },
+            "blocked_reasons": {}
+          },
+          {
+            "section": "operating",
+            "source_row_id": "p17_l43",
+            "role": "component",
+            "caption": "Платежи по налогу на прибыль",
+            "evidence": {
+              "page": 17,
+              "start_line": 43,
+              "end_line": 43
+            },
+            "item_id": null,
+            "relation": "unmapped",
+            "reason": "Фактические платежи по налогу на прибыль не совпадают с расходами по налогу.",
+            "cell_states": {
+              "2022": "unmapped",
+              "2021": "unmapped"
+            },
+            "blocked_reasons": {}
+          },
+          {
+            "section": "operating",
+            "source_row_id": "p17_l44",
+            "role": "component",
+            "caption": "Проценты полученные",
+            "evidence": {
+              "page": 17,
+              "start_line": 44,
+              "end_line": 44
+            },
+            "item_id": null,
+            "relation": "unmapped",
+            "reason": "Полученные проценты не являются частью уплаченных процентов.",
+            "cell_states": {
+              "2022": "unmapped",
+              "2021": "unmapped"
+            },
+            "blocked_reasons": {}
+          },
+          {
+            "section": "operating",
+            "source_row_id": "p17_l45",
+            "role": "component",
+            "caption": "Проценты выплаченные (за вычетом процентов, включенных в стоимость внеоборотных активов)",
+            "evidence": {
+              "page": 17,
+              "start_line": 45,
+              "end_line": 46
+            },
+            "item_id": null,
+            "relation": "unmapped",
+            "reason": "Выплаты процентов за вычетом капитализированных не равнозначны общим уплаченным процентам.",
+            "cell_states": {
+              "2022": "unmapped",
+              "2021": "unmapped"
+            },
+            "blocked_reasons": {}
+          },
+          {
+            "section": "operating",
+            "source_row_id": "p17_l48",
+            "role": "total",
+            "caption": "Чистый приток денежных средств от операционной деятельности",
+            "evidence": {
+              "page": 17,
+              "start_line": 48,
+              "end_line": 49
+            },
+            "item_id": "cfo",
+            "relation": "exact",
+            "reason": "Соответствует общему чистому притоку денежных средств от операционной деятельности.",
+            "cell_states": {
+              "2022": "canonical_candidate",
+              "2021": "canonical_candidate"
+            },
+            "blocked_reasons": {}
+          },
+          {
+            "section": "investing",
+            "source_row_id": "p17_l54",
+            "role": "component",
+            "caption": "    Приобретение дочерних компаний, за вычетом приобретенных денежных средств (Прим. 4)",
+            "evidence": {
+              "page": 17,
+              "start_line": 54,
+              "end_line": 55
+            },
+            "item_id": null,
+            "relation": "unmapped",
+            "reason": "Строка отражает приобретение дочерних компаний, что обычно включает комплексные операции, не сводящиеся к отдельным статьям капитала или денежных потоков.",
+            "cell_states": {
+              "2022": "unmapped",
+              "2021": "unmapped"
+            },
+            "blocked_reasons": {}
+          },
+          {
+            "section": "investing",
+            "source_row_id": "p17_l56",
+            "role": "component",
+            "caption": "    Приобретение основных средств (включая капитализированные проценты в сумме 841 млн руб., 533 млн руб. и 550 млн руб. соответственно)",
+            "evidence": {
+              "page": 17,
+              "start_line": 56,
+              "end_line": 58
+            },
+            "item_id": "capex_ppe",
+            "relation": "exact",
+            "reason": "Полное соответствие терминологии приобретения основных средств.",
+            "cell_states": {
+              "2022": "canonical_candidate",
+              "2021": "canonical_candidate"
+            },
+            "blocked_reasons": {}
+          },
+          {
+            "section": "investing",
+            "source_row_id": "p17_l59",
+            "role": "component",
+            "caption": "    Приобретение прочих нематериальных активов",
+            "evidence": {
+              "page": 17,
+              "start_line": 59,
+              "end_line": 59
+            },
+            "item_id": "capex_intangibles",
+            "relation": "exact",
+            "reason": "Прямое указание на приобретение нематериальных активов.",
+            "cell_states": {
+              "2022": "canonical_candidate",
+              "2021": "canonical_candidate"
+            },
+            "blocked_reasons": {}
+          },
+          {
+            "section": "investing",
+            "source_row_id": "p17_l60",
+            "role": "component",
+            "caption": "    Приобретение «Авантаж»",
+            "evidence": {
+              "page": 17,
+              "start_line": 60,
+              "end_line": 60
+            },
+            "item_id": null,
+            "relation": "unmapped",
+            "reason": "Конкретное название компании («Авантаж») не соответствует обобщённым категориям капиталовложений.",
+            "cell_states": {
+              "2022": "source_missing",
+              "2021": "source_missing"
+            },
+            "blocked_reasons": {}
+          },
+          {
+            "section": "investing",
+            "source_row_id": "p17_l61",
+            "role": "component",
+            "caption": "    Расходы на заключение и выполнение договоров",
+            "evidence": {
+              "page": 17,
+              "start_line": 61,
+              "end_line": 61
+            },
+            "item_id": null,
+            "relation": "unmapped",
+            "reason": "Расходы на договоры не относятся напрямую к стандартным инвестиционным активам или обязательствам.",
+            "cell_states": {
+              "2022": "unmapped",
+              "2021": "unmapped"
+            },
+            "blocked_reasons": {}
+          },
+          {
+            "section": "investing",
+            "source_row_id": "p17_l62",
+            "role": "component",
+            "caption": "    Поступления от продажи основных средств и активов, предназначенных для продажи",
+            "evidence": {
+              "page": 17,
+              "start_line": 62,
+              "end_line": 63
+            },
+            "item_id": null,
+            "relation": "unmapped",
+            "reason": "Продажа основных средств и активов, предназначенных для продажи, не имеет точного соответствия в предоставленном списке статей.",
+            "cell_states": {
+              "2022": "unmapped",
+              "2021": "unmapped"
+            },
+            "blocked_reasons": {}
+          },
+          {
+            "section": "investing",
+            "source_row_id": "p17_l64",
+            "role": "component",
+            "caption": "    Приобретение краткосрочных и прочих инвестиций",
+            "evidence": {
+              "page": 17,
+              "start_line": 64,
+              "end_line": 64
+            },
+            "item_id": null,
+            "relation": "unmapped",
+            "reason": "Приобретение краткосрочных и прочих инвестиций не классифицировано в стандартных категориях.",
+            "cell_states": {
+              "2022": "unmapped",
+              "2021": "unmapped"
+            },
+            "blocked_reasons": {}
+          },
+          {
+            "section": "investing",
+            "source_row_id": "p17_l65",
+            "role": "component",
+            "caption": "    Поступления от продажи краткосрочных и прочих инвестиций",
+            "evidence": {
+              "page": 17,
+              "start_line": 65,
+              "end_line": 65
+            },
+            "item_id": null,
+            "relation": "unmapped",
+            "reason": "Поступления от продажи краткосрочных и прочих инвестиций не имеют прямого соответствия в указанном словаре.",
+            "cell_states": {
+              "2022": "unmapped",
+              "2021": "unmapped"
+            },
+            "blocked_reasons": {}
+          },
+          {
+            "section": "investing",
+            "source_row_id": "p17_l66",
+            "role": "component",
+            "caption": "    Вложения в зависимые и совместные предприятия (Прим.15)",
+            "evidence": {
+              "page": 17,
+              "start_line": 66,
+              "end_line": 66
+            },
+            "item_id": null,
+            "relation": "unmapped",
+            "reason": "Вложения в зависимые и совместные предприятия не соответствуют прямым инвестициям в основные активы или обязательства.",
+            "cell_states": {
+              "2022": "unmapped",
+              "2021": "unmapped"
+            },
+            "blocked_reasons": {}
+          },
+          {
+            "section": "investing",
+            "source_row_id": "p17_l67",
+            "role": "component",
+            "caption": "    (Выплаты) / Поступления по контрактам своп",
+            "evidence": {
+              "page": 17,
+              "start_line": 67,
+              "end_line": 67
+            },
+            "item_id": null,
+            "relation": "unmapped",
+            "reason": "Своп-контракты относятся к производным финансовым инструментам, не имеющим отдельного отображения в данном словаре.",
+            "cell_states": {
+              "2022": "unmapped",
+              "2021": "unmapped"
+            },
+            "blocked_reasons": {}
+          },
+          {
+            "section": "investing",
+            "source_row_id": "p17_l68",
+            "role": "component",
+            "caption": "    Поступления от продажи дочерних компаний, за вычетом выбывших денежных средств (Прим. 10 и 30)",
+            "evidence": {
+              "page": 17,
+              "start_line": 68,
+              "end_line": 69
+            },
+            "item_id": null,
+            "relation": "unmapped",
+            "reason": "Продажа дочерних компаний не классифицирована в стандартных инвестиционных операциях.",
+            "cell_states": {
+              "2022": "unmapped",
+              "2021": "unmapped"
+            },
+            "blocked_reasons": {}
+          },
+          {
+            "section": "investing",
+            "source_row_id": "p17_l70",
+            "role": "component",
+            "caption": "    Поступления от продажи / ликвидации зависимых предприятий (Прим. 15)",
+            "evidence": {
+              "page": 17,
+              "start_line": 70,
+              "end_line": 71
+            },
+            "item_id": null,
+            "relation": "unmapped",
+            "reason": "Продажа или ликвидация зависимых предприятий не входит в стандартные категории инвестиционного потока.",
+            "cell_states": {
+              "2022": "source_missing",
+              "2021": "unmapped"
+            },
+            "blocked_reasons": {}
+          },
+          {
+            "section": "investing",
+            "source_row_id": "p17_l72",
+            "role": "component",
+            "caption": "    Прочие поступления от инвестиционной деятельности",
+            "evidence": {
+              "page": 17,
+              "start_line": 72,
+              "end_line": 72
+            },
+            "item_id": null,
+            "relation": "unmapped",
+            "reason": "Прочие поступления от инвестиционной деятельности не детализированы достаточно для однозначного отнесения к конкретному элементу.",
+            "cell_states": {
+              "2022": "unmapped",
+              "2021": "unmapped"
+            },
+            "blocked_reasons": {}
+          },
+          {
+            "section": "investing",
+            "source_row_id": "p17_l74",
+            "role": "total",
+            "caption": "Чистый отток денежных средств по инвестиционной деятельности",
+            "evidence": {
+              "page": 17,
+              "start_line": 74,
+              "end_line": 75
+            },
+            "item_id": "cfi",
+            "relation": "exact",
+            "reason": "Итоговый показатель чистого оттока денежных средств по инвестиционной деятельности точно соответствует CFI.",
+            "cell_states": {
+              "2022": "canonical_candidate",
+              "2021": "canonical_candidate"
+            },
+            "blocked_reasons": {}
+          },
+          {
+            "section": "financing",
+            "source_row_id": "p18_l12",
+            "role": "component",
+            "caption": "Погашение облигационных займов",
+            "evidence": {
+              "page": 18,
+              "start_line": 12,
+              "end_line": 12
+            },
+            "item_id": "debt_repayments",
+            "relation": "component",
+            "reason": "Частичное погашение долга, соответствует компоненту выплат по займам",
+            "cell_states": {
+              "2022": "component",
+              "2021": "component"
+            },
+            "blocked_reasons": {}
+          },
+          {
+            "section": "financing",
+            "source_row_id": "p18_l13",
+            "role": "component",
+            "caption": "Поступления от выпуска облигационных займов",
+            "evidence": {
+              "page": 18,
+              "start_line": 13,
+              "end_line": 13
+            },
+            "item_id": "debt_proceeds",
+            "relation": "component",
+            "reason": "Компонент поступлений от выпуска облигаций",
+            "cell_states": {
+              "2022": "component",
+              "2021": "component"
+            },
+            "blocked_reasons": {}
+          },
+          {
+            "section": "financing",
+            "source_row_id": "p18_l14",
+            "role": "component",
+            "caption": "Оплата расходов по привлечению заемных средств",
+            "evidence": {
+              "page": 18,
+              "start_line": 14,
+              "end_line": 14
+            },
+            "item_id": null,
+            "relation": "unmapped",
+            "reason": "Нет точного соответствия в общем словаре",
+            "cell_states": {
+              "2022": "unmapped",
+              "2021": "unmapped"
+            },
+            "blocked_reasons": {}
+          },
+          {
+            "section": "financing",
+            "source_row_id": "p18_l15",
+            "role": "component",
+            "caption": "Погашение основной суммы обязательств по аренде",
+            "evidence": {
+              "page": 18,
+              "start_line": 15,
+              "end_line": 15
+            },
+            "item_id": "lease_principal_paid",
+            "relation": "exact",
+            "reason": "Полное соответствие статье погашения основной суммы обязательств по аренде",
+            "cell_states": {
+              "2022": "canonical_candidate",
+              "2021": "canonical_candidate"
+            },
+            "blocked_reasons": {}
+          },
+          {
+            "section": "financing",
+            "source_row_id": "p18_l16",
+            "role": "component",
+            "caption": "Выплата дивидендов",
+            "evidence": {
+              "page": 18,
+              "start_line": 16,
+              "end_line": 16
+            },
+            "item_id": "dividends_paid",
+            "relation": "exact",
+            "reason": "Соответствует полной статье выплаты дивидендов",
+            "cell_states": {
+              "2022": "canonical_candidate",
+              "2021": "canonical_candidate"
+            },
+            "blocked_reasons": {}
+          },
+          {
+            "section": "financing",
+            "source_row_id": "p18_l17",
+            "role": "component",
+            "caption": "Денежные потоки от операций с предприятиями под общим контролем (Прим. 4)",
+            "evidence": {
+              "page": 18,
+              "start_line": 17,
+              "end_line": 18
+            },
+            "item_id": null,
+            "relation": "unmapped",
+            "reason": "Специальная статья, отсутствует в стандартном словаре",
+            "cell_states": {
+              "2022": "source_missing",
+              "2021": "unmapped"
+            },
+            "blocked_reasons": {}
+          },
+          {
+            "section": "financing",
+            "source_row_id": "p18_l19",
+            "role": "component",
+            "caption": "Привлечение кредитов и займов",
+            "evidence": {
+              "page": 18,
+              "start_line": 19,
+              "end_line": 19
+            },
+            "item_id": "debt_proceeds",
+            "relation": "component",
+            "reason": "Общая категория поступления кредитных ресурсов",
+            "cell_states": {
+              "2022": "component",
+              "2021": "component"
+            },
+            "blocked_reasons": {}
+          },
+          {
+            "section": "financing",
+            "source_row_id": "p18_l20",
+            "role": "component",
+            "caption": "Погашение кредитов и займов",
+            "evidence": {
+              "page": 18,
+              "start_line": 20,
+              "end_line": 20
+            },
+            "item_id": "debt_repayments",
+            "relation": "component",
+            "reason": "Общие платежи по кредитам и займам соответствуют частичному погашению долговых обязательств",
+            "cell_states": {
+              "2022": "component",
+              "2021": "component"
+            },
+            "blocked_reasons": {}
+          },
+          {
+            "section": "financing",
+            "source_row_id": "p18_l21",
+            "role": "component",
+            "caption": "Выкуп собственных акций",
+            "evidence": {
+              "page": 18,
+              "start_line": 21,
+              "end_line": 21
+            },
+            "item_id": null,
+            "relation": "unmapped",
+            "reason": "Статья специфична и не имеет прямого соответствия в словаре",
+            "cell_states": {
+              "2022": "source_missing",
+              "2021": "unmapped"
+            },
+            "blocked_reasons": {}
+          },
+          {
+            "section": "financing",
+            "source_row_id": "p18_l22",
+            "role": "component",
+            "caption": "Прочие финансовые потоки",
+            "evidence": {
+              "page": 18,
+              "start_line": 22,
+              "end_line": 22
+            },
+            "item_id": null,
+            "relation": "unmapped",
+            "reason": "Отсутствует точное соответствие в словаре",
+            "cell_states": {
+              "2022": "unmapped",
+              "2021": "source_missing"
+            },
+            "blocked_reasons": {}
+          },
+          {
+            "section": "financing",
+            "source_row_id": "p18_l24",
+            "role": "total",
+            "caption": "Чистый отток денежных средств по финансовой деятельности",
+            "evidence": {
+              "page": 18,
+              "start_line": 24,
+              "end_line": 24
+            },
+            "item_id": "cff",
+            "relation": "exact",
+            "reason": "Итоговый показатель чистого оттока по финансовой деятельности соответствует общему денежному потоку от финансирования",
+            "cell_states": {
+              "2022": "canonical_candidate",
+              "2021": "canonical_candidate"
+            },
+            "blocked_reasons": {}
+          }
+        ],
+        "numeric_positions_with_canonical_candidate_percent": "19.15",
+        "financial_audit_complete": false,
+        "comparability_approved": false,
+        "stage4_complete": false,
+        "limitation": "Доля исходных числовых позиций с каноническим кандидатом, не готовность этапа 4. Unmapped не доказывает отсутствия определения: возможна консервативная/ошибочная классификация. Структурные подытоги не обязательно требуют отдельной канонической статьи; прочерк не ноль."
+      }
+    },
+    {
+      "ticker": "SGZH",
+      "report": "validation/cash-coverage-sgzh-final-20261203.json",
+      "report_sha256": "8c41a993c31b4107e02d725f47dced71c4e54a03f24c3cf8d1edf65461567b4d",
+      "pdf_sha256": "5fdc407326433bea53855e1aeaaf6e569e483bfac65cf93903a5901e930dbf90",
+      "coverage": {
+        "version": 1,
+        "source_rows": 47,
+        "source_positions": 94,
+        "numeric_positions": 87,
+        "missing_positions": 7,
+        "canonical_candidates": 18,
+        "relation_counts": {
+          "exact": 9,
+          "unmapped": 34,
+          "component": 4
+        },
+        "cell_states": {
+          "canonical_candidate": 18,
+          "unmapped": 58,
+          "source_missing": 7,
+          "structural_unmapped": 4,
+          "component": 7
+        },
+        "sections": [
+          {
+            "section": "operating",
+            "source_rows": 26,
+            "cell_states": {
+              "canonical_candidate": 10,
+              "unmapped": 36,
+              "source_missing": 2,
+              "structural_unmapped": 4
+            }
+          },
+          {
+            "section": "investing",
+            "source_rows": 11,
+            "cell_states": {
+              "canonical_candidate": 6,
+              "unmapped": 15,
+              "source_missing": 1
+            }
+          },
+          {
+            "section": "financing",
+            "source_rows": 10,
+            "cell_states": {
+              "source_missing": 4,
+              "unmapped": 7,
+              "component": 7,
+              "canonical_candidate": 2
+            }
+          }
+        ],
+        "rows": [
+          {
+            "section": "operating",
+            "source_row_id": "p12_l9",
+            "role": "component",
+            "caption": "Чистая прибыль за год",
+            "evidence": {
+              "page": 12,
+              "start_line": 9,
+              "end_line": 9
+            },
+            "item_id": "cf_starting_net_profit",
+            "relation": "exact",
+            "reason": "Полностью соответствует чистой прибыли за период",
+            "cell_states": {
+              "2022": "canonical_candidate",
+              "2021": "canonical_candidate"
+            },
+            "blocked_reasons": {}
+          },
+          {
+            "section": "operating",
+            "source_row_id": "p12_l11",
+            "role": "component",
+            "caption": "Амортизация основных средств и нематериальных активов",
+            "evidence": {
+              "page": 12,
+              "start_line": 11,
+              "end_line": 11
+            },
+            "item_id": "cf_depreciation_ppe_intangibles",
+            "relation": "exact",
+            "reason": "Соответствует амортизации именно основных средств и нематериальных активов",
+            "cell_states": {
+              "2022": "canonical_candidate",
+              "2021": "canonical_candidate"
+            },
+            "blocked_reasons": {}
+          },
+          {
+            "section": "operating",
+            "source_row_id": "p12_l12",
+            "role": "component",
+            "caption": "Амортизация активов в форме права пользования",
+            "evidence": {
+              "page": 12,
+              "start_line": 12,
+              "end_line": 12
+            },
+            "item_id": "cf_depreciation_rou",
+            "relation": "exact",
+            "reason": "Является отдельным компонентом амортизации активов в форме права пользования",
+            "cell_states": {
+              "2022": "canonical_candidate",
+              "2021": "canonical_candidate"
+            },
+            "blocked_reasons": {}
+          },
+          {
+            "section": "operating",
+            "source_row_id": "p12_l13",
+            "role": "component",
+            "caption": "Процентные доходы, отраженные в прибылях и убытках",
+            "evidence": {
+              "page": 12,
+              "start_line": 13,
+              "end_line": 13
+            },
+            "item_id": null,
+            "relation": "unmapped",
+            "reason": "Отражённые процентные доходы не относятся непосредственно к денежным статьям ОДДС",
+            "cell_states": {
+              "2022": "unmapped",
+              "2021": "unmapped"
+            },
+            "blocked_reasons": {}
+          },
+          {
+            "section": "operating",
+            "source_row_id": "p12_l14",
+            "role": "component",
+            "caption": "Процентные расходы, отраженные в прибылях и убытках",
+            "evidence": {
+              "page": 12,
+              "start_line": 14,
+              "end_line": 14
+            },
+            "item_id": null,
+            "relation": "unmapped",
+            "reason": "Процентные расходы, отражённые в прибылях и убытках, не всегда соответствуют фактическим выплатам",
+            "cell_states": {
+              "2022": "unmapped",
+              "2021": "unmapped"
+            },
+            "blocked_reasons": {}
+          },
+          {
+            "section": "operating",
+            "source_row_id": "p12_l15",
+            "role": "component",
+            "caption": "Прочие финансовые доходы",
+            "evidence": {
+              "page": 12,
+              "start_line": 15,
+              "end_line": 15
+            },
+            "item_id": null,
+            "relation": "unmapped",
+            "reason": "Прочие финансовые доходы не имеют прямого соответствия денежной статье",
+            "cell_states": {
+              "2022": "unmapped",
+              "2021": "unmapped"
+            },
+            "blocked_reasons": {}
+          },
+          {
+            "section": "operating",
+            "source_row_id": "p12_l16",
+            "role": "component",
+            "caption": "Частичное прощение долга по приобретению компаний",
+            "evidence": {
+              "page": 12,
+              "start_line": 16,
+              "end_line": 16
+            },
+            "item_id": null,
+            "relation": "unmapped",
+            "reason": "Частичное прощение долга по приобретениям не имеет точного эквивалента в стандартном словаре",
+            "cell_states": {
+              "2022": "unmapped",
+              "2021": "source_missing"
+            },
+            "blocked_reasons": {}
+          },
+          {
+            "section": "operating",
+            "source_row_id": "p12_l17",
+            "role": "component",
+            "caption": "Доход от приобретения бизнеса",
+            "evidence": {
+              "page": 12,
+              "start_line": 17,
+              "end_line": 17
+            },
+            "item_id": null,
+            "relation": "unmapped",
+            "reason": "Доход от приобретения бизнеса не отображает прямую денежную статью",
+            "cell_states": {
+              "2022": "source_missing",
+              "2021": "unmapped"
+            },
+            "blocked_reasons": {}
+          },
+          {
+            "section": "operating",
+            "source_row_id": "p12_l18",
+            "role": "component",
+            "caption": "Расходы по налогу на прибыль, отраженные в прибылях и убытках",
+            "evidence": {
+              "page": 12,
+              "start_line": 18,
+              "end_line": 18
+            },
+            "item_id": null,
+            "relation": "unmapped",
+            "reason": "Расходы по налогу на прибыль, отражённые в отчётности, не эквивалентны фактически выплаченному налогу",
+            "cell_states": {
+              "2022": "unmapped",
+              "2021": "unmapped"
+            },
+            "blocked_reasons": {}
+          },
+          {
+            "section": "operating",
+            "source_row_id": "p12_l19",
+            "role": "component",
+            "caption": "Оценочный резерв под ожидаемые кредитные убытки",
+            "evidence": {
+              "page": 12,
+              "start_line": 19,
+              "end_line": 19
+            },
+            "item_id": null,
+            "relation": "unmapped",
+            "reason": "Резерв под ожидаемые кредитные убытки не отражает прямой денежный поток",
+            "cell_states": {
+              "2022": "unmapped",
+              "2021": "unmapped"
+            },
+            "blocked_reasons": {}
+          },
+          {
+            "section": "operating",
+            "source_row_id": "p12_l20",
+            "role": "component",
+            "caption": "Убыток от списания товарно-материальных запасов",
+            "evidence": {
+              "page": 12,
+              "start_line": 20,
+              "end_line": 20
+            },
+            "item_id": null,
+            "relation": "unmapped",
+            "reason": "Убыток от списания ТМЗ — неденежное изменение, не имеющее прямого денежного выражения",
+            "cell_states": {
+              "2022": "unmapped",
+              "2021": "unmapped"
+            },
+            "blocked_reasons": {}
+          },
+          {
+            "section": "operating",
+            "source_row_id": "p12_l21",
+            "role": "component",
+            "caption": "(Восстановление)/начисление резерва под обесценение товарно-\n материальных запасов",
+            "evidence": {
+              "page": 12,
+              "start_line": 21,
+              "end_line": 22
+            },
+            "item_id": null,
+            "relation": "unmapped",
+            "reason": "Начисление или восстановление резерва под обесценение ТМЗ не отражается напрямую в движении денег",
+            "cell_states": {
+              "2022": "unmapped",
+              "2021": "unmapped"
+            },
+            "blocked_reasons": {}
+          },
+          {
+            "section": "operating",
+            "source_row_id": "p12_l23",
+            "role": "component",
+            "caption": "Прибыль от выбытия основных средств и прочего имущества",
+            "evidence": {
+              "page": 12,
+              "start_line": 23,
+              "end_line": 23
+            },
+            "item_id": null,
+            "relation": "unmapped",
+            "reason": "Прибыль от выбытия ОС — неденежная статья, влияющая на сверку, но не на прямые потоки",
+            "cell_states": {
+              "2022": "unmapped",
+              "2021": "unmapped"
+            },
+            "blocked_reasons": {}
+          },
+          {
+            "section": "operating",
+            "source_row_id": "p12_l24",
+            "role": "component",
+            "caption": "Курсовые разницы, нетто",
+            "evidence": {
+              "page": 12,
+              "start_line": 24,
+              "end_line": 24
+            },
+            "item_id": null,
+            "relation": "unmapped",
+            "reason": "Курсовые разницы влияют на финансовый результат, но не представляют собой отдельный денежный поток",
+            "cell_states": {
+              "2022": "unmapped",
+              "2021": "unmapped"
+            },
+            "blocked_reasons": {}
+          },
+          {
+            "section": "operating",
+            "source_row_id": "p12_l25",
+            "role": "component",
+            "caption": "Обесценение основных средств",
+            "evidence": {
+              "page": 12,
+              "start_line": 25,
+              "end_line": 25
+            },
+            "item_id": null,
+            "relation": "unmapped",
+            "reason": "Обесценение ОС влияет на бухгалтерскую прибыль, но не представляет собой реальный денежный расход",
+            "cell_states": {
+              "2022": "unmapped",
+              "2021": "unmapped"
+            },
+            "blocked_reasons": {}
+          },
+          {
+            "section": "operating",
+            "source_row_id": "p12_l26",
+            "role": "component",
+            "caption": "Прочее",
+            "evidence": {
+              "page": 12,
+              "start_line": 26,
+              "end_line": 26
+            },
+            "item_id": null,
+            "relation": "unmapped",
+            "reason": "Категория 'прочее' слишком неопределённая для однозначного отнесения к конкретному денежному потоку",
+            "cell_states": {
+              "2022": "unmapped",
+              "2021": "unmapped"
+            },
+            "blocked_reasons": {}
+          },
+          {
+            "section": "operating",
+            "source_row_id": "p12_l27",
+            "role": "subtotal",
+            "caption": "",
+            "evidence": {
+              "page": 12,
+              "start_line": 27,
+              "end_line": 27
+            },
+            "item_id": null,
+            "relation": "unmapped",
+            "reason": "Подытог корректировок не является самостоятельной денежной статьей",
+            "cell_states": {
+              "2022": "structural_unmapped",
+              "2021": "structural_unmapped"
+            },
+            "blocked_reasons": {}
+          },
+          {
+            "section": "operating",
+            "source_row_id": "p12_l29",
+            "role": "component",
+            "caption": "Увеличение торговой и прочей дебиторской задолженности",
+            "evidence": {
+              "page": 12,
+              "start_line": 29,
+              "end_line": 29
+            },
+            "item_id": null,
+            "relation": "unmapped",
+            "reason": "Увеличение дебиторской задолженности отражает изменения баланса, а не фактический денежный отток",
+            "cell_states": {
+              "2022": "unmapped",
+              "2021": "unmapped"
+            },
+            "blocked_reasons": {}
+          },
+          {
+            "section": "operating",
+            "source_row_id": "p12_l30",
+            "role": "component",
+            "caption": "Увеличение товарно-материальных запасов",
+            "evidence": {
+              "page": 12,
+              "start_line": 30,
+              "end_line": 30
+            },
+            "item_id": null,
+            "relation": "unmapped",
+            "reason": "Увеличение товарно-материальных запасов отражает балансовый показатель, а не прямое движение денег",
+            "cell_states": {
+              "2022": "unmapped",
+              "2021": "unmapped"
+            },
+            "blocked_reasons": {}
+          },
+          {
+            "section": "operating",
+            "source_row_id": "p12_l31",
+            "role": "component",
+            "caption": "Уменьшение/(увеличение) прочих активов",
+            "evidence": {
+              "page": 12,
+              "start_line": 31,
+              "end_line": 31
+            },
+            "item_id": null,
+            "relation": "unmapped",
+            "reason": "Изменения прочих активов отражают балансовые позиции, а не конкретные денежные операции",
+            "cell_states": {
+              "2022": "unmapped",
+              "2021": "unmapped"
+            },
+            "blocked_reasons": {}
+          },
+          {
+            "section": "operating",
+            "source_row_id": "p12_l32",
+            "role": "component",
+            "caption": "(Уменьшение)/увеличение торговой и прочей кредиторской задолженности",
+            "evidence": {
+              "page": 12,
+              "start_line": 32,
+              "end_line": 33
+            },
+            "item_id": null,
+            "relation": "unmapped",
+            "reason": "Изменения кредиторской задолженности показывают балансовые изменения, а не реальные денежные потоки",
+            "cell_states": {
+              "2022": "unmapped",
+              "2021": "unmapped"
+            },
+            "blocked_reasons": {}
+          },
+          {
+            "section": "operating",
+            "source_row_id": "p12_l34",
+            "role": "component",
+            "caption": "(Уменьшение)/увеличение прочих обязательств",
+            "evidence": {
+              "page": 12,
+              "start_line": 34,
+              "end_line": 34
+            },
+            "item_id": null,
+            "relation": "unmapped",
+            "reason": "Изменения прочих обязательств отражают балансовые показатели, а не прямые денежные движения",
+            "cell_states": {
+              "2022": "unmapped",
+              "2021": "unmapped"
+            },
+            "blocked_reasons": {}
+          },
+          {
+            "section": "operating",
+            "source_row_id": "p12_l35",
+            "role": "subtotal",
+            "caption": "Денежные средства, полученные от операционной деятельности",
+            "evidence": {
+              "page": 12,
+              "start_line": 35,
+              "end_line": 36
+            },
+            "item_id": null,
+            "relation": "unmapped",
+            "reason": "Промежуточный подсчёт не является финальной категорией денежного потока",
+            "cell_states": {
+              "2022": "structural_unmapped",
+              "2021": "structural_unmapped"
+            },
+            "blocked_reasons": {}
+          },
+          {
+            "section": "operating",
+            "source_row_id": "p12_l37",
+            "role": "component",
+            "caption": "Проценты уплаченные",
+            "evidence": {
+              "page": 12,
+              "start_line": 37,
+              "end_line": 37
+            },
+            "item_id": "interest_paid",
+            "relation": "exact",
+            "reason": "Прямо указывает на уплаченные проценты как денежный поток",
+            "cell_states": {
+              "2022": "canonical_candidate",
+              "2021": "canonical_candidate"
+            },
+            "blocked_reasons": {}
+          },
+          {
+            "section": "operating",
+            "source_row_id": "p12_l38",
+            "role": "component",
+            "caption": "Налог на прибыль уплаченный",
+            "evidence": {
+              "page": 12,
+              "start_line": 38,
+              "end_line": 38
+            },
+            "item_id": null,
+            "relation": "unmapped",
+            "reason": "Уплаченный налог на прибыль должен иметь отдельное точное соответствие, которого здесь нет",
+            "cell_states": {
+              "2022": "unmapped",
+              "2021": "unmapped"
+            },
+            "blocked_reasons": {}
+          },
+          {
+            "section": "operating",
+            "source_row_id": "p12_l39",
+            "role": "total",
+            "caption": "Чистые денежные средства, полученные от операционной деятельности",
+            "evidence": {
+              "page": 12,
+              "start_line": 39,
+              "end_line": 40
+            },
+            "item_id": "cfo",
+            "relation": "exact",
+            "reason": "Это итоговая категория чистого денежного потока от операционной деятельности",
+            "cell_states": {
+              "2022": "canonical_candidate",
+              "2021": "canonical_candidate"
+            },
+            "blocked_reasons": {}
+          },
+          {
+            "section": "investing",
+            "source_row_id": "p13_l10",
+            "role": "component",
+            "caption": "Выплаты на приобретение основных средств",
+            "evidence": {
+              "page": 13,
+              "start_line": 10,
+              "end_line": 10
+            },
+            "item_id": "capex_ppe",
+            "relation": "exact",
+            "reason": "Полное соответствие приобретению основных средств.",
+            "cell_states": {
+              "2022": "canonical_candidate",
+              "2021": "canonical_candidate"
+            },
+            "blocked_reasons": {}
+          },
+          {
+            "section": "investing",
+            "source_row_id": "p13_l11",
+            "role": "component",
+            "caption": "Выплаты на приобретение нематериальных активов",
+            "evidence": {
+              "page": 13,
+              "start_line": 11,
+              "end_line": 11
+            },
+            "item_id": "capex_intangibles",
+            "relation": "exact",
+            "reason": "Полное соответствие приобретению нематериальных активов.",
+            "cell_states": {
+              "2022": "canonical_candidate",
+              "2021": "canonical_candidate"
+            },
+            "blocked_reasons": {}
+          },
+          {
+            "section": "investing",
+            "source_row_id": "p13_l12",
+            "role": "component",
+            "caption": "Поступления от продажи основных средств",
+            "evidence": {
+              "page": 13,
+              "start_line": 12,
+              "end_line": 12
+            },
+            "item_id": null,
+            "relation": "unmapped",
+            "reason": "Нет точного соответствия в общем словаре.",
+            "cell_states": {
+              "2022": "unmapped",
+              "2021": "unmapped"
+            },
+            "blocked_reasons": {}
+          },
+          {
+            "section": "investing",
+            "source_row_id": "p13_l13",
+            "role": "component",
+            "caption": "Займы, выданные совместным предприятиям",
+            "evidence": {
+              "page": 13,
+              "start_line": 13,
+              "end_line": 13
+            },
+            "item_id": null,
+            "relation": "unmapped",
+            "reason": "Строка специфична и отсутствует в общем словаре.",
+            "cell_states": {
+              "2022": "unmapped",
+              "2021": "unmapped"
+            },
+            "blocked_reasons": {}
+          },
+          {
+            "section": "investing",
+            "source_row_id": "p13_l14",
+            "role": "component",
+            "caption": "Погашение займов, выданных совместным предприятиям",
+            "evidence": {
+              "page": 13,
+              "start_line": 14,
+              "end_line": 14
+            },
+            "item_id": null,
+            "relation": "unmapped",
+            "reason": "Отсутствует точное соответствие в общем словаре.",
+            "cell_states": {
+              "2022": "source_missing",
+              "2021": "unmapped"
+            },
+            "blocked_reasons": {}
+          },
+          {
+            "section": "investing",
+            "source_row_id": "p13_l15",
+            "role": "component",
+            "caption": "Проценты полученные",
+            "evidence": {
+              "page": 13,
+              "start_line": 15,
+              "end_line": 15
+            },
+            "item_id": null,
+            "relation": "unmapped",
+            "reason": "Полученные проценты не соответствуют уплаченным процентам и не имеют прямого эквивалента в словаре.",
+            "cell_states": {
+              "2022": "unmapped",
+              "2021": "unmapped"
+            },
+            "blocked_reasons": {}
+          },
+          {
+            "section": "investing",
+            "source_row_id": "p13_l16",
+            "role": "component",
+            "caption": "Инвестиции в совместные предприятия",
+            "evidence": {
+              "page": 13,
+              "start_line": 16,
+              "end_line": 16
+            },
+            "item_id": null,
+            "relation": "unmapped",
+            "reason": "Инвестиционные вложения в совместные предприятия не отражаются отдельным пунктом в общем словаре.",
+            "cell_states": {
+              "2022": "unmapped",
+              "2021": "unmapped"
+            },
+            "blocked_reasons": {}
+          },
+          {
+            "section": "investing",
+            "source_row_id": "p13_l17",
+            "role": "component",
+            "caption": "Вмененные дивиденды выплаченные",
+            "evidence": {
+              "page": 13,
+              "start_line": 17,
+              "end_line": 17
+            },
+            "item_id": null,
+            "relation": "unmapped",
+            "reason": "Вменённые дивиденды не соответствуют фактическим выплатам дивидендов и не отображены в словаре.",
+            "cell_states": {
+              "2022": "unmapped",
+              "2021": "unmapped"
+            },
+            "blocked_reasons": {}
+          },
+          {
+            "section": "investing",
+            "source_row_id": "p13_l18",
+            "role": "component",
+            "caption": "Чистое выбытие денежных средств на приобретение дочерних предприятий Группы",
+            "evidence": {
+              "page": 13,
+              "start_line": 18,
+              "end_line": 19
+            },
+            "item_id": null,
+            "relation": "unmapped",
+            "reason": "Специальная статья приобретения компаний не имеет отдельного пункта в общем словаре.",
+            "cell_states": {
+              "2022": "unmapped",
+              "2021": "unmapped"
+            },
+            "blocked_reasons": {}
+          },
+          {
+            "section": "investing",
+            "source_row_id": "p13_l20",
+            "role": "component",
+            "caption": "Прочие движения",
+            "evidence": {
+              "page": 13,
+              "start_line": 20,
+              "end_line": 20
+            },
+            "item_id": null,
+            "relation": "unmapped",
+            "reason": "Прочие движения не детализированы и не представлены в общем словаре.",
+            "cell_states": {
+              "2022": "unmapped",
+              "2021": "unmapped"
+            },
+            "blocked_reasons": {}
+          },
+          {
+            "section": "investing",
+            "source_row_id": "p13_l21",
+            "role": "total",
+            "caption": "Чистые денежные средства, использованные в инвестиционной деятельности",
+            "evidence": {
+              "page": 13,
+              "start_line": 21,
+              "end_line": 22
+            },
+            "item_id": "cfi",
+            "relation": "exact",
+            "reason": "Полное соответствие чистому денежному потоку от инвестиционной деятельности.",
+            "cell_states": {
+              "2022": "canonical_candidate",
+              "2021": "canonical_candidate"
+            },
+            "blocked_reasons": {}
+          },
+          {
+            "section": "financing",
+            "source_row_id": "p13_l24",
+            "role": "component",
+            "caption": "Поступления от эмиссии и размещения акций",
+            "evidence": {
+              "page": 13,
+              "start_line": 24,
+              "end_line": 24
+            },
+            "item_id": null,
+            "relation": "unmapped",
+            "reason": "Нет точного соответствия в общем словаре",
+            "cell_states": {
+              "2022": "source_missing",
+              "2021": "unmapped"
+            },
+            "blocked_reasons": {}
+          },
+          {
+            "section": "financing",
+            "source_row_id": "p13_l25",
+            "role": "component",
+            "caption": "Затраты по сделкам, связанным с размещением акций",
+            "evidence": {
+              "page": 13,
+              "start_line": 25,
+              "end_line": 25
+            },
+            "item_id": null,
+            "relation": "unmapped",
+            "reason": "Нет точного соответствия в общем словаре",
+            "cell_states": {
+              "2022": "source_missing",
+              "2021": "unmapped"
+            },
+            "blocked_reasons": {}
+          },
+          {
+            "section": "financing",
+            "source_row_id": "p13_l26",
+            "role": "component",
+            "caption": "Поступления от кредитов и займов",
+            "evidence": {
+              "page": 13,
+              "start_line": 26,
+              "end_line": 26
+            },
+            "item_id": "debt_proceeds",
+            "relation": "component",
+            "reason": "Соответствует привлечению кредитов и займов",
+            "cell_states": {
+              "2022": "component",
+              "2021": "component"
+            },
+            "blocked_reasons": {}
+          },
+          {
+            "section": "financing",
+            "source_row_id": "p13_l27",
+            "role": "component",
+            "caption": "Поступления от выпуска облигаций",
+            "evidence": {
+              "page": 13,
+              "start_line": 27,
+              "end_line": 27
+            },
+            "item_id": "debt_proceeds",
+            "relation": "component",
+            "reason": "Соответствует поступлениям от выпуска облигаций",
+            "cell_states": {
+              "2022": "component",
+              "2021": "component"
+            },
+            "blocked_reasons": {}
+          },
+          {
+            "section": "financing",
+            "source_row_id": "p13_l28",
+            "role": "component",
+            "caption": "Погашение основной суммы кредитов и займов",
+            "evidence": {
+              "page": 13,
+              "start_line": 28,
+              "end_line": 28
+            },
+            "item_id": "debt_repayments",
+            "relation": "component",
+            "reason": "Соответствует погашению основной суммы кредитов и займов",
+            "cell_states": {
+              "2022": "component",
+              "2021": "component"
+            },
+            "blocked_reasons": {}
+          },
+          {
+            "section": "financing",
+            "source_row_id": "p13_l29",
+            "role": "component",
+            "caption": "Поступления по процентно-валютным свопам",
+            "evidence": {
+              "page": 13,
+              "start_line": 29,
+              "end_line": 29
+            },
+            "item_id": null,
+            "relation": "unmapped",
+            "reason": "Нет точного соответствия в общем словаре",
+            "cell_states": {
+              "2022": "unmapped",
+              "2021": "unmapped"
+            },
+            "blocked_reasons": {}
+          },
+          {
+            "section": "financing",
+            "source_row_id": "p13_l30",
+            "role": "component",
+            "caption": "Дивиденды выплаченные",
+            "evidence": {
+              "page": 13,
+              "start_line": 30,
+              "end_line": 30
+            },
+            "item_id": "dividends_paid",
+            "relation": "component",
+            "reason": "Соответствует выплате дивидендов",
+            "cell_states": {
+              "2022": "component",
+              "2021": "source_missing"
+            },
+            "blocked_reasons": {}
+          },
+          {
+            "section": "financing",
+            "source_row_id": "p13_l31",
+            "role": "component",
+            "caption": "Платежи по обязательствам по аренде",
+            "evidence": {
+              "page": 13,
+              "start_line": 31,
+              "end_line": 31
+            },
+            "item_id": null,
+            "relation": "unmapped",
+            "reason": "Отсутствует точное соответствие с определением 'lease_principal_paid'; общая аренда без разделения на основную сумму и проценты не подходит",
+            "cell_states": {
+              "2022": "unmapped",
+              "2021": "unmapped"
+            },
+            "blocked_reasons": {}
+          },
+          {
+            "section": "financing",
+            "source_row_id": "p13_l32",
+            "role": "component",
+            "caption": "Выплаты на основе акций",
+            "evidence": {
+              "page": 13,
+              "start_line": 32,
+              "end_line": 32
+            },
+            "item_id": null,
+            "relation": "unmapped",
+            "reason": "Нет точного соответствия в общем словаре",
+            "cell_states": {
+              "2022": "source_missing",
+              "2021": "unmapped"
+            },
+            "blocked_reasons": {}
+          },
+          {
+            "section": "financing",
+            "source_row_id": "p13_l33",
+            "role": "total",
+            "caption": "Чистые денежные средства, полученные в финансовой деятельности",
+            "evidence": {
+              "page": 13,
+              "start_line": 33,
+              "end_line": 34
+            },
+            "item_id": "cff",
+            "relation": "exact",
+            "reason": "Итоговый показатель движения денежных средств от финансовой деятельности",
+            "cell_states": {
+              "2022": "canonical_candidate",
+              "2021": "canonical_candidate"
+            },
+            "blocked_reasons": {}
+          }
+        ],
+        "numeric_positions_with_canonical_candidate_percent": "20.69",
+        "financial_audit_complete": false,
+        "comparability_approved": false,
+        "stage4_complete": false,
+        "limitation": "Доля исходных числовых позиций с каноническим кандидатом, не готовность этапа 4. Unmapped не доказывает отсутствия определения: возможна консервативная/ошибочная классификация. Структурные подытоги не обязательно требуют отдельной канонической статьи; прочерк не ноль."
+      }
+    }
+  ],
+  "regular_import_regression": {
+    "report": "validation/cash-coverage-import-repeat-sgzh-20261203.json",
+    "report_sha256": "eaa19e85536a94a8e08115efa91629733f3fa58462619c910581dbe9579a0dc8",
+    "inserted": 0,
+    "database_byte_identical": true,
+    "existing_manual_review_preserved": true
+  },
+  "zero_candidate_audit_supported": true,
+  "zero_candidate_import_rejected": true,
+  "tests": {
+    "passed": 1137,
+    "seconds": "264.52",
+    "log_sha256": "b9cb86dab222e0554b8c2c97ef1ad49e17ff23a6b1248fa3606b28fee2613b4a",
+    "new_general_tests": 6,
+    "new_company_specific_profiles_or_test_modules": false
+  },
+  "versions_unchanged": {
+    "canonical_prompt": 39,
+    "compact_contract": 14,
+    "fact_schema": 15,
+    "sqlite_schema": 3,
+    "inventory": 8,
+    "mapping": 3,
+    "cash_import": 1,
+    "native_review": 4
+  }
+}

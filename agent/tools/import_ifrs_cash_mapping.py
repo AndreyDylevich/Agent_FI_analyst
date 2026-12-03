@@ -1,4 +1,4 @@
-"""Импорт точных кандидатов ОДДС в отдельную SQLite, с совместным журналом и без API."""
+"""Импорт кандидатов ОДДС или аудит покрытия без SQLite; оба режима без API."""
 
 import argparse
 import hashlib
@@ -9,7 +9,7 @@ from pathlib import Path
 
 from agent import config, db
 from agent.classify import classify_document
-from agent.extract.cash_import import load_bundle, replay_bundle, store_cash_mapping
+from agent.extract.cash_import import load_bundle, mapping_coverage, replay_bundle, store_cash_mapping
 from agent.extract.pdf_text import read_pdf
 from agent.metrics.engine import Period
 from agent.sources.files import MAX_PDF_BYTES, checked_url
@@ -23,15 +23,18 @@ def main(argv=None):
     parser.add_argument('--year', type=int, required=True)
     parser.add_argument('--source', type=Path, required=True, help='Каталог с mapping/, source_revalidation/ и pdf/')
     parser.add_argument('--pdf', type=Path, help='Проверенный оригинал, если он хранится отдельно')
-    parser.add_argument('--db', type=Path, required=True)
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument('--db', type=Path)
+    mode.add_argument('--audit-only', action='store_true', help='Проверить PDF и покрытие без открытия SQLite')
     parser.add_argument('--output', type=Path, required=True, help='Новое имя JSON-протокола')
     args = parser.parse_args(argv)
     if args.output.exists(): parser.error('Протокол уже существует; нужно новое имя')
-    if (args.db.resolve() == db.DB_PATH.resolve()
+    if args.db is not None and (args.db.resolve() == db.DB_PATH.resolve()
             or args.db.exists() and db.DB_PATH.exists() and args.db.samefile(db.DB_PATH)):
         parser.error('Для импорта нужна отдельная проверочная БД')
     result = {'ok': False, 'ticker': args.ticker, 'model_requests': 0, 'messages_sent': 0,
-              'financial_statuses_promoted': False, 'financial_audit_complete': False, 'comparability_approved': False}
+              'financial_statuses_promoted': False, 'financial_audit_complete': False, 'comparability_approved': False,
+              'audit_only': args.audit_only}
     conn = None
     try:
         entries = [e for e in json.loads(MANIFEST.read_text())['documents']
@@ -51,30 +54,37 @@ def main(argv=None):
             raise ValueError('Версия PDF, тип и год не подтверждены оригиналом')
         period = Period(date(args.year, 1, 1), date(args.year, 12, 31), 'FY')
         bundle = load_bundle(args.source, ticker=args.ticker, period=period,
-            entity_token=company.get('document_identity_token', company['legal_name']), source_url=entry['source_url'])
+            entity_token=company.get('document_identity_token', company['legal_name']), source_url=entry['source_url'],
+            allow_empty_candidates=args.audit_only)
         # Все входы проверяются до создания/открытия БД и без клиента модели.
-        verified = replay_bundle(pdf, bundle)
-        if args.db.exists():
+        verified = replay_bundle(pdf, bundle, allow_empty_candidates=args.audit_only)
+        coverage = mapping_coverage(bundle)
+        imported = None
+        if args.db is not None and args.db.exists():
             conn = sqlite3.connect(args.db); conn.row_factory = sqlite3.Row
             conn.execute('PRAGMA foreign_keys=ON')
             version = conn.execute("SELECT value FROM meta WHERE key='schema_version'").fetchone()
             if not version or version['value'] != db.SCHEMA_VERSION:
                 raise ValueError('Для импорта нужна текущая схема SQLite')
-        else: conn = db.init_db(args.db)
-        with conn:
-            imported = store_cash_mapping(conn, pdf, bundle, name=company.get('name', company['legal_name']), local_path=str(path))
-        result.update(ok=not imported['conflicts'], import_result=imported, pdf_sha256=pdf.sha256,
+        elif args.db is not None: conn = db.init_db(args.db)
+        if conn is not None:
+            with conn:
+                imported = store_cash_mapping(conn, pdf, bundle, name=company.get('name', company['legal_name']), local_path=str(path))
+        result.update(ok=imported is None or not imported['conflicts'],
+            **({'import_result': imported} if imported is not None else {}), pdf_sha256=pdf.sha256,
             source_url=entry['source_url'], candidate_facts=len(verified.facts),
             protocol_kind='cash_inventory_mapping', original_status='не_проверено',
-            limitation='Импорт сохраняет кандидатов и происхождение; финансовый допуск и расчёты выполняются отдельно.')
+            coverage=coverage, pdf_revalidated=True,
+            limitation=('Аудит покрытия не открывает SQLite; доля канонических позиций не означает готовность этапа 4.'
+                if args.audit_only else 'Импорт сохраняет кандидатов и происхождение; финансовый допуск и расчёты выполняются отдельно.'))
     except Exception as error:
         result['error'] = f'{type(error).__name__}: {error}'
     finally:
         if conn is not None: conn.close()
-    if args.db.is_file(): result['database_sha256'] = hashlib.sha256(args.db.read_bytes()).hexdigest()
+    if args.db is not None and args.db.is_file(): result['database_sha256'] = hashlib.sha256(args.db.read_bytes()).hexdigest()
     args.output.parent.mkdir(parents=True, exist_ok=True)
     with args.output.open('x') as stream: stream.write(json.dumps(result, ensure_ascii=False, indent=2, default=str) + '\n')
-    print(f"{args.ticker}: импорт {'проверен' if result['ok'] else 'требует проверки'}; "
+    print(f"{args.ticker}: {'аудит' if args.audit_only else 'импорт'} {'проверен' if result['ok'] else 'требует проверки'}; "
           'финансовые статусы не повышены, API модели не использован', flush=True)
     return 0 if result['ok'] else 1
 

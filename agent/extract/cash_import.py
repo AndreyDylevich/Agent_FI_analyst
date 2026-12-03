@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+from collections import Counter
 from dataclasses import asdict
 from datetime import date
 from decimal import Decimal
@@ -54,7 +55,8 @@ def _records(folder, metadata):
     return result
 
 
-def load_bundle(folder: Path, *, ticker: str, period: Period, entity_token: str, source_url: str) -> dict:
+def load_bundle(folder: Path, *, ticker: str, period: Period, entity_token: str, source_url: str,
+                allow_empty_candidates: bool = False) -> dict:
     """Только читает результаты; не создаёт клиент модели и не меняет входные файлы."""
     mapping_text = _read(folder / 'mapping/cash_mapping_check.json')
     inventory_text = _read(folder / 'source_revalidation/cash_inventory_check.json')
@@ -72,7 +74,7 @@ def load_bundle(folder: Path, *, ticker: str, period: Period, entity_token: str,
         'inventory_report_json': inventory_text, 'inventory_report_sha256': _hash(inventory_text),
         'source_records': _records(folder / 'source_revalidation', inventory['batches']),
         'mapping_records': _records(folder / 'mapping', report['batches'])}
-    verify_envelope(bundle)
+    verify_envelope(bundle, allow_empty_candidates=allow_empty_candidates)
     return bundle
 
 
@@ -96,7 +98,7 @@ def _accepted(records, metadata):
     return selected
 
 
-def verify_envelope(bundle: dict) -> tuple[dict, dict, dict, dict]:
+def verify_envelope(bundle: dict, *, allow_empty_candidates: bool = False) -> tuple[dict, dict, dict, dict]:
     """Проверяет целостность/связи журнала. Проверка по оригиналу отдельно требует PDF."""
     if bundle['version'] != VERSION or bundle['kind'] != KIND:
         raise ValueError('Неизвестный тип журнала импорта')
@@ -123,7 +125,7 @@ def verify_envelope(bundle: dict) -> tuple[dict, dict, dict, dict]:
     if cash_mapping.digest(items) != report['dictionary_fingerprint']:
         raise ValueError('Сохранённое определение словаря изменилось')
     candidates = report['candidate_facts']
-    if not candidates or len(candidates) > 1000:
+    if not candidates and not allow_empty_candidates or len(candidates) > 1000:
         raise ValueError('Нет точных канонических кандидатов для импорта либо превышен лимит')
     current = cash_mapping.mapping_items()
     for candidate in candidates:
@@ -180,15 +182,61 @@ def import_fingerprint(bundle: dict) -> str:
         'candidates': report['candidate_facts']})
 
 
+def mapping_coverage(bundle: dict) -> dict:
+    """Покрытие исходных позиций, а не процент готовности этапа или финансовый допуск.
+
+    Суммы не агрегируются, unknown/component не превращаются в канонические итоги.
+    Вызывающий отдельно воспроизводит журнал по PDF перед аудитом или импортом.
+    """
+    report, _, _, _ = verify_envelope(bundle, allow_empty_candidates=True)
+    signature = lambda c: (c['section'], c['source_row_id'], c['year'])
+    candidates = {signature(c) for c in report['candidate_facts']}
+    blocked = {signature(c): c['reason'] for c in report['blocked_candidates']}
+    rows = []; cells = Counter(); relations = Counter(); sections = []
+    for section in report['source_inventory']['sections']:
+        section_counts = Counter(); section_rows = 0
+        for key, row in cash_mapping.money_rows(section).items():
+            name = section['section']; choice = report['selections'][name][key]
+            states = {}; reasons = {}; section_rows += 1; relations[choice['relation']] += 1
+            for year, value in row['values_normalized'].items():
+                address = (name, key, year)
+                if value is None: state = 'source_missing'
+                elif address in candidates: state = 'canonical_candidate'
+                elif choice['relation'] == 'exact':
+                    if address not in blocked: raise ValueError('Точный исходный ряд потерян между кандидатами и блокировками')
+                    state = 'blocked_exact'; reasons[year] = blocked[address]
+                elif choice['relation'] == 'component': state = 'component'
+                elif row['role'] in ('subtotal', 'running_subtotal', 'partial_subtotal'): state = 'structural_unmapped'
+                else: state = 'unmapped'
+                states[year] = state; cells[state] += 1; section_counts[state] += 1
+            rows.append({'section': name, 'source_row_id': key, 'role': row['role'],
+                'caption': row['source_caption'], 'evidence': row['evidence'], **choice,
+                'cell_states': states, 'blocked_reasons': reasons})
+        sections.append({'section': section['section'], 'source_rows': section_rows, 'cell_states': dict(section_counts)})
+    total = sum(cells.values()); missing = cells['source_missing']; numeric = total - missing
+    if cells['canonical_candidate'] != len(report['candidate_facts']):
+        raise ValueError('Не все кандидаты связаны с исходной позицией')
+    return {'version': 1, 'source_rows': len(rows), 'source_positions': total,
+        'numeric_positions': numeric, 'missing_positions': missing,
+        'canonical_candidates': cells['canonical_candidate'], 'relation_counts': dict(relations),
+        'cell_states': dict(cells), 'sections': sections, 'rows': rows,
+        'numeric_positions_with_canonical_candidate_percent':
+            str((Decimal(cells['canonical_candidate']) * 100 / numeric).quantize(Decimal('.01'))) if numeric else None,
+        'financial_audit_complete': False, 'comparability_approved': False, 'stage4_complete': False,
+        'limitation': 'Доля исходных числовых позиций с каноническим кандидатом, не готовность этапа 4. '
+            'Unmapped не доказывает отсутствия определения: возможна консервативная/ошибочная классификация. '
+            'Структурные подытоги не обязательно требуют отдельной канонической статьи; прочерк не ноль.'}
+
+
 def _fact(data):
     return ExtractedFact(**{**data, 'value': Decimal(data['value']), 'normalized': Decimal(data['normalized']),
         'start': date.fromisoformat(data['start']), 'end': date.fromisoformat(data['end']),
         'evidence': Citation(**data['evidence']), 'unit_evidence': Citation(**data['unit_evidence'])})
 
 
-def replay_bundle(pdf: PDFText, bundle: dict) -> ExtractionRun:
+def replay_bundle(pdf: PDFText, bundle: dict, *, allow_empty_candidates: bool = False) -> ExtractionRun:
     """Заново проверяет оба этапа по PDF в памяти, без сети и временных исходных файлов."""
-    report, inventory, source_records, mappings = verify_envelope(bundle)
+    report, inventory, source_records, mappings = verify_envelope(bundle, allow_empty_candidates=allow_empty_candidates)
     if pdf.sha256 != bundle['pdf_sha256']: raise ValueError('PDF относится к другой версии')
     period = Period(date.fromisoformat(bundle['period']['start']), date.fromisoformat(bundle['period']['end']), bundle['period']['kind'])
     context = source_context(pdf.pages, ticker=bundle['ticker'], period=period,

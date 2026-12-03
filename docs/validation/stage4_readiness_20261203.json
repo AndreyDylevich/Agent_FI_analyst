@@ -1,0 +1,116 @@
+{
+  "checked_date_moscow": "2026-12-03",
+  "stage": 4,
+  "stage4_complete": false,
+  "estimated_completion_percent_range": [
+    65,
+    70
+  ],
+  "assessment_type": "Инженерная оценка по критериям приёмки, не автоматически измеренная доля работ.",
+  "assessment_basis": "Действующие требования этапа 4 и позднее уточнение пользователя об одном общем алгоритме. Профильные эталоны подтверждают отдельные источники, но не закрывают общий путь незнакомых PDF.",
+  "not_derived_from_test_count": true,
+  "not_derived_from_cash_mapping_percentage": true,
+  "missing_source_values_are_not_automatically_unfinished_software": true,
+  "profiled_success_is_not_general_acceptance": true,
+  "criteria_groups": [
+    {
+      "id": "general_forms",
+      "status": "частично",
+      "evidence": [
+        "ifrs_general_income_cash_units_check.json",
+        "ifrs_general_sgzh_income_cash_check.json",
+        "ifrs_general_cash_inventory_check.json"
+      ],
+      "done": "Общий путь баланса и выбранных ОПУ/ОДДС проверен на МТС/Сегеже FY2022 без индивидуальной схемы; полная опись трёх разделов ОДДС сохраняется.",
+      "remaining": "Подтвердить полный общий охват основных форм и корректную обработку разных макетов/OCR на дополнительных незнакомых PDF."
+    },
+    {
+      "id": "notes",
+      "status": "частично",
+      "evidence": [
+        "ifrs_mts_source_links_fresh_check.json",
+        "ifrs_segments_fresh_check.json"
+      ],
+      "done": "Долг, аренда, проценты и сегменты проверены на эталонных наборах; составы и адресные связи реализованы.",
+      "remaining": "Доказать общий путь примечаний без индивидуальных структур PDF и расширить общие финансовые определения."
+    },
+    {
+      "id": "checks",
+      "status": "в_основном_готово",
+      "evidence": [
+        "ifrs_cross_form_coverage_check.json",
+        "ifrs_source_position_coverage_check.json",
+        "ifrs_general_cash_inventory_check.json"
+      ],
+      "done": "Тождества, межформенные связи, источник/знак/масштаб/колонка, исходные расхождения и неполные составы различаются.",
+      "remaining": "Свести итоговую матрицу общего охвата; существующие профильные проверки не считать доказательством универсальности."
+    },
+    {
+      "id": "provenance_and_safety",
+      "status": "в_основном_готово",
+      "evidence": [
+        "ifrs_general_cash_import_check.json",
+        "ifrs_general_cash_financial_review_check.json"
+      ],
+      "done": "SQLite/Decimal/цитаты/оригинальные ответы/история/совместный журнал/отдельный допуск/идемпотентность и откат проверены.",
+      "remaining": "Подтвердить эти свойства для расширенного общего состава форм и примечаний."
+    },
+    {
+      "id": "history",
+      "status": "частично",
+      "evidence": [
+        "ifrs_history_balance_acceptance_check.json",
+        "ifrs_native_history_forms_fresh_check.json",
+        "ifrs_mvid_annual_forms_fresh_check.json"
+      ],
+      "done": "Архив и выбранная история балансов/потоков приняты; два годовых окна рассчитываются отдельно.",
+      "remaining": "Довести общий путь всех требуемых форм/примечаний за 3–5 лет; выбранные суммы не объявлять полной историей."
+    },
+    {
+      "id": "comparability",
+      "status": "частично",
+      "evidence": [
+        "ifrs_annual_comparability_guard_check.json",
+        "ifrs_annual_preparation_basis_check.json",
+        "ifrs_comparability_guard_reload_check.json"
+      ],
+      "done": "Политика, база, периметр и IFRS16/18 учитываются; неизвестная сопоставимость блокирует рост и после открытия базы.",
+      "remaining": "Завершить содержательный анализ исторических окон и последовательные решения с доказательствами. Допустима обоснованная недостаточность, положительные решения не форсируются."
+    }
+  ],
+  "evidence_sha256": {
+    "docs/validation/ifrs_annual_comparability_guard_check.json": "55b7fc3cd0a8a105180fc4510cca5d131845056ed58bf6a9992a0e2ff99e347d",
+    "docs/validation/ifrs_annual_preparation_basis_check.json": "bd30bcfcab68014e15a6e0f15065932d43f2343438d2ddf652162a70e8f90eda",
+    "docs/validation/ifrs_comparability_guard_reload_check.json": "0866b46b05062461fa182efd9482e97230d3d738d67e6375ea84f670e98e358a",
+    "docs/validation/ifrs_cross_form_coverage_check.json": "5bd2ade4431ce28635887f1459f0818ea4bdb98a5e8bb0755cea5ca67f6aee81",
+    "docs/validation/ifrs_general_cash_coverage_check.json": "076eee7c6ae9a21384f327bb4838d87f5ccd3bea070f809692d3e179d0c16728",
+    "docs/validation/ifrs_general_cash_financial_review_check.json": "cb622963fab4495bbe9683cf5f4f76d77a210ddbd363c0028d14abe2f1dac468",
+    "docs/validation/ifrs_general_cash_import_check.json": "7b48723fd79f1a03fddc4a62170314968ce175b9f952f5ba4c10be63563daa8b",
+    "docs/validation/ifrs_general_cash_inventory_check.json": "504b11a852ca9c9ac4ac19e036ecd12a13a0b3f409112d25e62531232d029443",
+    "docs/validation/ifrs_general_income_cash_units_check.json": "087c689df2660ed5eaaad1ba6c9f055e0f76327d4d616dab4b058fc6e921c702",
+    "docs/validation/ifrs_general_sgzh_income_cash_check.json": "45dfd605e2c0432315c26a1cfbec2a9b4a42ce838cd8af3b9b57bc7d8defdaae",
+    "docs/validation/ifrs_history_balance_acceptance_check.json": "07e90ba8aa31f34877a4ab0343bf115970568b0af7b52728e34c631623e4cd88",
+    "docs/validation/ifrs_mts_source_links_fresh_check.json": "de69b05acc3fdd5af69804ff4ba030226e4526c66344da11dfe387242525f3dd",
+    "docs/validation/ifrs_mvid_annual_forms_fresh_check.json": "92cf1927c3ed70877b0edaf38d2d44ed7d37314e851032fdd73292c13fbe6c22",
+    "docs/validation/ifrs_native_history_forms_fresh_check.json": "f1df4bbd6dc90da9c78a4242251fc5e44450641c89ac356938fbd3f2e68daa2b",
+    "docs/validation/ifrs_segments_fresh_check.json": "ce930fe883207a8b90363b636dbb7e6411df3a019498d5e9c27698e5cabe57c7",
+    "docs/validation/ifrs_source_position_coverage_check.json": "b9682b9d21d732f35c9b6799b598d97d47b74df13c372bc981f2e336b88ff2be"
+  },
+  "next_priorities": [
+    "Расширение общих определений ОДДС и новый модельный ответ с независимой проверкой, без изменения прежних принятых результатов.",
+    "Общие составы остальных форм/примечаний и проверка на дополнительных незнакомых PDF.",
+    "Полный требуемый охват истории 3–5 лет и итоговые решения по сопоставимости."
+  ],
+  "current_increment": "Добавлен audit-only: повторная проверка PDF/двух этапов и точная разбивка исходных позиций без открытия SQLite/API. Найдены конкретные пробелы словаря, отдельно сохранён консервативный выбор дивиденда.",
+  "model_requests": 0,
+  "source_values_modified": false,
+  "messages_sent": 0,
+  "zero_candidate_coverage_audit_supported": true,
+  "latest_local_tests": {
+    "passed": 1137,
+    "seconds": "264.52",
+    "log_sha256": "b9cb86dab222e0554b8c2c97ef1ad49e17ff23a6b1248fa3606b28fee2613b4a",
+    "new_general_tests": 6,
+    "new_company_specific_profiles_or_test_modules": false
+  }
+}
