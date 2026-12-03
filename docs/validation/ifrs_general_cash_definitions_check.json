@@ -1,0 +1,2045 @@
+{
+  "checked_date_moscow": "2026-12-03",
+  "ok": true,
+  "mapping_version": 4,
+  "supported_mapping_versions": [
+    3,
+    4
+  ],
+  "general_dictionary_items": 19,
+  "previous_general_dictionary_items": 16,
+  "added_definitions": [
+    "interest_received",
+    "income_tax_paid",
+    "dividends_received"
+  ],
+  "general_algorithm": true,
+  "pdf_specific_profiles_added": false,
+  "reviewer": "Codex",
+  "review_method": "До классификации сохранены независимые типы и десять новых ожидаемых значений; повторно просмотрены исходные страницы 17 МТС и 12/13 Сегежи. Все 47 кандидатов сверены по типу, периоду, разделу и знаковому значению с независимой транскрипцией; native-валидатор повторно проверил PDF/колонки/масштаб/цитаты. Эталоны модели не передавались.",
+  "independent_labels_sha256": "6a9a9dedb2c6cf7c751d760ef887348ff33bb431c0756a91d0d004ed14075679",
+  "independent_new_values_sha256": "f64dd62ef8c68d7f1ebcf86326aa749aba513a598d45327b06f7165a150b2952",
+  "independent_all_values_sha256": "c20dbee7672b1b464ee8f3881a7c8cb9ba1598b3baef939d710c335409296a26",
+  "source_commit": "bd2686cbc6155ce6c09c2ae7023b7dfba9898a7a",
+  "source_inventory_version_unchanged": 8,
+  "canonical_prompt_unchanged": 39,
+  "compact_contract_unchanged": 14,
+  "fact_schema_unchanged": 15,
+  "sqlite_schema_unchanged": 3,
+  "legacy_dictionary_fingerprint": "7c88d85046b9414aef9d8b0a8ae104fe138eb1b6e6bd3a726688a11dacf3816d",
+  "current_dictionary_fingerprint": "3c02f3a0592f3833a3a089e2b50b8d643be2feb63070ed22a6240ae7f3eff984",
+  "new_source_matching_rules_shared_with_general_extraction": true,
+  "source_row_count": 97,
+  "source_position_count": 194,
+  "source_numeric_values_preserved": 181,
+  "source_missing_cells_preserved": 13,
+  "canonical_candidate_count_before": 36,
+  "canonical_candidate_count_after": 47,
+  "new_definition_numeric_positions": 10,
+  "previous_conservative_dividend_gap_resolved_by_fresh_model_response": true,
+  "all_independent_exact_numeric_positions_emitted": true,
+  "reference_exact_numeric_positions": 47,
+  "cell_state_counts": {
+    "canonical_candidate": 47,
+    "unmapped": 114,
+    "source_missing": 13,
+    "structural_unmapped": 4,
+    "component": 16
+  },
+  "numeric_position_candidate_percent_before": "19.89",
+  "numeric_position_candidate_percent_after": "25.97",
+  "source_reextraction_model_requests": 0,
+  "fresh_classifier_responses": 7,
+  "fresh_classifier_tokens": 26560,
+  "model_requests_have_no_monetary_values": true,
+  "cached_only_replays_identical": true,
+  "cached_only_model_requests": 0,
+  "legacy_compatibility": {
+    "cases": [
+      {
+        "ticker": "SGZH",
+        "legacy_mapping_version": 3,
+        "legacy_facts_replayed": 18,
+        "legacy_import_identity_unchanged": true,
+        "existing_manual_review_revalidated": true,
+        "model_requests": 0
+      },
+      {
+        "ticker": "MTSS",
+        "legacy_mapping_version": 3,
+        "legacy_facts_replayed": 18,
+        "legacy_import_identity_unchanged": true,
+        "existing_manual_review_revalidated": true,
+        "model_requests": 0
+      }
+    ],
+    "protected_databases_byte_identical": true
+  },
+  "databases_before": {
+    "data/agent.db": "1e13a951dded6f3bbfce71f77fe37adcdcec9e051483bdc5faa8749b4ad3f143",
+    "validation/general-sgzh-review-20261201/replay-final.db": "471aff06e53fc199902464d93dde165f24de521f0a860fd99c6e386952619a82",
+    "validation/general-source-review-20261201/reviewed.db": "1822d6526ffc83dc6da80d0f135bab5f9cdd2aa0d7ff8741c0bfaa5b893eb3f1",
+    "validation/general-income-cash-review-20261201/replay-final.db": "f1f29780e29bfa0934a95db590d2f4b79d73976849e70c52a442c5e838620481",
+    "validation/cash-import-sgzh-final-20261202.db": "9fbf37a6c570875beb1061e1bb272f2166567b1bd84235755575a5eba887948e",
+    "validation/cash-import-mtss-final-20261202.db": "b82465812616b4a983f6fd1cc30fc26fe143cc8b192593b06cb20484054ea56a",
+    "validation/cash-financial-review-20261203/sgzh/reviewed.db": "859dafd6a64f873c7247d61c2846331fd2a3cece596fded9736e8f947b5f8574",
+    "validation/cash-financial-review-20261203/mtss/reviewed.db": "32dfda801a0a4566c7cab4df071078e08c9f8535d2e89f7179cfca3e6f090714"
+  },
+  "databases_after": {
+    "data/agent.db": "1e13a951dded6f3bbfce71f77fe37adcdcec9e051483bdc5faa8749b4ad3f143",
+    "validation/general-sgzh-review-20261201/replay-final.db": "471aff06e53fc199902464d93dde165f24de521f0a860fd99c6e386952619a82",
+    "validation/general-source-review-20261201/reviewed.db": "1822d6526ffc83dc6da80d0f135bab5f9cdd2aa0d7ff8741c0bfaa5b893eb3f1",
+    "validation/general-income-cash-review-20261201/replay-final.db": "f1f29780e29bfa0934a95db590d2f4b79d73976849e70c52a442c5e838620481",
+    "validation/cash-import-sgzh-final-20261202.db": "9fbf37a6c570875beb1061e1bb272f2166567b1bd84235755575a5eba887948e",
+    "validation/cash-import-mtss-final-20261202.db": "b82465812616b4a983f6fd1cc30fc26fe143cc8b192593b06cb20484054ea56a",
+    "validation/cash-financial-review-20261203/sgzh/reviewed.db": "859dafd6a64f873c7247d61c2846331fd2a3cece596fded9736e8f947b5f8574",
+    "validation/cash-financial-review-20261203/mtss/reviewed.db": "32dfda801a0a4566c7cab4df071078e08c9f8535d2e89f7179cfca3e6f090714"
+  },
+  "all_eight_prior_databases_byte_identical": true,
+  "candidate_status": "не_проверено",
+  "financial_statuses_promoted": false,
+  "financial_audit_complete": false,
+  "comparability_approved": false,
+  "stage4_complete": false,
+  "messages_sent": 0,
+  "tests": {
+    "passed": 1159,
+    "seconds": "280.97",
+    "log_sha256": "68d30de52dc7f579639323a775466044dcfe19f3ee2bcb6ea25eba7d94726b01",
+    "new_general_cases": 22,
+    "new_company_specific_test_modules": false
+  },
+  "limitations": [
+    "Проверены указанные два PDF и колонки 2022/2021; третья колонка МТС не входит в эту приёмку.",
+    "Полное покрытие 47 ожидаемых точных позиций относится к нынешнему общему словарю; все 181 исходное число каноническими кандидатами не объявляются.",
+    "Девять годовых разделов исходной описи остаются недостаточно_данных из-за исходных прочерков.",
+    "Новые базы сохраняют кандидатов без финансового допуска/метрик. Прежние принятые значения и расчёты не изменены.",
+    "Проценты МТС за вычетом капитализированных остаются компонентом; общая аренда Сегежи не подменяет основную сумму.",
+    "Полнота остальных форм/примечаний, история 3–5 лет и сопоставимость остаются открыты."
+  ],
+  "cases": [
+    {
+      "ticker": "SGZH",
+      "run_id": 47157962605,
+      "run_url": "https://github.com/AndreyDylevich/Agent_FI_analyst/actions/runs/47157962605",
+      "source_commit": "bd2686cbc6155ce6c09c2ae7023b7dfba9898a7a",
+      "pdf_sha256": "5fdc407326433bea53855e1aeaaf6e569e483bfac65cf93903a5901e930dbf90",
+      "mapping_report": "validation/native-history-cash-definitions-sgzh-v4-20261203-artifacts/47157962605/cash_mapping/mapping/cash_mapping_check.json",
+      "mapping_report_sha256": "282ed64d97698ce28259e6f2d957a8f775af7458d90ef32bb5d1d66d0c2135ea",
+      "mapping_version": 4,
+      "dictionary_items": 19,
+      "source_fingerprint_unchanged": true,
+      "all_source_rows_values_and_missing_unchanged": true,
+      "source_rows": 47,
+      "source_missing_cells": 7,
+      "canonical_candidate_count": 23,
+      "new_definition_numeric_positions": 4,
+      "reference_expected_numeric_positions": 23,
+      "all_exact_labels_independently_matched": true,
+      "all_numeric_values_independently_matched": true,
+      "complete_independent_exact_position_coverage": true,
+      "canonical_candidate_ledger": [
+        {
+          "section": "operating",
+          "source_row_id": "p12_l9",
+          "item_id": "cf_starting_net_profit",
+          "year": "2022",
+          "fact": {
+            "item_id": "cf_starting_net_profit",
+            "original_name": "Чистая прибыль за год",
+            "raw_value": "6 052",
+            "number_format": "space_grouped_decimal",
+            "value": "6052",
+            "normalized": "6052000000",
+            "unit": "млн руб.",
+            "start": "2022-01-01",
+            "end": "2022-12-31",
+            "period_type": "FY",
+            "statement": "cash_flow",
+            "evidence": {
+              "page": 12,
+              "quote": "Чистая прибыль за год                                                                         6 052                 15 237",
+              "start_line": 9,
+              "end_line": 9
+            },
+            "unit_evidence": {
+              "page": 12,
+              "quote": "(в миллионах российских рублей)",
+              "start_line": 4,
+              "end_line": 4
+            },
+            "column_header": "2022",
+            "cash_flow_section": "operating",
+            "from_ocr": false,
+            "model_raw_value": null,
+            "model_observation_key": null
+          },
+          "check_status": "не_проверено",
+          "source_signed_value_rub": "6052000000"
+        },
+        {
+          "section": "operating",
+          "source_row_id": "p12_l9",
+          "item_id": "cf_starting_net_profit",
+          "year": "2021",
+          "fact": {
+            "item_id": "cf_starting_net_profit",
+            "original_name": "Чистая прибыль за год",
+            "raw_value": "15 237",
+            "number_format": "space_grouped_decimal",
+            "value": "15237",
+            "normalized": "15237000000",
+            "unit": "млн руб.",
+            "start": "2021-01-01",
+            "end": "2021-12-31",
+            "period_type": "FY",
+            "statement": "cash_flow",
+            "evidence": {
+              "page": 12,
+              "quote": "Чистая прибыль за год                                                                         6 052                 15 237",
+              "start_line": 9,
+              "end_line": 9
+            },
+            "unit_evidence": {
+              "page": 12,
+              "quote": "(в миллионах российских рублей)",
+              "start_line": 4,
+              "end_line": 4
+            },
+            "column_header": "2021",
+            "cash_flow_section": "operating",
+            "from_ocr": false,
+            "model_raw_value": null,
+            "model_observation_key": null
+          },
+          "check_status": "не_проверено",
+          "source_signed_value_rub": "15237000000"
+        },
+        {
+          "section": "operating",
+          "source_row_id": "p12_l11",
+          "item_id": "cf_depreciation_ppe_intangibles",
+          "year": "2022",
+          "fact": {
+            "item_id": "cf_depreciation_ppe_intangibles",
+            "original_name": "Амортизация основных средств и нематериальных активов",
+            "raw_value": "10 963",
+            "number_format": "space_grouped_decimal",
+            "value": "10963",
+            "normalized": "10963000000",
+            "unit": "млн руб.",
+            "start": "2022-01-01",
+            "end": "2022-12-31",
+            "period_type": "FY",
+            "statement": "cash_flow",
+            "evidence": {
+              "page": 12,
+              "quote": "Амортизация основных средств и нематериальных активов                                         10 963                 5 786",
+              "start_line": 11,
+              "end_line": 11
+            },
+            "unit_evidence": {
+              "page": 12,
+              "quote": "(в миллионах российских рублей)",
+              "start_line": 4,
+              "end_line": 4
+            },
+            "column_header": "2022",
+            "cash_flow_section": "operating",
+            "from_ocr": false,
+            "model_raw_value": null,
+            "model_observation_key": null
+          },
+          "check_status": "не_проверено",
+          "source_signed_value_rub": "10963000000"
+        },
+        {
+          "section": "operating",
+          "source_row_id": "p12_l11",
+          "item_id": "cf_depreciation_ppe_intangibles",
+          "year": "2021",
+          "fact": {
+            "item_id": "cf_depreciation_ppe_intangibles",
+            "original_name": "Амортизация основных средств и нематериальных активов",
+            "raw_value": "5 786",
+            "number_format": "space_grouped_decimal",
+            "value": "5786",
+            "normalized": "5786000000",
+            "unit": "млн руб.",
+            "start": "2021-01-01",
+            "end": "2021-12-31",
+            "period_type": "FY",
+            "statement": "cash_flow",
+            "evidence": {
+              "page": 12,
+              "quote": "Амортизация основных средств и нематериальных активов                                         10 963                 5 786",
+              "start_line": 11,
+              "end_line": 11
+            },
+            "unit_evidence": {
+              "page": 12,
+              "quote": "(в миллионах российских рублей)",
+              "start_line": 4,
+              "end_line": 4
+            },
+            "column_header": "2021",
+            "cash_flow_section": "operating",
+            "from_ocr": false,
+            "model_raw_value": null,
+            "model_observation_key": null
+          },
+          "check_status": "не_проверено",
+          "source_signed_value_rub": "5786000000"
+        },
+        {
+          "section": "operating",
+          "source_row_id": "p12_l12",
+          "item_id": "cf_depreciation_rou",
+          "year": "2022",
+          "fact": {
+            "item_id": "cf_depreciation_rou",
+            "original_name": "Амортизация активов в форме права пользования",
+            "raw_value": "3 588",
+            "number_format": "space_grouped_decimal",
+            "value": "3588",
+            "normalized": "3588000000",
+            "unit": "млн руб.",
+            "start": "2022-01-01",
+            "end": "2022-12-31",
+            "period_type": "FY",
+            "statement": "cash_flow",
+            "evidence": {
+              "page": 12,
+              "quote": "Амортизация активов в форме права пользования                               29                 3 588                 1 116",
+              "start_line": 12,
+              "end_line": 12
+            },
+            "unit_evidence": {
+              "page": 12,
+              "quote": "(в миллионах российских рублей)",
+              "start_line": 4,
+              "end_line": 4
+            },
+            "column_header": "2022",
+            "cash_flow_section": "operating",
+            "from_ocr": false,
+            "model_raw_value": null,
+            "model_observation_key": null
+          },
+          "check_status": "не_проверено",
+          "source_signed_value_rub": "3588000000"
+        },
+        {
+          "section": "operating",
+          "source_row_id": "p12_l12",
+          "item_id": "cf_depreciation_rou",
+          "year": "2021",
+          "fact": {
+            "item_id": "cf_depreciation_rou",
+            "original_name": "Амортизация активов в форме права пользования",
+            "raw_value": "1 116",
+            "number_format": "space_grouped_decimal",
+            "value": "1116",
+            "normalized": "1116000000",
+            "unit": "млн руб.",
+            "start": "2021-01-01",
+            "end": "2021-12-31",
+            "period_type": "FY",
+            "statement": "cash_flow",
+            "evidence": {
+              "page": 12,
+              "quote": "Амортизация активов в форме права пользования                               29                 3 588                 1 116",
+              "start_line": 12,
+              "end_line": 12
+            },
+            "unit_evidence": {
+              "page": 12,
+              "quote": "(в миллионах российских рублей)",
+              "start_line": 4,
+              "end_line": 4
+            },
+            "column_header": "2021",
+            "cash_flow_section": "operating",
+            "from_ocr": false,
+            "model_raw_value": null,
+            "model_observation_key": null
+          },
+          "check_status": "не_проверено",
+          "source_signed_value_rub": "1116000000"
+        },
+        {
+          "section": "operating",
+          "source_row_id": "p12_l37",
+          "item_id": "interest_paid",
+          "year": "2022",
+          "fact": {
+            "item_id": "interest_paid",
+            "original_name": "Проценты уплаченные",
+            "raw_value": "(8 258)",
+            "number_format": "space_grouped_decimal",
+            "value": "-8258",
+            "normalized": "8258000000",
+            "unit": "млн руб.",
+            "start": "2022-01-01",
+            "end": "2022-12-31",
+            "period_type": "FY",
+            "statement": "cash_flow",
+            "evidence": {
+              "page": 12,
+              "quote": "Проценты уплаченные                                                                           (8 258)               (2 548)",
+              "start_line": 37,
+              "end_line": 37
+            },
+            "unit_evidence": {
+              "page": 12,
+              "quote": "(в миллионах российских рублей)",
+              "start_line": 4,
+              "end_line": 4
+            },
+            "column_header": "2022",
+            "cash_flow_section": "operating",
+            "from_ocr": false,
+            "model_raw_value": null,
+            "model_observation_key": null
+          },
+          "check_status": "не_проверено",
+          "source_signed_value_rub": "-8258000000"
+        },
+        {
+          "section": "operating",
+          "source_row_id": "p12_l37",
+          "item_id": "interest_paid",
+          "year": "2021",
+          "fact": {
+            "item_id": "interest_paid",
+            "original_name": "Проценты уплаченные",
+            "raw_value": "(2 548)",
+            "number_format": "space_grouped_decimal",
+            "value": "-2548",
+            "normalized": "2548000000",
+            "unit": "млн руб.",
+            "start": "2021-01-01",
+            "end": "2021-12-31",
+            "period_type": "FY",
+            "statement": "cash_flow",
+            "evidence": {
+              "page": 12,
+              "quote": "Проценты уплаченные                                                                           (8 258)               (2 548)",
+              "start_line": 37,
+              "end_line": 37
+            },
+            "unit_evidence": {
+              "page": 12,
+              "quote": "(в миллионах российских рублей)",
+              "start_line": 4,
+              "end_line": 4
+            },
+            "column_header": "2021",
+            "cash_flow_section": "operating",
+            "from_ocr": false,
+            "model_raw_value": null,
+            "model_observation_key": null
+          },
+          "check_status": "не_проверено",
+          "source_signed_value_rub": "-2548000000"
+        },
+        {
+          "section": "operating",
+          "source_row_id": "p12_l38",
+          "item_id": "income_tax_paid",
+          "year": "2022",
+          "fact": {
+            "item_id": "income_tax_paid",
+            "original_name": "Налог на прибыль уплаченный",
+            "raw_value": "(1 679)",
+            "number_format": "space_grouped_decimal",
+            "value": "-1679",
+            "normalized": "1679000000",
+            "unit": "млн руб.",
+            "start": "2022-01-01",
+            "end": "2022-12-31",
+            "period_type": "FY",
+            "statement": "cash_flow",
+            "evidence": {
+              "page": 12,
+              "quote": "Налог на прибыль уплаченный                                                                   (1 679)               (6 106)",
+              "start_line": 38,
+              "end_line": 38
+            },
+            "unit_evidence": {
+              "page": 12,
+              "quote": "(в миллионах российских рублей)",
+              "start_line": 4,
+              "end_line": 4
+            },
+            "column_header": "2022",
+            "cash_flow_section": "operating",
+            "from_ocr": false,
+            "model_raw_value": null,
+            "model_observation_key": null
+          },
+          "check_status": "не_проверено",
+          "source_signed_value_rub": "-1679000000"
+        },
+        {
+          "section": "operating",
+          "source_row_id": "p12_l38",
+          "item_id": "income_tax_paid",
+          "year": "2021",
+          "fact": {
+            "item_id": "income_tax_paid",
+            "original_name": "Налог на прибыль уплаченный",
+            "raw_value": "(6 106)",
+            "number_format": "space_grouped_decimal",
+            "value": "-6106",
+            "normalized": "6106000000",
+            "unit": "млн руб.",
+            "start": "2021-01-01",
+            "end": "2021-12-31",
+            "period_type": "FY",
+            "statement": "cash_flow",
+            "evidence": {
+              "page": 12,
+              "quote": "Налог на прибыль уплаченный                                                                   (1 679)               (6 106)",
+              "start_line": 38,
+              "end_line": 38
+            },
+            "unit_evidence": {
+              "page": 12,
+              "quote": "(в миллионах российских рублей)",
+              "start_line": 4,
+              "end_line": 4
+            },
+            "column_header": "2021",
+            "cash_flow_section": "operating",
+            "from_ocr": false,
+            "model_raw_value": null,
+            "model_observation_key": null
+          },
+          "check_status": "не_проверено",
+          "source_signed_value_rub": "-6106000000"
+        },
+        {
+          "section": "operating",
+          "source_row_id": "p12_l39",
+          "item_id": "cfo",
+          "year": "2022",
+          "fact": {
+            "item_id": "cfo",
+            "original_name": "Чистые денежные средства, полученные от операционной деятельности",
+            "raw_value": "2 259",
+            "number_format": "space_grouped_decimal",
+            "value": "2259",
+            "normalized": "2259000000",
+            "unit": "млн руб.",
+            "start": "2022-01-01",
+            "end": "2022-12-31",
+            "period_type": "FY",
+            "statement": "cash_flow",
+            "evidence": {
+              "page": 12,
+              "quote": "Чистые денежные средства, полученные от               операционной\n деятельности                                                                                 2 259                13 068",
+              "start_line": 39,
+              "end_line": 40
+            },
+            "unit_evidence": {
+              "page": 12,
+              "quote": "(в миллионах российских рублей)",
+              "start_line": 4,
+              "end_line": 4
+            },
+            "column_header": "2022",
+            "cash_flow_section": "operating",
+            "from_ocr": false,
+            "model_raw_value": null,
+            "model_observation_key": null
+          },
+          "check_status": "не_проверено",
+          "source_signed_value_rub": "2259000000"
+        },
+        {
+          "section": "operating",
+          "source_row_id": "p12_l39",
+          "item_id": "cfo",
+          "year": "2021",
+          "fact": {
+            "item_id": "cfo",
+            "original_name": "Чистые денежные средства, полученные от операционной деятельности",
+            "raw_value": "13 068",
+            "number_format": "space_grouped_decimal",
+            "value": "13068",
+            "normalized": "13068000000",
+            "unit": "млн руб.",
+            "start": "2021-01-01",
+            "end": "2021-12-31",
+            "period_type": "FY",
+            "statement": "cash_flow",
+            "evidence": {
+              "page": 12,
+              "quote": "Чистые денежные средства, полученные от               операционной\n деятельности                                                                                 2 259                13 068",
+              "start_line": 39,
+              "end_line": 40
+            },
+            "unit_evidence": {
+              "page": 12,
+              "quote": "(в миллионах российских рублей)",
+              "start_line": 4,
+              "end_line": 4
+            },
+            "column_header": "2021",
+            "cash_flow_section": "operating",
+            "from_ocr": false,
+            "model_raw_value": null,
+            "model_observation_key": null
+          },
+          "check_status": "не_проверено",
+          "source_signed_value_rub": "13068000000"
+        },
+        {
+          "section": "investing",
+          "source_row_id": "p13_l10",
+          "item_id": "capex_ppe",
+          "year": "2022",
+          "fact": {
+            "item_id": "capex_ppe",
+            "original_name": "Выплаты на приобретение основных средств",
+            "raw_value": "(9 958)",
+            "number_format": "space_grouped_decimal",
+            "value": "-9958",
+            "normalized": "9958000000",
+            "unit": "млн руб.",
+            "start": "2022-01-01",
+            "end": "2022-12-31",
+            "period_type": "FY",
+            "statement": "cash_flow",
+            "evidence": {
+              "page": 13,
+              "quote": "Выплаты на приобретение основных средств                                                    (9 958)             (20 238)",
+              "start_line": 10,
+              "end_line": 10
+            },
+            "unit_evidence": {
+              "page": 13,
+              "quote": "(в миллионах российских рублей)",
+              "start_line": 5,
+              "end_line": 5
+            },
+            "column_header": "2022",
+            "cash_flow_section": "investing",
+            "from_ocr": false,
+            "model_raw_value": null,
+            "model_observation_key": null
+          },
+          "check_status": "не_проверено",
+          "source_signed_value_rub": "-9958000000"
+        },
+        {
+          "section": "investing",
+          "source_row_id": "p13_l10",
+          "item_id": "capex_ppe",
+          "year": "2021",
+          "fact": {
+            "item_id": "capex_ppe",
+            "original_name": "Выплаты на приобретение основных средств",
+            "raw_value": "(20 238)",
+            "number_format": "space_grouped_decimal",
+            "value": "-20238",
+            "normalized": "20238000000",
+            "unit": "млн руб.",
+            "start": "2021-01-01",
+            "end": "2021-12-31",
+            "period_type": "FY",
+            "statement": "cash_flow",
+            "evidence": {
+              "page": 13,
+              "quote": "Выплаты на приобретение основных средств                                                    (9 958)             (20 238)",
+              "start_line": 10,
+              "end_line": 10
+            },
+            "unit_evidence": {
+              "page": 13,
+              "quote": "(в миллионах российских рублей)",
+              "start_line": 5,
+              "end_line": 5
+            },
+            "column_header": "2021",
+            "cash_flow_section": "investing",
+            "from_ocr": false,
+            "model_raw_value": null,
+            "model_observation_key": null
+          },
+          "check_status": "не_проверено",
+          "source_signed_value_rub": "-20238000000"
+        },
+        {
+          "section": "investing",
+          "source_row_id": "p13_l11",
+          "item_id": "capex_intangibles",
+          "year": "2022",
+          "fact": {
+            "item_id": "capex_intangibles",
+            "original_name": "Выплаты на приобретение нематериальных активов",
+            "raw_value": "(223)",
+            "number_format": "space_grouped_decimal",
+            "value": "-223",
+            "normalized": "223000000",
+            "unit": "млн руб.",
+            "start": "2022-01-01",
+            "end": "2022-12-31",
+            "period_type": "FY",
+            "statement": "cash_flow",
+            "evidence": {
+              "page": 13,
+              "quote": "Выплаты на приобретение нематериальных активов                                                (223)               (2 878)",
+              "start_line": 11,
+              "end_line": 11
+            },
+            "unit_evidence": {
+              "page": 13,
+              "quote": "(в миллионах российских рублей)",
+              "start_line": 5,
+              "end_line": 5
+            },
+            "column_header": "2022",
+            "cash_flow_section": "investing",
+            "from_ocr": false,
+            "model_raw_value": null,
+            "model_observation_key": null
+          },
+          "check_status": "не_проверено",
+          "source_signed_value_rub": "-223000000"
+        },
+        {
+          "section": "investing",
+          "source_row_id": "p13_l11",
+          "item_id": "capex_intangibles",
+          "year": "2021",
+          "fact": {
+            "item_id": "capex_intangibles",
+            "original_name": "Выплаты на приобретение нематериальных активов",
+            "raw_value": "(2 878)",
+            "number_format": "space_grouped_decimal",
+            "value": "-2878",
+            "normalized": "2878000000",
+            "unit": "млн руб.",
+            "start": "2021-01-01",
+            "end": "2021-12-31",
+            "period_type": "FY",
+            "statement": "cash_flow",
+            "evidence": {
+              "page": 13,
+              "quote": "Выплаты на приобретение нематериальных активов                                                (223)               (2 878)",
+              "start_line": 11,
+              "end_line": 11
+            },
+            "unit_evidence": {
+              "page": 13,
+              "quote": "(в миллионах российских рублей)",
+              "start_line": 5,
+              "end_line": 5
+            },
+            "column_header": "2021",
+            "cash_flow_section": "investing",
+            "from_ocr": false,
+            "model_raw_value": null,
+            "model_observation_key": null
+          },
+          "check_status": "не_проверено",
+          "source_signed_value_rub": "-2878000000"
+        },
+        {
+          "section": "investing",
+          "source_row_id": "p13_l15",
+          "item_id": "interest_received",
+          "year": "2022",
+          "fact": {
+            "item_id": "interest_received",
+            "original_name": "Проценты полученные",
+            "raw_value": "648",
+            "number_format": "space_grouped_decimal",
+            "value": "648",
+            "normalized": "648000000",
+            "unit": "млн руб.",
+            "start": "2022-01-01",
+            "end": "2022-12-31",
+            "period_type": "FY",
+            "statement": "cash_flow",
+            "evidence": {
+              "page": 13,
+              "quote": "Проценты полученные                                                                            648                   447",
+              "start_line": 15,
+              "end_line": 15
+            },
+            "unit_evidence": {
+              "page": 13,
+              "quote": "(в миллионах российских рублей)",
+              "start_line": 5,
+              "end_line": 5
+            },
+            "column_header": "2022",
+            "cash_flow_section": "investing",
+            "from_ocr": false,
+            "model_raw_value": null,
+            "model_observation_key": null
+          },
+          "check_status": "не_проверено",
+          "source_signed_value_rub": "648000000"
+        },
+        {
+          "section": "investing",
+          "source_row_id": "p13_l15",
+          "item_id": "interest_received",
+          "year": "2021",
+          "fact": {
+            "item_id": "interest_received",
+            "original_name": "Проценты полученные",
+            "raw_value": "447",
+            "number_format": "space_grouped_decimal",
+            "value": "447",
+            "normalized": "447000000",
+            "unit": "млн руб.",
+            "start": "2021-01-01",
+            "end": "2021-12-31",
+            "period_type": "FY",
+            "statement": "cash_flow",
+            "evidence": {
+              "page": 13,
+              "quote": "Проценты полученные                                                                            648                   447",
+              "start_line": 15,
+              "end_line": 15
+            },
+            "unit_evidence": {
+              "page": 13,
+              "quote": "(в миллионах российских рублей)",
+              "start_line": 5,
+              "end_line": 5
+            },
+            "column_header": "2021",
+            "cash_flow_section": "investing",
+            "from_ocr": false,
+            "model_raw_value": null,
+            "model_observation_key": null
+          },
+          "check_status": "не_проверено",
+          "source_signed_value_rub": "447000000"
+        },
+        {
+          "section": "investing",
+          "source_row_id": "p13_l21",
+          "item_id": "cfi",
+          "year": "2022",
+          "fact": {
+            "item_id": "cfi",
+            "original_name": "Чистые денежные средства, использованные в инвестиционной деятельности",
+            "raw_value": "(32 367)",
+            "number_format": "space_grouped_decimal",
+            "value": "-32367",
+            "normalized": "-32367000000",
+            "unit": "млн руб.",
+            "start": "2022-01-01",
+            "end": "2022-12-31",
+            "period_type": "FY",
+            "statement": "cash_flow",
+            "evidence": {
+              "page": 13,
+              "quote": "Чистые денежные средства, использованные\n в инвестиционной деятельности                                                           (32 367)              (50 473)",
+              "start_line": 21,
+              "end_line": 22
+            },
+            "unit_evidence": {
+              "page": 13,
+              "quote": "(в миллионах российских рублей)",
+              "start_line": 5,
+              "end_line": 5
+            },
+            "column_header": "2022",
+            "cash_flow_section": "investing",
+            "from_ocr": false,
+            "model_raw_value": null,
+            "model_observation_key": null
+          },
+          "check_status": "не_проверено",
+          "source_signed_value_rub": "-32367000000"
+        },
+        {
+          "section": "investing",
+          "source_row_id": "p13_l21",
+          "item_id": "cfi",
+          "year": "2021",
+          "fact": {
+            "item_id": "cfi",
+            "original_name": "Чистые денежные средства, использованные в инвестиционной деятельности",
+            "raw_value": "(50 473)",
+            "number_format": "space_grouped_decimal",
+            "value": "-50473",
+            "normalized": "-50473000000",
+            "unit": "млн руб.",
+            "start": "2021-01-01",
+            "end": "2021-12-31",
+            "period_type": "FY",
+            "statement": "cash_flow",
+            "evidence": {
+              "page": 13,
+              "quote": "Чистые денежные средства, использованные\n в инвестиционной деятельности                                                           (32 367)              (50 473)",
+              "start_line": 21,
+              "end_line": 22
+            },
+            "unit_evidence": {
+              "page": 13,
+              "quote": "(в миллионах российских рублей)",
+              "start_line": 5,
+              "end_line": 5
+            },
+            "column_header": "2021",
+            "cash_flow_section": "investing",
+            "from_ocr": false,
+            "model_raw_value": null,
+            "model_observation_key": null
+          },
+          "check_status": "не_проверено",
+          "source_signed_value_rub": "-50473000000"
+        },
+        {
+          "section": "financing",
+          "source_row_id": "p13_l30",
+          "item_id": "dividends_paid",
+          "year": "2022",
+          "fact": {
+            "item_id": "dividends_paid",
+            "original_name": "Дивиденды выплаченные",
+            "raw_value": "(16 385)",
+            "number_format": "space_grouped_decimal",
+            "value": "-16385",
+            "normalized": "16385000000",
+            "unit": "млн руб.",
+            "start": "2022-01-01",
+            "end": "2022-12-31",
+            "period_type": "FY",
+            "statement": "cash_flow",
+            "evidence": {
+              "page": 13,
+              "quote": "Дивиденды выплаченные                                                      19             (16 385)                      -",
+              "start_line": 30,
+              "end_line": 30
+            },
+            "unit_evidence": {
+              "page": 13,
+              "quote": "(в миллионах российских рублей)",
+              "start_line": 5,
+              "end_line": 5
+            },
+            "column_header": "2022",
+            "cash_flow_section": "financing",
+            "from_ocr": false,
+            "model_raw_value": null,
+            "model_observation_key": null
+          },
+          "check_status": "не_проверено",
+          "source_signed_value_rub": "-16385000000"
+        },
+        {
+          "section": "financing",
+          "source_row_id": "p13_l33",
+          "item_id": "cff",
+          "year": "2022",
+          "fact": {
+            "item_id": "cff",
+            "original_name": "Чистые денежные средства, полученные в финансовой деятельности",
+            "raw_value": "37 682",
+            "number_format": "space_grouped_decimal",
+            "value": "37682",
+            "normalized": "37682000000",
+            "unit": "млн руб.",
+            "start": "2022-01-01",
+            "end": "2022-12-31",
+            "period_type": "FY",
+            "statement": "cash_flow",
+            "evidence": {
+              "page": 13,
+              "quote": "Чистые денежные средства, полученные в финансовой\n деятельности                                                                              37 682                46 154",
+              "start_line": 33,
+              "end_line": 34
+            },
+            "unit_evidence": {
+              "page": 13,
+              "quote": "(в миллионах российских рублей)",
+              "start_line": 5,
+              "end_line": 5
+            },
+            "column_header": "2022",
+            "cash_flow_section": "financing",
+            "from_ocr": false,
+            "model_raw_value": null,
+            "model_observation_key": null
+          },
+          "check_status": "не_проверено",
+          "source_signed_value_rub": "37682000000"
+        },
+        {
+          "section": "financing",
+          "source_row_id": "p13_l33",
+          "item_id": "cff",
+          "year": "2021",
+          "fact": {
+            "item_id": "cff",
+            "original_name": "Чистые денежные средства, полученные в финансовой деятельности",
+            "raw_value": "46 154",
+            "number_format": "space_grouped_decimal",
+            "value": "46154",
+            "normalized": "46154000000",
+            "unit": "млн руб.",
+            "start": "2021-01-01",
+            "end": "2021-12-31",
+            "period_type": "FY",
+            "statement": "cash_flow",
+            "evidence": {
+              "page": 13,
+              "quote": "Чистые денежные средства, полученные в финансовой\n деятельности                                                                              37 682                46 154",
+              "start_line": 33,
+              "end_line": 34
+            },
+            "unit_evidence": {
+              "page": 13,
+              "quote": "(в миллионах российских рублей)",
+              "start_line": 5,
+              "end_line": 5
+            },
+            "column_header": "2021",
+            "cash_flow_section": "financing",
+            "from_ocr": false,
+            "model_raw_value": null,
+            "model_observation_key": null
+          },
+          "check_status": "не_проверено",
+          "source_signed_value_rub": "46154000000"
+        }
+      ],
+      "relation_counts": {
+        "exact": 12,
+        "unmapped": 32,
+        "component": 3
+      },
+      "responses": [
+        {
+          "section": "operating",
+          "accepted": true,
+          "response_sha256": "593d68f116c2eb2b8611db86df97c8f0d332a74968c57279a9c1ff9ac8c106e0",
+          "tokens": 7182,
+          "error": null
+        },
+        {
+          "section": "investing",
+          "accepted": true,
+          "response_sha256": "2c77c70587047ab4395a4eb91360045019b9ce2569bb063454c97e57efbad40b",
+          "tokens": 4775,
+          "error": null
+        },
+        {
+          "section": "financing",
+          "accepted": false,
+          "response_sha256": "a1ede6de27b16045f05d716862785e545e30c154ac7332f44df3109d8c3ce8a0",
+          "tokens": 1373,
+          "error": "Ошибки классификации:\np13_l31: роль/раздел/положение/подпись не соответствует определению lease_principal_paid; при отсутствии подтверждения выбери unmapped"
+        },
+        {
+          "section": "financing",
+          "accepted": true,
+          "response_sha256": "ec0d8a609d888dac2f13f2067c8b3ee37411b13f95bddd763f53a1db93f58a13",
+          "tokens": 4748,
+          "error": null
+        }
+      ],
+      "fresh_responses": 4,
+      "fresh_tokens": 18078,
+      "cached_replay_identical": true,
+      "cached_replay_model_requests": 0,
+      "database": "validation/cash-definitions-independent-20261203/sgzh/candidates.db",
+      "database_sha256": "4ddb122b8b8fa650a9b007e753da55f03fb8269ae4837b6d70b451046564e6d6",
+      "database_source_statuses": {
+        "не_проверено": 23
+      },
+      "stored_joint_provenance_verified": true,
+      "cached_replay_import_idempotent": true,
+      "financial_statuses_promoted": false,
+      "comparability_approved": false,
+      "financial_audit_complete": false
+    },
+    {
+      "ticker": "MTSS",
+      "run_id": 47157963012,
+      "run_url": "https://github.com/AndreyDylevich/Agent_FI_analyst/actions/runs/47157963012",
+      "source_commit": "bd2686cbc6155ce6c09c2ae7023b7dfba9898a7a",
+      "pdf_sha256": "ae2da2e15ca9706cc9888b17403bd2337c80b152078fa74b17b600757edb3251",
+      "mapping_report": "validation/native-history-cash-definitions-mtss-v4-20261203-artifacts/47157963012/cash_mapping/mapping/cash_mapping_check.json",
+      "mapping_report_sha256": "aeea57c2a4a827af3758fa259b1c92d826dbab93a2eccdd28514cd494b22c020",
+      "mapping_version": 4,
+      "dictionary_items": 19,
+      "source_fingerprint_unchanged": true,
+      "all_source_rows_values_and_missing_unchanged": true,
+      "source_rows": 50,
+      "source_missing_cells": 6,
+      "canonical_candidate_count": 24,
+      "new_definition_numeric_positions": 6,
+      "reference_expected_numeric_positions": 24,
+      "all_exact_labels_independently_matched": true,
+      "all_numeric_values_independently_matched": true,
+      "complete_independent_exact_position_coverage": true,
+      "canonical_candidate_ledger": [
+        {
+          "section": "operating",
+          "source_row_id": "p17_l12",
+          "item_id": "cf_starting_net_profit",
+          "year": "2022",
+          "fact": {
+            "item_id": "cf_starting_net_profit",
+            "original_name": "Прибыль за год",
+            "raw_value": "33,434",
+            "number_format": "comma_grouped_dot_decimal",
+            "value": "33434",
+            "normalized": "33434000000",
+            "unit": "млн руб.",
+            "start": "2022-01-01",
+            "end": "2022-12-31",
+            "period_type": "FY",
+            "statement": "cash_flow",
+            "evidence": {
+              "page": 17,
+              "quote": "Прибыль за год                                                                            33,434               64,269                62,073",
+              "start_line": 12,
+              "end_line": 12
+            },
+            "unit_evidence": {
+              "page": 17,
+              "quote": "(в миллионах российских рублей)",
+              "start_line": 5,
+              "end_line": 5
+            },
+            "column_header": "2022",
+            "cash_flow_section": "operating",
+            "from_ocr": false,
+            "model_raw_value": null,
+            "model_observation_key": null
+          },
+          "check_status": "не_проверено",
+          "source_signed_value_rub": "33434000000"
+        },
+        {
+          "section": "operating",
+          "source_row_id": "p17_l12",
+          "item_id": "cf_starting_net_profit",
+          "year": "2021",
+          "fact": {
+            "item_id": "cf_starting_net_profit",
+            "original_name": "Прибыль за год",
+            "raw_value": "64,269",
+            "number_format": "comma_grouped_dot_decimal",
+            "value": "64269",
+            "normalized": "64269000000",
+            "unit": "млн руб.",
+            "start": "2021-01-01",
+            "end": "2021-12-31",
+            "period_type": "FY",
+            "statement": "cash_flow",
+            "evidence": {
+              "page": 17,
+              "quote": "Прибыль за год                                                                            33,434               64,269                62,073",
+              "start_line": 12,
+              "end_line": 12
+            },
+            "unit_evidence": {
+              "page": 17,
+              "quote": "(в миллионах российских рублей)",
+              "start_line": 5,
+              "end_line": 5
+            },
+            "column_header": "2021",
+            "cash_flow_section": "operating",
+            "from_ocr": false,
+            "model_raw_value": null,
+            "model_observation_key": null
+          },
+          "check_status": "не_проверено",
+          "source_signed_value_rub": "64269000000"
+        },
+        {
+          "section": "operating",
+          "source_row_id": "p17_l15",
+          "item_id": "cf_depreciation_all_operations",
+          "year": "2022",
+          "fact": {
+            "item_id": "cf_depreciation_all_operations",
+            "original_name": "Амортизация основных средств, активов в форме права пользования и нематериальных активов",
+            "raw_value": "114,491",
+            "number_format": "comma_grouped_dot_decimal",
+            "value": "114491",
+            "normalized": "114491000000",
+            "unit": "млн руб.",
+            "start": "2022-01-01",
+            "end": "2022-12-31",
+            "period_type": "FY",
+            "statement": "cash_flow",
+            "evidence": {
+              "page": 17,
+              "quote": "    Амортизация основных средств, активов в форме права\n     пользования и нематериальных активов                                               114,491               111,088               100,205",
+              "start_line": 15,
+              "end_line": 16
+            },
+            "unit_evidence": {
+              "page": 17,
+              "quote": "(в миллионах российских рублей)",
+              "start_line": 5,
+              "end_line": 5
+            },
+            "column_header": "2022",
+            "cash_flow_section": "operating",
+            "from_ocr": false,
+            "model_raw_value": null,
+            "model_observation_key": null
+          },
+          "check_status": "не_проверено",
+          "source_signed_value_rub": "114491000000"
+        },
+        {
+          "section": "operating",
+          "source_row_id": "p17_l15",
+          "item_id": "cf_depreciation_all_operations",
+          "year": "2021",
+          "fact": {
+            "item_id": "cf_depreciation_all_operations",
+            "original_name": "Амортизация основных средств, активов в форме права пользования и нематериальных активов",
+            "raw_value": "111,088",
+            "number_format": "comma_grouped_dot_decimal",
+            "value": "111088",
+            "normalized": "111088000000",
+            "unit": "млн руб.",
+            "start": "2021-01-01",
+            "end": "2021-12-31",
+            "period_type": "FY",
+            "statement": "cash_flow",
+            "evidence": {
+              "page": 17,
+              "quote": "    Амортизация основных средств, активов в форме права\n     пользования и нематериальных активов                                               114,491               111,088               100,205",
+              "start_line": 15,
+              "end_line": 16
+            },
+            "unit_evidence": {
+              "page": 17,
+              "quote": "(в миллионах российских рублей)",
+              "start_line": 5,
+              "end_line": 5
+            },
+            "column_header": "2021",
+            "cash_flow_section": "operating",
+            "from_ocr": false,
+            "model_raw_value": null,
+            "model_observation_key": null
+          },
+          "check_status": "не_проверено",
+          "source_signed_value_rub": "111088000000"
+        },
+        {
+          "section": "operating",
+          "source_row_id": "p17_l42",
+          "item_id": "dividends_received",
+          "year": "2022",
+          "fact": {
+            "item_id": "dividends_received",
+            "original_name": "Дивиденды полученные",
+            "raw_value": "4,614",
+            "number_format": "comma_grouped_dot_decimal",
+            "value": "4614",
+            "normalized": "4614000000",
+            "unit": "млн руб.",
+            "start": "2022-01-01",
+            "end": "2022-12-31",
+            "period_type": "FY",
+            "statement": "cash_flow",
+            "evidence": {
+              "page": 17,
+              "quote": "Дивиденды полученные                                                                       4,614                4,794                  3,676",
+              "start_line": 42,
+              "end_line": 42
+            },
+            "unit_evidence": {
+              "page": 17,
+              "quote": "(в миллионах российских рублей)",
+              "start_line": 5,
+              "end_line": 5
+            },
+            "column_header": "2022",
+            "cash_flow_section": "operating",
+            "from_ocr": false,
+            "model_raw_value": null,
+            "model_observation_key": null
+          },
+          "check_status": "не_проверено",
+          "source_signed_value_rub": "4614000000"
+        },
+        {
+          "section": "operating",
+          "source_row_id": "p17_l42",
+          "item_id": "dividends_received",
+          "year": "2021",
+          "fact": {
+            "item_id": "dividends_received",
+            "original_name": "Дивиденды полученные",
+            "raw_value": "4,794",
+            "number_format": "comma_grouped_dot_decimal",
+            "value": "4794",
+            "normalized": "4794000000",
+            "unit": "млн руб.",
+            "start": "2021-01-01",
+            "end": "2021-12-31",
+            "period_type": "FY",
+            "statement": "cash_flow",
+            "evidence": {
+              "page": 17,
+              "quote": "Дивиденды полученные                                                                       4,614                4,794                  3,676",
+              "start_line": 42,
+              "end_line": 42
+            },
+            "unit_evidence": {
+              "page": 17,
+              "quote": "(в миллионах российских рублей)",
+              "start_line": 5,
+              "end_line": 5
+            },
+            "column_header": "2021",
+            "cash_flow_section": "operating",
+            "from_ocr": false,
+            "model_raw_value": null,
+            "model_observation_key": null
+          },
+          "check_status": "не_проверено",
+          "source_signed_value_rub": "4794000000"
+        },
+        {
+          "section": "operating",
+          "source_row_id": "p17_l43",
+          "item_id": "income_tax_paid",
+          "year": "2022",
+          "fact": {
+            "item_id": "income_tax_paid",
+            "original_name": "Платежи по налогу на прибыль",
+            "raw_value": "(11,255)",
+            "number_format": "comma_grouped_dot_decimal",
+            "value": "-11255",
+            "normalized": "11255000000",
+            "unit": "млн руб.",
+            "start": "2022-01-01",
+            "end": "2022-12-31",
+            "period_type": "FY",
+            "statement": "cash_flow",
+            "evidence": {
+              "page": 17,
+              "quote": "Платежи по налогу на прибыль                                                             (11,255)             (17,494)              (15,193)",
+              "start_line": 43,
+              "end_line": 43
+            },
+            "unit_evidence": {
+              "page": 17,
+              "quote": "(в миллионах российских рублей)",
+              "start_line": 5,
+              "end_line": 5
+            },
+            "column_header": "2022",
+            "cash_flow_section": "operating",
+            "from_ocr": false,
+            "model_raw_value": null,
+            "model_observation_key": null
+          },
+          "check_status": "не_проверено",
+          "source_signed_value_rub": "-11255000000"
+        },
+        {
+          "section": "operating",
+          "source_row_id": "p17_l43",
+          "item_id": "income_tax_paid",
+          "year": "2021",
+          "fact": {
+            "item_id": "income_tax_paid",
+            "original_name": "Платежи по налогу на прибыль",
+            "raw_value": "(17,494)",
+            "number_format": "comma_grouped_dot_decimal",
+            "value": "-17494",
+            "normalized": "17494000000",
+            "unit": "млн руб.",
+            "start": "2021-01-01",
+            "end": "2021-12-31",
+            "period_type": "FY",
+            "statement": "cash_flow",
+            "evidence": {
+              "page": 17,
+              "quote": "Платежи по налогу на прибыль                                                             (11,255)             (17,494)              (15,193)",
+              "start_line": 43,
+              "end_line": 43
+            },
+            "unit_evidence": {
+              "page": 17,
+              "quote": "(в миллионах российских рублей)",
+              "start_line": 5,
+              "end_line": 5
+            },
+            "column_header": "2021",
+            "cash_flow_section": "operating",
+            "from_ocr": false,
+            "model_raw_value": null,
+            "model_observation_key": null
+          },
+          "check_status": "не_проверено",
+          "source_signed_value_rub": "-17494000000"
+        },
+        {
+          "section": "operating",
+          "source_row_id": "p17_l44",
+          "item_id": "interest_received",
+          "year": "2022",
+          "fact": {
+            "item_id": "interest_received",
+            "original_name": "Проценты полученные",
+            "raw_value": "1,914",
+            "number_format": "comma_grouped_dot_decimal",
+            "value": "1914",
+            "normalized": "1914000000",
+            "unit": "млн руб.",
+            "start": "2022-01-01",
+            "end": "2022-12-31",
+            "period_type": "FY",
+            "statement": "cash_flow",
+            "evidence": {
+              "page": 17,
+              "quote": "Проценты полученные                                                                        1,914                3,150                  2,727",
+              "start_line": 44,
+              "end_line": 44
+            },
+            "unit_evidence": {
+              "page": 17,
+              "quote": "(в миллионах российских рублей)",
+              "start_line": 5,
+              "end_line": 5
+            },
+            "column_header": "2022",
+            "cash_flow_section": "operating",
+            "from_ocr": false,
+            "model_raw_value": null,
+            "model_observation_key": null
+          },
+          "check_status": "не_проверено",
+          "source_signed_value_rub": "1914000000"
+        },
+        {
+          "section": "operating",
+          "source_row_id": "p17_l44",
+          "item_id": "interest_received",
+          "year": "2021",
+          "fact": {
+            "item_id": "interest_received",
+            "original_name": "Проценты полученные",
+            "raw_value": "3,150",
+            "number_format": "comma_grouped_dot_decimal",
+            "value": "3150",
+            "normalized": "3150000000",
+            "unit": "млн руб.",
+            "start": "2021-01-01",
+            "end": "2021-12-31",
+            "period_type": "FY",
+            "statement": "cash_flow",
+            "evidence": {
+              "page": 17,
+              "quote": "Проценты полученные                                                                        1,914                3,150                  2,727",
+              "start_line": 44,
+              "end_line": 44
+            },
+            "unit_evidence": {
+              "page": 17,
+              "quote": "(в миллионах российских рублей)",
+              "start_line": 5,
+              "end_line": 5
+            },
+            "column_header": "2021",
+            "cash_flow_section": "operating",
+            "from_ocr": false,
+            "model_raw_value": null,
+            "model_observation_key": null
+          },
+          "check_status": "не_проверено",
+          "source_signed_value_rub": "3150000000"
+        },
+        {
+          "section": "operating",
+          "source_row_id": "p17_l48",
+          "item_id": "cfo",
+          "year": "2022",
+          "fact": {
+            "item_id": "cfo",
+            "original_name": "Чистый приток денежных средств от операционной деятельности",
+            "raw_value": "190,592",
+            "number_format": "comma_grouped_dot_decimal",
+            "value": "190592",
+            "normalized": "190592000000",
+            "unit": "млн руб.",
+            "start": "2022-01-01",
+            "end": "2022-12-31",
+            "period_type": "FY",
+            "statement": "cash_flow",
+            "evidence": {
+              "page": 17,
+              "quote": "Чистый приток денежных средств от операционной\n деятельности                                                                           190,592               142,846               155,507",
+              "start_line": 48,
+              "end_line": 49
+            },
+            "unit_evidence": {
+              "page": 17,
+              "quote": "(в миллионах российских рублей)",
+              "start_line": 5,
+              "end_line": 5
+            },
+            "column_header": "2022",
+            "cash_flow_section": "operating",
+            "from_ocr": false,
+            "model_raw_value": null,
+            "model_observation_key": null
+          },
+          "check_status": "не_проверено",
+          "source_signed_value_rub": "190592000000"
+        },
+        {
+          "section": "operating",
+          "source_row_id": "p17_l48",
+          "item_id": "cfo",
+          "year": "2021",
+          "fact": {
+            "item_id": "cfo",
+            "original_name": "Чистый приток денежных средств от операционной деятельности",
+            "raw_value": "142,846",
+            "number_format": "comma_grouped_dot_decimal",
+            "value": "142846",
+            "normalized": "142846000000",
+            "unit": "млн руб.",
+            "start": "2021-01-01",
+            "end": "2021-12-31",
+            "period_type": "FY",
+            "statement": "cash_flow",
+            "evidence": {
+              "page": 17,
+              "quote": "Чистый приток денежных средств от операционной\n деятельности                                                                           190,592               142,846               155,507",
+              "start_line": 48,
+              "end_line": 49
+            },
+            "unit_evidence": {
+              "page": 17,
+              "quote": "(в миллионах российских рублей)",
+              "start_line": 5,
+              "end_line": 5
+            },
+            "column_header": "2021",
+            "cash_flow_section": "operating",
+            "from_ocr": false,
+            "model_raw_value": null,
+            "model_observation_key": null
+          },
+          "check_status": "не_проверено",
+          "source_signed_value_rub": "142846000000"
+        },
+        {
+          "section": "investing",
+          "source_row_id": "p17_l56",
+          "item_id": "capex_ppe",
+          "year": "2022",
+          "fact": {
+            "item_id": "capex_ppe",
+            "original_name": "    Приобретение основных средств (включая капитализированные проценты в сумме 841 млн руб., 533 млн руб. и 550 млн руб. соответственно)",
+            "raw_value": "(70,624)",
+            "number_format": "comma_grouped_dot_decimal",
+            "value": "-70624",
+            "normalized": "70624000000",
+            "unit": "млн руб.",
+            "start": "2022-01-01",
+            "end": "2022-12-31",
+            "period_type": "FY",
+            "statement": "cash_flow",
+            "evidence": {
+              "page": 17,
+              "quote": "    Приобретение основных средств (включая капитализированные\n     проценты в сумме 841 млн руб., 533 млн руб. и 550 млн руб.\n     соответственно)                                                                     (70,624)             (73,081)              (66,256)",
+              "start_line": 56,
+              "end_line": 58
+            },
+            "unit_evidence": {
+              "page": 17,
+              "quote": "(в миллионах российских рублей)",
+              "start_line": 5,
+              "end_line": 5
+            },
+            "column_header": "2022",
+            "cash_flow_section": "investing",
+            "from_ocr": false,
+            "model_raw_value": null,
+            "model_observation_key": null
+          },
+          "check_status": "не_проверено",
+          "source_signed_value_rub": "-70624000000"
+        },
+        {
+          "section": "investing",
+          "source_row_id": "p17_l56",
+          "item_id": "capex_ppe",
+          "year": "2021",
+          "fact": {
+            "item_id": "capex_ppe",
+            "original_name": "    Приобретение основных средств (включая капитализированные проценты в сумме 841 млн руб., 533 млн руб. и 550 млн руб. соответственно)",
+            "raw_value": "(73,081)",
+            "number_format": "comma_grouped_dot_decimal",
+            "value": "-73081",
+            "normalized": "73081000000",
+            "unit": "млн руб.",
+            "start": "2021-01-01",
+            "end": "2021-12-31",
+            "period_type": "FY",
+            "statement": "cash_flow",
+            "evidence": {
+              "page": 17,
+              "quote": "    Приобретение основных средств (включая капитализированные\n     проценты в сумме 841 млн руб., 533 млн руб. и 550 млн руб.\n     соответственно)                                                                     (70,624)             (73,081)              (66,256)",
+              "start_line": 56,
+              "end_line": 58
+            },
+            "unit_evidence": {
+              "page": 17,
+              "quote": "(в миллионах российских рублей)",
+              "start_line": 5,
+              "end_line": 5
+            },
+            "column_header": "2021",
+            "cash_flow_section": "investing",
+            "from_ocr": false,
+            "model_raw_value": null,
+            "model_observation_key": null
+          },
+          "check_status": "не_проверено",
+          "source_signed_value_rub": "-73081000000"
+        },
+        {
+          "section": "investing",
+          "source_row_id": "p17_l59",
+          "item_id": "capex_intangibles",
+          "year": "2022",
+          "fact": {
+            "item_id": "capex_intangibles",
+            "original_name": "    Приобретение прочих нематериальных активов",
+            "raw_value": "(41,957)",
+            "number_format": "comma_grouped_dot_decimal",
+            "value": "-41957",
+            "normalized": "41957000000",
+            "unit": "млн руб.",
+            "start": "2022-01-01",
+            "end": "2022-12-31",
+            "period_type": "FY",
+            "statement": "cash_flow",
+            "evidence": {
+              "page": 17,
+              "quote": "    Приобретение прочих нематериальных активов                                           (41,957)             (38,602)              (31,153)",
+              "start_line": 59,
+              "end_line": 59
+            },
+            "unit_evidence": {
+              "page": 17,
+              "quote": "(в миллионах российских рублей)",
+              "start_line": 5,
+              "end_line": 5
+            },
+            "column_header": "2022",
+            "cash_flow_section": "investing",
+            "from_ocr": false,
+            "model_raw_value": null,
+            "model_observation_key": null
+          },
+          "check_status": "не_проверено",
+          "source_signed_value_rub": "-41957000000"
+        },
+        {
+          "section": "investing",
+          "source_row_id": "p17_l59",
+          "item_id": "capex_intangibles",
+          "year": "2021",
+          "fact": {
+            "item_id": "capex_intangibles",
+            "original_name": "    Приобретение прочих нематериальных активов",
+            "raw_value": "(38,602)",
+            "number_format": "comma_grouped_dot_decimal",
+            "value": "-38602",
+            "normalized": "38602000000",
+            "unit": "млн руб.",
+            "start": "2021-01-01",
+            "end": "2021-12-31",
+            "period_type": "FY",
+            "statement": "cash_flow",
+            "evidence": {
+              "page": 17,
+              "quote": "    Приобретение прочих нематериальных активов                                           (41,957)             (38,602)              (31,153)",
+              "start_line": 59,
+              "end_line": 59
+            },
+            "unit_evidence": {
+              "page": 17,
+              "quote": "(в миллионах российских рублей)",
+              "start_line": 5,
+              "end_line": 5
+            },
+            "column_header": "2021",
+            "cash_flow_section": "investing",
+            "from_ocr": false,
+            "model_raw_value": null,
+            "model_observation_key": null
+          },
+          "check_status": "не_проверено",
+          "source_signed_value_rub": "-38602000000"
+        },
+        {
+          "section": "investing",
+          "source_row_id": "p17_l74",
+          "item_id": "cfi",
+          "year": "2022",
+          "fact": {
+            "item_id": "cfi",
+            "original_name": "Чистый отток денежных средств по инвестиционной деятельности",
+            "raw_value": "(118,238)",
+            "number_format": "comma_grouped_dot_decimal",
+            "value": "-118238",
+            "normalized": "-118238000000",
+            "unit": "млн руб.",
+            "start": "2022-01-01",
+            "end": "2022-12-31",
+            "period_type": "FY",
+            "statement": "cash_flow",
+            "evidence": {
+              "page": 17,
+              "quote": "Чистый отток денежных средств по инвестиционной\n деятельности                                                                           (118,238)            (116,432)              (81,133)",
+              "start_line": 74,
+              "end_line": 75
+            },
+            "unit_evidence": {
+              "page": 17,
+              "quote": "(в миллионах российских рублей)",
+              "start_line": 5,
+              "end_line": 5
+            },
+            "column_header": "2022",
+            "cash_flow_section": "investing",
+            "from_ocr": false,
+            "model_raw_value": null,
+            "model_observation_key": null
+          },
+          "check_status": "не_проверено",
+          "source_signed_value_rub": "-118238000000"
+        },
+        {
+          "section": "investing",
+          "source_row_id": "p17_l74",
+          "item_id": "cfi",
+          "year": "2021",
+          "fact": {
+            "item_id": "cfi",
+            "original_name": "Чистый отток денежных средств по инвестиционной деятельности",
+            "raw_value": "(116,432)",
+            "number_format": "comma_grouped_dot_decimal",
+            "value": "-116432",
+            "normalized": "-116432000000",
+            "unit": "млн руб.",
+            "start": "2021-01-01",
+            "end": "2021-12-31",
+            "period_type": "FY",
+            "statement": "cash_flow",
+            "evidence": {
+              "page": 17,
+              "quote": "Чистый отток денежных средств по инвестиционной\n деятельности                                                                           (118,238)            (116,432)              (81,133)",
+              "start_line": 74,
+              "end_line": 75
+            },
+            "unit_evidence": {
+              "page": 17,
+              "quote": "(в миллионах российских рублей)",
+              "start_line": 5,
+              "end_line": 5
+            },
+            "column_header": "2021",
+            "cash_flow_section": "investing",
+            "from_ocr": false,
+            "model_raw_value": null,
+            "model_observation_key": null
+          },
+          "check_status": "не_проверено",
+          "source_signed_value_rub": "-116432000000"
+        },
+        {
+          "section": "financing",
+          "source_row_id": "p18_l15",
+          "item_id": "lease_principal_paid",
+          "year": "2022",
+          "fact": {
+            "item_id": "lease_principal_paid",
+            "original_name": "Погашение основной суммы обязательств по аренде",
+            "raw_value": "(16,443)",
+            "number_format": "comma_grouped_dot_decimal",
+            "value": "-16443",
+            "normalized": "16443000000",
+            "unit": "млн руб.",
+            "start": "2022-01-01",
+            "end": "2022-12-31",
+            "period_type": "FY",
+            "statement": "cash_flow",
+            "evidence": {
+              "page": 18,
+              "quote": "Погашение основной суммы обязательств по аренде                                   (16,443)            (16,516)             (15,054)",
+              "start_line": 15,
+              "end_line": 15
+            },
+            "unit_evidence": {
+              "page": 18,
+              "quote": "(в миллионах российских рублей)",
+              "start_line": 5,
+              "end_line": 5
+            },
+            "column_header": "2022",
+            "cash_flow_section": "financing",
+            "from_ocr": false,
+            "model_raw_value": null,
+            "model_observation_key": null
+          },
+          "check_status": "не_проверено",
+          "source_signed_value_rub": "-16443000000"
+        },
+        {
+          "section": "financing",
+          "source_row_id": "p18_l15",
+          "item_id": "lease_principal_paid",
+          "year": "2021",
+          "fact": {
+            "item_id": "lease_principal_paid",
+            "original_name": "Погашение основной суммы обязательств по аренде",
+            "raw_value": "(16,516)",
+            "number_format": "comma_grouped_dot_decimal",
+            "value": "-16516",
+            "normalized": "16516000000",
+            "unit": "млн руб.",
+            "start": "2021-01-01",
+            "end": "2021-12-31",
+            "period_type": "FY",
+            "statement": "cash_flow",
+            "evidence": {
+              "page": 18,
+              "quote": "Погашение основной суммы обязательств по аренде                                   (16,443)            (16,516)             (15,054)",
+              "start_line": 15,
+              "end_line": 15
+            },
+            "unit_evidence": {
+              "page": 18,
+              "quote": "(в миллионах российских рублей)",
+              "start_line": 5,
+              "end_line": 5
+            },
+            "column_header": "2021",
+            "cash_flow_section": "financing",
+            "from_ocr": false,
+            "model_raw_value": null,
+            "model_observation_key": null
+          },
+          "check_status": "не_проверено",
+          "source_signed_value_rub": "-16516000000"
+        },
+        {
+          "section": "financing",
+          "source_row_id": "p18_l16",
+          "item_id": "dividends_paid",
+          "year": "2022",
+          "fact": {
+            "item_id": "dividends_paid",
+            "original_name": "Выплата дивидендов",
+            "raw_value": "(40,959)",
+            "number_format": "comma_grouped_dot_decimal",
+            "value": "-40959",
+            "normalized": "40959000000",
+            "unit": "млн руб.",
+            "start": "2022-01-01",
+            "end": "2022-12-31",
+            "period_type": "FY",
+            "statement": "cash_flow",
+            "evidence": {
+              "page": 18,
+              "quote": "Выплата дивидендов                                                                (40,959)            (61,955)             (74,923)",
+              "start_line": 16,
+              "end_line": 16
+            },
+            "unit_evidence": {
+              "page": 18,
+              "quote": "(в миллионах российских рублей)",
+              "start_line": 5,
+              "end_line": 5
+            },
+            "column_header": "2022",
+            "cash_flow_section": "financing",
+            "from_ocr": false,
+            "model_raw_value": null,
+            "model_observation_key": null
+          },
+          "check_status": "не_проверено",
+          "source_signed_value_rub": "-40959000000"
+        },
+        {
+          "section": "financing",
+          "source_row_id": "p18_l16",
+          "item_id": "dividends_paid",
+          "year": "2021",
+          "fact": {
+            "item_id": "dividends_paid",
+            "original_name": "Выплата дивидендов",
+            "raw_value": "(61,955)",
+            "number_format": "comma_grouped_dot_decimal",
+            "value": "-61955",
+            "normalized": "61955000000",
+            "unit": "млн руб.",
+            "start": "2021-01-01",
+            "end": "2021-12-31",
+            "period_type": "FY",
+            "statement": "cash_flow",
+            "evidence": {
+              "page": 18,
+              "quote": "Выплата дивидендов                                                                (40,959)            (61,955)             (74,923)",
+              "start_line": 16,
+              "end_line": 16
+            },
+            "unit_evidence": {
+              "page": 18,
+              "quote": "(в миллионах российских рублей)",
+              "start_line": 5,
+              "end_line": 5
+            },
+            "column_header": "2021",
+            "cash_flow_section": "financing",
+            "from_ocr": false,
+            "model_raw_value": null,
+            "model_observation_key": null
+          },
+          "check_status": "не_проверено",
+          "source_signed_value_rub": "-61955000000"
+        },
+        {
+          "section": "financing",
+          "source_row_id": "p18_l24",
+          "item_id": "cff",
+          "year": "2022",
+          "fact": {
+            "item_id": "cff",
+            "original_name": "Чистый отток денежных средств по финансовой деятельности",
+            "raw_value": "(34,622)",
+            "number_format": "comma_grouped_dot_decimal",
+            "value": "-34622",
+            "normalized": "-34622000000",
+            "unit": "млн руб.",
+            "start": "2022-01-01",
+            "end": "2022-12-31",
+            "period_type": "FY",
+            "statement": "cash_flow",
+            "evidence": {
+              "page": 18,
+              "quote": "Чистый отток денежных средств по финансовой деятельности                          (34,622)            (71,214)             (27,360)",
+              "start_line": 24,
+              "end_line": 24
+            },
+            "unit_evidence": {
+              "page": 18,
+              "quote": "(в миллионах российских рублей)",
+              "start_line": 5,
+              "end_line": 5
+            },
+            "column_header": "2022",
+            "cash_flow_section": "financing",
+            "from_ocr": false,
+            "model_raw_value": null,
+            "model_observation_key": null
+          },
+          "check_status": "не_проверено",
+          "source_signed_value_rub": "-34622000000"
+        },
+        {
+          "section": "financing",
+          "source_row_id": "p18_l24",
+          "item_id": "cff",
+          "year": "2021",
+          "fact": {
+            "item_id": "cff",
+            "original_name": "Чистый отток денежных средств по финансовой деятельности",
+            "raw_value": "(71,214)",
+            "number_format": "comma_grouped_dot_decimal",
+            "value": "-71214",
+            "normalized": "-71214000000",
+            "unit": "млн руб.",
+            "start": "2021-01-01",
+            "end": "2021-12-31",
+            "period_type": "FY",
+            "statement": "cash_flow",
+            "evidence": {
+              "page": 18,
+              "quote": "Чистый отток денежных средств по финансовой деятельности                          (34,622)            (71,214)             (27,360)",
+              "start_line": 24,
+              "end_line": 24
+            },
+            "unit_evidence": {
+              "page": 18,
+              "quote": "(в миллионах российских рублей)",
+              "start_line": 5,
+              "end_line": 5
+            },
+            "column_header": "2021",
+            "cash_flow_section": "financing",
+            "from_ocr": false,
+            "model_raw_value": null,
+            "model_observation_key": null
+          },
+          "check_status": "не_проверено",
+          "source_signed_value_rub": "-71214000000"
+        }
+      ],
+      "relation_counts": {
+        "exact": 12,
+        "unmapped": 33,
+        "component": 5
+      },
+      "responses": [
+        {
+          "section": "operating",
+          "accepted": true,
+          "response_sha256": "0e6da0c2646ab66b7a0a12e9faee67ac59ff839ac727e78186145eea961e325a",
+          "tokens": 4385,
+          "error": null
+        },
+        {
+          "section": "investing",
+          "accepted": true,
+          "response_sha256": "ce2679ea72fdb47ff8e7809ab9de7a4732912e9c57cada0f5e57e5ea941e5482",
+          "tokens": 2393,
+          "error": null
+        },
+        {
+          "section": "financing",
+          "accepted": true,
+          "response_sha256": "cb3a7244025c5b07ade497b131a386efddd2dbccca8ec027d097817dce22fc6d",
+          "tokens": 1704,
+          "error": null
+        }
+      ],
+      "fresh_responses": 3,
+      "fresh_tokens": 8482,
+      "cached_replay_identical": true,
+      "cached_replay_model_requests": 0,
+      "database": "validation/cash-definitions-independent-20261203/mtss/candidates.db",
+      "database_sha256": "017d7eb09f9b035f60c20df06a6da7e343717064971e61251438fe14b002219e",
+      "database_source_statuses": {
+        "не_проверено": 24
+      },
+      "stored_joint_provenance_verified": true,
+      "cached_replay_import_idempotent": true,
+      "financial_statuses_promoted": false,
+      "comparability_approved": false,
+      "financial_audit_complete": false
+    }
+  ]
+}

@@ -21,7 +21,7 @@
         "ifrs_general_sgzh_income_cash_check.json",
         "ifrs_general_cash_inventory_check.json"
       ],
-      "done": "Общий путь баланса и выбранных ОПУ/ОДДС проверен на МТС/Сегеже FY2022 без индивидуальной схемы; полная опись трёх разделов ОДДС сохраняется.",
+      "done": "Общий путь баланса и выбранных ОПУ/ОДДС проверен на МТС/Сегеже FY2022 без индивидуальной схемы; полная опись трёх разделов ОДДС сохраняется. Общая типизация ОДДС расширена до 19 определений, 47 точных числовых кандидатов проверены свежими ответами.",
       "remaining": "Подтвердить полный общий охват основных форм и корректную обработку разных макетов/OCR на дополнительных незнакомых PDF."
     },
     {
@@ -94,23 +94,24 @@
     "docs/validation/ifrs_mvid_annual_forms_fresh_check.json": "92cf1927c3ed70877b0edaf38d2d44ed7d37314e851032fdd73292c13fbe6c22",
     "docs/validation/ifrs_native_history_forms_fresh_check.json": "f1df4bbd6dc90da9c78a4242251fc5e44450641c89ac356938fbd3f2e68daa2b",
     "docs/validation/ifrs_segments_fresh_check.json": "ce930fe883207a8b90363b636dbb7e6411df3a019498d5e9c27698e5cabe57c7",
-    "docs/validation/ifrs_source_position_coverage_check.json": "b9682b9d21d732f35c9b6799b598d97d47b74df13c372bc981f2e336b88ff2be"
+    "docs/validation/ifrs_source_position_coverage_check.json": "b9682b9d21d732f35c9b6799b598d97d47b74df13c372bc981f2e336b88ff2be",
+    "docs/validation/ifrs_general_cash_definitions_check.json": "07d8ef5e92ba15d95304b3a9721dfcfee67ab7db9c0cbc81e9fbd0ff3a8c439a"
   },
   "next_priorities": [
-    "Расширение общих определений ОДДС и новый модельный ответ с независимой проверкой, без изменения прежних принятых результатов.",
-    "Общие составы остальных форм/примечаний и проверка на дополнительных незнакомых PDF.",
+    "Общий полный состав остальных форм/примечаний и проверка на дополнительных незнакомых PDF.",
+    "Оставшиеся общие определения корректировок CFO, оборотного капитала и инвестиционных потоков.",
     "Полный требуемый охват истории 3–5 лет и итоговые решения по сопоставимости."
   ],
-  "current_increment": "Добавлен audit-only: повторная проверка PDF/двух этапов и точная разбивка исходных позиций без открытия SQLite/API. Найдены конкретные пробелы словаря, отдельно сохранён консервативный выбор дивиденда.",
+  "current_increment": "Три общих определения ОДДС, правила source_match также в обычном извлечении, версия классификации 4 с поддержкой v3. Свежие ответы МТС/Сегежи независимо проверены: 47 кандидатов вместо 36, включая десять новых значений и прежний консервативный дивиденд. История/прочерки/прежний допуск сохранены; финансовой автоприёмки нет.",
   "model_requests": 0,
   "source_values_modified": false,
   "messages_sent": 0,
   "zero_candidate_coverage_audit_supported": true,
   "latest_local_tests": {
-    "passed": 1137,
-    "seconds": "264.52",
-    "log_sha256": "b9cb86dab222e0554b8c2c97ef1ad49e17ff23a6b1248fa3606b28fee2613b4a",
-    "new_general_tests": 6,
-    "new_company_specific_profiles_or_test_modules": false
+    "passed": 1159,
+    "seconds": "280.97",
+    "log_sha256": "68d30de52dc7f579639323a775466044dcfe19f3ee2bcb6ea25eba7d94726b01",
+    "new_general_cases": 22,
+    "new_company_specific_test_modules": false
   }
 }
