@@ -1,0 +1,2687 @@
+{
+  "checked_date_moscow": "2026-12-03",
+  "ok": true,
+  "review_version": 4,
+  "review_mode": "general",
+  "pdf_specific_profiles_added": false,
+  "reviewer": "Codex",
+  "review_method": "Повторный визуальный просмотр 11 полных страниц оригинальных PDF; значения и канонические типы сверены с независимыми журналами, созданными до генерации классификации. Адреса и исходное написание вновь проверены native-валидатором по PDF. В отдельных новых копиях SQLite оформлена явная приёмка точности 36 выбранных строк; это не допуск полноты форм/примечаний или сопоставимости.",
+  "independent_labels_sha256": "e407aaa04c36058b48733aac61dcbaccc56e0acf7175d2252be77cb5c57c76d1",
+  "independent_values_sha256": "c20dbee7672b1b464ee8f3881a7c8cb9ba1598b3baef939d710c335409296a26",
+  "reviewed_source_values": 36,
+  "financial_statuses_promoted_explicitly": true,
+  "source_status_after": "проверено_вручную",
+  "source_numbers_modified": false,
+  "automatic_approval_added": false,
+  "include_comparative": true,
+  "annual_calculations_separate": true,
+  "model_requests": 0,
+  "messages_sent": 0,
+  "financial_audit_complete": false,
+  "stage4_complete": false,
+  "comparability_approved": false,
+  "source_databases_byte_identical": true,
+  "databases_before": {
+    "data/agent.db": "1e13a951dded6f3bbfce71f77fe37adcdcec9e051483bdc5faa8749b4ad3f143",
+    "validation/general-sgzh-review-20261201/replay-final.db": "471aff06e53fc199902464d93dde165f24de521f0a860fd99c6e386952619a82",
+    "validation/general-source-review-20261201/reviewed.db": "1822d6526ffc83dc6da80d0f135bab5f9cdd2aa0d7ff8741c0bfaa5b893eb3f1",
+    "validation/general-income-cash-review-20261201/replay-final.db": "f1f29780e29bfa0934a95db590d2f4b79d73976849e70c52a442c5e838620481",
+    "validation/cash-import-sgzh-final-20261202.db": "9fbf37a6c570875beb1061e1bb272f2166567b1bd84235755575a5eba887948e",
+    "validation/cash-import-mtss-final-20261202.db": "b82465812616b4a983f6fd1cc30fc26fe143cc8b192593b06cb20484054ea56a"
+  },
+  "databases_after": {
+    "data/agent.db": "1e13a951dded6f3bbfce71f77fe37adcdcec9e051483bdc5faa8749b4ad3f143",
+    "validation/general-sgzh-review-20261201/replay-final.db": "471aff06e53fc199902464d93dde165f24de521f0a860fd99c6e386952619a82",
+    "validation/general-source-review-20261201/reviewed.db": "1822d6526ffc83dc6da80d0f135bab5f9cdd2aa0d7ff8741c0bfaa5b893eb3f1",
+    "validation/general-income-cash-review-20261201/replay-final.db": "f1f29780e29bfa0934a95db590d2f4b79d73976849e70c52a442c5e838620481",
+    "validation/cash-import-sgzh-final-20261202.db": "9fbf37a6c570875beb1061e1bb272f2166567b1bd84235755575a5eba887948e",
+    "validation/cash-import-mtss-final-20261202.db": "b82465812616b4a983f6fd1cc30fc26fe143cc8b192593b06cb20484054ea56a"
+  },
+  "limitations": [
+    "Подтверждена только точность выбранных исходных значений и их канонических определений; полнота всех форм и примечаний не одобрена.",
+    "Три из 12 годовых разделов исходной описи сошлись; девять остаются недостаточно_данных. Ручная приёмка чисел не заполняет прочерки.",
+    "Дивиденд Сегежи 2022 по-прежнему компонент, полного канонического факта нет.",
+    "У МТС не выделен полный процентный платёж: строка CFO за вычетом капитализированных процентов не используется как полный interest_paid.",
+    "У Сегежи общий платёж аренды не подменяет погашение основной суммы. FCF для акционеров не рассчитан ни для одного из четырёх окон.",
+    "ОПУ не добавлена в новые базы и сопоставимость не одобрена; рост выручки недостаточно_данных."
+  ],
+  "cases": [
+    {
+      "ticker": "SGZH",
+      "database": "validation/cash-financial-review-20261203/sgzh/reviewed.db",
+      "database_sha256": "859dafd6a64f873c7247d61c2846331fd2a3cece596fded9736e8f947b5f8574",
+      "source_database": "validation/cash-import-sgzh-final-20261202.db",
+      "pdf_sha256": "5fdc407326433bea53855e1aeaaf6e569e483bfac65cf93903a5901e930dbf90",
+      "source_url": "https://segezha-group.com/upload/iblock/91d/0r3xa6k330atuj72rx7prs6hbixb65st.pdf",
+      "review_version": 4,
+      "review_sha256": "6b05a6a1e02eb756d18699b9778295ceb866aca3b99aabc207e1d3221e5dca5a",
+      "independent_reference": {
+        "pdf_sha256": "5fdc407326433bea53855e1aeaaf6e569e483bfac65cf93903a5901e930dbf90",
+        "source_url": "https://segezha-group.com/upload/iblock/91d/0r3xa6k330atuj72rx7prs6hbixb65st.pdf",
+        "unit": "млн руб.",
+        "rows": [
+          {
+            "item_id": "cf_starting_net_profit",
+            "statement": "cash_flow",
+            "start": "2022-01-01",
+            "end": "2022-12-31",
+            "value": "6052",
+            "normalized_value": "6052000000",
+            "status": "не_проверено",
+            "cash_flow_section": "operating",
+            "original_name": "Чистая прибыль за год",
+            "raw_value": "6 052",
+            "column_header": "2022",
+            "evidence": {
+              "page": 12,
+              "start_line": 9,
+              "end_line": 9
+            },
+            "unit_evidence": {
+              "page": 12,
+              "start_line": 4,
+              "end_line": 4
+            }
+          },
+          {
+            "item_id": "cf_starting_net_profit",
+            "statement": "cash_flow",
+            "start": "2021-01-01",
+            "end": "2021-12-31",
+            "value": "15237",
+            "normalized_value": "15237000000",
+            "status": "не_проверено",
+            "cash_flow_section": "operating",
+            "original_name": "Чистая прибыль за год",
+            "raw_value": "15 237",
+            "column_header": "2021",
+            "evidence": {
+              "page": 12,
+              "start_line": 9,
+              "end_line": 9
+            },
+            "unit_evidence": {
+              "page": 12,
+              "start_line": 4,
+              "end_line": 4
+            }
+          },
+          {
+            "item_id": "cf_depreciation_ppe_intangibles",
+            "statement": "cash_flow",
+            "start": "2022-01-01",
+            "end": "2022-12-31",
+            "value": "10963",
+            "normalized_value": "10963000000",
+            "status": "не_проверено",
+            "cash_flow_section": "operating",
+            "original_name": "Амортизация основных средств и нематериальных активов",
+            "raw_value": "10 963",
+            "column_header": "2022",
+            "evidence": {
+              "page": 12,
+              "start_line": 11,
+              "end_line": 11
+            },
+            "unit_evidence": {
+              "page": 12,
+              "start_line": 4,
+              "end_line": 4
+            }
+          },
+          {
+            "item_id": "cf_depreciation_ppe_intangibles",
+            "statement": "cash_flow",
+            "start": "2021-01-01",
+            "end": "2021-12-31",
+            "value": "5786",
+            "normalized_value": "5786000000",
+            "status": "не_проверено",
+            "cash_flow_section": "operating",
+            "original_name": "Амортизация основных средств и нематериальных активов",
+            "raw_value": "5 786",
+            "column_header": "2021",
+            "evidence": {
+              "page": 12,
+              "start_line": 11,
+              "end_line": 11
+            },
+            "unit_evidence": {
+              "page": 12,
+              "start_line": 4,
+              "end_line": 4
+            }
+          },
+          {
+            "item_id": "cf_depreciation_rou",
+            "statement": "cash_flow",
+            "start": "2022-01-01",
+            "end": "2022-12-31",
+            "value": "3588",
+            "normalized_value": "3588000000",
+            "status": "не_проверено",
+            "cash_flow_section": "operating",
+            "original_name": "Амортизация активов в форме права пользования",
+            "raw_value": "3 588",
+            "column_header": "2022",
+            "evidence": {
+              "page": 12,
+              "start_line": 12,
+              "end_line": 12
+            },
+            "unit_evidence": {
+              "page": 12,
+              "start_line": 4,
+              "end_line": 4
+            }
+          },
+          {
+            "item_id": "cf_depreciation_rou",
+            "statement": "cash_flow",
+            "start": "2021-01-01",
+            "end": "2021-12-31",
+            "value": "1116",
+            "normalized_value": "1116000000",
+            "status": "не_проверено",
+            "cash_flow_section": "operating",
+            "original_name": "Амортизация активов в форме права пользования",
+            "raw_value": "1 116",
+            "column_header": "2021",
+            "evidence": {
+              "page": 12,
+              "start_line": 12,
+              "end_line": 12
+            },
+            "unit_evidence": {
+              "page": 12,
+              "start_line": 4,
+              "end_line": 4
+            }
+          },
+          {
+            "item_id": "interest_paid",
+            "statement": "cash_flow",
+            "start": "2022-01-01",
+            "end": "2022-12-31",
+            "value": "-8258",
+            "normalized_value": "8258000000",
+            "status": "не_проверено",
+            "cash_flow_section": "operating",
+            "original_name": "Проценты уплаченные",
+            "raw_value": "(8 258)",
+            "column_header": "2022",
+            "evidence": {
+              "page": 12,
+              "start_line": 37,
+              "end_line": 37
+            },
+            "unit_evidence": {
+              "page": 12,
+              "start_line": 4,
+              "end_line": 4
+            }
+          },
+          {
+            "item_id": "interest_paid",
+            "statement": "cash_flow",
+            "start": "2021-01-01",
+            "end": "2021-12-31",
+            "value": "-2548",
+            "normalized_value": "2548000000",
+            "status": "не_проверено",
+            "cash_flow_section": "operating",
+            "original_name": "Проценты уплаченные",
+            "raw_value": "(2 548)",
+            "column_header": "2021",
+            "evidence": {
+              "page": 12,
+              "start_line": 37,
+              "end_line": 37
+            },
+            "unit_evidence": {
+              "page": 12,
+              "start_line": 4,
+              "end_line": 4
+            }
+          },
+          {
+            "item_id": "cfo",
+            "statement": "cash_flow",
+            "start": "2022-01-01",
+            "end": "2022-12-31",
+            "value": "2259",
+            "normalized_value": "2259000000",
+            "status": "не_проверено",
+            "cash_flow_section": "operating",
+            "original_name": "Чистые денежные средства, полученные от операционной деятельности",
+            "raw_value": "2 259",
+            "column_header": "2022",
+            "evidence": {
+              "page": 12,
+              "start_line": 39,
+              "end_line": 40
+            },
+            "unit_evidence": {
+              "page": 12,
+              "start_line": 4,
+              "end_line": 4
+            }
+          },
+          {
+            "item_id": "cfo",
+            "statement": "cash_flow",
+            "start": "2021-01-01",
+            "end": "2021-12-31",
+            "value": "13068",
+            "normalized_value": "13068000000",
+            "status": "не_проверено",
+            "cash_flow_section": "operating",
+            "original_name": "Чистые денежные средства, полученные от операционной деятельности",
+            "raw_value": "13 068",
+            "column_header": "2021",
+            "evidence": {
+              "page": 12,
+              "start_line": 39,
+              "end_line": 40
+            },
+            "unit_evidence": {
+              "page": 12,
+              "start_line": 4,
+              "end_line": 4
+            }
+          },
+          {
+            "item_id": "capex_ppe",
+            "statement": "cash_flow",
+            "start": "2022-01-01",
+            "end": "2022-12-31",
+            "value": "-9958",
+            "normalized_value": "9958000000",
+            "status": "не_проверено",
+            "cash_flow_section": "investing",
+            "original_name": "Выплаты на приобретение основных средств",
+            "raw_value": "(9 958)",
+            "column_header": "2022",
+            "evidence": {
+              "page": 13,
+              "start_line": 10,
+              "end_line": 10
+            },
+            "unit_evidence": {
+              "page": 13,
+              "start_line": 5,
+              "end_line": 5
+            }
+          },
+          {
+            "item_id": "capex_ppe",
+            "statement": "cash_flow",
+            "start": "2021-01-01",
+            "end": "2021-12-31",
+            "value": "-20238",
+            "normalized_value": "20238000000",
+            "status": "не_проверено",
+            "cash_flow_section": "investing",
+            "original_name": "Выплаты на приобретение основных средств",
+            "raw_value": "(20 238)",
+            "column_header": "2021",
+            "evidence": {
+              "page": 13,
+              "start_line": 10,
+              "end_line": 10
+            },
+            "unit_evidence": {
+              "page": 13,
+              "start_line": 5,
+              "end_line": 5
+            }
+          },
+          {
+            "item_id": "capex_intangibles",
+            "statement": "cash_flow",
+            "start": "2022-01-01",
+            "end": "2022-12-31",
+            "value": "-223",
+            "normalized_value": "223000000",
+            "status": "не_проверено",
+            "cash_flow_section": "investing",
+            "original_name": "Выплаты на приобретение нематериальных активов",
+            "raw_value": "(223)",
+            "column_header": "2022",
+            "evidence": {
+              "page": 13,
+              "start_line": 11,
+              "end_line": 11
+            },
+            "unit_evidence": {
+              "page": 13,
+              "start_line": 5,
+              "end_line": 5
+            }
+          },
+          {
+            "item_id": "capex_intangibles",
+            "statement": "cash_flow",
+            "start": "2021-01-01",
+            "end": "2021-12-31",
+            "value": "-2878",
+            "normalized_value": "2878000000",
+            "status": "не_проверено",
+            "cash_flow_section": "investing",
+            "original_name": "Выплаты на приобретение нематериальных активов",
+            "raw_value": "(2 878)",
+            "column_header": "2021",
+            "evidence": {
+              "page": 13,
+              "start_line": 11,
+              "end_line": 11
+            },
+            "unit_evidence": {
+              "page": 13,
+              "start_line": 5,
+              "end_line": 5
+            }
+          },
+          {
+            "item_id": "cfi",
+            "statement": "cash_flow",
+            "start": "2022-01-01",
+            "end": "2022-12-31",
+            "value": "-32367",
+            "normalized_value": "-32367000000",
+            "status": "не_проверено",
+            "cash_flow_section": "investing",
+            "original_name": "Чистые денежные средства, использованные в инвестиционной деятельности",
+            "raw_value": "(32 367)",
+            "column_header": "2022",
+            "evidence": {
+              "page": 13,
+              "start_line": 21,
+              "end_line": 22
+            },
+            "unit_evidence": {
+              "page": 13,
+              "start_line": 5,
+              "end_line": 5
+            }
+          },
+          {
+            "item_id": "cfi",
+            "statement": "cash_flow",
+            "start": "2021-01-01",
+            "end": "2021-12-31",
+            "value": "-50473",
+            "normalized_value": "-50473000000",
+            "status": "не_проверено",
+            "cash_flow_section": "investing",
+            "original_name": "Чистые денежные средства, использованные в инвестиционной деятельности",
+            "raw_value": "(50 473)",
+            "column_header": "2021",
+            "evidence": {
+              "page": 13,
+              "start_line": 21,
+              "end_line": 22
+            },
+            "unit_evidence": {
+              "page": 13,
+              "start_line": 5,
+              "end_line": 5
+            }
+          },
+          {
+            "item_id": "cff",
+            "statement": "cash_flow",
+            "start": "2022-01-01",
+            "end": "2022-12-31",
+            "value": "37682",
+            "normalized_value": "37682000000",
+            "status": "не_проверено",
+            "cash_flow_section": "financing",
+            "original_name": "Чистые денежные средства, полученные в финансовой деятельности",
+            "raw_value": "37 682",
+            "column_header": "2022",
+            "evidence": {
+              "page": 13,
+              "start_line": 33,
+              "end_line": 34
+            },
+            "unit_evidence": {
+              "page": 13,
+              "start_line": 5,
+              "end_line": 5
+            }
+          },
+          {
+            "item_id": "cff",
+            "statement": "cash_flow",
+            "start": "2021-01-01",
+            "end": "2021-12-31",
+            "value": "46154",
+            "normalized_value": "46154000000",
+            "status": "не_проверено",
+            "cash_flow_section": "financing",
+            "original_name": "Чистые денежные средства, полученные в финансовой деятельности",
+            "raw_value": "46 154",
+            "column_header": "2021",
+            "evidence": {
+              "page": 13,
+              "start_line": 33,
+              "end_line": 34
+            },
+            "unit_evidence": {
+              "page": 13,
+              "start_line": 5,
+              "end_line": 5
+            }
+          }
+        ]
+      },
+      "decision": {
+        "version": 4,
+        "ticker": "SGZH",
+        "reviewer": "Codex: независимый повторный просмотр исходных страниц, 03.12.2026",
+        "reason": "Подтверждена точность только выбранных native-значений, знаки, годы, единицы, подписи и разделы. Типы и денежный эталон взяты из независимых журналов, созданных до классификации. Состав амортизации, процентов и основной суммы аренды различён по исходным подписям. Полнота разделов/всех форм, финансовый аудит и сопоставимость не одобряются.",
+        "pdf_sha256": "5fdc407326433bea53855e1aeaaf6e569e483bfac65cf93903a5901e930dbf90",
+        "reference_sha256": "7df951290a4703a7b695de46674d3cbb02ce63e3ecd3bf92218e41939ecef24e",
+        "reviewed_pages": [
+          1,
+          2,
+          3,
+          5,
+          12,
+          13
+        ],
+        "source_context_reviewed": true,
+        "standard": "IFRS",
+        "scope": "group",
+        "selected_observations": [
+          {
+            "item_id": "cf_starting_net_profit",
+            "statement": "cash_flow",
+            "start": "2022-01-01",
+            "end": "2022-12-31"
+          },
+          {
+            "item_id": "cf_starting_net_profit",
+            "statement": "cash_flow",
+            "start": "2021-01-01",
+            "end": "2021-12-31"
+          },
+          {
+            "item_id": "cf_depreciation_ppe_intangibles",
+            "statement": "cash_flow",
+            "start": "2022-01-01",
+            "end": "2022-12-31"
+          },
+          {
+            "item_id": "cf_depreciation_ppe_intangibles",
+            "statement": "cash_flow",
+            "start": "2021-01-01",
+            "end": "2021-12-31"
+          },
+          {
+            "item_id": "cf_depreciation_rou",
+            "statement": "cash_flow",
+            "start": "2022-01-01",
+            "end": "2022-12-31"
+          },
+          {
+            "item_id": "cf_depreciation_rou",
+            "statement": "cash_flow",
+            "start": "2021-01-01",
+            "end": "2021-12-31"
+          },
+          {
+            "item_id": "interest_paid",
+            "statement": "cash_flow",
+            "start": "2022-01-01",
+            "end": "2022-12-31"
+          },
+          {
+            "item_id": "interest_paid",
+            "statement": "cash_flow",
+            "start": "2021-01-01",
+            "end": "2021-12-31"
+          },
+          {
+            "item_id": "cfo",
+            "statement": "cash_flow",
+            "start": "2022-01-01",
+            "end": "2022-12-31"
+          },
+          {
+            "item_id": "cfo",
+            "statement": "cash_flow",
+            "start": "2021-01-01",
+            "end": "2021-12-31"
+          },
+          {
+            "item_id": "capex_ppe",
+            "statement": "cash_flow",
+            "start": "2022-01-01",
+            "end": "2022-12-31"
+          },
+          {
+            "item_id": "capex_ppe",
+            "statement": "cash_flow",
+            "start": "2021-01-01",
+            "end": "2021-12-31"
+          },
+          {
+            "item_id": "capex_intangibles",
+            "statement": "cash_flow",
+            "start": "2022-01-01",
+            "end": "2022-12-31"
+          },
+          {
+            "item_id": "capex_intangibles",
+            "statement": "cash_flow",
+            "start": "2021-01-01",
+            "end": "2021-12-31"
+          },
+          {
+            "item_id": "cfi",
+            "statement": "cash_flow",
+            "start": "2022-01-01",
+            "end": "2022-12-31"
+          },
+          {
+            "item_id": "cfi",
+            "statement": "cash_flow",
+            "start": "2021-01-01",
+            "end": "2021-12-31"
+          },
+          {
+            "item_id": "cff",
+            "statement": "cash_flow",
+            "start": "2022-01-01",
+            "end": "2022-12-31"
+          },
+          {
+            "item_id": "cff",
+            "statement": "cash_flow",
+            "start": "2021-01-01",
+            "end": "2021-12-31"
+          }
+        ]
+      },
+      "changes": [
+        {
+          "source_id": 1,
+          "item_id": "cf_starting_net_profit",
+          "statement": "cash_flow",
+          "period_start": "2022-01-01",
+          "period_end": "2022-12-31",
+          "value": "6052",
+          "value_norm": "6052000000",
+          "unit": "млн руб.",
+          "page": 12,
+          "extraction_sha256": "f40747edb7eee56742ec6552050f0b1f60d44fe49ed9e2ab3f988bb05cac94a9",
+          "status_before": "не_проверено",
+          "status_after": "проверено_вручную"
+        },
+        {
+          "source_id": 2,
+          "item_id": "cf_starting_net_profit",
+          "statement": "cash_flow",
+          "period_start": "2021-01-01",
+          "period_end": "2021-12-31",
+          "value": "15237",
+          "value_norm": "15237000000",
+          "unit": "млн руб.",
+          "page": 12,
+          "extraction_sha256": "f40747edb7eee56742ec6552050f0b1f60d44fe49ed9e2ab3f988bb05cac94a9",
+          "status_before": "не_проверено",
+          "status_after": "проверено_вручную"
+        },
+        {
+          "source_id": 3,
+          "item_id": "cf_depreciation_ppe_intangibles",
+          "statement": "cash_flow",
+          "period_start": "2022-01-01",
+          "period_end": "2022-12-31",
+          "value": "10963",
+          "value_norm": "10963000000",
+          "unit": "млн руб.",
+          "page": 12,
+          "extraction_sha256": "f40747edb7eee56742ec6552050f0b1f60d44fe49ed9e2ab3f988bb05cac94a9",
+          "status_before": "не_проверено",
+          "status_after": "проверено_вручную"
+        },
+        {
+          "source_id": 4,
+          "item_id": "cf_depreciation_ppe_intangibles",
+          "statement": "cash_flow",
+          "period_start": "2021-01-01",
+          "period_end": "2021-12-31",
+          "value": "5786",
+          "value_norm": "5786000000",
+          "unit": "млн руб.",
+          "page": 12,
+          "extraction_sha256": "f40747edb7eee56742ec6552050f0b1f60d44fe49ed9e2ab3f988bb05cac94a9",
+          "status_before": "не_проверено",
+          "status_after": "проверено_вручную"
+        },
+        {
+          "source_id": 5,
+          "item_id": "cf_depreciation_rou",
+          "statement": "cash_flow",
+          "period_start": "2022-01-01",
+          "period_end": "2022-12-31",
+          "value": "3588",
+          "value_norm": "3588000000",
+          "unit": "млн руб.",
+          "page": 12,
+          "extraction_sha256": "f40747edb7eee56742ec6552050f0b1f60d44fe49ed9e2ab3f988bb05cac94a9",
+          "status_before": "не_проверено",
+          "status_after": "проверено_вручную"
+        },
+        {
+          "source_id": 6,
+          "item_id": "cf_depreciation_rou",
+          "statement": "cash_flow",
+          "period_start": "2021-01-01",
+          "period_end": "2021-12-31",
+          "value": "1116",
+          "value_norm": "1116000000",
+          "unit": "млн руб.",
+          "page": 12,
+          "extraction_sha256": "f40747edb7eee56742ec6552050f0b1f60d44fe49ed9e2ab3f988bb05cac94a9",
+          "status_before": "не_проверено",
+          "status_after": "проверено_вручную"
+        },
+        {
+          "source_id": 7,
+          "item_id": "interest_paid",
+          "statement": "cash_flow",
+          "period_start": "2022-01-01",
+          "period_end": "2022-12-31",
+          "value": "-8258",
+          "value_norm": "8258000000",
+          "unit": "млн руб.",
+          "page": 12,
+          "extraction_sha256": "f40747edb7eee56742ec6552050f0b1f60d44fe49ed9e2ab3f988bb05cac94a9",
+          "status_before": "не_проверено",
+          "status_after": "проверено_вручную"
+        },
+        {
+          "source_id": 8,
+          "item_id": "interest_paid",
+          "statement": "cash_flow",
+          "period_start": "2021-01-01",
+          "period_end": "2021-12-31",
+          "value": "-2548",
+          "value_norm": "2548000000",
+          "unit": "млн руб.",
+          "page": 12,
+          "extraction_sha256": "f40747edb7eee56742ec6552050f0b1f60d44fe49ed9e2ab3f988bb05cac94a9",
+          "status_before": "не_проверено",
+          "status_after": "проверено_вручную"
+        },
+        {
+          "source_id": 9,
+          "item_id": "cfo",
+          "statement": "cash_flow",
+          "period_start": "2022-01-01",
+          "period_end": "2022-12-31",
+          "value": "2259",
+          "value_norm": "2259000000",
+          "unit": "млн руб.",
+          "page": 12,
+          "extraction_sha256": "f40747edb7eee56742ec6552050f0b1f60d44fe49ed9e2ab3f988bb05cac94a9",
+          "status_before": "не_проверено",
+          "status_after": "проверено_вручную"
+        },
+        {
+          "source_id": 10,
+          "item_id": "cfo",
+          "statement": "cash_flow",
+          "period_start": "2021-01-01",
+          "period_end": "2021-12-31",
+          "value": "13068",
+          "value_norm": "13068000000",
+          "unit": "млн руб.",
+          "page": 12,
+          "extraction_sha256": "f40747edb7eee56742ec6552050f0b1f60d44fe49ed9e2ab3f988bb05cac94a9",
+          "status_before": "не_проверено",
+          "status_after": "проверено_вручную"
+        },
+        {
+          "source_id": 11,
+          "item_id": "capex_ppe",
+          "statement": "cash_flow",
+          "period_start": "2022-01-01",
+          "period_end": "2022-12-31",
+          "value": "-9958",
+          "value_norm": "9958000000",
+          "unit": "млн руб.",
+          "page": 13,
+          "extraction_sha256": "f40747edb7eee56742ec6552050f0b1f60d44fe49ed9e2ab3f988bb05cac94a9",
+          "status_before": "не_проверено",
+          "status_after": "проверено_вручную"
+        },
+        {
+          "source_id": 12,
+          "item_id": "capex_ppe",
+          "statement": "cash_flow",
+          "period_start": "2021-01-01",
+          "period_end": "2021-12-31",
+          "value": "-20238",
+          "value_norm": "20238000000",
+          "unit": "млн руб.",
+          "page": 13,
+          "extraction_sha256": "f40747edb7eee56742ec6552050f0b1f60d44fe49ed9e2ab3f988bb05cac94a9",
+          "status_before": "не_проверено",
+          "status_after": "проверено_вручную"
+        },
+        {
+          "source_id": 13,
+          "item_id": "capex_intangibles",
+          "statement": "cash_flow",
+          "period_start": "2022-01-01",
+          "period_end": "2022-12-31",
+          "value": "-223",
+          "value_norm": "223000000",
+          "unit": "млн руб.",
+          "page": 13,
+          "extraction_sha256": "f40747edb7eee56742ec6552050f0b1f60d44fe49ed9e2ab3f988bb05cac94a9",
+          "status_before": "не_проверено",
+          "status_after": "проверено_вручную"
+        },
+        {
+          "source_id": 14,
+          "item_id": "capex_intangibles",
+          "statement": "cash_flow",
+          "period_start": "2021-01-01",
+          "period_end": "2021-12-31",
+          "value": "-2878",
+          "value_norm": "2878000000",
+          "unit": "млн руб.",
+          "page": 13,
+          "extraction_sha256": "f40747edb7eee56742ec6552050f0b1f60d44fe49ed9e2ab3f988bb05cac94a9",
+          "status_before": "не_проверено",
+          "status_after": "проверено_вручную"
+        },
+        {
+          "source_id": 15,
+          "item_id": "cfi",
+          "statement": "cash_flow",
+          "period_start": "2022-01-01",
+          "period_end": "2022-12-31",
+          "value": "-32367",
+          "value_norm": "-32367000000",
+          "unit": "млн руб.",
+          "page": 13,
+          "extraction_sha256": "f40747edb7eee56742ec6552050f0b1f60d44fe49ed9e2ab3f988bb05cac94a9",
+          "status_before": "не_проверено",
+          "status_after": "проверено_вручную"
+        },
+        {
+          "source_id": 16,
+          "item_id": "cfi",
+          "statement": "cash_flow",
+          "period_start": "2021-01-01",
+          "period_end": "2021-12-31",
+          "value": "-50473",
+          "value_norm": "-50473000000",
+          "unit": "млн руб.",
+          "page": 13,
+          "extraction_sha256": "f40747edb7eee56742ec6552050f0b1f60d44fe49ed9e2ab3f988bb05cac94a9",
+          "status_before": "не_проверено",
+          "status_after": "проверено_вручную"
+        },
+        {
+          "source_id": 17,
+          "item_id": "cff",
+          "statement": "cash_flow",
+          "period_start": "2022-01-01",
+          "period_end": "2022-12-31",
+          "value": "37682",
+          "value_norm": "37682000000",
+          "unit": "млн руб.",
+          "page": 13,
+          "extraction_sha256": "f40747edb7eee56742ec6552050f0b1f60d44fe49ed9e2ab3f988bb05cac94a9",
+          "status_before": "не_проверено",
+          "status_after": "проверено_вручную"
+        },
+        {
+          "source_id": 18,
+          "item_id": "cff",
+          "statement": "cash_flow",
+          "period_start": "2021-01-01",
+          "period_end": "2021-12-31",
+          "value": "46154",
+          "value_norm": "46154000000",
+          "unit": "млн руб.",
+          "page": 13,
+          "extraction_sha256": "f40747edb7eee56742ec6552050f0b1f60d44fe49ed9e2ab3f988bb05cac94a9",
+          "status_before": "не_проверено",
+          "status_after": "проверено_вручную"
+        }
+      ],
+      "source_status_counts": {
+        "проверено_вручную": 18
+      },
+      "reviewed_source_values": 18,
+      "source_numbers_types_and_locations_unchanged": true,
+      "original_joint_provenance_sha256": "f40747edb7eee56742ec6552050f0b1f60d44fe49ed9e2ab3f988bb05cac94a9",
+      "source_annual_inventory_status_counts": {
+        "недостаточно_данных": 5,
+        "пройдено": 1
+      },
+      "source_rows_preserved": 47,
+      "source_numbers_preserved": 87,
+      "source_missing_preserved": 7,
+      "source_accuracy_reviewed": true,
+      "canonical_types_independently_reviewed": true,
+      "cross_form_complete": false,
+      "recalculated": [
+        {
+          "metric_id": "capex",
+          "period_end": "2022-12-31",
+          "saved_id": 13,
+          "status": "рассчитан",
+          "value": "10181000000",
+          "explanation": "Капитальные затраты = 9 958,0 + 223,0 = 10 181,0 млн руб.",
+          "status_reason": null,
+          "input_links": [
+            {
+              "id": 5,
+              "metric_value_id": 13,
+              "input_name": "capex_ppe",
+              "period_rule": "FLOW",
+              "source_value_id": 11,
+              "input_metric_value_id": null
+            },
+            {
+              "id": 6,
+              "metric_value_id": 13,
+              "input_name": "capex_intangibles",
+              "period_rule": "FLOW",
+              "source_value_id": 13,
+              "input_metric_value_id": null
+            }
+          ]
+        },
+        {
+          "metric_id": "fcf_simple",
+          "period_end": "2022-12-31",
+          "saved_id": 14,
+          "status": "рассчитан",
+          "value": "-7922000000",
+          "explanation": "Свободный денежный поток (простой) = 2 259,0 − 10 181,0 = −7 922,0 млн руб.",
+          "status_reason": null,
+          "input_links": [
+            {
+              "id": 7,
+              "metric_value_id": 14,
+              "input_name": "cfo",
+              "period_rule": "FLOW",
+              "source_value_id": 9,
+              "input_metric_value_id": null
+            },
+            {
+              "id": 10,
+              "metric_value_id": 14,
+              "input_name": "capex",
+              "period_rule": "FLOW",
+              "source_value_id": null,
+              "input_metric_value_id": 15
+            }
+          ]
+        },
+        {
+          "metric_id": "fcf_to_equity",
+          "period_end": "2022-12-31",
+          "saved_id": 16,
+          "status": "недостаточно_данных",
+          "value": null,
+          "explanation": null,
+          "status_reason": "нет данных: lease_principal_paid",
+          "input_links": [
+            {
+              "id": 11,
+              "metric_value_id": 16,
+              "input_name": "cfo",
+              "period_rule": "FLOW",
+              "source_value_id": 9,
+              "input_metric_value_id": null
+            },
+            {
+              "id": 14,
+              "metric_value_id": 16,
+              "input_name": "capex",
+              "period_rule": "FLOW",
+              "source_value_id": null,
+              "input_metric_value_id": 17
+            },
+            {
+              "id": 15,
+              "metric_value_id": 16,
+              "input_name": "interest_paid_outside_cfo",
+              "period_rule": "FLOW",
+              "source_value_id": 7,
+              "input_metric_value_id": null
+            }
+          ]
+        },
+        {
+          "metric_id": "revenue_yoy",
+          "period_end": "2022-12-31",
+          "saved_id": 18,
+          "status": "недостаточно_данных",
+          "value": null,
+          "explanation": null,
+          "status_reason": "нет данных: revenue_current, revenue_previous",
+          "input_links": []
+        },
+        {
+          "metric_id": "capex",
+          "period_end": "2021-12-31",
+          "saved_id": 19,
+          "status": "рассчитан",
+          "value": "23116000000",
+          "explanation": "Капитальные затраты = 20 238,0 + 2 878,0 = 23 116,0 млн руб.",
+          "status_reason": null,
+          "input_links": [
+            {
+              "id": 16,
+              "metric_value_id": 19,
+              "input_name": "capex_ppe",
+              "period_rule": "FLOW",
+              "source_value_id": 12,
+              "input_metric_value_id": null
+            },
+            {
+              "id": 17,
+              "metric_value_id": 19,
+              "input_name": "capex_intangibles",
+              "period_rule": "FLOW",
+              "source_value_id": 14,
+              "input_metric_value_id": null
+            }
+          ]
+        },
+        {
+          "metric_id": "fcf_simple",
+          "period_end": "2021-12-31",
+          "saved_id": 20,
+          "status": "рассчитан",
+          "value": "-10048000000",
+          "explanation": "Свободный денежный поток (простой) = 13 068,0 − 23 116,0 = −10 048,0 млн руб.",
+          "status_reason": null,
+          "input_links": [
+            {
+              "id": 18,
+              "metric_value_id": 20,
+              "input_name": "cfo",
+              "period_rule": "FLOW",
+              "source_value_id": 10,
+              "input_metric_value_id": null
+            },
+            {
+              "id": 21,
+              "metric_value_id": 20,
+              "input_name": "capex",
+              "period_rule": "FLOW",
+              "source_value_id": null,
+              "input_metric_value_id": 21
+            }
+          ]
+        },
+        {
+          "metric_id": "fcf_to_equity",
+          "period_end": "2021-12-31",
+          "saved_id": 22,
+          "status": "недостаточно_данных",
+          "value": null,
+          "explanation": null,
+          "status_reason": "нет данных: lease_principal_paid",
+          "input_links": [
+            {
+              "id": 22,
+              "metric_value_id": 22,
+              "input_name": "cfo",
+              "period_rule": "FLOW",
+              "source_value_id": 10,
+              "input_metric_value_id": null
+            },
+            {
+              "id": 25,
+              "metric_value_id": 22,
+              "input_name": "capex",
+              "period_rule": "FLOW",
+              "source_value_id": null,
+              "input_metric_value_id": 23
+            },
+            {
+              "id": 26,
+              "metric_value_id": 22,
+              "input_name": "interest_paid_outside_cfo",
+              "period_rule": "FLOW",
+              "source_value_id": 8,
+              "input_metric_value_id": null
+            }
+          ]
+        },
+        {
+          "metric_id": "revenue_yoy",
+          "period_end": "2021-12-31",
+          "saved_id": 24,
+          "status": "недостаточно_данных",
+          "value": null,
+          "explanation": null,
+          "status_reason": "нет данных: revenue_current, revenue_previous",
+          "input_links": []
+        }
+      ],
+      "independent_calculation_millions": {
+        "2022": {
+          "cfo": 2259,
+          "ppe": 9958,
+          "intangibles": 223,
+          "capex": 10181,
+          "fcf_simple": -7922
+        },
+        "2021": {
+          "cfo": 13068,
+          "ppe": 20238,
+          "intangibles": 2878,
+          "capex": 23116,
+          "fcf_simple": -10048
+        }
+      },
+      "old_blocked_results_preserved": [
+        {
+          "id": 1,
+          "company_id": 1,
+          "metric_id": "capex",
+          "formula_version": 1,
+          "standard": "IFRS",
+          "period_start": "2022-01-01",
+          "period_end": "2022-12-31",
+          "period_type": "FY",
+          "scope": "group",
+          "segment_name": null,
+          "value": null,
+          "unit": "руб.",
+          "status": "недостаточно_данных",
+          "status_reason": "нет данных: capex_ppe, capex_intangibles",
+          "notes": "[\"Высокая долговая нагрузка у Сегежи; при EBITDA ≤ 0 Долг/EBITDA не считать.\", \"capex_ppe: нет исходных данных\", \"capex_intangibles: нет исходных данных\"]",
+          "explanation": null,
+          "calculated_at": "2026-12-03 13:35:16"
+        },
+        {
+          "id": 2,
+          "company_id": 1,
+          "metric_id": "fcf_simple",
+          "formula_version": 1,
+          "standard": "IFRS",
+          "period_start": "2022-01-01",
+          "period_end": "2022-12-31",
+          "period_type": "FY",
+          "scope": "group",
+          "segment_name": null,
+          "value": null,
+          "unit": "руб.",
+          "status": "недостаточно_данных",
+          "status_reason": "нет данных: cfo, capex",
+          "notes": "[\"Высокая долговая нагрузка у Сегежи; при EBITDA ≤ 0 Долг/EBITDA не считать.\", \"capex_ppe: нет исходных данных\", \"capex_intangibles: нет исходных данных\", \"cfo: нет исходных данных\", \"capex: нет данных: capex_ppe, capex_intangibles\"]",
+          "explanation": null,
+          "calculated_at": "2026-12-03 13:35:16"
+        },
+        {
+          "id": 3,
+          "company_id": 1,
+          "metric_id": "capex",
+          "formula_version": 1,
+          "standard": "IFRS",
+          "period_start": "2022-01-01",
+          "period_end": "2022-12-31",
+          "period_type": "FY",
+          "scope": "group",
+          "segment_name": null,
+          "value": null,
+          "unit": "руб.",
+          "status": "недостаточно_данных",
+          "status_reason": "нет данных: capex_ppe, capex_intangibles",
+          "notes": "[\"Высокая долговая нагрузка у Сегежи; при EBITDA ≤ 0 Долг/EBITDA не считать.\", \"capex_ppe: нет исходных данных\", \"capex_intangibles: нет исходных данных\"]",
+          "explanation": null,
+          "calculated_at": "2026-12-03 13:35:16"
+        },
+        {
+          "id": 4,
+          "company_id": 1,
+          "metric_id": "fcf_to_equity",
+          "formula_version": 1,
+          "standard": "IFRS",
+          "period_start": "2022-01-01",
+          "period_end": "2022-12-31",
+          "period_type": "FY",
+          "scope": "group",
+          "segment_name": null,
+          "value": null,
+          "unit": "руб.",
+          "status": "недостаточно_данных",
+          "status_reason": "нет данных: cfo, capex, interest_paid_outside_cfo, lease_principal_paid",
+          "notes": "[\"Высокая долговая нагрузка у Сегежи; при EBITDA ≤ 0 Долг/EBITDA не считать.\", \"capex_ppe: нет исходных данных\", \"capex_intangibles: нет исходных данных\", \"interest_paid_outside_cfo: interest_paid, 2022-01-01 — 2022-12-31 (FY)\", \"cfo: нет исходных данных\", \"capex: нет данных: capex_ppe, capex_intangibles\", \"interest_paid_outside_cfo: нет исходных данных\", \"lease_principal_paid: нет исходных данных\"]",
+          "explanation": null,
+          "calculated_at": "2026-12-03 13:35:16"
+        },
+        {
+          "id": 5,
+          "company_id": 1,
+          "metric_id": "capex",
+          "formula_version": 1,
+          "standard": "IFRS",
+          "period_start": "2022-01-01",
+          "period_end": "2022-12-31",
+          "period_type": "FY",
+          "scope": "group",
+          "segment_name": null,
+          "value": null,
+          "unit": "руб.",
+          "status": "недостаточно_данных",
+          "status_reason": "нет данных: capex_ppe, capex_intangibles",
+          "notes": "[\"Высокая долговая нагрузка у Сегежи; при EBITDA ≤ 0 Долг/EBITDA не считать.\", \"capex_ppe: нет исходных данных\", \"capex_intangibles: нет исходных данных\"]",
+          "explanation": null,
+          "calculated_at": "2026-12-03 13:35:16"
+        },
+        {
+          "id": 6,
+          "company_id": 1,
+          "metric_id": "revenue_yoy",
+          "formula_version": 1,
+          "standard": "IFRS",
+          "period_start": "2022-01-01",
+          "period_end": "2022-12-31",
+          "period_type": "FY",
+          "scope": "group",
+          "segment_name": null,
+          "value": null,
+          "unit": "%",
+          "status": "недостаточно_данных",
+          "status_reason": "нет данных: revenue_current, revenue_previous",
+          "notes": "[\"Высокая долговая нагрузка у Сегежи; при EBITDA ≤ 0 Долг/EBITDA не считать.\", \"revenue_current: revenue, 2022-01-01 — 2022-12-31 (FY)\", \"revenue_previous: revenue, 2021-01-01 — 2021-12-31 (FY)\", \"revenue_current: нет исходных данных\", \"revenue_previous: нет исходных данных\"]",
+          "explanation": null,
+          "calculated_at": "2026-12-03 13:35:16"
+        },
+        {
+          "id": 7,
+          "company_id": 1,
+          "metric_id": "capex",
+          "formula_version": 1,
+          "standard": "IFRS",
+          "period_start": "2021-01-01",
+          "period_end": "2021-12-31",
+          "period_type": "FY",
+          "scope": "group",
+          "segment_name": null,
+          "value": null,
+          "unit": "руб.",
+          "status": "недостаточно_данных",
+          "status_reason": "нет данных: capex_ppe, capex_intangibles",
+          "notes": "[\"Высокая долговая нагрузка у Сегежи; при EBITDA ≤ 0 Долг/EBITDA не считать.\", \"capex_ppe: нет исходных данных\", \"capex_intangibles: нет исходных данных\"]",
+          "explanation": null,
+          "calculated_at": "2026-12-03 13:35:16"
+        },
+        {
+          "id": 8,
+          "company_id": 1,
+          "metric_id": "fcf_simple",
+          "formula_version": 1,
+          "standard": "IFRS",
+          "period_start": "2021-01-01",
+          "period_end": "2021-12-31",
+          "period_type": "FY",
+          "scope": "group",
+          "segment_name": null,
+          "value": null,
+          "unit": "руб.",
+          "status": "недостаточно_данных",
+          "status_reason": "нет данных: cfo, capex",
+          "notes": "[\"Высокая долговая нагрузка у Сегежи; при EBITDA ≤ 0 Долг/EBITDA не считать.\", \"capex_ppe: нет исходных данных\", \"capex_intangibles: нет исходных данных\", \"cfo: нет исходных данных\", \"capex: нет данных: capex_ppe, capex_intangibles\"]",
+          "explanation": null,
+          "calculated_at": "2026-12-03 13:35:16"
+        },
+        {
+          "id": 9,
+          "company_id": 1,
+          "metric_id": "capex",
+          "formula_version": 1,
+          "standard": "IFRS",
+          "period_start": "2021-01-01",
+          "period_end": "2021-12-31",
+          "period_type": "FY",
+          "scope": "group",
+          "segment_name": null,
+          "value": null,
+          "unit": "руб.",
+          "status": "недостаточно_данных",
+          "status_reason": "нет данных: capex_ppe, capex_intangibles",
+          "notes": "[\"Высокая долговая нагрузка у Сегежи; при EBITDA ≤ 0 Долг/EBITDA не считать.\", \"capex_ppe: нет исходных данных\", \"capex_intangibles: нет исходных данных\"]",
+          "explanation": null,
+          "calculated_at": "2026-12-03 13:35:16"
+        },
+        {
+          "id": 10,
+          "company_id": 1,
+          "metric_id": "fcf_to_equity",
+          "formula_version": 1,
+          "standard": "IFRS",
+          "period_start": "2021-01-01",
+          "period_end": "2021-12-31",
+          "period_type": "FY",
+          "scope": "group",
+          "segment_name": null,
+          "value": null,
+          "unit": "руб.",
+          "status": "недостаточно_данных",
+          "status_reason": "нет данных: cfo, capex, interest_paid_outside_cfo, lease_principal_paid",
+          "notes": "[\"Высокая долговая нагрузка у Сегежи; при EBITDA ≤ 0 Долг/EBITDA не считать.\", \"capex_ppe: нет исходных данных\", \"capex_intangibles: нет исходных данных\", \"interest_paid_outside_cfo: interest_paid, 2021-01-01 — 2021-12-31 (FY)\", \"cfo: нет исходных данных\", \"capex: нет данных: capex_ppe, capex_intangibles\", \"interest_paid_outside_cfo: нет исходных данных\", \"lease_principal_paid: нет исходных данных\"]",
+          "explanation": null,
+          "calculated_at": "2026-12-03 13:35:16"
+        },
+        {
+          "id": 11,
+          "company_id": 1,
+          "metric_id": "capex",
+          "formula_version": 1,
+          "standard": "IFRS",
+          "period_start": "2021-01-01",
+          "period_end": "2021-12-31",
+          "period_type": "FY",
+          "scope": "group",
+          "segment_name": null,
+          "value": null,
+          "unit": "руб.",
+          "status": "недостаточно_данных",
+          "status_reason": "нет данных: capex_ppe, capex_intangibles",
+          "notes": "[\"Высокая долговая нагрузка у Сегежи; при EBITDA ≤ 0 Долг/EBITDA не считать.\", \"capex_ppe: нет исходных данных\", \"capex_intangibles: нет исходных данных\"]",
+          "explanation": null,
+          "calculated_at": "2026-12-03 13:35:16"
+        },
+        {
+          "id": 12,
+          "company_id": 1,
+          "metric_id": "revenue_yoy",
+          "formula_version": 1,
+          "standard": "IFRS",
+          "period_start": "2021-01-01",
+          "period_end": "2021-12-31",
+          "period_type": "FY",
+          "scope": "group",
+          "segment_name": null,
+          "value": null,
+          "unit": "%",
+          "status": "недостаточно_данных",
+          "status_reason": "нет данных: revenue_current, revenue_previous",
+          "notes": "[\"Высокая долговая нагрузка у Сегежи; при EBITDA ≤ 0 Долг/EBITDA не считать.\", \"revenue_current: revenue, 2021-01-01 — 2021-12-31 (FY)\", \"revenue_previous: revenue, 2020-01-01 — 2020-12-31 (FY)\", \"revenue_current: нет исходных данных\", \"revenue_previous: нет исходных данных\"]",
+          "explanation": null,
+          "calculated_at": "2026-12-03 13:35:16"
+        }
+      ],
+      "metric_values_count": 24,
+      "review_and_calculation_repeat_database_byte_identical": true,
+      "import_repeat_database_byte_identical": true,
+      "source_integrity_verified": true,
+      "reconciliation_report": "validation/cash-financial-review-20261203/sgzh/reconciliation.json",
+      "reconciliation_sha256": "1969f9d3761626bc7d82f303b1ed2e24bb9e9cf92228e475993d5aae7fb5ac64",
+      "reviewed_pages_png": [
+        {
+          "path": "validation/cash-financial-review-20261203/sgzh/pages/page-1.png",
+          "sha256": "7d361bd8c44727997f915ee18b566859e0d6f933f93aea417457e46754ecfd34"
+        },
+        {
+          "path": "validation/cash-financial-review-20261203/sgzh/pages/page-12.png",
+          "sha256": "0e46a6498c067a00f0018ca048b19e7e95611b222bf313752631137ea01a5ca1"
+        },
+        {
+          "path": "validation/cash-financial-review-20261203/sgzh/pages/page-13.png",
+          "sha256": "f291c3d8e9ac8fa59f5552b593753c9fd1d539aa7cb3089a8c0ddf2e230619dc"
+        },
+        {
+          "path": "validation/cash-financial-review-20261203/sgzh/pages/page-2.png",
+          "sha256": "4edb80d99d7198afbee9c3e7ea74f5263dcdf8bdae7c33a5706604700dbc1413"
+        },
+        {
+          "path": "validation/cash-financial-review-20261203/sgzh/pages/page-3.png",
+          "sha256": "d20d5ad81952d0b0226f84e36db8dc100a5ce04a5869dcee283464c986c9e071"
+        },
+        {
+          "path": "validation/cash-financial-review-20261203/sgzh/pages/page-5.png",
+          "sha256": "4b8b5ab2b90a4f71fcbf5dc550c2f27f3360d3986a78bb7fb2e950f9d1a5eb9d"
+        }
+      ],
+      "comparability_approved": false,
+      "financial_audit_complete": false,
+      "model_requests": 0,
+      "messages_sent": 0
+    },
+    {
+      "ticker": "MTSS",
+      "database": "validation/cash-financial-review-20261203/mtss/reviewed.db",
+      "database_sha256": "32dfda801a0a4566c7cab4df071078e08c9f8535d2e89f7179cfca3e6f090714",
+      "source_database": "validation/cash-import-mtss-final-20261202.db",
+      "pdf_sha256": "ae2da2e15ca9706cc9888b17403bd2337c80b152078fa74b17b600757edb3251",
+      "source_url": "https://static.mts.ru/mts_rf/contents/10677/mts_ifrs_cons_fs_21_22_rus.pdf",
+      "review_version": 4,
+      "review_sha256": "312c4facbe16f24c3fc3b404e481cf4a3f0f105c90987e436df0e6f9ebbbb3ee",
+      "independent_reference": {
+        "pdf_sha256": "ae2da2e15ca9706cc9888b17403bd2337c80b152078fa74b17b600757edb3251",
+        "source_url": "https://static.mts.ru/mts_rf/contents/10677/mts_ifrs_cons_fs_21_22_rus.pdf",
+        "unit": "млн руб.",
+        "rows": [
+          {
+            "item_id": "cf_starting_net_profit",
+            "statement": "cash_flow",
+            "start": "2022-01-01",
+            "end": "2022-12-31",
+            "value": "33434",
+            "normalized_value": "33434000000",
+            "status": "не_проверено",
+            "cash_flow_section": "operating",
+            "original_name": "Прибыль за год",
+            "raw_value": "33,434",
+            "column_header": "2022",
+            "evidence": {
+              "page": 17,
+              "start_line": 12,
+              "end_line": 12
+            },
+            "unit_evidence": {
+              "page": 17,
+              "start_line": 5,
+              "end_line": 5
+            }
+          },
+          {
+            "item_id": "cf_starting_net_profit",
+            "statement": "cash_flow",
+            "start": "2021-01-01",
+            "end": "2021-12-31",
+            "value": "64269",
+            "normalized_value": "64269000000",
+            "status": "не_проверено",
+            "cash_flow_section": "operating",
+            "original_name": "Прибыль за год",
+            "raw_value": "64,269",
+            "column_header": "2021",
+            "evidence": {
+              "page": 17,
+              "start_line": 12,
+              "end_line": 12
+            },
+            "unit_evidence": {
+              "page": 17,
+              "start_line": 5,
+              "end_line": 5
+            }
+          },
+          {
+            "item_id": "cf_depreciation_all_operations",
+            "statement": "cash_flow",
+            "start": "2022-01-01",
+            "end": "2022-12-31",
+            "value": "114491",
+            "normalized_value": "114491000000",
+            "status": "не_проверено",
+            "cash_flow_section": "operating",
+            "original_name": "Амортизация основных средств, активов в форме права пользования и нематериальных активов",
+            "raw_value": "114,491",
+            "column_header": "2022",
+            "evidence": {
+              "page": 17,
+              "start_line": 15,
+              "end_line": 16
+            },
+            "unit_evidence": {
+              "page": 17,
+              "start_line": 5,
+              "end_line": 5
+            }
+          },
+          {
+            "item_id": "cf_depreciation_all_operations",
+            "statement": "cash_flow",
+            "start": "2021-01-01",
+            "end": "2021-12-31",
+            "value": "111088",
+            "normalized_value": "111088000000",
+            "status": "не_проверено",
+            "cash_flow_section": "operating",
+            "original_name": "Амортизация основных средств, активов в форме права пользования и нематериальных активов",
+            "raw_value": "111,088",
+            "column_header": "2021",
+            "evidence": {
+              "page": 17,
+              "start_line": 15,
+              "end_line": 16
+            },
+            "unit_evidence": {
+              "page": 17,
+              "start_line": 5,
+              "end_line": 5
+            }
+          },
+          {
+            "item_id": "cfo",
+            "statement": "cash_flow",
+            "start": "2022-01-01",
+            "end": "2022-12-31",
+            "value": "190592",
+            "normalized_value": "190592000000",
+            "status": "не_проверено",
+            "cash_flow_section": "operating",
+            "original_name": "Чистый приток денежных средств от операционной деятельности",
+            "raw_value": "190,592",
+            "column_header": "2022",
+            "evidence": {
+              "page": 17,
+              "start_line": 48,
+              "end_line": 49
+            },
+            "unit_evidence": {
+              "page": 17,
+              "start_line": 5,
+              "end_line": 5
+            }
+          },
+          {
+            "item_id": "cfo",
+            "statement": "cash_flow",
+            "start": "2021-01-01",
+            "end": "2021-12-31",
+            "value": "142846",
+            "normalized_value": "142846000000",
+            "status": "не_проверено",
+            "cash_flow_section": "operating",
+            "original_name": "Чистый приток денежных средств от операционной деятельности",
+            "raw_value": "142,846",
+            "column_header": "2021",
+            "evidence": {
+              "page": 17,
+              "start_line": 48,
+              "end_line": 49
+            },
+            "unit_evidence": {
+              "page": 17,
+              "start_line": 5,
+              "end_line": 5
+            }
+          },
+          {
+            "item_id": "capex_ppe",
+            "statement": "cash_flow",
+            "start": "2022-01-01",
+            "end": "2022-12-31",
+            "value": "-70624",
+            "normalized_value": "70624000000",
+            "status": "не_проверено",
+            "cash_flow_section": "investing",
+            "original_name": "    Приобретение основных средств (включая капитализированные проценты в сумме 841 млн руб., 533 млн руб. и 550 млн руб. соответственно)",
+            "raw_value": "(70,624)",
+            "column_header": "2022",
+            "evidence": {
+              "page": 17,
+              "start_line": 56,
+              "end_line": 58
+            },
+            "unit_evidence": {
+              "page": 17,
+              "start_line": 5,
+              "end_line": 5
+            }
+          },
+          {
+            "item_id": "capex_ppe",
+            "statement": "cash_flow",
+            "start": "2021-01-01",
+            "end": "2021-12-31",
+            "value": "-73081",
+            "normalized_value": "73081000000",
+            "status": "не_проверено",
+            "cash_flow_section": "investing",
+            "original_name": "    Приобретение основных средств (включая капитализированные проценты в сумме 841 млн руб., 533 млн руб. и 550 млн руб. соответственно)",
+            "raw_value": "(73,081)",
+            "column_header": "2021",
+            "evidence": {
+              "page": 17,
+              "start_line": 56,
+              "end_line": 58
+            },
+            "unit_evidence": {
+              "page": 17,
+              "start_line": 5,
+              "end_line": 5
+            }
+          },
+          {
+            "item_id": "capex_intangibles",
+            "statement": "cash_flow",
+            "start": "2022-01-01",
+            "end": "2022-12-31",
+            "value": "-41957",
+            "normalized_value": "41957000000",
+            "status": "не_проверено",
+            "cash_flow_section": "investing",
+            "original_name": "    Приобретение прочих нематериальных активов",
+            "raw_value": "(41,957)",
+            "column_header": "2022",
+            "evidence": {
+              "page": 17,
+              "start_line": 59,
+              "end_line": 59
+            },
+            "unit_evidence": {
+              "page": 17,
+              "start_line": 5,
+              "end_line": 5
+            }
+          },
+          {
+            "item_id": "capex_intangibles",
+            "statement": "cash_flow",
+            "start": "2021-01-01",
+            "end": "2021-12-31",
+            "value": "-38602",
+            "normalized_value": "38602000000",
+            "status": "не_проверено",
+            "cash_flow_section": "investing",
+            "original_name": "    Приобретение прочих нематериальных активов",
+            "raw_value": "(38,602)",
+            "column_header": "2021",
+            "evidence": {
+              "page": 17,
+              "start_line": 59,
+              "end_line": 59
+            },
+            "unit_evidence": {
+              "page": 17,
+              "start_line": 5,
+              "end_line": 5
+            }
+          },
+          {
+            "item_id": "cfi",
+            "statement": "cash_flow",
+            "start": "2022-01-01",
+            "end": "2022-12-31",
+            "value": "-118238",
+            "normalized_value": "-118238000000",
+            "status": "не_проверено",
+            "cash_flow_section": "investing",
+            "original_name": "Чистый отток денежных средств по инвестиционной деятельности",
+            "raw_value": "(118,238)",
+            "column_header": "2022",
+            "evidence": {
+              "page": 17,
+              "start_line": 74,
+              "end_line": 75
+            },
+            "unit_evidence": {
+              "page": 17,
+              "start_line": 5,
+              "end_line": 5
+            }
+          },
+          {
+            "item_id": "cfi",
+            "statement": "cash_flow",
+            "start": "2021-01-01",
+            "end": "2021-12-31",
+            "value": "-116432",
+            "normalized_value": "-116432000000",
+            "status": "не_проверено",
+            "cash_flow_section": "investing",
+            "original_name": "Чистый отток денежных средств по инвестиционной деятельности",
+            "raw_value": "(116,432)",
+            "column_header": "2021",
+            "evidence": {
+              "page": 17,
+              "start_line": 74,
+              "end_line": 75
+            },
+            "unit_evidence": {
+              "page": 17,
+              "start_line": 5,
+              "end_line": 5
+            }
+          },
+          {
+            "item_id": "lease_principal_paid",
+            "statement": "cash_flow",
+            "start": "2022-01-01",
+            "end": "2022-12-31",
+            "value": "-16443",
+            "normalized_value": "16443000000",
+            "status": "не_проверено",
+            "cash_flow_section": "financing",
+            "original_name": "Погашение основной суммы обязательств по аренде",
+            "raw_value": "(16,443)",
+            "column_header": "2022",
+            "evidence": {
+              "page": 18,
+              "start_line": 15,
+              "end_line": 15
+            },
+            "unit_evidence": {
+              "page": 18,
+              "start_line": 5,
+              "end_line": 5
+            }
+          },
+          {
+            "item_id": "lease_principal_paid",
+            "statement": "cash_flow",
+            "start": "2021-01-01",
+            "end": "2021-12-31",
+            "value": "-16516",
+            "normalized_value": "16516000000",
+            "status": "не_проверено",
+            "cash_flow_section": "financing",
+            "original_name": "Погашение основной суммы обязательств по аренде",
+            "raw_value": "(16,516)",
+            "column_header": "2021",
+            "evidence": {
+              "page": 18,
+              "start_line": 15,
+              "end_line": 15
+            },
+            "unit_evidence": {
+              "page": 18,
+              "start_line": 5,
+              "end_line": 5
+            }
+          },
+          {
+            "item_id": "dividends_paid",
+            "statement": "cash_flow",
+            "start": "2022-01-01",
+            "end": "2022-12-31",
+            "value": "-40959",
+            "normalized_value": "40959000000",
+            "status": "не_проверено",
+            "cash_flow_section": "financing",
+            "original_name": "Выплата дивидендов",
+            "raw_value": "(40,959)",
+            "column_header": "2022",
+            "evidence": {
+              "page": 18,
+              "start_line": 16,
+              "end_line": 16
+            },
+            "unit_evidence": {
+              "page": 18,
+              "start_line": 5,
+              "end_line": 5
+            }
+          },
+          {
+            "item_id": "dividends_paid",
+            "statement": "cash_flow",
+            "start": "2021-01-01",
+            "end": "2021-12-31",
+            "value": "-61955",
+            "normalized_value": "61955000000",
+            "status": "не_проверено",
+            "cash_flow_section": "financing",
+            "original_name": "Выплата дивидендов",
+            "raw_value": "(61,955)",
+            "column_header": "2021",
+            "evidence": {
+              "page": 18,
+              "start_line": 16,
+              "end_line": 16
+            },
+            "unit_evidence": {
+              "page": 18,
+              "start_line": 5,
+              "end_line": 5
+            }
+          },
+          {
+            "item_id": "cff",
+            "statement": "cash_flow",
+            "start": "2022-01-01",
+            "end": "2022-12-31",
+            "value": "-34622",
+            "normalized_value": "-34622000000",
+            "status": "не_проверено",
+            "cash_flow_section": "financing",
+            "original_name": "Чистый отток денежных средств по финансовой деятельности",
+            "raw_value": "(34,622)",
+            "column_header": "2022",
+            "evidence": {
+              "page": 18,
+              "start_line": 24,
+              "end_line": 24
+            },
+            "unit_evidence": {
+              "page": 18,
+              "start_line": 5,
+              "end_line": 5
+            }
+          },
+          {
+            "item_id": "cff",
+            "statement": "cash_flow",
+            "start": "2021-01-01",
+            "end": "2021-12-31",
+            "value": "-71214",
+            "normalized_value": "-71214000000",
+            "status": "не_проверено",
+            "cash_flow_section": "financing",
+            "original_name": "Чистый отток денежных средств по финансовой деятельности",
+            "raw_value": "(71,214)",
+            "column_header": "2021",
+            "evidence": {
+              "page": 18,
+              "start_line": 24,
+              "end_line": 24
+            },
+            "unit_evidence": {
+              "page": 18,
+              "start_line": 5,
+              "end_line": 5
+            }
+          }
+        ]
+      },
+      "decision": {
+        "version": 4,
+        "ticker": "MTSS",
+        "reviewer": "Codex: независимый повторный просмотр исходных страниц, 03.12.2026",
+        "reason": "Подтверждена точность только выбранных native-значений, знаки, годы, единицы, подписи и разделы. Типы и денежный эталон взяты из независимых журналов, созданных до классификации. Состав амортизации, процентов и основной суммы аренды различён по исходным подписям. Полнота разделов/всех форм, финансовый аудит и сопоставимость не одобряются.",
+        "pdf_sha256": "ae2da2e15ca9706cc9888b17403bd2337c80b152078fa74b17b600757edb3251",
+        "reference_sha256": "70835687595d570fa9a4f3395811b4d57871c9762e653427447fd366d5a6c316",
+        "reviewed_pages": [
+          1,
+          3,
+          6,
+          17,
+          18
+        ],
+        "source_context_reviewed": true,
+        "standard": "IFRS",
+        "scope": "group",
+        "selected_observations": [
+          {
+            "item_id": "cf_starting_net_profit",
+            "statement": "cash_flow",
+            "start": "2022-01-01",
+            "end": "2022-12-31"
+          },
+          {
+            "item_id": "cf_starting_net_profit",
+            "statement": "cash_flow",
+            "start": "2021-01-01",
+            "end": "2021-12-31"
+          },
+          {
+            "item_id": "cf_depreciation_all_operations",
+            "statement": "cash_flow",
+            "start": "2022-01-01",
+            "end": "2022-12-31"
+          },
+          {
+            "item_id": "cf_depreciation_all_operations",
+            "statement": "cash_flow",
+            "start": "2021-01-01",
+            "end": "2021-12-31"
+          },
+          {
+            "item_id": "cfo",
+            "statement": "cash_flow",
+            "start": "2022-01-01",
+            "end": "2022-12-31"
+          },
+          {
+            "item_id": "cfo",
+            "statement": "cash_flow",
+            "start": "2021-01-01",
+            "end": "2021-12-31"
+          },
+          {
+            "item_id": "capex_ppe",
+            "statement": "cash_flow",
+            "start": "2022-01-01",
+            "end": "2022-12-31"
+          },
+          {
+            "item_id": "capex_ppe",
+            "statement": "cash_flow",
+            "start": "2021-01-01",
+            "end": "2021-12-31"
+          },
+          {
+            "item_id": "capex_intangibles",
+            "statement": "cash_flow",
+            "start": "2022-01-01",
+            "end": "2022-12-31"
+          },
+          {
+            "item_id": "capex_intangibles",
+            "statement": "cash_flow",
+            "start": "2021-01-01",
+            "end": "2021-12-31"
+          },
+          {
+            "item_id": "cfi",
+            "statement": "cash_flow",
+            "start": "2022-01-01",
+            "end": "2022-12-31"
+          },
+          {
+            "item_id": "cfi",
+            "statement": "cash_flow",
+            "start": "2021-01-01",
+            "end": "2021-12-31"
+          },
+          {
+            "item_id": "lease_principal_paid",
+            "statement": "cash_flow",
+            "start": "2022-01-01",
+            "end": "2022-12-31"
+          },
+          {
+            "item_id": "lease_principal_paid",
+            "statement": "cash_flow",
+            "start": "2021-01-01",
+            "end": "2021-12-31"
+          },
+          {
+            "item_id": "dividends_paid",
+            "statement": "cash_flow",
+            "start": "2022-01-01",
+            "end": "2022-12-31"
+          },
+          {
+            "item_id": "dividends_paid",
+            "statement": "cash_flow",
+            "start": "2021-01-01",
+            "end": "2021-12-31"
+          },
+          {
+            "item_id": "cff",
+            "statement": "cash_flow",
+            "start": "2022-01-01",
+            "end": "2022-12-31"
+          },
+          {
+            "item_id": "cff",
+            "statement": "cash_flow",
+            "start": "2021-01-01",
+            "end": "2021-12-31"
+          }
+        ]
+      },
+      "changes": [
+        {
+          "source_id": 1,
+          "item_id": "cf_starting_net_profit",
+          "statement": "cash_flow",
+          "period_start": "2022-01-01",
+          "period_end": "2022-12-31",
+          "value": "33434",
+          "value_norm": "33434000000",
+          "unit": "млн руб.",
+          "page": 17,
+          "extraction_sha256": "026c34ba854268c6d9313e01b3c393acd0ee5404ce2809848522baf851f54e20",
+          "status_before": "не_проверено",
+          "status_after": "проверено_вручную"
+        },
+        {
+          "source_id": 2,
+          "item_id": "cf_starting_net_profit",
+          "statement": "cash_flow",
+          "period_start": "2021-01-01",
+          "period_end": "2021-12-31",
+          "value": "64269",
+          "value_norm": "64269000000",
+          "unit": "млн руб.",
+          "page": 17,
+          "extraction_sha256": "026c34ba854268c6d9313e01b3c393acd0ee5404ce2809848522baf851f54e20",
+          "status_before": "не_проверено",
+          "status_after": "проверено_вручную"
+        },
+        {
+          "source_id": 3,
+          "item_id": "cf_depreciation_all_operations",
+          "statement": "cash_flow",
+          "period_start": "2022-01-01",
+          "period_end": "2022-12-31",
+          "value": "114491",
+          "value_norm": "114491000000",
+          "unit": "млн руб.",
+          "page": 17,
+          "extraction_sha256": "026c34ba854268c6d9313e01b3c393acd0ee5404ce2809848522baf851f54e20",
+          "status_before": "не_проверено",
+          "status_after": "проверено_вручную"
+        },
+        {
+          "source_id": 4,
+          "item_id": "cf_depreciation_all_operations",
+          "statement": "cash_flow",
+          "period_start": "2021-01-01",
+          "period_end": "2021-12-31",
+          "value": "111088",
+          "value_norm": "111088000000",
+          "unit": "млн руб.",
+          "page": 17,
+          "extraction_sha256": "026c34ba854268c6d9313e01b3c393acd0ee5404ce2809848522baf851f54e20",
+          "status_before": "не_проверено",
+          "status_after": "проверено_вручную"
+        },
+        {
+          "source_id": 5,
+          "item_id": "cfo",
+          "statement": "cash_flow",
+          "period_start": "2022-01-01",
+          "period_end": "2022-12-31",
+          "value": "190592",
+          "value_norm": "190592000000",
+          "unit": "млн руб.",
+          "page": 17,
+          "extraction_sha256": "026c34ba854268c6d9313e01b3c393acd0ee5404ce2809848522baf851f54e20",
+          "status_before": "не_проверено",
+          "status_after": "проверено_вручную"
+        },
+        {
+          "source_id": 6,
+          "item_id": "cfo",
+          "statement": "cash_flow",
+          "period_start": "2021-01-01",
+          "period_end": "2021-12-31",
+          "value": "142846",
+          "value_norm": "142846000000",
+          "unit": "млн руб.",
+          "page": 17,
+          "extraction_sha256": "026c34ba854268c6d9313e01b3c393acd0ee5404ce2809848522baf851f54e20",
+          "status_before": "не_проверено",
+          "status_after": "проверено_вручную"
+        },
+        {
+          "source_id": 7,
+          "item_id": "capex_ppe",
+          "statement": "cash_flow",
+          "period_start": "2022-01-01",
+          "period_end": "2022-12-31",
+          "value": "-70624",
+          "value_norm": "70624000000",
+          "unit": "млн руб.",
+          "page": 17,
+          "extraction_sha256": "026c34ba854268c6d9313e01b3c393acd0ee5404ce2809848522baf851f54e20",
+          "status_before": "не_проверено",
+          "status_after": "проверено_вручную"
+        },
+        {
+          "source_id": 8,
+          "item_id": "capex_ppe",
+          "statement": "cash_flow",
+          "period_start": "2021-01-01",
+          "period_end": "2021-12-31",
+          "value": "-73081",
+          "value_norm": "73081000000",
+          "unit": "млн руб.",
+          "page": 17,
+          "extraction_sha256": "026c34ba854268c6d9313e01b3c393acd0ee5404ce2809848522baf851f54e20",
+          "status_before": "не_проверено",
+          "status_after": "проверено_вручную"
+        },
+        {
+          "source_id": 9,
+          "item_id": "capex_intangibles",
+          "statement": "cash_flow",
+          "period_start": "2022-01-01",
+          "period_end": "2022-12-31",
+          "value": "-41957",
+          "value_norm": "41957000000",
+          "unit": "млн руб.",
+          "page": 17,
+          "extraction_sha256": "026c34ba854268c6d9313e01b3c393acd0ee5404ce2809848522baf851f54e20",
+          "status_before": "не_проверено",
+          "status_after": "проверено_вручную"
+        },
+        {
+          "source_id": 10,
+          "item_id": "capex_intangibles",
+          "statement": "cash_flow",
+          "period_start": "2021-01-01",
+          "period_end": "2021-12-31",
+          "value": "-38602",
+          "value_norm": "38602000000",
+          "unit": "млн руб.",
+          "page": 17,
+          "extraction_sha256": "026c34ba854268c6d9313e01b3c393acd0ee5404ce2809848522baf851f54e20",
+          "status_before": "не_проверено",
+          "status_after": "проверено_вручную"
+        },
+        {
+          "source_id": 11,
+          "item_id": "cfi",
+          "statement": "cash_flow",
+          "period_start": "2022-01-01",
+          "period_end": "2022-12-31",
+          "value": "-118238",
+          "value_norm": "-118238000000",
+          "unit": "млн руб.",
+          "page": 17,
+          "extraction_sha256": "026c34ba854268c6d9313e01b3c393acd0ee5404ce2809848522baf851f54e20",
+          "status_before": "не_проверено",
+          "status_after": "проверено_вручную"
+        },
+        {
+          "source_id": 12,
+          "item_id": "cfi",
+          "statement": "cash_flow",
+          "period_start": "2021-01-01",
+          "period_end": "2021-12-31",
+          "value": "-116432",
+          "value_norm": "-116432000000",
+          "unit": "млн руб.",
+          "page": 17,
+          "extraction_sha256": "026c34ba854268c6d9313e01b3c393acd0ee5404ce2809848522baf851f54e20",
+          "status_before": "не_проверено",
+          "status_after": "проверено_вручную"
+        },
+        {
+          "source_id": 13,
+          "item_id": "lease_principal_paid",
+          "statement": "cash_flow",
+          "period_start": "2022-01-01",
+          "period_end": "2022-12-31",
+          "value": "-16443",
+          "value_norm": "16443000000",
+          "unit": "млн руб.",
+          "page": 18,
+          "extraction_sha256": "026c34ba854268c6d9313e01b3c393acd0ee5404ce2809848522baf851f54e20",
+          "status_before": "не_проверено",
+          "status_after": "проверено_вручную"
+        },
+        {
+          "source_id": 14,
+          "item_id": "lease_principal_paid",
+          "statement": "cash_flow",
+          "period_start": "2021-01-01",
+          "period_end": "2021-12-31",
+          "value": "-16516",
+          "value_norm": "16516000000",
+          "unit": "млн руб.",
+          "page": 18,
+          "extraction_sha256": "026c34ba854268c6d9313e01b3c393acd0ee5404ce2809848522baf851f54e20",
+          "status_before": "не_проверено",
+          "status_after": "проверено_вручную"
+        },
+        {
+          "source_id": 15,
+          "item_id": "dividends_paid",
+          "statement": "cash_flow",
+          "period_start": "2022-01-01",
+          "period_end": "2022-12-31",
+          "value": "-40959",
+          "value_norm": "40959000000",
+          "unit": "млн руб.",
+          "page": 18,
+          "extraction_sha256": "026c34ba854268c6d9313e01b3c393acd0ee5404ce2809848522baf851f54e20",
+          "status_before": "не_проверено",
+          "status_after": "проверено_вручную"
+        },
+        {
+          "source_id": 16,
+          "item_id": "dividends_paid",
+          "statement": "cash_flow",
+          "period_start": "2021-01-01",
+          "period_end": "2021-12-31",
+          "value": "-61955",
+          "value_norm": "61955000000",
+          "unit": "млн руб.",
+          "page": 18,
+          "extraction_sha256": "026c34ba854268c6d9313e01b3c393acd0ee5404ce2809848522baf851f54e20",
+          "status_before": "не_проверено",
+          "status_after": "проверено_вручную"
+        },
+        {
+          "source_id": 17,
+          "item_id": "cff",
+          "statement": "cash_flow",
+          "period_start": "2022-01-01",
+          "period_end": "2022-12-31",
+          "value": "-34622",
+          "value_norm": "-34622000000",
+          "unit": "млн руб.",
+          "page": 18,
+          "extraction_sha256": "026c34ba854268c6d9313e01b3c393acd0ee5404ce2809848522baf851f54e20",
+          "status_before": "не_проверено",
+          "status_after": "проверено_вручную"
+        },
+        {
+          "source_id": 18,
+          "item_id": "cff",
+          "statement": "cash_flow",
+          "period_start": "2021-01-01",
+          "period_end": "2021-12-31",
+          "value": "-71214",
+          "value_norm": "-71214000000",
+          "unit": "млн руб.",
+          "page": 18,
+          "extraction_sha256": "026c34ba854268c6d9313e01b3c393acd0ee5404ce2809848522baf851f54e20",
+          "status_before": "не_проверено",
+          "status_after": "проверено_вручную"
+        }
+      ],
+      "source_status_counts": {
+        "проверено_вручную": 18
+      },
+      "reviewed_source_values": 18,
+      "source_numbers_types_and_locations_unchanged": true,
+      "original_joint_provenance_sha256": "026c34ba854268c6d9313e01b3c393acd0ee5404ce2809848522baf851f54e20",
+      "source_annual_inventory_status_counts": {
+        "пройдено": 2,
+        "недостаточно_данных": 4
+      },
+      "source_rows_preserved": 50,
+      "source_numbers_preserved": 94,
+      "source_missing_preserved": 6,
+      "source_accuracy_reviewed": true,
+      "canonical_types_independently_reviewed": true,
+      "cross_form_complete": false,
+      "recalculated": [
+        {
+          "metric_id": "capex",
+          "period_end": "2022-12-31",
+          "saved_id": 13,
+          "status": "рассчитан",
+          "value": "112581000000",
+          "explanation": "Капитальные затраты = 70 624,0 + 41 957,0 = 112 581,0 млн руб.",
+          "status_reason": null,
+          "input_links": [
+            {
+              "id": 5,
+              "metric_value_id": 13,
+              "input_name": "capex_ppe",
+              "period_rule": "FLOW",
+              "source_value_id": 7,
+              "input_metric_value_id": null
+            },
+            {
+              "id": 6,
+              "metric_value_id": 13,
+              "input_name": "capex_intangibles",
+              "period_rule": "FLOW",
+              "source_value_id": 9,
+              "input_metric_value_id": null
+            }
+          ]
+        },
+        {
+          "metric_id": "fcf_simple",
+          "period_end": "2022-12-31",
+          "saved_id": 14,
+          "status": "рассчитан",
+          "value": "78011000000",
+          "explanation": "Свободный денежный поток (простой) = 190 592,0 − 112 581,0 = 78 011,0 млн руб.",
+          "status_reason": null,
+          "input_links": [
+            {
+              "id": 7,
+              "metric_value_id": 14,
+              "input_name": "cfo",
+              "period_rule": "FLOW",
+              "source_value_id": 5,
+              "input_metric_value_id": null
+            },
+            {
+              "id": 10,
+              "metric_value_id": 14,
+              "input_name": "capex",
+              "period_rule": "FLOW",
+              "source_value_id": null,
+              "input_metric_value_id": 15
+            }
+          ]
+        },
+        {
+          "metric_id": "fcf_to_equity",
+          "period_end": "2022-12-31",
+          "saved_id": 16,
+          "status": "недостаточно_данных",
+          "value": null,
+          "explanation": null,
+          "status_reason": "нет данных: interest_paid_outside_cfo",
+          "input_links": [
+            {
+              "id": 11,
+              "metric_value_id": 16,
+              "input_name": "cfo",
+              "period_rule": "FLOW",
+              "source_value_id": 5,
+              "input_metric_value_id": null
+            },
+            {
+              "id": 14,
+              "metric_value_id": 16,
+              "input_name": "capex",
+              "period_rule": "FLOW",
+              "source_value_id": null,
+              "input_metric_value_id": 17
+            },
+            {
+              "id": 15,
+              "metric_value_id": 16,
+              "input_name": "lease_principal_paid",
+              "period_rule": "FLOW",
+              "source_value_id": 13,
+              "input_metric_value_id": null
+            }
+          ]
+        },
+        {
+          "metric_id": "revenue_yoy",
+          "period_end": "2022-12-31",
+          "saved_id": 18,
+          "status": "недостаточно_данных",
+          "value": null,
+          "explanation": null,
+          "status_reason": "нет данных: revenue_current, revenue_previous",
+          "input_links": []
+        },
+        {
+          "metric_id": "capex",
+          "period_end": "2021-12-31",
+          "saved_id": 19,
+          "status": "рассчитан",
+          "value": "111683000000",
+          "explanation": "Капитальные затраты = 73 081,0 + 38 602,0 = 111 683,0 млн руб.",
+          "status_reason": null,
+          "input_links": [
+            {
+              "id": 16,
+              "metric_value_id": 19,
+              "input_name": "capex_ppe",
+              "period_rule": "FLOW",
+              "source_value_id": 8,
+              "input_metric_value_id": null
+            },
+            {
+              "id": 17,
+              "metric_value_id": 19,
+              "input_name": "capex_intangibles",
+              "period_rule": "FLOW",
+              "source_value_id": 10,
+              "input_metric_value_id": null
+            }
+          ]
+        },
+        {
+          "metric_id": "fcf_simple",
+          "period_end": "2021-12-31",
+          "saved_id": 20,
+          "status": "рассчитан",
+          "value": "31163000000",
+          "explanation": "Свободный денежный поток (простой) = 142 846,0 − 111 683,0 = 31 163,0 млн руб.",
+          "status_reason": null,
+          "input_links": [
+            {
+              "id": 18,
+              "metric_value_id": 20,
+              "input_name": "cfo",
+              "period_rule": "FLOW",
+              "source_value_id": 6,
+              "input_metric_value_id": null
+            },
+            {
+              "id": 21,
+              "metric_value_id": 20,
+              "input_name": "capex",
+              "period_rule": "FLOW",
+              "source_value_id": null,
+              "input_metric_value_id": 21
+            }
+          ]
+        },
+        {
+          "metric_id": "fcf_to_equity",
+          "period_end": "2021-12-31",
+          "saved_id": 22,
+          "status": "недостаточно_данных",
+          "value": null,
+          "explanation": null,
+          "status_reason": "нет данных: interest_paid_outside_cfo",
+          "input_links": [
+            {
+              "id": 22,
+              "metric_value_id": 22,
+              "input_name": "cfo",
+              "period_rule": "FLOW",
+              "source_value_id": 6,
+              "input_metric_value_id": null
+            },
+            {
+              "id": 25,
+              "metric_value_id": 22,
+              "input_name": "capex",
+              "period_rule": "FLOW",
+              "source_value_id": null,
+              "input_metric_value_id": 23
+            },
+            {
+              "id": 26,
+              "metric_value_id": 22,
+              "input_name": "lease_principal_paid",
+              "period_rule": "FLOW",
+              "source_value_id": 14,
+              "input_metric_value_id": null
+            }
+          ]
+        },
+        {
+          "metric_id": "revenue_yoy",
+          "period_end": "2021-12-31",
+          "saved_id": 24,
+          "status": "недостаточно_данных",
+          "value": null,
+          "explanation": null,
+          "status_reason": "нет данных: revenue_current, revenue_previous",
+          "input_links": []
+        }
+      ],
+      "independent_calculation_millions": {
+        "2022": {
+          "cfo": 190592,
+          "ppe": 70624,
+          "intangibles": 41957,
+          "capex": 112581,
+          "fcf_simple": 78011
+        },
+        "2021": {
+          "cfo": 142846,
+          "ppe": 73081,
+          "intangibles": 38602,
+          "capex": 111683,
+          "fcf_simple": 31163
+        }
+      },
+      "old_blocked_results_preserved": [
+        {
+          "id": 1,
+          "company_id": 1,
+          "metric_id": "capex",
+          "formula_version": 1,
+          "standard": "IFRS",
+          "period_start": "2022-01-01",
+          "period_end": "2022-12-31",
+          "period_type": "FY",
+          "scope": "group",
+          "segment_name": null,
+          "value": null,
+          "unit": "руб.",
+          "status": "недостаточно_данных",
+          "status_reason": "нет данных: capex_ppe, capex_intangibles",
+          "notes": "[\"При консолидированном банке (МТС Банк) долг и ликвидность группы искажены — показатели без банка по сегментной информации либо явная пометка.\", \"capex_ppe: нет исходных данных\", \"capex_intangibles: нет исходных данных\"]",
+          "explanation": null,
+          "calculated_at": "2026-12-03 13:35:19"
+        },
+        {
+          "id": 2,
+          "company_id": 1,
+          "metric_id": "fcf_simple",
+          "formula_version": 1,
+          "standard": "IFRS",
+          "period_start": "2022-01-01",
+          "period_end": "2022-12-31",
+          "period_type": "FY",
+          "scope": "group",
+          "segment_name": null,
+          "value": null,
+          "unit": "руб.",
+          "status": "недостаточно_данных",
+          "status_reason": "нет данных: cfo, capex",
+          "notes": "[\"При консолидированном банке (МТС Банк) долг и ликвидность группы искажены — показатели без банка по сегментной информации либо явная пометка.\", \"capex_ppe: нет исходных данных\", \"capex_intangibles: нет исходных данных\", \"cfo: нет исходных данных\", \"capex: нет данных: capex_ppe, capex_intangibles\"]",
+          "explanation": null,
+          "calculated_at": "2026-12-03 13:35:19"
+        },
+        {
+          "id": 3,
+          "company_id": 1,
+          "metric_id": "capex",
+          "formula_version": 1,
+          "standard": "IFRS",
+          "period_start": "2022-01-01",
+          "period_end": "2022-12-31",
+          "period_type": "FY",
+          "scope": "group",
+          "segment_name": null,
+          "value": null,
+          "unit": "руб.",
+          "status": "недостаточно_данных",
+          "status_reason": "нет данных: capex_ppe, capex_intangibles",
+          "notes": "[\"При консолидированном банке (МТС Банк) долг и ликвидность группы искажены — показатели без банка по сегментной информации либо явная пометка.\", \"capex_ppe: нет исходных данных\", \"capex_intangibles: нет исходных данных\"]",
+          "explanation": null,
+          "calculated_at": "2026-12-03 13:35:19"
+        },
+        {
+          "id": 4,
+          "company_id": 1,
+          "metric_id": "fcf_to_equity",
+          "formula_version": 1,
+          "standard": "IFRS",
+          "period_start": "2022-01-01",
+          "period_end": "2022-12-31",
+          "period_type": "FY",
+          "scope": "group",
+          "segment_name": null,
+          "value": null,
+          "unit": "руб.",
+          "status": "недостаточно_данных",
+          "status_reason": "нет данных: cfo, capex, interest_paid_outside_cfo, lease_principal_paid",
+          "notes": "[\"При консолидированном банке (МТС Банк) долг и ликвидность группы искажены — показатели без банка по сегментной информации либо явная пометка.\", \"capex_ppe: нет исходных данных\", \"capex_intangibles: нет исходных данных\", \"interest_paid_outside_cfo: interest_paid, 2022-01-01 — 2022-12-31 (FY)\", \"cfo: нет исходных данных\", \"capex: нет данных: capex_ppe, capex_intangibles\", \"interest_paid_outside_cfo: нет исходных данных\", \"lease_principal_paid: нет исходных данных\"]",
+          "explanation": null,
+          "calculated_at": "2026-12-03 13:35:19"
+        },
+        {
+          "id": 5,
+          "company_id": 1,
+          "metric_id": "capex",
+          "formula_version": 1,
+          "standard": "IFRS",
+          "period_start": "2022-01-01",
+          "period_end": "2022-12-31",
+          "period_type": "FY",
+          "scope": "group",
+          "segment_name": null,
+          "value": null,
+          "unit": "руб.",
+          "status": "недостаточно_данных",
+          "status_reason": "нет данных: capex_ppe, capex_intangibles",
+          "notes": "[\"При консолидированном банке (МТС Банк) долг и ликвидность группы искажены — показатели без банка по сегментной информации либо явная пометка.\", \"capex_ppe: нет исходных данных\", \"capex_intangibles: нет исходных данных\"]",
+          "explanation": null,
+          "calculated_at": "2026-12-03 13:35:19"
+        },
+        {
+          "id": 6,
+          "company_id": 1,
+          "metric_id": "revenue_yoy",
+          "formula_version": 1,
+          "standard": "IFRS",
+          "period_start": "2022-01-01",
+          "period_end": "2022-12-31",
+          "period_type": "FY",
+          "scope": "group",
+          "segment_name": null,
+          "value": null,
+          "unit": "%",
+          "status": "недостаточно_данных",
+          "status_reason": "нет данных: revenue_current, revenue_previous",
+          "notes": "[\"При консолидированном банке (МТС Банк) долг и ликвидность группы искажены — показатели без банка по сегментной информации либо явная пометка.\", \"revenue_current: revenue, 2022-01-01 — 2022-12-31 (FY)\", \"revenue_previous: revenue, 2021-01-01 — 2021-12-31 (FY)\", \"revenue_current: нет исходных данных\", \"revenue_previous: нет исходных данных\"]",
+          "explanation": null,
+          "calculated_at": "2026-12-03 13:35:19"
+        },
+        {
+          "id": 7,
+          "company_id": 1,
+          "metric_id": "capex",
+          "formula_version": 1,
+          "standard": "IFRS",
+          "period_start": "2021-01-01",
+          "period_end": "2021-12-31",
+          "period_type": "FY",
+          "scope": "group",
+          "segment_name": null,
+          "value": null,
+          "unit": "руб.",
+          "status": "недостаточно_данных",
+          "status_reason": "нет данных: capex_ppe, capex_intangibles",
+          "notes": "[\"При консолидированном банке (МТС Банк) долг и ликвидность группы искажены — показатели без банка по сегментной информации либо явная пометка.\", \"capex_ppe: нет исходных данных\", \"capex_intangibles: нет исходных данных\"]",
+          "explanation": null,
+          "calculated_at": "2026-12-03 13:35:19"
+        },
+        {
+          "id": 8,
+          "company_id": 1,
+          "metric_id": "fcf_simple",
+          "formula_version": 1,
+          "standard": "IFRS",
+          "period_start": "2021-01-01",
+          "period_end": "2021-12-31",
+          "period_type": "FY",
+          "scope": "group",
+          "segment_name": null,
+          "value": null,
+          "unit": "руб.",
+          "status": "недостаточно_данных",
+          "status_reason": "нет данных: cfo, capex",
+          "notes": "[\"При консолидированном банке (МТС Банк) долг и ликвидность группы искажены — показатели без банка по сегментной информации либо явная пометка.\", \"capex_ppe: нет исходных данных\", \"capex_intangibles: нет исходных данных\", \"cfo: нет исходных данных\", \"capex: нет данных: capex_ppe, capex_intangibles\"]",
+          "explanation": null,
+          "calculated_at": "2026-12-03 13:35:19"
+        },
+        {
+          "id": 9,
+          "company_id": 1,
+          "metric_id": "capex",
+          "formula_version": 1,
+          "standard": "IFRS",
+          "period_start": "2021-01-01",
+          "period_end": "2021-12-31",
+          "period_type": "FY",
+          "scope": "group",
+          "segment_name": null,
+          "value": null,
+          "unit": "руб.",
+          "status": "недостаточно_данных",
+          "status_reason": "нет данных: capex_ppe, capex_intangibles",
+          "notes": "[\"При консолидированном банке (МТС Банк) долг и ликвидность группы искажены — показатели без банка по сегментной информации либо явная пометка.\", \"capex_ppe: нет исходных данных\", \"capex_intangibles: нет исходных данных\"]",
+          "explanation": null,
+          "calculated_at": "2026-12-03 13:35:19"
+        },
+        {
+          "id": 10,
+          "company_id": 1,
+          "metric_id": "fcf_to_equity",
+          "formula_version": 1,
+          "standard": "IFRS",
+          "period_start": "2021-01-01",
+          "period_end": "2021-12-31",
+          "period_type": "FY",
+          "scope": "group",
+          "segment_name": null,
+          "value": null,
+          "unit": "руб.",
+          "status": "недостаточно_данных",
+          "status_reason": "нет данных: cfo, capex, interest_paid_outside_cfo, lease_principal_paid",
+          "notes": "[\"При консолидированном банке (МТС Банк) долг и ликвидность группы искажены — показатели без банка по сегментной информации либо явная пометка.\", \"capex_ppe: нет исходных данных\", \"capex_intangibles: нет исходных данных\", \"interest_paid_outside_cfo: interest_paid, 2021-01-01 — 2021-12-31 (FY)\", \"cfo: нет исходных данных\", \"capex: нет данных: capex_ppe, capex_intangibles\", \"interest_paid_outside_cfo: нет исходных данных\", \"lease_principal_paid: нет исходных данных\"]",
+          "explanation": null,
+          "calculated_at": "2026-12-03 13:35:19"
+        },
+        {
+          "id": 11,
+          "company_id": 1,
+          "metric_id": "capex",
+          "formula_version": 1,
+          "standard": "IFRS",
+          "period_start": "2021-01-01",
+          "period_end": "2021-12-31",
+          "period_type": "FY",
+          "scope": "group",
+          "segment_name": null,
+          "value": null,
+          "unit": "руб.",
+          "status": "недостаточно_данных",
+          "status_reason": "нет данных: capex_ppe, capex_intangibles",
+          "notes": "[\"При консолидированном банке (МТС Банк) долг и ликвидность группы искажены — показатели без банка по сегментной информации либо явная пометка.\", \"capex_ppe: нет исходных данных\", \"capex_intangibles: нет исходных данных\"]",
+          "explanation": null,
+          "calculated_at": "2026-12-03 13:35:19"
+        },
+        {
+          "id": 12,
+          "company_id": 1,
+          "metric_id": "revenue_yoy",
+          "formula_version": 1,
+          "standard": "IFRS",
+          "period_start": "2021-01-01",
+          "period_end": "2021-12-31",
+          "period_type": "FY",
+          "scope": "group",
+          "segment_name": null,
+          "value": null,
+          "unit": "%",
+          "status": "недостаточно_данных",
+          "status_reason": "нет данных: revenue_current, revenue_previous",
+          "notes": "[\"При консолидированном банке (МТС Банк) долг и ликвидность группы искажены — показатели без банка по сегментной информации либо явная пометка.\", \"revenue_current: revenue, 2021-01-01 — 2021-12-31 (FY)\", \"revenue_previous: revenue, 2020-01-01 — 2020-12-31 (FY)\", \"revenue_current: нет исходных данных\", \"revenue_previous: нет исходных данных\"]",
+          "explanation": null,
+          "calculated_at": "2026-12-03 13:35:19"
+        }
+      ],
+      "metric_values_count": 24,
+      "review_and_calculation_repeat_database_byte_identical": true,
+      "import_repeat_database_byte_identical": true,
+      "source_integrity_verified": true,
+      "reconciliation_report": "validation/cash-financial-review-20261203/mtss/reconciliation.json",
+      "reconciliation_sha256": "f55473cf3a4d92be580e9404a5c6beb0ee2538c5d575cb49e301d9cfb7078d7d",
+      "reviewed_pages_png": [
+        {
+          "path": "validation/cash-financial-review-20261203/mtss/pages/page-1.png",
+          "sha256": "8c26a3d5541c781f8f7c0672c26b16b4b849676968dbc9fe62f1abc7f46d9c0d"
+        },
+        {
+          "path": "validation/cash-financial-review-20261203/mtss/pages/page-17.png",
+          "sha256": "cbcf41e4a87e9ef5d16a2c7b26121e1d4d59593bef48d5caa8ccdaf63bbb51b2"
+        },
+        {
+          "path": "validation/cash-financial-review-20261203/mtss/pages/page-18.png",
+          "sha256": "b7f97e718d5a3b06c4cbefdb05d7b3e36ea38330311a9d63a8415af024647ed1"
+        },
+        {
+          "path": "validation/cash-financial-review-20261203/mtss/pages/page-3.png",
+          "sha256": "2432c3983300c152bc71f940e9470100711000e718c6653f0d32a03deec4c1e4"
+        },
+        {
+          "path": "validation/cash-financial-review-20261203/mtss/pages/page-6.png",
+          "sha256": "c4059d495c6def0c62063220f0f76dc110144ef79811f6742ca5c4edde7d687d"
+        }
+      ],
+      "comparability_approved": false,
+      "financial_audit_complete": false,
+      "model_requests": 0,
+      "messages_sent": 0
+    }
+  ],
+  "tests": {
+    "passed": 1131,
+    "seconds": "264.64",
+    "log_sha256": "3b5f376de16d0449c9359b40c67a2b9ac58570d2a969d869540945bf35538320",
+    "new_general_tests": 7,
+    "company_specific_profiles_or_test_modules_added": false
+  },
+  "runtime_test_config_files_identical_in_publishing_checkout": 301,
+  "versions_unchanged": {
+    "canonical_prompt": 39,
+    "compact_contract": 14,
+    "fact_schema": 15,
+    "sqlite_schema": 3,
+    "inventory": 8,
+    "mapping": 3,
+    "cash_import": 1,
+    "native_review": 4
+  }
+}

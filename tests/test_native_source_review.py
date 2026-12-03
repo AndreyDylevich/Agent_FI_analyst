@@ -171,3 +171,18 @@ def test_failed_recalculation_rolls_back_general_native_approval(tmp_path):
    recalculate_reviewed(conn,accepted,['unknown_metric'])
  assert '\n'.join(conn.iterdump())==before
  conn.close()
+
+
+@pytest.mark.parametrize('alias',['direct','symlink','hardlink'])
+def test_native_review_cli_protects_main_database_and_its_aliases(tmp_path,monkeypatch,alias):
+ from agent.tools.review_ifrs_source_values import main
+ protected=tmp_path/'main.db';protected.write_bytes(b'protected');monkeypatch.setattr(db,'DB_PATH',protected)
+ target=protected
+ if alias!='direct':
+  target=tmp_path/'alias.db'
+  if alias=='symlink':target.symlink_to(protected)
+  else:target.hardlink_to(protected)
+ with pytest.raises(SystemExit):
+  main(['--db',str(target),'--pdf','unused.pdf','--reference','unused.json','--review','unused.json',
+        '--output',str(tmp_path/'out.json'),'--metric','fcf_simple','--include-comparative'])
+ assert protected.read_bytes()==b'protected' and not (tmp_path/'out.json').exists()

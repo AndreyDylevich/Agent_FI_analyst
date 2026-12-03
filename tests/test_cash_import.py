@@ -20,8 +20,8 @@ from tests.test_cash_inventory import PERIOD
 
 
 @pytest.fixture
-def source(tmp_path):
-    pdf, inventory, selections, folder = build(tmp_path)
+def source(tmp_path, request):
+    pdf, inventory, selections, folder = build(tmp_path, **getattr(request, 'param', {}))
     class Provider:
         calls = 0
         def extract(self, system, text, schema):
@@ -249,3 +249,88 @@ def test_repeated_import_rejects_changed_document_identity(source,tmp_path):
     with pytest.raises(ValueError,match='другим источником'):
         with conn:save(conn,pdf,bundle)
     assert dump(conn)==before;conn.close()
+
+
+def selected_cash_review(pdf,bundle,years):
+    from agent.extract.ocr_review import reference_sha256
+    expected={'cfo':{'2022':'110','2021':'95'},'capex_ppe':{'2022':'-40','2021':'-35'},
+              'capex_intangibles':{'2022':'-10','2021':'0'}}
+    rows=[]
+    for c in json.loads(bundle['mapping_report_json'])['candidate_facts']:
+        f=c['fact'];item=f['item_id'];year=c['year']
+        if item not in expected or year not in years:continue
+        row={k:f[k] for k in ('item_id','statement','cash_flow_section','original_name','raw_value','column_header','start','end')}
+        signed=expected[item][year]
+        row.update(value=signed,normalized_value=str(abs(int(signed))*1000000),status='не_проверено',
+            **{key:{k:f[key][k] for k in ('page','start_line','end_line')} for key in ('evidence','unit_evidence')})
+        rows.append(row)
+    reference={'pdf_sha256':pdf.sha256,'source_url':bundle['source_url'],'unit':'млн руб.','rows':rows}
+    review={'version':4,'ticker':'TEST','reviewer':'Независимый тест','reason':'Только выбранные исходные суммы за '+','.join(years),
+        'pdf_sha256':pdf.sha256,'reference_sha256':reference_sha256(reference),'reviewed_pages':[1],
+        'source_context_reviewed':True,'standard':'IFRS','scope':'group',
+        'selected_observations':[{k:r[k] for k in ('item_id','statement','start','end')} for r in rows]}
+    return reference,review
+
+
+@pytest.mark.parametrize('source',[{}, {'explicit_zero':True}],indirect=True)
+def test_two_annual_windows_preserve_missing_or_explicit_zero_and_default_cache(source,tmp_path):
+    from agent.extract.ocr_source_review import apply_native_source_review
+    from agent.tools.review_ifrs_ocr import recalculate_reviewed
+    pdf,bundle,_=source;path=tmp_path/'periods.db';conn=db.init_db(path)
+    with conn:save(conn,pdf,bundle)
+    reference,decision=selected_cash_review(pdf,bundle,['2022','2021'])
+    companies={'TEST':{'industry':{'id':'forestry'}}}
+    with conn:
+        review=apply_native_source_review(conn,pdf,reference,decision)
+        default=recalculate_reviewed(conn,review,['capex','fcf_simple'],companies=companies)
+        both=recalculate_reviewed(conn,review,['capex','fcf_simple'],companies=companies,include_comparative=True)
+    assert len(default)==2 and len(both)==4
+    values={(r['metric_id'],r['period_end']):r for r in both}
+    assert values['capex','2022-12-31']['value']=='50000000'
+    assert values['fcf_simple','2022-12-31']['value']=='60000000'
+    prior=values['fcf_simple','2021-12-31']
+    has_explicit_zero=any(r['item_id']=='capex_intangibles' and r['end']=='2021-12-31' for r in reference['rows'])
+    assert prior['value']==('60000000' if has_explicit_zero else None)
+    assert prior['status']==('рассчитан' if has_explicit_zero else 'недостаточно_данных')
+    assert not review['comparability_approved']
+    assert not conn.execute("SELECT 1 FROM meta WHERE key LIKE 'ifrs_comparability_review:%'").fetchone()
+    snapshot=path.read_bytes()
+    with conn:
+        assert recalculate_reviewed(conn,review,['capex','fcf_simple'],companies=companies)==default
+        assert recalculate_reviewed(conn,review,['capex','fcf_simple'],companies=companies,include_comparative=True)==both
+    assert path.read_bytes()==snapshot;conn.close()
+
+
+@pytest.mark.parametrize('source',[{'explicit_zero':True}],indirect=True)
+def test_comparative_calculation_cannot_use_unreviewed_previous_year(source,tmp_path):
+    from agent.extract.ocr_source_review import apply_native_source_review
+    from agent.tools.review_ifrs_ocr import recalculate_reviewed
+    pdf,bundle,_=source;conn=db.init_db(tmp_path/'unreviewed.db')
+    with conn:save(conn,pdf,bundle)
+    reference,decision=selected_cash_review(pdf,bundle,['2022'])
+    with conn:
+        review=apply_native_source_review(conn,pdf,reference,decision)
+        result=recalculate_reviewed(conn,review,['fcf_simple'],companies={'TEST':{'industry':{'id':'forestry'}}},include_comparative=True)
+    assert [(r['period_end'],r['value']) for r in result]==[('2022-12-31','60000000'),('2021-12-31',None)]
+    assert result[1]['status']=='недостаточно_данных'
+    assert conn.execute("SELECT count(*) FROM source_values WHERE period_end='2021-12-31' AND check_status='проверено_вручную'").fetchone()[0]==0
+    conn.close()
+
+
+def test_failure_in_second_window_rolls_back_both_calculations_and_review(source,tmp_path,monkeypatch):
+    from agent.extract.ocr_source_review import apply_native_source_review
+    from agent.tools.review_ifrs_ocr import recalculate_reviewed,Engine
+    pdf,bundle,_=source;conn=db.init_db(tmp_path/'two-atomic.db')
+    with conn:save(conn,pdf,bundle)
+    reference,decision=selected_cash_review(pdf,bundle,['2022','2021'])
+    original=Engine.calculate;calls=[]
+    def fail_second(self,metric,period):
+        if metric=='fcf_simple':calls.append(str(period.end))
+        if period.end.year==2021:raise ValueError('comparative failure')
+        return original(self,metric,period)
+    monkeypatch.setattr(Engine,'calculate',fail_second);before=dump(conn)
+    with pytest.raises(ValueError,match='comparative failure'):
+        with conn:
+            review=apply_native_source_review(conn,pdf,reference,decision)
+            recalculate_reviewed(conn,review,['fcf_simple'],companies={'TEST':{'industry':{'id':'forestry'}}},include_comparative=True)
+    assert calls[:2]==['2022-12-31','2021-12-31'] and dump(conn)==before;conn.close()

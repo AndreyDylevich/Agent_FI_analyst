@@ -17,8 +17,11 @@ def main(argv=None):
     parser.add_argument('--db',type=Path,required=True);parser.add_argument('--pdf',type=Path,required=True)
     parser.add_argument('--reference',type=Path,required=True);parser.add_argument('--review',type=Path,required=True)
     parser.add_argument('--output',type=Path,required=True);parser.add_argument('--metric',choices=sorted(REGISTRY),action='append',required=True)
+    parser.add_argument('--include-comparative',action='store_true',help='Рассчитать также отдельное окно предыдущего года; не одобряет сопоставимость')
     args=parser.parse_args(argv)
-    if args.db.resolve()==db.DB_PATH.resolve():parser.error('Нужна отдельная проверочная БД')
+    if (args.db.resolve()==db.DB_PATH.resolve()
+            or args.db.exists() and db.DB_PATH.exists() and args.db.samefile(db.DB_PATH)):
+        parser.error('Нужна отдельная проверочная БД')
     if not args.db.is_file():parser.error('БД исходных значений не существует')
     if args.output.exists():parser.error('Нужно новое имя протокола')
     report={'ok':False,'source_numbers_modified':False,'comparability_approved':False,'financial_audit_complete':False,'messages_sent':0}
@@ -27,7 +30,7 @@ def main(argv=None):
         pdf=read_pdf(args.pdf);reference=json.loads(args.reference.read_text());decision=json.loads(args.review.read_text())
         with conn:
             review=apply_native_source_review(conn,pdf,reference,decision)
-            metrics=recalculate_reviewed(conn,review,args.metric)
+            metrics=recalculate_reviewed(conn,review,args.metric,include_comparative=args.include_comparative)
         report.update(ok=True,review=review,recalculated=metrics)
     except Exception as error:report['error']=f'{type(error).__name__}: {error}'
     finally:conn.close()

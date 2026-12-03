@@ -16,7 +16,8 @@ from agent.metrics.engine import Engine, Period
 from agent.metrics.registry import REGISTRY
 
 
-def recalculate_reviewed(conn: sqlite3.Connection, review: dict, metric_ids: list[str], *, companies=None) -> list[dict]:
+def recalculate_reviewed(conn: sqlite3.Connection, review: dict, metric_ids: list[str], *, companies=None,
+                         include_comparative: bool = False) -> list[dict]:
     """Создаёт новые результаты в строгом режиме; прежние, включая блокированные, сохраняются."""
     metrics = sorted(set(metric_ids))
     if not metrics or any(metric not in REGISTRY for metric in metrics):
@@ -39,6 +40,10 @@ def recalculate_reviewed(conn: sqlite3.Connection, review: dict, metric_ids: lis
     snapshot = [dict(row) for row in conn.execute('SELECT * FROM source_values_current WHERE company_id=? ORDER BY id',
                                                  (review['company_id'],))]
     calculation_basis = {'metrics': {metric: REGISTRY[metric].version for metric in metrics}, 'sources': snapshot}
+    period = Period(date.fromisoformat(review['period_start']), date.fromisoformat(review['period_end']), review['period_type'])
+    periods = (period, period.shift_years(-1)) if include_comparative else (period,)
+    if include_comparative:
+        calculation_basis['periods'] = [{'start': str(p.start), 'end': str(p.end), 'kind': p.kind} for p in periods]
     key = f"{'ifrs_source_calculations' if review['review']['version'] in (3,4) else 'ifrs_ocr_calculations'}:{review['review_sha256']}:{reference_sha256(calculation_basis)}"
     previous = conn.execute('SELECT value FROM meta WHERE key=?', (key,)).fetchone()
     if previous:
@@ -51,15 +56,15 @@ def recalculate_reviewed(conn: sqlite3.Connection, review: dict, metric_ids: lis
                     company_id=review['company_id'], standard='IFRS', scope='group',
                     industry_id=company['industry']['id'], industries=config.industries(),
                     require_comparability=True)
-    period = Period(date.fromisoformat(review['period_start']), date.fromisoformat(review['period_end']), review['period_type'])
     result = []
-    for metric in metrics:
-        calculated = engine.calculate(metric, period)
-        saved_id = engine.save(conn, calculated)
-        result.append({'metric_id': metric, 'period_end': str(period.end), 'saved_id': saved_id,
-                       'status': calculated.result.status.value,
-                       'value': str(calculated.result.value) if calculated.result.value is not None else None,
-                       'explanation': calculated.result.explanation})
+    for window in periods:
+        for metric in metrics:
+            calculated = engine.calculate(metric, window)
+            saved_id = engine.save(conn, calculated)
+            result.append({'metric_id': metric, 'period_end': str(window.end), 'saved_id': saved_id,
+                           'status': calculated.result.status.value,
+                           'value': str(calculated.result.value) if calculated.result.value is not None else None,
+                           'explanation': calculated.result.explanation})
     conn.execute('INSERT INTO meta(key,value) VALUES (?,?)', (key, json.dumps(result, ensure_ascii=False, sort_keys=True)))
     return result
 
