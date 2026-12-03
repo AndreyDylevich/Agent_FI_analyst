@@ -102,3 +102,27 @@ def test_singular_profit_heading_and_wrapped_policy_note_are_found():
         Page(10,'Примечания к отчетности\n2. ПРИНЦИПЫ ПОДГОТОВКИ И СУЩЕСТВЕННЫЕ ПОЛОЖЕНИЯ УЧЕТНОЙ\nПОЛИТИКИ'),
         Page(11,'Примечания к отчетности\nПродолжение учётной политики'))))
     assert selected.groups['income']==(6,) and selected.groups['basis']==(10,11)
+
+
+def test_note_line_regions_stop_at_next_note_and_keep_real_continuations():
+ from agent.extract.note_scope import note_spans,scoped_pages
+ prefix='Примечания к консолидированной отчетности\nВ миллионах рублей\n\n'
+ pdf=PDFText('sha',(Page(10,prefix+'8. FINANCE INCOME AND\nCOSTS\nРасход 100 90'),
+  Page(11,prefix+'8. (continued)\nПродолжение 80 70\n9. RELATED PARTIES\nРасход 999 888'),
+  Page(12,prefix+'Продолжение связанных сторон 777 666')))
+ spans=tuple(s for s in note_spans(pdf) if 'interest' in s.topics)
+ assert [(s.page,s.start_line,s.end_line) for s in spans]==[(10,4,6),(11,4,5)]
+ masked=scoped_pages(pdf.pages,spans)
+ assert len(masked[1].text.splitlines())<=len(pdf.pages[1].text.splitlines())
+ assert masked[1].text.splitlines()[4]=='Продолжение 80 70'
+ assert '999' not in masked[1].text and '777' not in masked[2].text
+ assert '999' in pdf.pages[1].text  # Оригинал для цитат не меняется.
+
+
+def test_unreadable_or_non_note_page_does_not_carry_financial_note_scope():
+ from agent.extract.note_scope import note_spans
+ prefix='Примечания к отчетности\n'
+ pdf=PDFText('sha',(Page(1,prefix+'8. FINANCE COSTS\nРасход 100'),Page(2,'','unreadable'),
+  Page(3,prefix+'Продолжение неизвестного примечания'),Page(4,'Другая форма 999'),
+  Page(5,prefix+'9. RELATED PARTIES\nПроценты 999')))
+ assert [s.page for s in note_spans(pdf) if 'interest' in s.topics]==[1]

@@ -128,6 +128,9 @@ def _apply_source_review(conn, pdf, reference, review, *, recognition, version, 
             saved_run = conn.execute('SELECT value FROM meta WHERE key=?',
                 (f"ifrs_extraction:{document['id']}:{location['extraction_sha256']}",)).fetchone()
             run = json.loads(saved_run['value']);index = location['fact_index']
+            if run.get('text_processing',{}).get('note_scope_version') is not None and location['extraction_sha256'] not in verified_imports:
+                from agent.extract.note_scope import verify_saved_note_run
+                verify_saved_note_run(run,pdf,items);verified_imports.add(location['extraction_sha256'])
             if run.get('protocol_kind') and location['extraction_sha256'] not in verified_imports:
                 from agent.extract.cash_import import KIND,verify_saved_run
                 if run['protocol_kind']!=KIND:raise ValueError('Неизвестный тип исходного протокола')

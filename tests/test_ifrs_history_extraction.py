@@ -121,3 +121,31 @@ def test_income_cash_profile_requires_core_figures_for_both_full_years(monkeypat
  report=json.loads((tmp_path/'out/history_extraction_check.json').read_text())
  assert report['forms_profile']=='income_cash' and not report['financial_history_validated']
  assert bool(report['missing_core_flow_observations']) is (not complete)
+
+
+def test_interest_notes_profile_uses_common_items_and_reports_absence(monkeypatch,tmp_path):
+ entry=next(r for r in json.loads(tool.MANIFEST.read_text())['documents'] if r['ticker']=='SGZH' and r['expected_year']==2025)
+ text='ПАО СЕГЕЖА ГРУПП. Консолидированная финансовая отчетность по МСФО за 2025 год. В миллионах российских рублей'
+ monkeypatch.setattr(tool,'download_pdf',lambda *a:SimpleNamespace(sha256=entry['pdf_sha256'],path='source.pdf'))
+ monkeypatch.setattr(tool,'read_pdf',lambda *a,**kw:PDFText(entry['pdf_sha256'],(Page(1,text),)))
+ calls=[]
+ def extract(args):
+  calls.append(args);folder=tmp_path/'out/extraction';folder.mkdir()
+  (folder/'extraction_check.json').write_text(json.dumps({'facts':[{'item_id':'note_interest_borrowings'}],
+    'statuses':['не_проверено'],'missing_observations':[{'item_id':'note_capitalized_interest_expense'}],
+    'requested_observations_count':6,'batches':[{'source_note_regions':[{'page':2}]}]}))
+  return 0
+ monkeypatch.setattr(tool,'extract_main',extract)
+ assert tool.main(command(tmp_path)+['--forms-profile','interest_notes'])==0
+ args=calls[0];assert args[args.index('--sections')+1]=='interest'
+ assert {args[n+1] for n,a in enumerate(args) if a=='--item'}==set(tool.INTEREST_NOTE_ITEMS)
+ assert '--reference-mode' not in args and '--reviewed-catalog' not in args
+ report=json.loads((tmp_path/'out/history_extraction_check.json').read_text())
+ assert report['missing_interest_observations']==[{'item_id':'note_capitalized_interest_expense'}]
+ assert report['source_note_regions']==[{'page':2}] and not report['financial_audit_complete']
+
+
+@pytest.mark.parametrize('extra',[['--reference-mode'],['--sections','debt'],['--item','revenue']])
+def test_interest_note_profile_rejects_mixed_reference_or_custom_selection(tmp_path,extra):
+ with pytest.raises(SystemExit):tool.main(command(tmp_path)+['--forms-profile','interest_notes']+extra)
+ assert not (tmp_path/'out').exists()

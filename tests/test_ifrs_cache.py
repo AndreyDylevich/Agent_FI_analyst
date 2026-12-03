@@ -89,3 +89,23 @@ def test_cached_only_cli_never_initializes_provider_or_uses_unmatched_text(monke
         assert 'cached-only' in report['error'] and not (tmp_path/'check.db').exists()
     else:
         assert len(report['facts'])==1 and report['batches'][0]['tokens']==0
+
+
+def test_note_scope_cache_replays_but_old_whole_page_cache_requires_fresh_response(tmp_path):
+ from dataclasses import asdict
+ from tests.test_ifrs_pipeline import note_inputs
+ root=tmp_path/'old';(root/'pdf').mkdir(parents=True);body=b'%PDF-note-cache';(root/'pdf/original.pdf').write_bytes(body)
+ pdf,answer=note_inputs();pdf=replace(pdf,sha256=hashlib.sha256(body).hexdigest())
+ options=dict(ticker='TEST',entity_token='Тест',period=PERIOD,
+  line_items={'note_interest_borrowings':config.line_items()['note_interest_borrowings']},sections=('interest',))
+ extract_pdf(pdf,Provider([answer]),output=root/'extraction',**options)
+ class NoNetwork:
+  def extract(self,*a):raise AssertionError('Должен использоваться scoped кэш')
+ replay=extract_pdf(pdf,NoNetwork(),output=tmp_path/'replayed',reuse_from=(root,),**options)
+ assert replay.batches[0]['tokens']==0 and replay.facts[0].normalized==100000000
+ records=json.loads((root/'extraction/attempts.json').read_text())
+ records[0]['page_text_sha256']=hashlib.sha256(json.dumps([asdict(p) for p in pdf.pages],ensure_ascii=False,sort_keys=True).encode()).hexdigest()
+ records[0].pop('note_scope_version');records[0].pop('source_note_regions')
+ (root/'extraction/attempts.json').write_text(json.dumps(records))
+ provider=Provider([answer]);fresh=extract_pdf(pdf,provider,output=tmp_path/'fresh',reuse_from=(root,),**options)
+ assert len(provider.calls)==1 and not fresh.batches[0].get('reused_from')

@@ -305,3 +305,65 @@ def test_unrequested_balance_date_does_not_enter_run(tmp_path):
         extract_pdf(pipeline_pdf(),provider,ticker='TEST',entity_token='Тест',period=PERIOD,
                     line_items={'total_assets':config.line_items()['total_assets']},output=tmp_path,sections=('balance',))
     assert all('незапрошенная' in row['error'] for row in json.loads((tmp_path/'attempts.json').read_text()))
+
+
+def note_inputs(problem=None):
+ from tests.test_extraction_schema import cite
+ label='Процентный расход по кредитам'
+ rows=['Примечания к консолидированной отчетности','В миллионах российских рублей','',
+       '8. ФИНАНСОВЫЕ ДОХОДЫ И РАСХОДЫ',f'{"":55}{"2026":>12}{"2025":>12}',
+       f'{label:<55}{"100":>12}{"90":>12}','','9. СВЯЗАННЫЕ СТОРОНЫ',
+       f'{"":55}{"2026":>12}{"2025":>12}',f'{label:<55}{"999":>12}{"888":>12}',
+       'В тысячах российских рублей']
+ pdf=PDFText('a'*64,(Page(1,TEXT),Page(2,'\n'.join(rows))))
+ answer=payload();row=answer['facts'][0]
+ row.update(item_id='note_interest_borrowings',original_name=label,raw_value='100',
+  evidence={'page':2,'start_line':6,'end_line':6},unit_evidence={'page':2,'start_line':2,'end_line':2},
+  column_header='2026',statement='notes',period_start='2026-01-01',cash_flow_section=None)
+ if problem=='outside':row.update(raw_value='999',evidence={'page':2,'start_line':10,'end_line':10})
+ if problem=='crossing':row['evidence']['end_line']=10
+ if problem=='unit':row.update(unit='тыс. руб.',unit_evidence={'page':2,'start_line':11,'end_line':11})
+ if problem=='year':row['raw_value']='90'
+ return pdf,answer
+
+
+@pytest.mark.parametrize('problem',['outside','crossing','unit','year'])
+def test_general_notes_hide_neighbor_and_reject_wrong_scope_unit_or_year(tmp_path,problem):
+ pdf,bad=note_inputs(problem);_,good=note_inputs();provider=Provider([bad,good])
+ before=pdf.pages
+ run=extract_pdf(pdf,provider,ticker='TEST',entity_token='Тест',period=PERIOD,
+  line_items={'note_interest_borrowings':config.line_items()['note_interest_borrowings']},output=tmp_path,sections=('interest',))
+ assert len(provider.calls)==2 and len(run.facts)==1 and run.facts[0].normalized==100000000
+ assert run.batches[0]['accepted'] is False and run.batches[1]['accepted'] is True
+ assert run.batches[1]['note_scope_version']==1
+ assert '999' not in provider.calls[0]['pages'][-1]['text']
+ assert 'previous_facts' not in provider.calls[1]
+ assert pdf.pages==before and '999' in pdf.pages[-1].text
+ assert run.statuses==('не_проверено',)
+
+
+def test_general_notes_do_not_extract_from_unbounded_mentions(tmp_path):
+ class NoCall:
+  def extract(self,*a):raise AssertionError('Нет нумерованного источника')
+ pdf=PDFText('a'*64,(Page(1,TEXT),Page(2,'Финансовые доходы и расходы\nУпоминание процентов 999')))
+ with pytest.raises(ValueError,match='ни одного'):
+  extract_pdf(pdf,NoCall(),ticker='TEST',entity_token='Тест',period=PERIOD,
+   line_items={'note_interest_borrowings':config.line_items()['note_interest_borrowings']},output=tmp_path,sections=('interest',))
+
+
+def test_saved_note_scope_is_rechecked_against_pdf_before_reading(tmp_path):
+ from dataclasses import asdict
+ from agent.checks.document import load_document
+ from agent.extract.note_scope import verify_saved_note_run
+ pdf,answer=note_inputs()
+ run=extract_pdf(pdf,Provider([answer]),ticker='TEST',entity_token='Тест',period=PERIOD,
+  line_items={'note_interest_borrowings':config.line_items()['note_interest_borrowings']},output=tmp_path/'source',sections=('interest',))
+ conn=init_db(tmp_path/'notes.db')
+ with conn:store_extraction(conn,run,ticker='TEST',name='Тест',source_url='https://example.test/notes.pdf',period=PERIOD,local_path='synthetic.pdf')
+ assert len(load_document(conn,pdf,'TEST')[1])==1
+ saved=json.loads(json.dumps(asdict(run),default=str))
+ saved['batches'][0]['source_note_regions'][0]['end_line']=11
+ with pytest.raises(ValueError,match='границы'):verify_saved_note_run(saved,pdf,config.line_items())
+ saved=json.loads(json.dumps(asdict(run),default=str));saved['facts'][0]['evidence'].update(start_line=10,end_line=10)
+ with pytest.raises(ValueError,match='вне выбранного'):verify_saved_note_run(saved,pdf,config.line_items())
+ conn.close()

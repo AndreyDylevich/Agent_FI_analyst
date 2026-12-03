@@ -89,6 +89,9 @@ def load_document(conn: sqlite3.Connection, pdf: PDFText, ticker: str) -> tuple[
         key = f"ifrs_extraction:{document['id']}:{location['extraction_sha256']}"
         if key not in contexts:
             contexts[key] = json.loads(conn.execute('SELECT value FROM meta WHERE key=?', (key,)).fetchone()['value'])
+            if contexts[key].get('text_processing',{}).get('note_scope_version') is not None:
+                from agent.extract.note_scope import verify_saved_note_run
+                verify_saved_note_run(contexts[key],pdf,items)
             if contexts[key].get('protocol_kind'):
                 from agent.extract.cash_import import KIND,verify_saved_run
                 if contexts[key]['protocol_kind']!=KIND:raise ValueError('Неизвестный тип исходного протокола')
