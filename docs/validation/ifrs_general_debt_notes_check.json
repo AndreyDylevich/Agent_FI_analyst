@@ -1,0 +1,1313 @@
+{
+  "checked_date_moscow": "2026-12-04",
+  "ok": true,
+  "canonical_prompt_version": 45,
+  "generation_prompt_version": 44,
+  "note_scope_version": 3,
+  "compact_contract_version_unchanged": 14,
+  "fact_schema_version_unchanged": 15,
+  "sqlite_schema_version_unchanged": 3,
+  "general_algorithm": true,
+  "pdf_specific_profiles_added": false,
+  "company_specific_test_modules_added": false,
+  "forms_profile": "debt_notes",
+  "selected_items": [
+    "note_debt_total",
+    "note_debt_current",
+    "note_debt_noncurrent",
+    "note_loans_and_other_borrowings",
+    "note_bonds"
+  ],
+  "source_commit": "73edace6d97e95d19fc3d5df3687aef57aba9bb8",
+  "validation_commit": "181f1941e0e665061fb0d104c384c104c78bfba6",
+  "source_values_reference_sha256": "ad7baea45403669903669090df7b797e2afec4a8208b42ab77829715bd969c00",
+  "reviewer": "Codex",
+  "review_method": "До запуска модели сохранены 12 независимых исходных сумм и 8 отсутствующих агрегатов. Визуально просмотрены оригинальные страницы 65/66 МТС и 44/45 Сегежи. Все 14 цитат подтверждают 12 уникальных позиций: суммы, подписи, исходные знаки, масштаб, даты и денежные колонки независимо сверены. Эталоны и адреса не передаются модели.",
+  "requested_unique_positions": 20,
+  "verified_unique_values": 12,
+  "verified_source_citations": 14,
+  "duplicate_disclosures": 2,
+  "missing_positions": 8,
+  "missing_not_replaced_by_zero_or_calculated_sum": true,
+  "raw_monetary_values_modified": false,
+  "manual_financial_statuses_promoted": false,
+  "fresh_responses": 7,
+  "fresh_tokens": 25575,
+  "annual_responses_revalidated_without_api_under_final_validator": true,
+  "cached_replay_identical": true,
+  "cached_replay_model_requests": 0,
+  "source_row_caption_guard": "Подпись заканчивается на строке выбранного денежного значения. Буквенные слова до/после выбранной подписи не превращают часть названия в полную подпись; заголовок блока не даёт подпись безымянному подытогу.",
+  "maturity_guard": "Полный агрегат долга/облигаций/кредитов и прочих займов не подменяется одной срочностью. Упоминание сразу обеих срочностей не считается частичным агрегатом.",
+  "single_date_guard": "v3 поддерживает одиночную явно напечатанную полную дату. Несколько денежных колонок под общей датой для выбранных полных долговых агрегатов считаются неоднозначными: роли инструментов не выводятся из суммы. Годы погашения и недисконтированные выплаты с процентами не являются балансовым остатком.",
+  "standalone_bond_note_supported_in_v3": true,
+  "note_scope_v1_v2_saved_journals_unchanged": true,
+  "compatibility_correction": "Глобальная date_role=period_closing для существующих долговых статей отменена: те же статьи используются для начальных остатков в движении долга. Общие подписи финансовых обязательств сохранены. Годовые исходные суммы/даты не менялись; cached-only prompt 45 воспроизвёл весь принятый набор prompt 44.",
+  "independent_arithmetic_checks": [
+    {
+      "ticker": "MTSS",
+      "year": 2022,
+      "rule": "note_debt_composition",
+      "delta_million_rub": "0"
+    },
+    {
+      "ticker": "MTSS",
+      "year": 2022,
+      "rule": "note_debt_maturity",
+      "delta_million_rub": "0"
+    },
+    {
+      "ticker": "MTSS",
+      "year": 2021,
+      "rule": "note_debt_composition",
+      "delta_million_rub": "0"
+    },
+    {
+      "ticker": "MTSS",
+      "year": 2021,
+      "rule": "note_debt_maturity",
+      "delta_million_rub": "0"
+    }
+  ],
+  "passed_arithmetic_checks": 4,
+  "prior_databases_before": {
+    "data/agent.db": "1e13a951dded6f3bbfce71f77fe37adcdcec9e051483bdc5faa8749b4ad3f143",
+    "validation/general-sgzh-review-20261201/replay-final.db": "471aff06e53fc199902464d93dde165f24de521f0a860fd99c6e386952619a82",
+    "validation/general-source-review-20261201/reviewed.db": "1822d6526ffc83dc6da80d0f135bab5f9cdd2aa0d7ff8741c0bfaa5b893eb3f1",
+    "validation/general-income-cash-review-20261201/replay-final.db": "f1f29780e29bfa0934a95db590d2f4b79d73976849e70c52a442c5e838620481",
+    "validation/cash-import-sgzh-final-20261202.db": "9fbf37a6c570875beb1061e1bb272f2166567b1bd84235755575a5eba887948e",
+    "validation/cash-import-mtss-final-20261202.db": "b82465812616b4a983f6fd1cc30fc26fe143cc8b192593b06cb20484054ea56a",
+    "validation/cash-financial-review-20261203/sgzh/reviewed.db": "859dafd6a64f873c7247d61c2846331fd2a3cece596fded9736e8f947b5f8574",
+    "validation/cash-financial-review-20261203/mtss/reviewed.db": "32dfda801a0a4566c7cab4df071078e08c9f8535d2e89f7179cfca3e6f090714",
+    "validation/cash-definitions-independent-20261203/sgzh/candidates.db": "4ddb122b8b8fa650a9b007e753da55f03fb8269ae4837b6d70b451046564e6d6",
+    "validation/cash-definitions-independent-20261203/mtss/candidates.db": "017d7eb09f9b035f60c20df06a6da7e343717064971e61251438fe14b002219e",
+    "validation/native-history-general-interest-notes-mtss-20261203-artifacts/47180518482/check.db": "94a4531493885ebe60789574e6785c5f57932b251094d2c374327da0c504d399",
+    "validation/general-interest-notes-independent-20261203/mtss/replay.db": "c597878fc60ea9eed635c00817a7563659a9e12b21792ffb62e5fb4eaa902c56",
+    "validation/native-history-general-interest-notes-sgzh-20261203-artifacts/47180531637/check.db": "ded2a4cd9e9d635dcf9877eca1c8908fddabb301c5a94f9646db1a1bb0f446c9",
+    "validation/general-interest-notes-independent-20261203/sgzh/replay.db": "66e17098358b9c698720ef92f0a31647d8a4d3a5ff518e97a362085f62c8752e",
+    "validation/general-lease-notes-independent-20261204/mtss-validated.db": "5108979b96c07f741029b8404a965ce7b8dc0c9da7a3d7c343153163bd0bd7b3",
+    "validation/general-lease-notes-independent-20261204/mtss/replay.db": "f2c36367ab983c9242c4d166dba25098c7d85d16270d496ca83c20de58fa7694",
+    "validation/general-lease-notes-independent-20261204/sgzh-revalidated.db": "4709cb0b7814df50b87b8b0c46f0a437bf9c0c73ead81bedce7375cdc5a8aa3d",
+    "validation/general-lease-notes-independent-20261204/sgzh/replay.db": "ea9966aef545b4160c20f893832fdfaae85021d1f70fa3c038778f18e2e2b4d9",
+    "validation/native-history-general-lease-page-notes-sgzh-20261204-artifacts/47384640620/check.db": "1e046f7caddcd6c417b1c2f7217de8de3dd9464d742c6e969a1e1a3437197733"
+  },
+  "prior_databases_after": {
+    "data/agent.db": "1e13a951dded6f3bbfce71f77fe37adcdcec9e051483bdc5faa8749b4ad3f143",
+    "validation/general-sgzh-review-20261201/replay-final.db": "471aff06e53fc199902464d93dde165f24de521f0a860fd99c6e386952619a82",
+    "validation/general-source-review-20261201/reviewed.db": "1822d6526ffc83dc6da80d0f135bab5f9cdd2aa0d7ff8741c0bfaa5b893eb3f1",
+    "validation/general-income-cash-review-20261201/replay-final.db": "f1f29780e29bfa0934a95db590d2f4b79d73976849e70c52a442c5e838620481",
+    "validation/cash-import-sgzh-final-20261202.db": "9fbf37a6c570875beb1061e1bb272f2166567b1bd84235755575a5eba887948e",
+    "validation/cash-import-mtss-final-20261202.db": "b82465812616b4a983f6fd1cc30fc26fe143cc8b192593b06cb20484054ea56a",
+    "validation/cash-financial-review-20261203/sgzh/reviewed.db": "859dafd6a64f873c7247d61c2846331fd2a3cece596fded9736e8f947b5f8574",
+    "validation/cash-financial-review-20261203/mtss/reviewed.db": "32dfda801a0a4566c7cab4df071078e08c9f8535d2e89f7179cfca3e6f090714",
+    "validation/cash-definitions-independent-20261203/sgzh/candidates.db": "4ddb122b8b8fa650a9b007e753da55f03fb8269ae4837b6d70b451046564e6d6",
+    "validation/cash-definitions-independent-20261203/mtss/candidates.db": "017d7eb09f9b035f60c20df06a6da7e343717064971e61251438fe14b002219e",
+    "validation/native-history-general-interest-notes-mtss-20261203-artifacts/47180518482/check.db": "94a4531493885ebe60789574e6785c5f57932b251094d2c374327da0c504d399",
+    "validation/general-interest-notes-independent-20261203/mtss/replay.db": "c597878fc60ea9eed635c00817a7563659a9e12b21792ffb62e5fb4eaa902c56",
+    "validation/native-history-general-interest-notes-sgzh-20261203-artifacts/47180531637/check.db": "ded2a4cd9e9d635dcf9877eca1c8908fddabb301c5a94f9646db1a1bb0f446c9",
+    "validation/general-interest-notes-independent-20261203/sgzh/replay.db": "66e17098358b9c698720ef92f0a31647d8a4d3a5ff518e97a362085f62c8752e",
+    "validation/general-lease-notes-independent-20261204/mtss-validated.db": "5108979b96c07f741029b8404a965ce7b8dc0c9da7a3d7c343153163bd0bd7b3",
+    "validation/general-lease-notes-independent-20261204/mtss/replay.db": "f2c36367ab983c9242c4d166dba25098c7d85d16270d496ca83c20de58fa7694",
+    "validation/general-lease-notes-independent-20261204/sgzh-revalidated.db": "4709cb0b7814df50b87b8b0c46f0a437bf9c0c73ead81bedce7375cdc5a8aa3d",
+    "validation/general-lease-notes-independent-20261204/sgzh/replay.db": "ea9966aef545b4160c20f893832fdfaae85021d1f70fa3c038778f18e2e2b4d9",
+    "validation/native-history-general-lease-page-notes-sgzh-20261204-artifacts/47384640620/check.db": "1e046f7caddcd6c417b1c2f7217de8de3dd9464d742c6e969a1e1a3437197733"
+  },
+  "all_nineteen_prior_databases_byte_identical": true,
+  "source_integrity_verified": true,
+  "cross_form_complete": false,
+  "financial_audit_complete": false,
+  "comparability_approved": false,
+  "stage4_complete": false,
+  "messages_sent": 0,
+  "local_tests": {
+    "passed": 1217,
+    "seconds": "296.97",
+    "new_general_cases": 21,
+    "log_sha256": "aa14d07e0cb96a0e95c042ec03812c9ca3188a6d8dabd17c55714da7f2acfb07",
+    "company_specific_test_modules_added": false
+  },
+  "superseded_test_run": {
+    "failed": 29,
+    "passed": 1182,
+    "cause": "Added global closing-date constraint rejected debt movement opening balances; caption recognition did not cover financial-liability labels. Both corrected without changing original financial data.",
+    "log_sha256": "22deb526f34755f64bd7f4d7a4f7f34616f00b4e95c6fc183a785a7215c8c9b1"
+  },
+  "limitations": [
+    "Проверены пять определений и две годовые колонки двух PDF, не все строки долговых примечаний и не вся история 3–5 лет.",
+    "У Сегежи не напечатаны полные агрегаты краткосрочной/долгосрочной частей и всех облигаций/кредитов без облигаций. Это пропуски исходных статей, не нули и не суммы частичных подытогов. Это также не утверждает их отсутствие во всём PDF.",
+    "Сегежа дважды раскрывает одинаковые общие итоги — в таблице балансовой стоимости и закрытии движения долга. Обе цитаты сохранены; 4 записи не считаются 4 уникальными позициями.",
+    "Общая дата над несколькими колонками инструментов пока не разбирается в канонические полные агрегаты автоматически. Такие наблюдения отклоняются; валидный общий итог другой таблицы сохраняется.",
+    "Поддержаны читаемые нумерованные notes-заголовки и распознанные подписи/даты. Сложные макеты, неподдержанные подписи и OCR требуют дальнейшего развития общего пути.",
+    "У МТС 10 фактов проверено_авто по двум тождествам каждой даты; у Сегежи четыре цитаты двух итогов не_проверено. Метрики и сопоставимость не одобрены."
+  ],
+  "cases": [
+    {
+      "ticker": "MTSS",
+      "run_id": 47395540908,
+      "run_url": "https://github.com/AndreyDylevich/Agent_FI_analyst/actions/runs/47395540908",
+      "source_commit": "73edace6d97e95d19fc3d5df3687aef57aba9bb8",
+      "pdf_sha256": "ae2da2e15ca9706cc9888b17403bd2337c80b152078fa74b17b600757edb3251",
+      "source_url": "https://static.mts.ru/mts_rf/contents/10677/mts_ifrs_cons_fs_21_22_rus.pdf",
+      "selected_note_regions": [
+        {
+          "page": 65,
+          "start_line": 28,
+          "end_line": 68,
+          "note_number": 23,
+          "title": "ДОЛГОВЫЕ ОБЯЗАТЕЛЬСТВА",
+          "topics": [
+            "debt"
+          ]
+        },
+        {
+          "page": 66,
+          "start_line": 6,
+          "end_line": 71,
+          "note_number": 23,
+          "title": "ДОЛГОВЫЕ ОБЯЗАТЕЛЬСТВА",
+          "topics": [
+            "debt"
+          ]
+        },
+        {
+          "page": 66,
+          "start_line": 6,
+          "end_line": 71,
+          "note_number": 23,
+          "title": "ДОЛГОВЫЕ ОБЯЗАТЕЛЬСТВА",
+          "topics": [
+            "debt"
+          ]
+        }
+      ],
+      "facts": [
+        {
+          "item_id": "note_debt_total",
+          "original_name": "Итого долговые обязательства",
+          "raw_value": "486,140",
+          "number_format": "comma_grouped_dot_decimal",
+          "value": "486140",
+          "normalized": "486140000000",
+          "unit": "млн руб.",
+          "start": null,
+          "end": "2022-12-31",
+          "period_type": "FY",
+          "statement": "notes",
+          "evidence": {
+            "page": 65,
+            "quote": "     Итого долговые обязательства                                                      486,140              462,139",
+            "start_line": 44,
+            "end_line": 44
+          },
+          "unit_evidence": {
+            "page": 65,
+            "quote": "(в миллионах российских рублей, если не указано иное)",
+            "start_line": 4,
+            "end_line": 4
+          },
+          "column_header": "2022",
+          "cash_flow_section": null,
+          "from_ocr": false,
+          "model_raw_value": null,
+          "model_observation_key": "note_debt_total__2022_12_31"
+        },
+        {
+          "item_id": "note_debt_total",
+          "original_name": "Итого долговые обязательства",
+          "raw_value": "462,139",
+          "number_format": "comma_grouped_dot_decimal",
+          "value": "462139",
+          "normalized": "462139000000",
+          "unit": "млн руб.",
+          "start": null,
+          "end": "2021-12-31",
+          "period_type": "FY",
+          "statement": "notes",
+          "evidence": {
+            "page": 65,
+            "quote": "     Итого долговые обязательства                                                      486,140              462,139",
+            "start_line": 44,
+            "end_line": 44
+          },
+          "unit_evidence": {
+            "page": 65,
+            "quote": "(в миллионах российских рублей, если не указано иное)",
+            "start_line": 4,
+            "end_line": 4
+          },
+          "column_header": "2021",
+          "cash_flow_section": null,
+          "from_ocr": false,
+          "model_raw_value": null,
+          "model_observation_key": "note_debt_total__2021_12_31"
+        },
+        {
+          "item_id": "note_debt_current",
+          "original_name": "За вычетом краткосрочной части",
+          "raw_value": "(117,747)",
+          "number_format": "comma_grouped_dot_decimal",
+          "value": "-117747",
+          "normalized": "117747000000",
+          "unit": "млн руб.",
+          "start": null,
+          "end": "2022-12-31",
+          "period_type": "FY",
+          "statement": "notes",
+          "evidence": {
+            "page": 65,
+            "quote": "     За вычетом краткосрочной части                                                   (117,747)            (111,839)",
+            "start_line": 46,
+            "end_line": 46
+          },
+          "unit_evidence": {
+            "page": 65,
+            "quote": "(в миллионах российских рублей, если не указано иное)",
+            "start_line": 4,
+            "end_line": 4
+          },
+          "column_header": "2022",
+          "cash_flow_section": null,
+          "from_ocr": false,
+          "model_raw_value": null,
+          "model_observation_key": "note_debt_current__2022_12_31"
+        },
+        {
+          "item_id": "note_debt_current",
+          "original_name": "За вычетом краткосрочной части",
+          "raw_value": "(111,839)",
+          "number_format": "comma_grouped_dot_decimal",
+          "value": "-111839",
+          "normalized": "111839000000",
+          "unit": "млн руб.",
+          "start": null,
+          "end": "2021-12-31",
+          "period_type": "FY",
+          "statement": "notes",
+          "evidence": {
+            "page": 65,
+            "quote": "     За вычетом краткосрочной части                                                   (117,747)            (111,839)",
+            "start_line": 46,
+            "end_line": 46
+          },
+          "unit_evidence": {
+            "page": 65,
+            "quote": "(в миллионах российских рублей, если не указано иное)",
+            "start_line": 4,
+            "end_line": 4
+          },
+          "column_header": "2021",
+          "cash_flow_section": null,
+          "from_ocr": false,
+          "model_raw_value": null,
+          "model_observation_key": "note_debt_current__2021_12_31"
+        },
+        {
+          "item_id": "note_debt_noncurrent",
+          "original_name": "Итого долгосрочные долговые обязательства",
+          "raw_value": "368,393",
+          "number_format": "comma_grouped_dot_decimal",
+          "value": "368393",
+          "normalized": "368393000000",
+          "unit": "млн руб.",
+          "start": null,
+          "end": "2022-12-31",
+          "period_type": "FY",
+          "statement": "notes",
+          "evidence": {
+            "page": 65,
+            "quote": "     Итого долгосрочные долговые обязательства                                         368,393              350,300",
+            "start_line": 48,
+            "end_line": 48
+          },
+          "unit_evidence": {
+            "page": 65,
+            "quote": "(в миллионах российских рублей, если не указано иное)",
+            "start_line": 4,
+            "end_line": 4
+          },
+          "column_header": "2022",
+          "cash_flow_section": null,
+          "from_ocr": false,
+          "model_raw_value": null,
+          "model_observation_key": "note_debt_noncurrent__2022_12_31"
+        },
+        {
+          "item_id": "note_debt_noncurrent",
+          "original_name": "Итого долгосрочные долговые обязательства",
+          "raw_value": "350,300",
+          "number_format": "comma_grouped_dot_decimal",
+          "value": "350300",
+          "normalized": "350300000000",
+          "unit": "млн руб.",
+          "start": null,
+          "end": "2021-12-31",
+          "period_type": "FY",
+          "statement": "notes",
+          "evidence": {
+            "page": 65,
+            "quote": "     Итого долгосрочные долговые обязательства                                         368,393              350,300",
+            "start_line": 48,
+            "end_line": 48
+          },
+          "unit_evidence": {
+            "page": 65,
+            "quote": "(в миллионах российских рублей, если не указано иное)",
+            "start_line": 4,
+            "end_line": 4
+          },
+          "column_header": "2021",
+          "cash_flow_section": null,
+          "from_ocr": false,
+          "model_raw_value": null,
+          "model_observation_key": "note_debt_noncurrent__2021_12_31"
+        },
+        {
+          "item_id": "note_loans_and_other_borrowings",
+          "original_name": "Банковские кредиты и прочие займы",
+          "raw_value": "290,211",
+          "number_format": "comma_grouped_dot_decimal",
+          "value": "290211",
+          "normalized": "290211000000",
+          "unit": "млн руб.",
+          "start": null,
+          "end": "2022-12-31",
+          "period_type": "FY",
+          "statement": "notes",
+          "evidence": {
+            "page": 65,
+            "quote": "     Банковские кредиты и прочие займы                                                 290,211              270,143",
+            "start_line": 42,
+            "end_line": 42
+          },
+          "unit_evidence": {
+            "page": 65,
+            "quote": "(в миллионах российских рублей, если не указано иное)",
+            "start_line": 4,
+            "end_line": 4
+          },
+          "column_header": "2022",
+          "cash_flow_section": null,
+          "from_ocr": false,
+          "model_raw_value": null,
+          "model_observation_key": "note_loans_and_other_borrowings__2022_12_31"
+        },
+        {
+          "item_id": "note_loans_and_other_borrowings",
+          "original_name": "Банковские кредиты и прочие займы",
+          "raw_value": "270,143",
+          "number_format": "comma_grouped_dot_decimal",
+          "value": "270143",
+          "normalized": "270143000000",
+          "unit": "млн руб.",
+          "start": null,
+          "end": "2021-12-31",
+          "period_type": "FY",
+          "statement": "notes",
+          "evidence": {
+            "page": 65,
+            "quote": "     Банковские кредиты и прочие займы                                                 290,211              270,143",
+            "start_line": 42,
+            "end_line": 42
+          },
+          "unit_evidence": {
+            "page": 65,
+            "quote": "(в миллионах российских рублей, если не указано иное)",
+            "start_line": 4,
+            "end_line": 4
+          },
+          "column_header": "2021",
+          "cash_flow_section": null,
+          "from_ocr": false,
+          "model_raw_value": null,
+          "model_observation_key": "note_loans_and_other_borrowings__2021_12_31"
+        },
+        {
+          "item_id": "note_bonds",
+          "original_name": "Облигации",
+          "raw_value": "195,929",
+          "number_format": "comma_grouped_dot_decimal",
+          "value": "195929",
+          "normalized": "195929000000",
+          "unit": "млн руб.",
+          "start": null,
+          "end": "2022-12-31",
+          "period_type": "FY",
+          "statement": "notes",
+          "evidence": {
+            "page": 65,
+            "quote": "     Облигации                                                                         195,929              191,996",
+            "start_line": 41,
+            "end_line": 41
+          },
+          "unit_evidence": {
+            "page": 65,
+            "quote": "(в миллионах российских рублей, если не указано иное)",
+            "start_line": 4,
+            "end_line": 4
+          },
+          "column_header": "2022",
+          "cash_flow_section": null,
+          "from_ocr": false,
+          "model_raw_value": null,
+          "model_observation_key": "note_bonds__2022_12_31"
+        },
+        {
+          "item_id": "note_bonds",
+          "original_name": "Облигации",
+          "raw_value": "191,996",
+          "number_format": "comma_grouped_dot_decimal",
+          "value": "191996",
+          "normalized": "191996000000",
+          "unit": "млн руб.",
+          "start": null,
+          "end": "2021-12-31",
+          "period_type": "FY",
+          "statement": "notes",
+          "evidence": {
+            "page": 65,
+            "quote": "     Облигации                                                                         195,929              191,996",
+            "start_line": 41,
+            "end_line": 41
+          },
+          "unit_evidence": {
+            "page": 65,
+            "quote": "(в миллионах российских рублей, если не указано иное)",
+            "start_line": 4,
+            "end_line": 4
+          },
+          "column_header": "2021",
+          "cash_flow_section": null,
+          "from_ocr": false,
+          "model_raw_value": null,
+          "model_observation_key": "note_bonds__2021_12_31"
+        }
+      ],
+      "source_facts_count": 10,
+      "unique_observations_count": 10,
+      "duplicate_disclosures": 0,
+      "all_amounts_types_signs_units_periods_independently_verified": true,
+      "missing_observations": [],
+      "statuses": {
+        "проверено_авто": 10
+      },
+      "checks": [
+        {
+          "rule": "note_debt_composition",
+          "start": null,
+          "end": "2022-12-31",
+          "result": {
+            "name": "note_debt_composition",
+            "status": "пройдено",
+            "delta": "0",
+            "tolerance": "1000000",
+            "missing": [],
+            "reasons": []
+          },
+          "fact_indices": [
+            0,
+            8,
+            6
+          ],
+          "version": 13,
+          "basis": null
+        },
+        {
+          "rule": "note_debt_maturity",
+          "start": null,
+          "end": "2022-12-31",
+          "result": {
+            "name": "note_debt_maturity",
+            "status": "пройдено",
+            "delta": "0",
+            "tolerance": "1000000",
+            "missing": [],
+            "reasons": []
+          },
+          "fact_indices": [
+            0,
+            2,
+            4
+          ],
+          "version": 13,
+          "basis": null
+        },
+        {
+          "rule": "note_debt_current_vs_balance",
+          "start": null,
+          "end": "2022-12-31",
+          "result": {
+            "name": "note_debt_current_vs_balance",
+            "status": "недостаточно_данных",
+            "delta": null,
+            "tolerance": "1000000",
+            "missing": [
+              "debt_short_term"
+            ],
+            "reasons": []
+          },
+          "fact_indices": [
+            2
+          ],
+          "version": 13,
+          "basis": null
+        },
+        {
+          "rule": "note_debt_noncurrent_vs_balance",
+          "start": null,
+          "end": "2022-12-31",
+          "result": {
+            "name": "note_debt_noncurrent_vs_balance",
+            "status": "недостаточно_данных",
+            "delta": null,
+            "tolerance": "1000000",
+            "missing": [
+              "debt_long_term"
+            ],
+            "reasons": []
+          },
+          "fact_indices": [
+            4
+          ],
+          "version": 13,
+          "basis": null
+        },
+        {
+          "rule": "note_debt_total_vs_balance",
+          "start": null,
+          "end": "2022-12-31",
+          "result": {
+            "name": "note_debt_total_vs_balance",
+            "status": "недостаточно_данных",
+            "delta": null,
+            "tolerance": "1000000",
+            "missing": [
+              "debt_long_term",
+              "debt_short_term"
+            ],
+            "reasons": []
+          },
+          "fact_indices": [
+            0
+          ],
+          "version": 13,
+          "basis": null
+        },
+        {
+          "rule": "note_debt_composition",
+          "start": null,
+          "end": "2021-12-31",
+          "result": {
+            "name": "note_debt_composition",
+            "status": "пройдено",
+            "delta": "0",
+            "tolerance": "1000000",
+            "missing": [],
+            "reasons": []
+          },
+          "fact_indices": [
+            1,
+            9,
+            7
+          ],
+          "version": 13,
+          "basis": null
+        },
+        {
+          "rule": "note_debt_maturity",
+          "start": null,
+          "end": "2021-12-31",
+          "result": {
+            "name": "note_debt_maturity",
+            "status": "пройдено",
+            "delta": "0",
+            "tolerance": "1000000",
+            "missing": [],
+            "reasons": []
+          },
+          "fact_indices": [
+            1,
+            3,
+            5
+          ],
+          "version": 13,
+          "basis": null
+        },
+        {
+          "rule": "note_debt_current_vs_balance",
+          "start": null,
+          "end": "2021-12-31",
+          "result": {
+            "name": "note_debt_current_vs_balance",
+            "status": "недостаточно_данных",
+            "delta": null,
+            "tolerance": "1000000",
+            "missing": [
+              "debt_short_term"
+            ],
+            "reasons": []
+          },
+          "fact_indices": [
+            3
+          ],
+          "version": 13,
+          "basis": null
+        },
+        {
+          "rule": "note_debt_noncurrent_vs_balance",
+          "start": null,
+          "end": "2021-12-31",
+          "result": {
+            "name": "note_debt_noncurrent_vs_balance",
+            "status": "недостаточно_данных",
+            "delta": null,
+            "tolerance": "1000000",
+            "missing": [
+              "debt_long_term"
+            ],
+            "reasons": []
+          },
+          "fact_indices": [
+            5
+          ],
+          "version": 13,
+          "basis": null
+        },
+        {
+          "rule": "note_debt_total_vs_balance",
+          "start": null,
+          "end": "2021-12-31",
+          "result": {
+            "name": "note_debt_total_vs_balance",
+            "status": "недостаточно_данных",
+            "delta": null,
+            "tolerance": "1000000",
+            "missing": [
+              "debt_long_term",
+              "debt_short_term"
+            ],
+            "reasons": []
+          },
+          "fact_indices": [
+            1
+          ],
+          "version": 13,
+          "basis": null
+        }
+      ],
+      "batches": [
+        {
+          "accepted": true,
+          "tokens": 3887,
+          "response_sha256": "7a1e46bb817d2180632e153e3b2af7c9e9aff63a1f760eed200163b2a044ce80",
+          "error": null,
+          "source_note_regions": [
+            {
+              "page": 65,
+              "start_line": 28,
+              "end_line": 68,
+              "note_number": 23,
+              "title": "ДОЛГОВЫЕ ОБЯЗАТЕЛЬСТВА",
+              "topics": [
+                "debt"
+              ]
+            }
+          ],
+          "rejected_observations": [],
+          "caption_bindings": []
+        },
+        {
+          "accepted": false,
+          "tokens": 3587,
+          "response_sha256": "827957e63beb3812bd801535eb810f23a7637c60849bff837acaff02974a0426",
+          "error": "note_debt_total@2022-12-31: note_debt_total: подпись/число '486,140' отсутствуют в цитате строки; скопируй исходную запись целиком\nnote_debt_current@2022-12-31: note_debt_current: подпись не подтверждает денежное определение статьи\nnote_debt_noncurrent@2022-12-31: note_debt_noncurrent: подпись не подтверждает денежное определение статьи\nnote_loans_and_other_borrowings@2022-12-31: note_loans_and_other_borrowings: подпись не подтверждает денежное определение статьи\nnote_bonds@2022-12-31: note_bonds: подпись не подтверждает денежное определение статьи",
+          "source_note_regions": [
+            {
+              "page": 66,
+              "start_line": 6,
+              "end_line": 71,
+              "note_number": 23,
+              "title": "ДОЛГОВЫЕ ОБЯЗАТЕЛЬСТВА",
+              "topics": [
+                "debt"
+              ]
+            }
+          ],
+          "rejected_observations": [],
+          "caption_bindings": []
+        },
+        {
+          "accepted": true,
+          "tokens": 794,
+          "response_sha256": "178ed185a2f335ab3b1d58b93fe388b9b6fe623ab0da86c79c4febbf5d0ce0cd",
+          "error": null,
+          "source_note_regions": [
+            {
+              "page": 66,
+              "start_line": 6,
+              "end_line": 71,
+              "note_number": 23,
+              "title": "ДОЛГОВЫЕ ОБЯЗАТЕЛЬСТВА",
+              "topics": [
+                "debt"
+              ]
+            }
+          ],
+          "rejected_observations": [
+            {
+              "item_id": "note_debt_total",
+              "period_start": null,
+              "period_end": "2022-12-31",
+              "reason": "note_debt_total: подпись/число '486,140' отсутствуют в цитате строки; скопируй исходную запись целиком"
+            },
+            {
+              "item_id": "note_loans_and_other_borrowings",
+              "period_start": null,
+              "period_end": "2022-12-31",
+              "reason": "note_loans_and_other_borrowings / 2022: original_name 'Банковские кредиты и прочие займы' отсутствует в цитате. Скопируй дословную подпись из evidence без добавленных слов. Включи все строки подписи и строку числа в evidence. Если отдельной исходной строки нет, верни null под соответствующим ключом observations. Рядом в исходнике: L052|     за вычетом эффекта субсидированной процентной ставки                                     -                 (612)\nL053|\nL054|     Итого долговые обязательства                                                      195,929              290,211\nL055|"
+            },
+            {
+              "item_id": "note_bonds",
+              "period_start": null,
+              "period_end": "2022-12-31",
+              "reason": "note_bonds / 2022: original_name 'Облигации' отсутствует в цитате. Скопируй дословную подпись из evidence без добавленных слов. Включи все строки подписи и строку числа в evidence. Если отдельной исходной строки нет, верни null под соответствующим ключом observations. Рядом в исходнике: L052|     за вычетом эффекта субсидированной процентной ставки                                     -                 (612)\nL053|\nL054|     Итого долговые обязательства                                                      195,929              290,211\nL055|"
+            }
+          ],
+          "caption_bindings": []
+        }
+      ],
+      "fresh_responses": 3,
+      "fresh_tokens": 8268,
+      "neighbors_excluded_from_model_input": true,
+      "saved_note_regions_revalidated_from_pdf": true,
+      "database": "validation/native-history-general-debt-notes-mtss-20261204-artifacts/47395540908/check.db",
+      "database_sha256": "4e5ca025bd434f3d9d0578510d9331e83892868e841ebd34fa2a5d516c30f10b",
+      "database_readonly_audit_byte_identical": true,
+      "metric_attempts": [
+        {
+          "metric_id": "current_ratio",
+          "status": "недостаточно_данных",
+          "value": null
+        }
+      ],
+      "no_calculated_metrics": true,
+      "cached_replay_identical": true,
+      "cached_replay_model_requests": 0,
+      "replay_database": "validation/general-debt-notes-independent-20261204/mtss/replay.db",
+      "replay_database_sha256": "510c467711686c9062a97d06e036daba18f551bee156c65d0ac9a6ae69f4d500",
+      "source_integrity_verified": true,
+      "cross_form_complete": false,
+      "comparability_approved": false,
+      "financial_audit_complete": false,
+      "manual_financial_statuses_promoted": false,
+      "raw_monetary_values_modified": false,
+      "messages_sent": 0
+    },
+    {
+      "ticker": "SGZH",
+      "run_id": 47395334914,
+      "run_url": "https://github.com/AndreyDylevich/Agent_FI_analyst/actions/runs/47395334914",
+      "source_commit": "73edace6d97e95d19fc3d5df3687aef57aba9bb8",
+      "pdf_sha256": "5fdc407326433bea53855e1aeaaf6e569e483bfac65cf93903a5901e930dbf90",
+      "source_url": "https://segezha-group.com/upload/iblock/91d/0r3xa6k330atuj72rx7prs6hbixb65st.pdf",
+      "selected_note_regions": [
+        {
+          "page": 44,
+          "start_line": 15,
+          "end_line": 75,
+          "note_number": 21,
+          "title": "КРЕДИТЫ И ЗАЙМЫ",
+          "topics": [
+            "debt"
+          ]
+        },
+        {
+          "page": 44,
+          "start_line": 15,
+          "end_line": 75,
+          "note_number": 21,
+          "title": "КРЕДИТЫ И ЗАЙМЫ",
+          "topics": [
+            "debt"
+          ]
+        },
+        {
+          "page": 45,
+          "start_line": 6,
+          "end_line": 70,
+          "note_number": 21,
+          "title": "КРЕДИТЫ И ЗАЙМЫ",
+          "topics": [
+            "debt"
+          ]
+        },
+        {
+          "page": 46,
+          "start_line": 6,
+          "end_line": 20,
+          "note_number": 21,
+          "title": "КРЕДИТЫ И ЗАЙМЫ",
+          "topics": [
+            "debt"
+          ]
+        }
+      ],
+      "facts": [
+        {
+          "item_id": "note_debt_total",
+          "original_name": "Итого кредиты и займы",
+          "raw_value": "123 841",
+          "number_format": "space_grouped_decimal",
+          "value": "123841",
+          "normalized": "123841000000",
+          "unit": "млн руб.",
+          "start": null,
+          "end": "2022-12-31",
+          "period_type": "FY",
+          "statement": "notes",
+          "evidence": {
+            "page": 44,
+            "quote": "     Итого кредиты и займы                                                  123 841                        73 770",
+            "start_line": 63,
+            "end_line": 63
+          },
+          "unit_evidence": {
+            "page": 44,
+            "quote": "(в миллионах российских рублей, если не указано иное)",
+            "start_line": 4,
+            "end_line": 4
+          },
+          "column_header": "2022",
+          "cash_flow_section": null,
+          "from_ocr": false,
+          "model_raw_value": null,
+          "model_observation_key": "note_debt_total__2022_12_31"
+        },
+        {
+          "item_id": "note_debt_total",
+          "original_name": "Итого кредиты и займы",
+          "raw_value": "73 770",
+          "number_format": "space_grouped_decimal",
+          "value": "73770",
+          "normalized": "73770000000",
+          "unit": "млн руб.",
+          "start": null,
+          "end": "2021-12-31",
+          "period_type": "FY",
+          "statement": "notes",
+          "evidence": {
+            "page": 44,
+            "quote": "     Итого кредиты и займы                                                  123 841                        73 770",
+            "start_line": 63,
+            "end_line": 63
+          },
+          "unit_evidence": {
+            "page": 44,
+            "quote": "(в миллионах российских рублей, если не указано иное)",
+            "start_line": 4,
+            "end_line": 4
+          },
+          "column_header": "2021",
+          "cash_flow_section": null,
+          "from_ocr": false,
+          "model_raw_value": null,
+          "model_observation_key": "note_debt_total__2021_12_31"
+        },
+        {
+          "item_id": "note_debt_total",
+          "original_name": "Обязательство на конец года",
+          "raw_value": "123 841",
+          "number_format": "space_grouped_decimal",
+          "value": "123841",
+          "normalized": "123841000000",
+          "unit": "млн руб.",
+          "start": null,
+          "end": "2022-12-31",
+          "period_type": "FY",
+          "statement": "notes",
+          "evidence": {
+            "page": 45,
+            "quote": "     Обязательство на конец года                                                    123 841               73 770",
+            "start_line": 17,
+            "end_line": 17
+          },
+          "unit_evidence": {
+            "page": 45,
+            "quote": "(в миллионах российских рублей, если не указано иное)",
+            "start_line": 4,
+            "end_line": 4
+          },
+          "column_header": "2022",
+          "cash_flow_section": null,
+          "from_ocr": false,
+          "model_raw_value": null,
+          "model_observation_key": "note_debt_total__2022_12_31"
+        },
+        {
+          "item_id": "note_debt_total",
+          "original_name": "Обязательство на конец года",
+          "raw_value": "73 770",
+          "number_format": "space_grouped_decimal",
+          "value": "73770",
+          "normalized": "73770000000",
+          "unit": "млн руб.",
+          "start": null,
+          "end": "2021-12-31",
+          "period_type": "FY",
+          "statement": "notes",
+          "evidence": {
+            "page": 45,
+            "quote": "     Обязательство на конец года                                                    123 841               73 770",
+            "start_line": 17,
+            "end_line": 17
+          },
+          "unit_evidence": {
+            "page": 45,
+            "quote": "(в миллионах российских рублей, если не указано иное)",
+            "start_line": 4,
+            "end_line": 4
+          },
+          "column_header": "2021",
+          "cash_flow_section": null,
+          "from_ocr": false,
+          "model_raw_value": null,
+          "model_observation_key": "note_debt_total__2021_12_31"
+        }
+      ],
+      "source_facts_count": 4,
+      "unique_observations_count": 2,
+      "duplicate_disclosures": 2,
+      "all_amounts_types_signs_units_periods_independently_verified": true,
+      "missing_observations": [
+        {
+          "item_id": "note_bonds",
+          "period_start": null,
+          "period_end": "2021-12-31",
+          "statement": "notes"
+        },
+        {
+          "item_id": "note_bonds",
+          "period_start": null,
+          "period_end": "2022-12-31",
+          "statement": "notes"
+        },
+        {
+          "item_id": "note_debt_current",
+          "period_start": null,
+          "period_end": "2021-12-31",
+          "statement": "notes"
+        },
+        {
+          "item_id": "note_debt_current",
+          "period_start": null,
+          "period_end": "2022-12-31",
+          "statement": "notes"
+        },
+        {
+          "item_id": "note_debt_noncurrent",
+          "period_start": null,
+          "period_end": "2021-12-31",
+          "statement": "notes"
+        },
+        {
+          "item_id": "note_debt_noncurrent",
+          "period_start": null,
+          "period_end": "2022-12-31",
+          "statement": "notes"
+        },
+        {
+          "item_id": "note_loans_and_other_borrowings",
+          "period_start": null,
+          "period_end": "2021-12-31",
+          "statement": "notes"
+        },
+        {
+          "item_id": "note_loans_and_other_borrowings",
+          "period_start": null,
+          "period_end": "2022-12-31",
+          "statement": "notes"
+        }
+      ],
+      "statuses": {
+        "не_проверено": 4
+      },
+      "checks": [
+        {
+          "rule": "note_debt_composition",
+          "start": null,
+          "end": "2022-12-31",
+          "result": {
+            "name": "note_debt_composition",
+            "status": "недостаточно_данных",
+            "delta": null,
+            "tolerance": "1000000",
+            "missing": [
+              "note_bonds",
+              "note_loans_and_other_borrowings"
+            ],
+            "reasons": []
+          },
+          "fact_indices": [
+            0,
+            2
+          ],
+          "version": 13,
+          "basis": null
+        },
+        {
+          "rule": "note_debt_maturity",
+          "start": null,
+          "end": "2022-12-31",
+          "result": {
+            "name": "note_debt_maturity",
+            "status": "недостаточно_данных",
+            "delta": null,
+            "tolerance": "1000000",
+            "missing": [
+              "note_debt_current",
+              "note_debt_noncurrent"
+            ],
+            "reasons": []
+          },
+          "fact_indices": [
+            0,
+            2
+          ],
+          "version": 13,
+          "basis": null
+        },
+        {
+          "rule": "note_debt_total_vs_balance",
+          "start": null,
+          "end": "2022-12-31",
+          "result": {
+            "name": "note_debt_total_vs_balance",
+            "status": "недостаточно_данных",
+            "delta": null,
+            "tolerance": "1000000",
+            "missing": [
+              "debt_long_term",
+              "debt_short_term"
+            ],
+            "reasons": []
+          },
+          "fact_indices": [
+            0,
+            2
+          ],
+          "version": 13,
+          "basis": null
+        },
+        {
+          "rule": "note_debt_composition",
+          "start": null,
+          "end": "2021-12-31",
+          "result": {
+            "name": "note_debt_composition",
+            "status": "недостаточно_данных",
+            "delta": null,
+            "tolerance": "1000000",
+            "missing": [
+              "note_bonds",
+              "note_loans_and_other_borrowings"
+            ],
+            "reasons": []
+          },
+          "fact_indices": [
+            1,
+            3
+          ],
+          "version": 13,
+          "basis": null
+        },
+        {
+          "rule": "note_debt_maturity",
+          "start": null,
+          "end": "2021-12-31",
+          "result": {
+            "name": "note_debt_maturity",
+            "status": "недостаточно_данных",
+            "delta": null,
+            "tolerance": "1000000",
+            "missing": [
+              "note_debt_current",
+              "note_debt_noncurrent"
+            ],
+            "reasons": []
+          },
+          "fact_indices": [
+            1,
+            3
+          ],
+          "version": 13,
+          "basis": null
+        },
+        {
+          "rule": "note_debt_total_vs_balance",
+          "start": null,
+          "end": "2021-12-31",
+          "result": {
+            "name": "note_debt_total_vs_balance",
+            "status": "недостаточно_данных",
+            "delta": null,
+            "tolerance": "1000000",
+            "missing": [
+              "debt_long_term",
+              "debt_short_term"
+            ],
+            "reasons": []
+          },
+          "fact_indices": [
+            1,
+            3
+          ],
+          "version": 13,
+          "basis": null
+        }
+      ],
+      "batches": [
+        {
+          "accepted": false,
+          "tokens": 5189,
+          "response_sha256": "85db80678c45a6a23f69e5ad54a96435230e8089b18e03a6189d48a36e899616",
+          "error": "note_debt_current@2022-12-31: note_debt_current / 2022: original_name 'Краткосрочные кредиты и займы' отсутствует в цитате. Скопируй дословную подпись из evidence без добавленных слов. Включи все строки подписи и строку числа в evidence. Если отдельной исходной строки нет, верни null под соответствующим ключом observations. Рядом в исходнике: L046|     Краткосрочные кредиты банков                CNY         3.50%               495                              -\nL047|                                                                             17 683                        16 784\nL048|     Краткосрочная часть\nL049|       долгосрочных облигаций                    RUB         9.05%           18 198                               -\nnote_debt_current@2021-12-31: note_debt_current / 2021: original_name 'Краткосрочные кредиты и займы' отсутствует в цитате. Скопируй дословную подпись из evidence без добавленных слов. Включи все строки подписи и строку числа в evidence. Если отдельной исходной строки нет, верни null под соответствующим ключом observations. Рядом в исходнике: L046|     Краткосрочные кредиты банков                CNY         3.50%               495                              -\nL047|                                                                             17 683                        16 784\nL048|     Краткосрочная часть\nL049|       долгосрочных облигаций                    RUB         9.05%           18 198                               -\nnote_debt_noncurrent@2022-12-31: note_debt_noncurrent / 2022: original_name 'Долгосрочные кредиты и займы' отсутствует в цитате. Скопируй дословную подпись из evidence без добавленных слов. Включи все строки подписи и строку числа в evidence. Если отдельной исходной строки нет, верни null под соответствующим ключом observations. Рядом в исходнике: L060|     Долгосрочные облигации                      RUB        10.62%            53 659       9.34%            29 908\nL061|     Долгосрочные облигации                      CNY         4.15%             4 947                              -\nL062|                                                                             58 606                        29 908\nL063|     Итого кредиты и займы                                                  123 841                        73 770\nnote_debt_noncurrent@2021-12-31: note_debt_noncurrent / 2021: original_name 'Долгосрочные кредиты и займы' отсутствует в цитате. Скопируй дословную подпись из evidence без добавленных слов. Включи все строки подписи и строку числа в evidence. Если отдельной исходной строки нет, верни null под соответствующим ключом observations. Рядом в исходнике: L060|     Долгосрочные облигации                      RUB        10.62%            53 659       9.34%            29 908\nL061|     Долгосрочные облигации                      CNY         4.15%             4 947                              -\nL062|                                                                             58 606                        29 908\nL063|     Итого кредиты и займы                                                  123 841                        73 770\nnote_loans_and_other_borrowings@2022-12-31: note_loans_and_other_borrowings / 2022: original_name 'Краткосрочные кредиты банков' отсутствует в цитате. Скопируй дословную подпись из evidence без добавленных слов. Включи все строки подписи и строку числа в evidence. Если отдельной исходной строки нет, верни null под соответствующим ключом observations. Рядом в исходнике: L045|     Краткосрочные кредиты банков                EUR         3.91%             2 903       1.27%             9 652\nL046|     Краткосрочные кредиты банков                CNY         3.50%               495                              -\nL047|                                                                             17 683                        16 784\nL048|     Краткосрочная часть\nnote_loans_and_other_borrowings@2021-12-31: note_loans_and_other_borrowings / 2021: original_name 'Краткосрочные кредиты банков' отсутствует в цитате. Скопируй дословную подпись из evidence без добавленных слов. Включи все строки подписи и строку числа в evidence. Если отдельной исходной строки нет, верни null под соответствующим ключом observations. Рядом в исходнике: L045|     Краткосрочные кредиты банков                EUR         3.91%             2 903       1.27%             9 652\nL046|     Краткосрочные кредиты банков                CNY         3.50%               495                              -\nL047|                                                                             17 683                        16 784\nL048|     Краткосрочная часть\nnote_bonds@2022-12-31: note_bonds / 2022: original_name 'Биржевые долгосрочные облигации' отсутствует в цитате. Скопируй дословную подпись из evidence без добавленных слов. Включи все строки подписи и строку числа в evidence. Если отдельной исходной строки нет, верни null под соответствующим ключом observations. Рядом в исходнике: L060|     Долгосрочные облигации                      RUB        10.62%            53 659       9.34%            29 908\nL061|     Долгосрочные облигации                      CNY         4.15%             4 947                              -\nL062|                                                                             58 606                        29 908\nL063|     Итого кредиты и займы                                                  123 841                        73 770\nnote_bonds@2021-12-31: note_bonds / 2021: original_name 'Биржевые долгосрочные облигации' отсутствует в цитате. Скопируй дословную подпись из evidence без добавленных слов. Включи все строки подписи и строку числа в evidence. Если отдельной исходной строки нет, верни null под соответствующим ключом observations. Рядом в исходнике: L060|     Долгосрочные облигации                      RUB        10.62%            53 659       9.34%            29 908\nL061|     Долгосрочные облигации                      CNY         4.15%             4 947                              -\nL062|                                                                             58 606                        29 908\nL063|     Итого кредиты и займы                                                  123 841                        73 770",
+          "source_note_regions": [
+            {
+              "page": 44,
+              "start_line": 15,
+              "end_line": 75,
+              "note_number": 21,
+              "title": "КРЕДИТЫ И ЗАЙМЫ",
+              "topics": [
+                "debt"
+              ]
+            }
+          ],
+          "rejected_observations": [],
+          "caption_bindings": []
+        },
+        {
+          "accepted": true,
+          "tokens": 5170,
+          "response_sha256": "7a30f010453c5b5826c17c53af98d8372ec2b34052456b9dfead4dc348949885",
+          "error": null,
+          "source_note_regions": [
+            {
+              "page": 44,
+              "start_line": 15,
+              "end_line": 75,
+              "note_number": 21,
+              "title": "КРЕДИТЫ И ЗАЙМЫ",
+              "topics": [
+                "debt"
+              ]
+            }
+          ],
+          "rejected_observations": [
+            {
+              "item_id": "note_debt_current",
+              "period_start": null,
+              "period_end": "2022-12-31",
+              "reason": "note_debt_current: подпись/число '19 059' отсутствуют в цитате строки; скопируй исходную запись целиком"
+            },
+            {
+              "item_id": "note_debt_current",
+              "period_start": null,
+              "period_end": "2021-12-31",
+              "reason": "note_debt_current: подпись/число '21 408' отсутствуют в цитате строки; скопируй исходную запись целиком"
+            },
+            {
+              "item_id": "note_debt_noncurrent",
+              "period_start": null,
+              "period_end": "2022-12-31",
+              "reason": "note_debt_noncurrent: подпись/число '104 782' отсутствуют в цитате строки; скопируй исходную запись целиком"
+            },
+            {
+              "item_id": "note_debt_noncurrent",
+              "period_start": null,
+              "period_end": "2021-12-31",
+              "reason": "note_debt_noncurrent: подпись/число '52 362' отсутствуют в цитате строки; скопируй исходную запись целиком"
+            },
+            {
+              "item_id": "note_bonds",
+              "period_start": null,
+              "period_end": "2022-12-31",
+              "reason": "note_bonds / 2022: original_name 'Биржевые долгосрочные облигации' отсутствует в цитате. Скопируй дословную подпись из evidence без добавленных слов. Включи все строки подписи и строку числа в evidence. Если отдельной исходной строки нет, верни null под соответствующим ключом observations. Рядом в исходнике: L058|     Биржевые долгосрочные\nL059|       облигации\nL060|     Долгосрочные облигации                      RUB        10.62%            53 659       9.34%            29 908\nL061|     Долгосрочные облигации                      CNY         4.15%             4 947                              -\nL062|                                                                             58 606                        29 908\nL063|     Итого кредиты и займы                                                  123 841                        73 770"
+            },
+            {
+              "item_id": "note_bonds",
+              "period_start": null,
+              "period_end": "2021-12-31",
+              "reason": "note_bonds / 2021: original_name 'Биржевые долгосрочные облигации' отсутствует в цитате. Скопируй дословную подпись из evidence без добавленных слов. Включи все строки подписи и строку числа в evidence. Если отдельной исходной строки нет, верни null под соответствующим ключом observations. Рядом в исходнике: L058|     Биржевые долгосрочные\nL059|       облигации\nL060|     Долгосрочные облигации                      RUB        10.62%            53 659       9.34%            29 908\nL061|     Долгосрочные облигации                      CNY         4.15%             4 947                              -\nL062|                                                                             58 606                        29 908\nL063|     Итого кредиты и займы                                                  123 841                        73 770"
+            }
+          ],
+          "caption_bindings": []
+        },
+        {
+          "accepted": true,
+          "tokens": 4328,
+          "response_sha256": "123e13195587f2cbf595e931070b4429aae93b0a8c7b9e7b735db3c5d299039a",
+          "error": null,
+          "source_note_regions": [
+            {
+              "page": 45,
+              "start_line": 6,
+              "end_line": 70,
+              "note_number": 21,
+              "title": "КРЕДИТЫ И ЗАЙМЫ",
+              "topics": [
+                "debt"
+              ]
+            }
+          ],
+          "rejected_observations": [],
+          "caption_bindings": []
+        },
+        {
+          "accepted": true,
+          "tokens": 2620,
+          "response_sha256": "e389e358261c216bd7fd7a96236b3025f24cecce085c5dda142e2fc2fdf5e8ee",
+          "error": null,
+          "source_note_regions": [
+            {
+              "page": 46,
+              "start_line": 6,
+              "end_line": 20,
+              "note_number": 21,
+              "title": "КРЕДИТЫ И ЗАЙМЫ",
+              "topics": [
+                "debt"
+              ]
+            }
+          ],
+          "rejected_observations": [],
+          "caption_bindings": []
+        }
+      ],
+      "fresh_responses": 4,
+      "fresh_tokens": 17307,
+      "neighbors_excluded_from_model_input": true,
+      "saved_note_regions_revalidated_from_pdf": true,
+      "database": "validation/native-history-general-debt-notes-sgzh-20261204-artifacts/47395334914/check.db",
+      "database_sha256": "6d5dbd4012e16adc9a79485b1cd5a9f54852d74ce55a20696bbcd86251c44bad",
+      "database_readonly_audit_byte_identical": true,
+      "metric_attempts": [
+        {
+          "metric_id": "current_ratio",
+          "status": "недостаточно_данных",
+          "value": null
+        }
+      ],
+      "no_calculated_metrics": true,
+      "cached_replay_identical": true,
+      "cached_replay_model_requests": 0,
+      "replay_database": "validation/general-debt-notes-independent-20261204/sgzh/replay.db",
+      "replay_database_sha256": "26de1156e35b5582b965a62b04d90bdf7e4f80f2d07623b3abe416ab8c168490",
+      "source_integrity_verified": true,
+      "cross_form_complete": false,
+      "comparability_approved": false,
+      "financial_audit_complete": false,
+      "manual_financial_statuses_promoted": false,
+      "raw_monetary_values_modified": false,
+      "messages_sent": 0
+    }
+  ]
+}
