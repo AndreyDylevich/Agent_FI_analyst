@@ -129,3 +129,150 @@ def test_unknown_sha_and_wrong_window_cannot_inherit_structure():
     pdf,*_=inputs()
     assert compile_debt_bridges(replace(pdf,sha256='f'*64),PERIOD)==()
     with pytest.raises(ValueError):compile_debt_bridges(pdf,PERIOD.shift_years(-1))
+
+
+def generic_rollforward(missing=False,nested=False):
+ from datetime import date
+ from agent.metrics.engine import Period
+ from agent.extract.rollforward_inventory import find_regions
+ from agent.extract.schemas import source_context
+ period=Period(date(2022,1,1),date(2022,12,31),'FY')
+ labels=['Обязательство на начало года','Получение займов','Неденежные изменения, в том числе:','Курсовые разницы','Обязательство на конец года']
+ pairs=[('100','90'),('20','19'),None,('-' if missing else '(1)','(2)'),('119','107')]
+ roles=['opening','movement','heading','movement','closing'];children=[[],[],[],[],[]]
+ if nested:
+  labels=['Обязательство на начало года','Первое изменение','Второе изменение','Итого изменения','Обязательство на конец года']
+  pairs=[('100','90'),('10','-'),('20','20'),('30','30'),('130','120')]
+  roles=['opening','movement','movement','partial_subtotal','closing'];children=[[],[],[],[6,7],[]]
+ lines=['Примечания к консолидированной отчетности','В миллионах российских рублей','9. КРЕДИТЫ И ЗАЙМЫ',f'{"":60}{"2022":>12}{"2021":>16}']
+ rows=[]
+ for n,(label,pair,role,kids) in enumerate(zip(labels,pairs,roles,children),5):
+  lines.append(label if pair is None else f'{label:<60}{pair[0]:>12}{pair[1]:>16}')
+  rows.append({'role':role,'original_name':label,'evidence':{'page':2,'start_line':n,'end_line':n},
+   'values':{y:(None if pair is None or value=='-' else value) for y,value in zip(('2022','2021'),pair or (None,None))},'children':kids})
+ pdf=PDFText('a'*64,(Page(1,'ПАО Тест. Консолидированная финансовая отчетность по МСФО за 2022 год. В миллионах российских рублей.'),Page(2,'\n'.join(lines))))
+ region=find_regions(pdf,'debt',period)[0][0]
+ data={'number_format':'space_grouped_decimal','unit':'млн руб.','unit_evidence':{'page':2,'start_line':2,'end_line':2},'rows':rows}
+ options={'ticker':'TEST','entity_token':'Тест','period':period,'context':source_context(pdf.pages,ticker='TEST',period=period,entity_token='Тест',line_items={})}
+ return pdf,region,data,options
+
+
+def test_general_rollforward_dates_and_signed_values():
+ from agent.extract.rollforward_inventory import validate_inventory
+ pdf,region,data,options=generic_rollforward()
+ result=validate_inventory(json.dumps(data),pdf,region,**options)
+ assert all(c['status']=='пройдено' for c in result['checks'])
+ assert [o['end'] for o in result['rows'][0]['observations']]==['2021-12-31','2020-12-31']
+ assert [o['end'] for o in result['rows'][-1]['observations']]==['2022-12-31','2021-12-31']
+ assert result['rows'][3]['observations'][0]['normalized']==Decimal('-1000000')
+
+
+@pytest.mark.parametrize('bad',['omit','merge','year','number','heading','unit','zero','children','scope'])
+def test_general_rollforward_rejects_source_or_coverage_shortcuts(bad):
+ from agent.extract.rollforward_inventory import validate_inventory
+ pdf,region,data,options=generic_rollforward(missing=bad=='zero')
+ if bad=='omit':data['rows'].pop(1)
+ if bad=='merge':data['rows'][0]['evidence']['end_line']=6
+ if bad=='year':data['rows'][1]['values']['2022']='19'
+ if bad=='number':data['rows'][1]['values']['2022']='21'
+ if bad=='heading':data['rows'][1].update(role='heading',values={'2022':None,'2021':None})
+ if bad=='unit':data['unit']='руб.'
+ if bad=='zero':data['rows'][3]['values']['2022']='0'
+ if bad=='children':data['rows'][1]['children']=[5]
+ if bad=='scope':data['rows'][0]['evidence']['start_line']=3
+ with pytest.raises(ValueError):validate_inventory(json.dumps(data),pdf,region,**options)
+
+
+def test_general_rollforward_missing_is_not_zero_and_blocks_nested_totals():
+ from agent.extract.rollforward_inventory import validate_inventory
+ for nested in (False,True):
+  pdf,region,data,options=generic_rollforward(missing=True,nested=nested)
+  result=validate_inventory(json.dumps(data),pdf,region,**options)
+  if nested:
+   assert all(c['status']=='недостаточно_данных' for c in result['checks'] if c['year']=='2021')
+   assert result['rows'][3]['values_normalized']['2021']==Decimal('30000000')
+  else:
+   assert result['year_summary']==[{'year':'2022','status':'недостаточно_данных'},{'year':'2021','status':'пройдено'}]
+
+
+def test_general_rollforward_subtotal_cannot_skip_or_double_count_children():
+ from agent.extract.rollforward_inventory import validate_inventory
+ pdf,region,data,options=generic_rollforward(nested=True)
+ for children in ([6],[6,6],[5,7]):
+  data['rows'][3]['children']=children
+  with pytest.raises(ValueError):validate_inventory(json.dumps(data),pdf,region,**options)
+
+
+def test_general_rollforward_maturity_table_does_not_invent_movement():
+ from dataclasses import replace
+ from agent.extract.rollforward_inventory import run_rollforward_inventory
+ pdf,region,data,options=generic_rollforward()
+ page=replace(pdf.pages[1],text=pdf.pages[1].text.replace('на начало года','со сроком погашения').replace('на конец года','срок погашения'))
+ from tempfile import TemporaryDirectory
+ class NoCall:
+  def extract(self,*a):raise AssertionError('Нет движения — нет запроса модели')
+ with TemporaryDirectory() as folder:
+  result=run_rollforward_inventory(replace(pdf,pages=(pdf.pages[0],page)),NoCall(),ticker='TEST',entity_token='Тест',period=options['period'],topic='debt',output=Path(folder)/'out')
+ assert result['ok'] and result['detection_status']=='not_found_in_selected_notes' and not result['batches']
+ assert result['all_years_reconciled'] is False
+
+
+def test_general_rollforward_cache_and_saved_report_are_verified(tmp_path):
+ from agent.extract.rollforward_inventory import run_rollforward_inventory,verify_saved_report
+ pdf,region,data,options=generic_rollforward()
+ class Provider:
+  def extract(self,*a):return Completion(json.dumps(data),'test',10)
+ kwargs={k:v for k,v in options.items() if k!='context'};kwargs['topic']='debt'
+ first=run_rollforward_inventory(pdf,Provider(),output=tmp_path/'old',**kwargs)
+ assert verify_saved_report(tmp_path/'old',pdf,**kwargs)['tables']==json.loads(json.dumps(first['tables'],default=str))
+ class NoCall:
+  def extract(self,*a):raise AssertionError('Повтор без API')
+ replay=run_rollforward_inventory(pdf,NoCall(),output=tmp_path/'new',reuse_from=tmp_path/'old',cached_only=True,**kwargs)
+ assert first['tables']==replay['tables'] and replay['batches'][0]['tokens']==0
+ saved=tmp_path/'old/rollforward_inventory_check.json';altered=json.loads(saved.read_text());altered['tables'][0]['rows'][0]['observations'][0]['end']='2022-12-31';saved.write_text(json.dumps(altered))
+ with pytest.raises(ValueError,match='изменились'):verify_saved_report(tmp_path/'old',pdf,**kwargs)
+ raw=next((tmp_path/'new').glob('*attempt-1.json'));raw.write_text('{}')
+ with pytest.raises(ValueError,match='сумма'):verify_saved_report(tmp_path/'new',pdf,**kwargs)
+
+
+@pytest.mark.parametrize('failure',['network','partial'])
+def test_general_rollforward_provider_retry_preserves_raw_history(tmp_path,failure):
+ from agent.extract.rollforward_inventory import run_rollforward_inventory,verify_saved_report
+ from agent.extract.llm import ProviderError,IncompleteResponse
+ pdf,region,data,options=generic_rollforward()
+ class Provider:
+  calls=0
+  def extract(self,*a):
+   self.calls+=1
+   if self.calls==1:
+    if failure=='partial':raise IncompleteResponse(Completion('{\"rows\":[','test',7),'max_tokens')
+    raise ProviderError('Временная ошибка провайдера')
+   return Completion(json.dumps(data),'test',10)
+ kwargs={k:v for k,v in options.items() if k!='context'};kwargs['topic']='debt'
+ result=run_rollforward_inventory(pdf,Provider(),output=tmp_path,**kwargs)
+ assert result['ok'] and len(result['batches'])==2
+ if failure=='network':assert not result['batches'][0].get('file')
+ else:assert (tmp_path/result['batches'][0]['file']).read_text()=='{\"rows\":['
+ assert verify_saved_report(tmp_path,pdf,**kwargs)['ok']
+ saved=tmp_path/'rollforward_inventory_check.json';altered=json.loads(saved.read_text());altered['canonical_values_promoted']=True;saved.write_text(json.dumps(altered))
+ with pytest.raises(ValueError,match='допуска'):verify_saved_report(tmp_path,pdf,**kwargs)
+
+
+@pytest.mark.parametrize('topic',['debt','leases'])
+def test_rollforward_cli_not_found_uses_no_provider_or_sqlite(tmp_path,monkeypatch,topic):
+ from types import SimpleNamespace
+ from agent.tools import check_ifrs_rollforward as tool
+ pdf,region,data,options=generic_rollforward()
+ entry={'ticker':'TEST','expected_year':2022,'pdf_sha256':pdf.sha256,'source_url':'https://example.test/a.pdf','source_page':'https://example.test/ir','discovery_hint':'МСФО 2022'}
+ manifest=tmp_path/'manifest.json';manifest.write_text(json.dumps({'documents':[entry]}));monkeypatch.setattr(tool,'MANIFEST',manifest)
+ company={'ticker':'TEST','legal_name':'Тест','document_identity_token':'Тест','ir_pages':[{'url':entry['source_page'],'allowed_hosts':['example.test']}]}
+ monkeypatch.setattr(tool.config,'load',lambda name:{'companies':[company]})
+ monkeypatch.setattr(tool,'download_pdf',lambda *a:SimpleNamespace(path=tmp_path/'a.pdf'))
+ no_tables=PDFText(pdf.sha256,(pdf.pages[0],Page(2,'Примечания к отчетности\n9. КРЕДИТЫ И ЗАЙМЫ\nГрафик будущих платежей')))
+ monkeypatch.setattr(tool,'read_pdf',lambda *a,**kw:no_tables)
+ monkeypatch.setattr(tool,'classify_document',lambda *a,**kw:SimpleNamespace(doc_type='ifrs',standard='IFRS',period_type='FY',period_end='2022-12-31',needs_review=False,basis='pdf_first_page'))
+ monkeypatch.setattr(tool.GigaChatProvider,'from_env',lambda *a:(_ for _ in ()).throw(AssertionError('Не нужен провайдер')))
+ output=tmp_path/'out'
+ assert tool.main(['--ticker','TEST','--year','2022','--topic',topic,'--output',str(output)])==0
+ report=json.loads((output/'rollforward_source_check.json').read_text())
+ assert report['ok'] and not report['batches'] and not report['tables'] and not list(output.rglob('*.db'))
