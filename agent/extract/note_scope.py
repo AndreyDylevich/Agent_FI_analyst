@@ -7,8 +7,8 @@ from datetime import date
 from agent.extract.pdf_text import HEADINGS, PDFText, Page
 from agent.extract.schemas import check_year_column, year_columns, normalized_text
 
-VERSION = 2
-SUPPORTED_VERSIONS = (1, 2)
+VERSION = 3
+SUPPORTED_VERSIONS = (1, 2, 3)
 
 
 def feedback_summary(error: Exception) -> str:
@@ -55,6 +55,7 @@ def note_spans(pdf: PDFText, *, version: int = VERSION) -> tuple[NoteSpan, ...]:
              for line in p.text.splitlines()[header_end(p):] if re.fullmatch(title_pattern,line)]
     margin=min(margins,default=0)
     topics={k:p for k,p in HEADINGS.items() if k not in ('balance','income','cash_flow','equity')}
+    if version>=3:topics['debt']='(?:'+topics['debt']+r'|облигаци|\bbonds\b)'
     for page in pdf.pages:
         prefix=header_end(page)
         if (page.method=='unreadable' or not prefix or re.search(r'содержание|table of contents',page.text[:200],re.I)):
@@ -115,7 +116,7 @@ def verify_note_facts(facts, pdf: PDFText, spans: tuple[NoteSpan, ...], items: d
                   else r'(?:\d{1,3}(?: \d{3})+|\d+)(?:[.,]\d+)?')
             pattern=r'(?<![\w.,])(?:\( *'+body+r' *\)|[+\-−]?'+body+r')(?![\w.,])'
             if version>=2:
-                check_dated_column(fact,page,matching,pattern)
+                check_dated_column(fact,page,matching,pattern,version=version,item=items[fact.item_id])
                 matches=[m for line in proof.quote.splitlines() for m in re.finditer(pattern,line.replace('\u00a0',' ').replace('\u202f',' '))
                          if normalized_text(m[0])==normalized_text(fact.raw_value)]
                 monetary=any(not re.match(r'\s*[%‰]',m.string[m.end():]) for m in matches)
@@ -165,13 +166,13 @@ _DAY_MONTH=re.compile(r'(\d{1,2})\s+('+_MONTH+r')',re.I)
 _YEAR_LINE=re.compile(r'\s*(?:20\d{2}(?:\s*г(?:ода|од|\.)?)?\s*){2,4}\s*',re.I)
 
 
-def dated_columns(lines: list[str], first: int, before: int):
+def dated_columns(lines: list[str], first: int, before: int, *, allow_single: bool = False):
     """Только даты/центры заголовков. Денежные значения не выбираются и не вычисляются."""
     for index in range(before-2,first-2,-1):
         line=lines[index]
         for pattern in (_FULL_DATE,_NUMERIC_DATE):
             matches=list(pattern.finditer(line))
-            if len(matches)<2 or pattern.sub('',line).strip():continue
+            if len(matches)<(1 if allow_single else 2) or pattern.sub('',line).strip():continue
             result=[]
             for m in matches:
                 month=_MONTHS[m['m'].lower()] if pattern is _FULL_DATE else int(m['m'])
@@ -188,11 +189,16 @@ def dated_columns(lines: list[str], first: int, before: int):
     return None
 
 
-def check_dated_column(fact, page: Page, spans: list[NoteSpan], pattern: str):
+def check_dated_column(fact, page: Page, spans: list[NoteSpan], pattern: str, *, version: int = VERSION, item: dict | None = None):
     if page.method!='native':return
     proof=fact.evidence;lines=page.text.splitlines()
-    columns=dated_columns(lines,min(s.start_line for s in spans),proof.start_line)
+    columns=dated_columns(lines,min(s.start_line for s in spans),proof.start_line,allow_single=version>=3)
     if columns:
+        if version>=3 and len(columns)==1 and (item or {}).get('source_match',{}).get('reject_shared_date_columns'):
+            for line in lines[proof.start_line-1:proof.end_line]:
+                tokens=list(re.finditer(pattern,line.replace('\u00a0',' ').replace('\u202f',' ')))
+                if len(tokens)>1 and any(normalized_text(m[0])==normalized_text(fact.raw_value) for m in tokens):
+                    raise ValueError(f'{fact.item_id}: несколько денежных колонок под общей датой; инструмент не подтверждает полный агрегат')
         possible=set()
         for line in lines[proof.start_line-1:proof.end_line]:
             for m in re.finditer(pattern,line.replace('\u00a0',' ').replace('\u202f',' ')):

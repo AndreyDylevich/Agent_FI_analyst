@@ -481,6 +481,8 @@ def parse_extraction(content: str, pages: tuple[Page, ...], *, ticker: str, peri
                                  'полный итог амортизации не подменяет отдельный компонент')
         value = parse_amount(raw, row['number_format'])
         source_rule = item.get('source_match', {})
+        if source_rule.get('caption_amount_same_row') and not caption_amount_same_row(name,evidence,raw):
+            raise ValueError(f'{item_id}: подпись должна заканчиваться на строке выбранного денежного значения, не на заголовке раздела/группы')
         if (source_rule.get('caption_required') and not re.search(source_rule['caption_required'], name, re.I)
                 or source_rule.get('exact_caption_forbidden') and re.search(source_rule['exact_caption_forbidden'], name, re.I)):
             raise ValueError(f'{item_id}: подпись не подтверждает денежное определение статьи')
@@ -549,7 +551,7 @@ def parse_extraction(content: str, pages: tuple[Page, ...], *, ticker: str, peri
     return Extraction(context, tuple(facts), tuple(data['warnings']))
 
 
-def parse_compact_facts(content: str, pages: tuple[Page, ...], *, allow_partial: bool = False, allow_empty: bool = False,
+def parse_compact_facts(content: str, pages: tuple[Page, ...], *, allow_partial: bool = False, allow_empty: bool = False, validate_facts=None,
                         **options) -> tuple[Extraction, list[dict]]:
     """Изолирует неверные наблюдения после повтора; контекст и каждое число проверяет строго."""
     data=json.loads(content,object_pairs_hook=_unique_object)
@@ -566,6 +568,7 @@ def parse_compact_facts(content: str, pages: tuple[Page, ...], *, allow_partial:
         seen.add(key)
         try:
             parsed=parse_extraction(json.dumps({**data,'facts':[row]},ensure_ascii=False),pages,**options)
+            if validate_facts is not None:validate_facts(parsed.facts)
             facts.extend(parsed.facts)
         except (ValueError,TypeError,KeyError) as error:
             rejected.append({'item_id':row.get('item_id'),'period_start':row.get('period_start'),
@@ -575,3 +578,13 @@ def parse_compact_facts(content: str, pages: tuple[Page, ...], *, allow_partial:
         raise ValueError('\n'.join(messages))
     return Extraction(base.context,tuple(facts),(*base.warnings,
                       *(f'Наблюдение отклонено после повтора: {message}' for message in messages))),rejected
+
+
+def caption_amount_same_row(name: str, evidence: Citation, raw: str) -> bool:
+    caption=r'(?<!\w)'+r'\s+'.join(re.escape(word) for word in name.split())+r'(?!\w)'
+    number=r'(?<![\w.,])'+r'\s+'.join(re.escape(word) for word in raw.split())+r'(?![\w.,])'
+    for match in re.finditer(caption,evidence.quote,re.I):
+        before=evidence.quote[:match.start()].rsplit('\n',1)[-1]
+        after=evidence.quote[match.end():].split('\n',1)[0]
+        if not re.search(r'[A-Za-zА-Яа-яЁё]',before+after) and re.search(number,after):return True
+    return False

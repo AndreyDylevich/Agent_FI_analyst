@@ -384,3 +384,15 @@ def test_new_cash_definitions_reject_accruals_opposite_payments_and_refunds(item
   period_start='2026-01-01',cash_flow_section='operating')
  with pytest.raises(ValueError,match='подпись|знак'):
   parse(data,(Page(1,TEXT+'\n'+label+' '+raw+' 9\n'),))
+
+
+@pytest.mark.parametrize('caption,quote,expected',[
+ ('Итого кредиты и займы','Итого кредиты и займы        100       90',True),
+ ('Итого кредиты и займы','Итого кредиты\nи займы          100       90',True),
+ ('Долгосрочные кредиты и займы','Долгосрочные кредиты и займы\nБез обеспечения 100 90',False),
+ ('Облигации','Долгосрочные облигации   100 90',False),
+ ('Краткосрочные','Краткосрочные кредиты банков   100 90',False),
+ ('Итого кредиты и займы','Итого кредиты и займы\n100 90',False)])
+def test_complete_caption_and_amount_must_end_on_same_physical_row(caption,quote,expected):
+ from agent.extract.schemas import caption_amount_same_row,Citation
+ assert caption_amount_same_row(caption,Citation(page=2,quote=quote), '100') is expected

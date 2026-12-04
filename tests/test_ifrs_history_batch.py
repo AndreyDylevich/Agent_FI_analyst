@@ -48,7 +48,7 @@ def test_preparation_batch_preserves_profile_without_claiming_financial_success(
  assert report['text_preparation_ok'] and not report['ok'] and not report['financial_history_validated']
 
 
-@pytest.mark.parametrize('profile',['interest_notes','lease_notes'])
+@pytest.mark.parametrize('profile',['interest_notes','lease_notes','debt_notes'])
 def test_general_notes_profile_is_forwarded_without_reference_mode(tmp_path,profile):
  calls=[]
  def runner(command):

@@ -335,7 +335,7 @@ def test_general_notes_hide_neighbor_and_reject_wrong_scope_unit_or_year(tmp_pat
   line_items={'note_interest_borrowings':config.line_items()['note_interest_borrowings']},output=tmp_path,sections=('interest',))
  assert len(provider.calls)==2 and len(run.facts)==1 and run.facts[0].normalized==100000000
  assert run.batches[0]['accepted'] is False and run.batches[1]['accepted'] is True
- assert run.batches[1]['note_scope_version']==2
+ assert run.batches[1]['note_scope_version']==3
  assert '999' not in provider.calls[0]['pages'][-1]['text']
  assert 'previous_facts' not in provider.calls[1]
  assert pdf.pages==before and '999' in pdf.pages[-1].text
@@ -479,3 +479,39 @@ def test_retried_general_note_can_reject_all_wrong_definition_rows_as_missing(al
  else:
   parsed,rejected=parse_compact_facts(json.dumps(answer),pdf.pages,**options)
   assert not parsed.facts and len(rejected)==1 and 'определение' in rejected[0]['reason']
+
+
+@pytest.mark.parametrize('two_columns',[False,True])
+def test_debt_shared_single_date_is_not_a_comparative_header(two_columns):
+ from datetime import date
+ from types import SimpleNamespace
+ from agent.extract.note_scope import note_spans,verify_note_facts
+ from agent.extract.schemas import Citation
+ rows=['Примечания к отчетности','В миллионах рублей','9. ДОЛГОВЫЕ ОБЯЗАТЕЛЬСТВА',
+  '                         31 декабря 2026 года','               Облигации       Кредиты',
+  'Итого долговые обязательства     100'+('          90' if two_columns else '')]
+ pdf=PDFText('a'*64,(Page(2,'\n'.join(rows)),));spans=note_spans(pdf)
+ fact=SimpleNamespace(item_id='note_debt_total',number_format='space_grouped_decimal',raw_value='100',
+  start=None,end=date(2026,12,31),original_name='Итого долговые обязательства',
+  evidence=Citation(page=2,quote=rows[-1],start_line=6,end_line=6),unit_evidence=Citation(page=2,quote=rows[1],start_line=2,end_line=2))
+ if two_columns:
+  with pytest.raises(ValueError,match='общей датой'):verify_note_facts([fact],pdf,spans,config.line_items())
+ else:
+  verify_note_facts([fact],pdf,spans,config.line_items());fact.end=date(2025,12,31)
+  with pytest.raises(ValueError,match='дату'):verify_note_facts([fact],pdf,spans,config.line_items())
+ # Сохранённые v2-журналы не получают новую трактовку общей даты.
+ verify_note_facts([fact],pdf,spans,config.line_items(),version=2)
+
+
+def test_compact_note_scope_errors_are_isolated_per_observation_after_retry():
+ import copy
+ from agent.extract.schemas import parse_compact_facts
+ from agent.extract.note_scope import note_spans,verify_note_facts
+ pdf,answer=note_inputs();bad=copy.deepcopy(answer['facts'][0]);bad.update(raw_value='888',
+  period_start='2025-01-01',period_end='2025-06-30',column_header='2025',evidence={'page':2,'start_line':10,'end_line':10})
+ answer['facts'].append(bad);items={'note_interest_borrowings':config.line_items()['note_interest_borrowings']}
+ options=dict(ticker='TEST',period=PERIOD,entity_token='Тест',line_items=items,
+  validate_facts=lambda facts:verify_note_facts(facts,pdf,note_spans(pdf),items))
+ with pytest.raises(ValueError,match='вне выбранного'):parse_compact_facts(json.dumps(answer),pdf.pages,**options)
+ parsed,rejected=parse_compact_facts(json.dumps(answer),pdf.pages,allow_partial=True,allow_empty=True,**options)
+ assert len(parsed.facts)==1 and len(rejected)==1 and parsed.facts[0].raw_value=='100'

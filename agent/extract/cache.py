@@ -6,6 +6,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from agent.extract.llm import Completion
+from agent.extract.note_scope import SUPPORTED_VERSIONS
 
 
 @dataclass(frozen=True)
@@ -34,7 +35,7 @@ class ResponseCache:
             for record in records:
                 failed_note=(revalidate_rejected_notes and record.get('accepted') is False
                     and record.get('extraction_mode')=='general' and type(record.get('note_scope_version')) is int
-                    and record['note_scope_version'] in (1,2) and bool(record.get('source_note_regions')))
+                    and record['note_scope_version'] in SUPPORTED_VERSIONS and bool(record.get('source_note_regions')))
                 if not (record.get('accepted') or failed_note) or not record.get('file'):
                     continue
                 path=(folder/record['file']).resolve()

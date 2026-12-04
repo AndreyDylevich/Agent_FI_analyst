@@ -136,3 +136,10 @@ def test_note_hierarchy_ignores_indented_policy_topics_and_preserves_v1():
   Page(12,prefix+'24. (продолжение)\nПродолжение 80 70\n25. ДРУГИЕ ОБЯЗАТЕЛЬСТВА')))
  assert [s.page for s in note_spans(pdf,version=1) if 'leases' in s.topics]==[10,11,12]
  assert [s.page for s in note_spans(pdf) if 'leases' in s.topics]==[11,12]
+
+
+def test_standalone_bond_note_is_a_debt_topic_only_for_v3():
+ from agent.extract.note_scope import note_spans
+ pdf=PDFText('sha',(Page(1,'Примечания к отчетности\nВ миллионах рублей\n8. BONDS\nTotal bonds 100 90\n9. RELATED PARTIES'),))
+ assert [s.note_number for s in note_spans(pdf) if 'debt' in s.topics]==[8]
+ assert not any('debt' in s.topics for s in note_spans(pdf,version=2))

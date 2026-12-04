@@ -23,7 +23,7 @@ on:
       forms_profile:
         description: Выбранные формы
         type: choice
-        options: [balance, income_cash, balance_financing, interest_notes, lease_notes, cash_inventory, cash_mapping]
+        options: [balance, income_cash, balance_financing, interest_notes, lease_notes, debt_notes, cash_inventory, cash_mapping]
         default: balance
       years:
         description: Необязательный явный список закреплённых лет через запятую
