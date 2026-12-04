@@ -335,7 +335,7 @@ def test_general_notes_hide_neighbor_and_reject_wrong_scope_unit_or_year(tmp_pat
   line_items={'note_interest_borrowings':config.line_items()['note_interest_borrowings']},output=tmp_path,sections=('interest',))
  assert len(provider.calls)==2 and len(run.facts)==1 and run.facts[0].normalized==100000000
  assert run.batches[0]['accepted'] is False and run.batches[1]['accepted'] is True
- assert run.batches[1]['note_scope_version']==1
+ assert run.batches[1]['note_scope_version']==2
  assert '999' not in provider.calls[0]['pages'][-1]['text']
  assert 'previous_facts' not in provider.calls[1]
  assert pdf.pages==before and '999' in pdf.pages[-1].text
@@ -383,3 +383,45 @@ def test_note_retry_feedback_does_not_reveal_hidden_neighbor_lines(tmp_path):
  assert '999' not in provider.texts[1] and '888' not in provider.texts[1]
  attempts=json.loads((tmp_path/'attempts.json').read_text())
  assert '999' in attempts[0]['error']  # Полная диагностика остаётся только локально.
+
+
+@pytest.mark.parametrize('header', ['full','split','numeric','english','shared'])
+def test_notes_bind_stock_to_full_column_date(header):
+ from datetime import date
+ from types import SimpleNamespace
+ from agent.extract.note_scope import note_spans,verify_note_facts
+ from agent.extract.schemas import Citation
+ labels={'full':[f'{"30 июня 2026 года":>64}{"31 декабря 2025 года":>24}'],
+  'split':[f'{"30 июня":>64}{"31 декабря":>24}',f'{"2026 года":>64}{"2025 года":>24}'],
+  'numeric':[f'{"30.06.2026":>64}{"31.12.2025":>24}'],
+  'english':[f'{"30 June 2026":>64}{"31 December 2025":>24}'],
+  'shared':[f'{"30 июня":>64}',f'{"2026 года":>64}{"2025 года":>24}']}
+ rows=['Примечания к отчетности','В миллионах рублей','24. ОБЯЗАТЕЛЬСТВА ПО АРЕНДЕ',*labels[header],f'{"Обязательства по аренде":<55}{"100":>9}{"90":>24}']
+ pdf=PDFText('a'*64,(Page(2,'\n'.join(rows)),));spans=note_spans(pdf)
+ fact=SimpleNamespace(item_id='note_lease_present_value',number_format='space_grouped_comma_decimal',raw_value='100',
+  start=None,end=date(2026,6,30),original_name='Обязательства по аренде',
+  evidence=Citation(page=2,quote=rows[-1],start_line=len(rows),end_line=len(rows)),
+  unit_evidence=Citation(page=2,quote=rows[1],start_line=2,end_line=2))
+ verify_note_facts([fact],pdf,spans,config.line_items())
+ fact.end=date(2026,12,31)
+ with pytest.raises(ValueError,match='дат'):verify_note_facts([fact],pdf,spans,config.line_items())
+ # Прежняя версия проверяет только год, и сохранённые журналы сохраняют этот смысл.
+ verify_note_facts([fact],pdf,spans,config.line_items(),version=1)
+ fact.end=date(2025,6,30)
+ with pytest.raises(ValueError,match='дат'):verify_note_facts([fact],pdf,spans,config.line_items())
+
+
+@pytest.mark.parametrize('opening,rate',[(True,False),(False,True)])
+def test_notes_reject_opening_stock_or_percentage_as_money(opening,rate):
+ from datetime import date
+ from types import SimpleNamespace
+ from agent.extract.note_scope import note_spans,verify_note_facts
+ from agent.extract.schemas import Citation
+ label='На начало периода' if opening else 'Ставка дисконтирования'
+ row=label+' 100'+('%' if rate else '')
+ pdf=PDFText('a'*64,(Page(2,'Примечания к отчетности\nВ миллионах рублей\n24. ОБЯЗАТЕЛЬСТВА ПО АРЕНДЕ\n'+row),))
+ fact=SimpleNamespace(item_id='note_lease_present_value',number_format='space_grouped_comma_decimal',raw_value='100',
+  start=None,end=date(2026,6,30),original_name=label,
+  evidence=Citation(page=2,quote=row,start_line=4,end_line=4),
+  unit_evidence=Citation(page=2,quote='В миллионах рублей',start_line=2,end_line=2))
+ with pytest.raises(ValueError,match='начальный|процентная'):verify_note_facts([fact],pdf,note_spans(pdf),config.line_items())

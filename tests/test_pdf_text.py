@@ -126,3 +126,13 @@ def test_unreadable_or_non_note_page_does_not_carry_financial_note_scope():
   Page(3,prefix+'Продолжение неизвестного примечания'),Page(4,'Другая форма 999'),
   Page(5,prefix+'9. RELATED PARTIES\nПроценты 999')))
  assert [s.page for s in note_spans(pdf) if 'interest' in s.topics]==[1]
+
+
+def test_note_hierarchy_ignores_indented_policy_topics_and_preserves_v1():
+ from agent.extract.note_scope import note_spans
+ prefix='Примечания к отчетности\nВ миллионах рублей\n'
+ pdf=PDFText('sha',(Page(10,prefix+'3. УЧЕТНАЯ ПОЛИТИКА\n     5. ОБЯЗАТЕЛЬСТВА ПО АРЕНДЕ\nОписание оценок'),
+  Page(11,prefix+'24. ОБЯЗАТЕЛЬСТВА ПО АРЕНДЕ\nАрендные платежи 100 90'),
+  Page(12,prefix+'24. (продолжение)\nПродолжение 80 70\n25. ДРУГИЕ ОБЯЗАТЕЛЬСТВА')))
+ assert [s.page for s in note_spans(pdf,version=1) if 'leases' in s.topics]==[10,11,12]
+ assert [s.page for s in note_spans(pdf) if 'leases' in s.topics]==[11,12]

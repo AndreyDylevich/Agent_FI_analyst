@@ -2,11 +2,13 @@
 
 import re
 from dataclasses import dataclass, replace
+from datetime import date
 
 from agent.extract.pdf_text import HEADINGS, PDFText, Page
-from agent.extract.schemas import check_year_column, year_columns
+from agent.extract.schemas import check_year_column, year_columns, normalized_text
 
-VERSION = 1
+VERSION = 2
+SUPPORTED_VERSIONS = (1, 2)
 
 
 def feedback_summary(error: Exception) -> str:
@@ -19,7 +21,8 @@ INSTRUCTION = '''
 Другие строки target_pages скрыты; не используй контекст или соседнее примечание как источник
 финансового значения. evidence требует page/start_line/end_line внутри одного разрешённого
 диапазона своей темы. unit_evidence — заголовок единицы выбранной страницы либо тот же
-разрешённый диапазон. Сохраняй исходную колонку; соседние годы не взаимозаменяемы.'''
+разрешённый диапазон. Сохраняй исходную колонку и полную дату остатка; соседние даты не взаимозаменяемы.
+Начальный остаток не подменяет конечный; процентная ставка не является денежной суммой.'''
 
 
 @dataclass(frozen=True)
@@ -43,9 +46,14 @@ def header_end(page: Page) -> int:
     return end
 
 
-def note_spans(pdf: PDFText) -> tuple[NoteSpan, ...]:
+def note_spans(pdf: PDFText, *, version: int = VERSION) -> tuple[NoteSpan, ...]:
     """Продолжение переносится только между последовательными читаемыми страницами notes."""
+    if type(version) is not int or version not in SUPPORTED_VERSIONS:raise ValueError('Неизвестная версия границ примечаний')
     result=[];active=None;previous=None
+    title_pattern=r'\s*(\d{1,3})[.)]\s+([^\d].{3,180})\s*'
+    margins=[len(line)-len(line.lstrip()) for p in pdf.pages if p.method!='unreadable' and header_end(p)
+             for line in p.text.splitlines()[header_end(p):] if re.fullmatch(title_pattern,line)]
+    margin=min(margins,default=0)
     topics={k:p for k,p in HEADINGS.items() if k not in ('balance','income','cash_flow','equity')}
     for page in pdf.pages:
         prefix=header_end(page)
@@ -57,8 +65,9 @@ def note_spans(pdf: PDFText) -> tuple[NoteSpan, ...]:
             if active and start<=last and any(s.strip() for s in lines[start-1:last]):
                 result.append(NoteSpan(page.number,start,last,*active))
         for n,line in enumerate(lines,1):
-            title=re.fullmatch(r'\s*(\d{1,3})[.)]\s+([^\d].{3,180})\s*',line)
+            title=re.fullmatch(title_pattern,line)
             if not title or n<=prefix:continue
+            if version>=2 and len(line)-len(line.lstrip())>margin:continue
             number=int(title[1])
             if active and number<active[0]:continue  # Вложенный нумерованный список не начинает новое примечание.
             if re.search(r'\s{2,}\(?[\d,.]+\)?\s+\(?[\d,.]+\)?\s*$',title[2]):continue
@@ -87,7 +96,7 @@ def scoped_pages(pages: tuple[Page, ...], spans: tuple[NoteSpan, ...]) -> tuple[
     return tuple(result)
 
 
-def verify_note_facts(facts, pdf: PDFText, spans: tuple[NoteSpan, ...], items: dict):
+def verify_note_facts(facts, pdf: PDFText, spans: tuple[NoteSpan, ...], items: dict, *, version: int = VERSION):
     original={p.number:p for p in pdf.pages};bounded={p.number:p for p in scoped_pages(pdf.pages,spans)}
     for fact in facts:
         proof=fact.evidence;topics=set(items[fact.item_id].get('source_topics',()))
@@ -100,12 +109,18 @@ def verify_note_facts(facts, pdf: PDFText, spans: tuple[NoteSpan, ...], items: d
              any(s.page==unit.page and s.start_line<=unit.start_line<=unit.end_line<=s.end_line for s in matching)))
         if not allowed_unit:raise ValueError(f'{fact.item_id}: единица взята вне заголовка/выбранного примечания')
         page=bounded[proof.page]
-        if year_columns(page.text.splitlines(),proof.start_line):
+        if year_columns(page.text.splitlines(),proof.start_line) or version>=2:
             # Годовая таблица с явной строкой годов: проверяем горизонтальную позицию числа.
             body=(r'(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?' if fact.number_format=='comma_grouped_dot_decimal'
                   else r'(?:\d{1,3}(?: \d{3})+|\d+)(?:[.,]\d+)?')
             pattern=r'(?<![\w.,])(?:\( *'+body+r' *\)|[+\-−]?'+body+r')(?![\w.,])'
-            check_year_column(proof,page,fact.raw_value,pattern,fact.end.year)
+            if version>=2:
+                check_dated_column(fact,page,matching,pattern)
+                matches=[m for line in proof.quote.splitlines() for m in re.finditer(pattern,line.replace('\u00a0',' ').replace('\u202f',' '))
+                         if normalized_text(m[0])==normalized_text(fact.raw_value)]
+                monetary=any(not re.match(r'\s*[%‰]',m.string[m.end():]) for m in matches)
+                if matches and not monetary:raise ValueError(f'{fact.item_id}: процентная ставка не является денежной суммой')
+            else:check_year_column(proof,page,fact.raw_value,pattern,fact.end.year)
 
 
 def unit_is_scoped(proof: dict, pdf: PDFText, spans: tuple[NoteSpan, ...]) -> bool:
@@ -123,11 +138,11 @@ def verify_saved_note_run(run: dict, pdf: PDFText, items: dict):
     from agent.extract.schemas import Citation
     version=run.get('text_processing',{}).get('note_scope_version')
     if version is None:return
-    if type(version) is not int or version!=VERSION:raise ValueError('Неизвестная версия границ примечаний')
-    actual=set(note_spans(pdf));bindings=[]
+    if type(version) is not int or version not in SUPPORTED_VERSIONS:raise ValueError('Неизвестная версия границ примечаний')
+    actual=set(note_spans(pdf,version=version));bindings=[]
     for batch in run['batches']:
         if not batch.get('accepted') or not batch.get('note_scope_version'):continue
-        if batch['note_scope_version']!=VERSION:raise ValueError('Неизвестная версия границ пакета')
+        if batch['note_scope_version']!=version:raise ValueError('Неизвестная версия границ пакета')
         spans=tuple(NoteSpan(**{**s,'topics':tuple(s['topics'])}) for s in batch['source_note_regions'])
         if not set(spans)<=actual:raise ValueError('Сохранённые границы примечания не соответствуют PDF')
         bindings.append((set(batch['item_ids']),spans))
@@ -136,4 +151,58 @@ def verify_saved_note_run(run: dict, pdf: PDFText, items: dict):
         spans=tuple(s for keys,regions in bindings if data['item_id'] in keys for s in regions)
         fact=SimpleNamespace(**{**data,'end':date.fromisoformat(data['end']),
             'evidence':Citation(**data['evidence']),'unit_evidence':Citation(**data['unit_evidence'])})
-        verify_note_facts((fact,),pdf,spans,items)
+        verify_note_facts((fact,),pdf,spans,items,version=version)
+
+
+_MONTHS={name:n for n,names in enumerate((
+ ('января','january'),('февраля','february'),('марта','march'),('апреля','april'),
+ ('мая','may'),('июня','june'),('июля','july'),('августа','august'),
+ ('сентября','september'),('октября','october'),('ноября','november'),('декабря','december')),1) for name in names}
+_MONTH='(?:'+'|'.join(_MONTHS)+')'
+_FULL_DATE=re.compile(r'(?P<d>\d{1,2})\s+(?P<m>'+_MONTH+r')\s+(?P<y>20\d{2})(?:\s*г(?:ода|од|\.)?)?',re.I)
+_NUMERIC_DATE=re.compile(r'(?P<d>\d{1,2})[./](?P<m>\d{1,2})[./](?P<y>20\d{2})')
+_DAY_MONTH=re.compile(r'(\d{1,2})\s+('+_MONTH+r')',re.I)
+_YEAR_LINE=re.compile(r'\s*(?:20\d{2}(?:\s*г(?:ода|од|\.)?)?\s*){2,4}\s*',re.I)
+
+
+def dated_columns(lines: list[str], first: int, before: int):
+    """Только даты/центры заголовков. Денежные значения не выбираются и не вычисляются."""
+    for index in range(before-2,first-2,-1):
+        line=lines[index]
+        for pattern in (_FULL_DATE,_NUMERIC_DATE):
+            matches=list(pattern.finditer(line))
+            if len(matches)<2 or pattern.sub('',line).strip():continue
+            result=[]
+            for m in matches:
+                month=_MONTHS[m['m'].lower()] if pattern is _FULL_DATE else int(m['m'])
+                result.append((date(int(m['y']),month,int(m['d'])),m.start('y')+m.end('y')))
+            return result
+        if not _YEAR_LINE.fullmatch(line):continue
+        years=list(re.finditer(r'20\d{2}',line))
+        for previous in reversed(lines[max(first-1,index-2):index]):
+            parts=list(_DAY_MONTH.finditer(previous))
+            if len(parts) not in (1,len(years)) or _DAY_MONTH.sub('',previous).strip():continue
+            return [(date(int(y[0]),_MONTHS[parts[0 if len(parts)==1 else n][2].lower()],int(parts[0 if len(parts)==1 else n][1])),y.start()+y.end()) for n,y in enumerate(years)]
+        # Ближайшая обычная строка годов относится к своей таблице; не заимствуем дату прежней.
+        return None
+    return None
+
+
+def check_dated_column(fact, page: Page, spans: list[NoteSpan], pattern: str):
+    if page.method!='native':return
+    proof=fact.evidence;lines=page.text.splitlines()
+    columns=dated_columns(lines,min(s.start_line for s in spans),proof.start_line)
+    if columns:
+        possible=set()
+        for line in lines[proof.start_line-1:proof.end_line]:
+            for m in re.finditer(pattern,line.replace('\u00a0',' ').replace('\u202f',' ')):
+                if normalized_text(m[0])!=normalized_text(fact.raw_value):continue
+                center=m.start()+m.end();distance=min(abs(center-c) for _,c in columns)
+                possible.update(day for day,c in columns if abs(center-c)==distance)
+        if fact.start is None and possible and fact.end not in possible:
+            raise ValueError(f'{fact.item_id}: исходная колонка имеет дату {sorted(map(str,possible))}, требуется {fact.end}')
+        if fact.start is not None and possible and fact.end.year not in {d.year for d in possible}:
+            raise ValueError(f'{fact.item_id}: число находится под другим годом')
+    else:check_year_column(proof,page,fact.raw_value,pattern,fact.end.year)
+    if fact.start is None and re.search(r'на начало|opening|at (?:the )?beginning',fact.original_name,re.I):
+        raise ValueError(f'{fact.item_id}: начальный остаток не подменяет остаток на конец периода')

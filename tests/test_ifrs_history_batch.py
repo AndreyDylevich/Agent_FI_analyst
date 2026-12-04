@@ -48,11 +48,12 @@ def test_preparation_batch_preserves_profile_without_claiming_financial_success(
  assert report['text_preparation_ok'] and not report['ok'] and not report['financial_history_validated']
 
 
-def test_general_interest_notes_profile_is_forwarded_without_reference_mode(tmp_path):
+@pytest.mark.parametrize('profile',['interest_notes','lease_notes'])
+def test_general_notes_profile_is_forwarded_without_reference_mode(tmp_path,profile):
  calls=[]
  def runner(command):
   calls.append(command);folder=tmp_path/'out/TEST_2022';folder.mkdir()
   (folder/'history_extraction_check.json').write_text(json.dumps({'ok':True,'selected_values_count':2}))
   return 0
- run_batch([{'ticker':'TEST','expected_year':2022}],tmp_path/'out',tmp_path/'db.sqlite',runner=runner,forms_profile='interest_notes')
- assert calls[0][calls[0].index('--forms-profile')+1]=='interest_notes' and '--reference-mode' not in calls[0]
+ run_batch([{'ticker':'TEST','expected_year':2022}],tmp_path/'out',tmp_path/'db.sqlite',runner=runner,forms_profile=profile)
+ assert calls[0][calls[0].index('--forms-profile')+1]==profile and '--reference-mode' not in calls[0]
