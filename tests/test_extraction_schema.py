@@ -396,3 +396,11 @@ def test_new_cash_definitions_reject_accruals_opposite_payments_and_refunds(item
 def test_complete_caption_and_amount_must_end_on_same_physical_row(caption,quote,expected):
  from agent.extract.schemas import caption_amount_same_row,Citation
  assert caption_amount_same_row(caption,Citation(page=2,quote=quote), '100') is expected
+
+
+@pytest.mark.parametrize('name,partial',[
+ ('Итого облигации',False),('Долгосрочные облигации',True),('Краткосрочные облигации',True),
+ ('Краткосрочные и долгосрочные облигации',False),('Non-current bonds',True),('Current and non-current bonds',False)])
+def test_single_maturity_cannot_be_a_complete_all_maturities_aggregate(name,partial):
+ from agent.extract.schemas import partial_maturity_caption
+ assert partial_maturity_caption(name) is partial

@@ -910,11 +910,11 @@ items:
     source_forms: [notes]
     source_topics: [debt]
     value_kind: stock
-    date_role: period_closing
     name: Полный долг по примечанию без аренды
     sign: natural
     source_match:
-      caption_required: '(?:итого|всего).{0,35}(?:долгов.{0,12}обязательств|кредиты и займы)|обязательств.{0,15}на конец|total.{0,35}(?:debt|borrowings)|closing.{0,20}liabilit'
+      caption_required: '(?:итого|всего).{0,100}(?:долг|обязательств|кредиты и займы)|обязательств.{0,15}на конец|total.{0,45}(?:debt|borrowings|liabilities)|closing.{0,20}liabilit'
+      reject_partial_maturity: true
       caption_amount_same_row: true
       reject_shared_date_columns: true
     notes: Только отдельно напечатанный полный агрегат по балансовой стоимости. Не вычислять сумму компонентов, не подменять итог частью по валюте/обеспечению/сроку, отдельным инструментом или недисконтированными платежами с процентами. Подпись и выбранное число должны относиться к одной строке, а не заголовку блока. Для нескольких инструментов под общей датой верни null; используй явный общий итог другой таблицы. Только раскрытая полная сумма группы. Не подменять средствами клиентов банка, связанными сторонами или сегментом. Пропуск не равен нулю.
@@ -928,11 +928,10 @@ items:
     source_forms: [notes]
     source_topics: [debt]
     value_kind: stock
-    date_role: period_closing
     name: Краткосрочная часть долга по примечанию
     sign: outflow
     source_match:
-      caption_required: 'краткосрочн.{0,40}(?:част|долгов.{0,12}обязательств|кредиты и займы)|current.{0,30}(?:debt|borrowings)|^краткосрочн(?:ая|ое|ые)$'
+      caption_required: 'краткосрочн.{0,90}(?:част|долг|обязательств|кредит.{0,65}(?:займ|лини|финансов))|current.{0,40}(?:debt|borrowings|liabilities)|^краткосрочн(?:ая|ое|ые)$'
       exact_caption_forbidden: '^(?!.*(?:кредит|займ|заимствован|debt|borrowings|loans)).*(?:облигац|bonds)'
       caption_amount_same_row: true
       reject_shared_date_columns: true
@@ -947,11 +946,10 @@ items:
     source_forms: [notes]
     source_topics: [debt]
     value_kind: stock
-    date_role: period_closing
     name: Долгосрочная часть долга по примечанию
     sign: natural
     source_match:
-      caption_required: 'долгосрочн.{0,30}(?:долгов.{0,12}обязательств|кредиты и займы)|(?:non.current|long.term).{0,30}(?:debt|borrowings)|^долгосрочн(?:ая|ое|ые)$'
+      caption_required: 'долгосрочн.{0,90}(?:част|долг|обязательств|кредит.{0,65}(?:займ|лини|финансов))|(?:non.current|long.term).{0,40}(?:debt|borrowings|liabilities)|^долгосрочн(?:ая|ое|ые)$'
       exact_caption_forbidden: '^(?!.*(?:кредит|займ|заимствован|debt|borrowings|loans)).*(?:облигац|bonds)'
       caption_amount_same_row: true
       reject_shared_date_columns: true
@@ -966,11 +964,11 @@ items:
     source_forms: [notes]
     source_topics: [debt]
     value_kind: stock
-    date_role: period_closing
     name: Банковские кредиты и прочие займы вместе по примечанию
     sign: natural
     source_match:
       caption_required: 'кредит.{0,30}проч.{0,20}займ|loans and other borrowings'
+      reject_partial_maturity: true
       caption_amount_same_row: true
       reject_shared_date_columns: true
     notes: Только отдельно напечатанный полный агрегат по балансовой стоимости. Не вычислять сумму компонентов, не подменять итог частью по валюте/обеспечению/сроку, отдельным инструментом или недисконтированными платежами с процентами. Подпись и выбранное число должны относиться к одной строке, а не заголовку блока. Для нескольких инструментов под общей датой верни null; используй явный общий итог другой таблицы. Только раскрытая полная сумма группы. Не подменять средствами клиентов банка, связанными сторонами или сегментом. Пропуск не равен нулю.
@@ -984,12 +982,11 @@ items:
     source_forms: [notes]
     source_topics: [debt]
     value_kind: stock
-    date_role: period_closing
     name: Облигации по долговому примечанию
     sign: natural
     source_match:
       caption_required: 'облигац|bonds'
-      exact_caption_forbidden: '^(?:долгосрочные|краткосрочные) облигации$|^(?:long.term|short.term|non.current|current) bonds$'
+      reject_partial_maturity: true
       caption_amount_same_row: true
       reject_shared_date_columns: true
     notes: Только отдельно напечатанный полный агрегат по балансовой стоимости. Не вычислять сумму компонентов, не подменять итог частью по валюте/обеспечению/сроку, отдельным инструментом или недисконтированными платежами с процентами. Подпись и выбранное число должны относиться к одной строке, а не заголовку блока. Для нескольких инструментов под общей датой верни null; используй явный общий итог другой таблицы. Только раскрытая полная сумма группы. Не подменять средствами клиентов банка, связанными сторонами или сегментом. Пропуск не равен нулю.

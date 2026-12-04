@@ -481,6 +481,8 @@ def parse_extraction(content: str, pages: tuple[Page, ...], *, ticker: str, peri
                                  'полный итог амортизации не подменяет отдельный компонент')
         value = parse_amount(raw, row['number_format'])
         source_rule = item.get('source_match', {})
+        if source_rule.get('reject_partial_maturity') and partial_maturity_caption(name):
+            raise ValueError(f'{item_id}: одна срочность не подтверждает полный агрегат краткосрочной и долгосрочной частей')
         if source_rule.get('caption_amount_same_row') and not caption_amount_same_row(name,evidence,raw):
             raise ValueError(f'{item_id}: подпись должна заканчиваться на строке выбранного денежного значения, не на заголовке раздела/группы')
         if (source_rule.get('caption_required') and not re.search(source_rule['caption_required'], name, re.I)
@@ -588,3 +590,10 @@ def caption_amount_same_row(name: str, evidence: Citation, raw: str) -> bool:
         after=evidence.quote[match.end():].split('\n',1)[0]
         if not re.search(r'[A-Za-zА-Яа-яЁё]',before+after) and re.search(number,after):return True
     return False
+
+
+def partial_maturity_caption(name: str) -> bool:
+    name=normalized_text(name).casefold()
+    long_part=bool(re.search(r'долгосрочн|long[ -]term|\bnon[ -]?current\b',name))
+    current_part=bool(re.search(r'краткосрочн|short[ -]term|\bcurrent\b',re.sub(r'\bnon[ -]?current\b','',name)))
+    return long_part != current_part
