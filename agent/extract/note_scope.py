@@ -206,3 +206,38 @@ def check_dated_column(fact, page: Page, spans: list[NoteSpan], pattern: str):
     else:check_year_column(proof,page,fact.raw_value,pattern,fact.end.year)
     if fact.start is None and re.search(r'на начало|opening|at (?:the )?beginning',fact.original_name,re.I):
         raise ValueError(f'{fact.item_id}: начальный остаток не подменяет остаток на конец периода')
+
+
+def bind_note_captions(content: str, pdf: PDFText, spans: tuple[NoteSpan, ...]):
+    """Уточняет адрес/пробелы выбранной подписи, не выбирая и не меняя денежные значения."""
+    import json
+    data=json.loads(content);bindings=[];pages={p.number:p for p in pdf.pages}
+    for row in data.get('facts',[]):
+        proof=row.get('evidence',{});page=pages.get(proof.get('page'));name=row.get('original_name','')
+        first,last=proof.get('start_line'),proof.get('end_line')
+        if not page or page.method!='native' or type(first) is not int or type(last) is not int:continue
+        regions=[s for s in spans if s.page==page.number and s.start_line<=first<=last<=s.end_line]
+        if not regions or not name.strip() or re.search(r'\d',name):continue
+        # Допустимы только отличия пробелов, в том числе разрыв слова в native layout.
+        caption=r'(?<!\w)'+r'\s*'.join(re.escape(c) for c in name if not c.isspace())+r'(?!\w)'
+        raw=r'(?<![\w.,])'+r'\s+'.join(re.escape(w) for w in row.get('raw_value','').split())+r'(?![\w.,])'
+        if not row.get('raw_value','').strip():continue
+        lines=page.text.splitlines();candidates=set()
+        for region in regions:
+            for start in range(max(region.start_line,first-2),first+1):
+                for end in range(last,min(region.end_line,last+1)+1):
+                    text='\n'.join(lines[start-1:end])
+                    for match in re.finditer(caption,text,re.I):
+                        # Сумма должна стоять на той же строке, где заканчивается подпись.
+                        if re.search(raw,text[match.end():].split('\n',1)[0]):
+                            candidates.add((start,end,normalized_text(match[0])))
+        if not candidates:continue
+        shortest=min(end-start for start,end,_ in candidates)
+        candidates={c for c in candidates if c[1]-c[0]==shortest}
+        if len(candidates)!=1:continue
+        start,end,source_name=candidates.pop();bound={'page':page.number,'start_line':start,'end_line':end}
+        if source_name==name and first==start and last==end:continue
+        bindings.append({'item_id':row.get('item_id'),'period_end':row.get('period_end'),
+            'model_original_name':name,'model_evidence':dict(proof),'source_original_name':source_name,'source_evidence':bound})
+        row.update(original_name=source_name,evidence=bound)
+    return json.dumps(data,ensure_ascii=False),bindings

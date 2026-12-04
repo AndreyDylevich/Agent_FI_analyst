@@ -549,7 +549,7 @@ def parse_extraction(content: str, pages: tuple[Page, ...], *, ticker: str, peri
     return Extraction(context, tuple(facts), tuple(data['warnings']))
 
 
-def parse_compact_facts(content: str, pages: tuple[Page, ...], *, allow_partial: bool = False,
+def parse_compact_facts(content: str, pages: tuple[Page, ...], *, allow_partial: bool = False, allow_empty: bool = False,
                         **options) -> tuple[Extraction, list[dict]]:
     """Изолирует неверные наблюдения после повтора; контекст и каждое число проверяет строго."""
     data=json.loads(content,object_pairs_hook=_unique_object)
@@ -571,7 +571,7 @@ def parse_compact_facts(content: str, pages: tuple[Page, ...], *, allow_partial:
             rejected.append({'item_id':row.get('item_id'),'period_start':row.get('period_start'),
                              'period_end':row.get('period_end'),'reason':str(error)})
     messages=[f"{r['item_id']}@{r['period_end']}: {r['reason']}" for r in rejected]
-    if rejected and (not allow_partial or not facts):
+    if rejected and (not allow_partial or not facts and not allow_empty):
         raise ValueError('\n'.join(messages))
     return Extraction(base.context,tuple(facts),(*base.warnings,
                       *(f'Наблюдение отклонено после повтора: {message}' for message in messages))),rejected

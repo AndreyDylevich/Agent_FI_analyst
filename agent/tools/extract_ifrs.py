@@ -86,6 +86,7 @@ def main(argv: list[str] | None = None) -> int:
         with manager as provider:
             options = {'sections': tuple(args.sections)} if args.sections else {}
             if args.reuse_from:options['reuse_from']=tuple(args.reuse_from)
+            if args.cached_only:options['cached_only']=True
             if args.compact_contract:options['compact']=True
             if reviewed_catalog is not None:options['reviewed_catalog']=reviewed_catalog
             if reference_mode:options['reference_mode']=True

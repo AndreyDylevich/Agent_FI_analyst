@@ -442,3 +442,40 @@ def test_general_note_batches_keep_one_physical_page_for_compact_unit(tmp_path):
  assert len(run.facts)==len(provider.calls)==2
  assert [call['target_pages'] for call in provider.calls]==[[2],[3]]
  assert all(f.unit_evidence.page==f.evidence.page for f in run.facts)
+
+
+@pytest.mark.parametrize('case',['wrapped','split_word','different_letters','unrelated_amount','neighbor'])
+def test_note_caption_binding_is_local_exact_and_does_not_change_money(case):
+ from agent.extract.note_scope import bind_note_captions,note_spans
+ name='Итого обязательство по аренде в отчете группы'
+ body=['Итого обязательство по аренде','в отчете группы          100       90'];first=last=5
+ if case=='split_word':
+  name='Приведенная стоимость арендных платежей';body=['П риведенная стоимость арендных платежей   100   90'];first=last=4
+ if case=='different_letters':name='Итого обязательство по аренде в другом отчете группы'
+ if case=='unrelated_amount':body=[name,'Другой показатель    100   90']
+ if case=='neighbor':body=['Описание аренды','25. RELATED PARTIES',*body];first=last=7
+ pdf=PDFText('a'*64,(Page(2,'\n'.join(['Примечания к отчетности','В миллионах рублей','24. ОБЯЗАТЕЛЬСТВА ПО АРЕНДЕ',*body])),))
+ original={'facts':[{'item_id':'note_lease_present_value','period_end':'2026-06-30',
+  'original_name':name,'raw_value':'100','evidence':{'page':2,'start_line':first,'end_line':last}}]}
+ content,bindings=bind_note_captions(json.dumps(original),pdf,tuple(s for s in note_spans(pdf) if 'leases' in s.topics))
+ bound=json.loads(content)
+ assert bound['facts'][0]['raw_value']=='100'
+ if case in ('wrapped','split_word'):
+  assert len(bindings)==1 and bindings[0]['model_original_name']==name
+  assert bound['facts'][0]['evidence']['start_line']==4
+  if case=='split_word':assert bound['facts'][0]['original_name'].startswith('П риведенная')
+ else:assert not bindings and bound==original
+
+
+@pytest.mark.parametrize('allow_empty',[False,True])
+def test_retried_general_note_can_reject_all_wrong_definition_rows_as_missing(allow_empty):
+ from agent.extract.schemas import parse_compact_facts
+ pdf,answer=note_inputs();row=answer['facts'][0]
+ row.update(item_id='note_lease_present_value',period_start=None,period_type='AT_DATE')
+ options=dict(ticker='TEST',period=PERIOD,entity_token='Тест',
+  line_items={'note_lease_present_value':config.line_items()['note_lease_present_value']},allow_partial=True,allow_empty=allow_empty)
+ if not allow_empty:
+  with pytest.raises(ValueError,match='определение'):parse_compact_facts(json.dumps(answer),pdf.pages,**options)
+ else:
+  parsed,rejected=parse_compact_facts(json.dumps(answer),pdf.pages,**options)
+  assert not parsed.facts and len(rejected)==1 and 'определение' in rejected[0]['reason']

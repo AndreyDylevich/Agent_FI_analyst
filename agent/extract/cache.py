@@ -19,7 +19,7 @@ class CachedResponse:
 class ResponseCache:
     """Кэш не одобряет данные: конвейер заново проверяет цитаты, даты, единицы и тождества."""
 
-    def __init__(self, roots: tuple[Path,...], pdf_sha256: str):
+    def __init__(self, roots: tuple[Path,...], pdf_sha256: str, *, revalidate_rejected_notes: bool = False):
         self.entries=[]
         for root in roots:
             originals=list((root/'pdf').glob('*.pdf'))
@@ -32,7 +32,10 @@ class ResponseCache:
             if not isinstance(records,list) or len(records)>1000:
                 raise ValueError('Некорректный журнал кэша ответов')
             for record in records:
-                if not record.get('accepted') or not record.get('file'):
+                failed_note=(revalidate_rejected_notes and record.get('accepted') is False
+                    and record.get('extraction_mode')=='general' and type(record.get('note_scope_version')) is int
+                    and record['note_scope_version'] in (1,2) and bool(record.get('source_note_regions')))
+                if not (record.get('accepted') or failed_note) or not record.get('file'):
                     continue
                 path=(folder/record['file']).resolve()
                 if not path.is_relative_to(folder.resolve()) or path.stat().st_size>2000000:

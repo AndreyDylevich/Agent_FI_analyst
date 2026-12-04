@@ -109,3 +109,23 @@ def test_note_scope_cache_replays_but_old_whole_page_cache_requires_fresh_respon
  (root/'extraction/attempts.json').write_text(json.dumps(records))
  provider=Provider([answer]);fresh=extract_pdf(pdf,provider,output=tmp_path/'fresh',reuse_from=(root,),**options)
  assert len(provider.calls)==1 and not fresh.batches[0].get('reused_from')
+
+
+def test_failed_scoped_note_response_is_revalidated_only_in_cached_only_mode(tmp_path):
+ from tests.test_ifrs_pipeline import note_inputs
+ root=tmp_path/'old';(root/'pdf').mkdir(parents=True);body=b'%PDF-failed-note-cache';(root/'pdf/original.pdf').write_bytes(body)
+ pdf,answer=note_inputs();pdf=replace(pdf,sha256=hashlib.sha256(body).hexdigest())
+ options=dict(ticker='TEST',entity_token='Тест',period=PERIOD,
+  line_items={'note_interest_borrowings':config.line_items()['note_interest_borrowings']},sections=('interest',))
+ extract_pdf(pdf,Provider([answer]),output=root/'extraction',**options)
+ journal=root/'extraction/attempts.json';records=json.loads(journal.read_text());records[0].update(accepted=False,error='Прежняя версия отклонила ответ');journal.write_text(json.dumps(records))
+ assert not ResponseCache((root,),pdf.sha256).entries
+ class NoNetwork:
+  def extract(self,*a):raise AssertionError('Кэш снова проверяется без API')
+ replay=extract_pdf(pdf,NoNetwork(),output=tmp_path/'replayed',reuse_from=(root,),cached_only=True,**options)
+ assert len(replay.facts)==1 and replay.batches[0]['revalidated_rejected_response']
+ assert replay.batches[0]['tokens']==0 and replay.statuses==('не_проверено',)
+ assert json.loads(journal.read_text())[0]['accepted'] is False
+ # Повреждение исходного ответа по-прежнему блокирует даже повторную проверку.
+ (root/'extraction/batch_1_attempt_1.json').write_text('{}')
+ with pytest.raises(ValueError,match='сумма'):ResponseCache((root,),pdf.sha256,revalidate_rejected_notes=True)
