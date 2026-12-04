@@ -78,8 +78,10 @@ def find_regions(pdf:PDFText,topic:str,period:Period):
             if re.search(CLOSE,line,re.I) and pending is not None:
                 columns=year_columns(lines,pending)
                 candidates=[n for n in range(span.start_line,pending) if re.fullmatch(
-                    r'\s*(?:(?:Прим\.?|Notes?)\s+)?(?:20\d{2}\s+){1,3}20\d{2}\s*',lines[n-1],re.I)]
-                if number<=pending or not years<={year for year,_ in columns} or not candidates:
+                    r'\s*(?:(?:Прим\.?|Notes?)\s+)?(?:20\d{2}\s*){1,4}',lines[n-1],re.I)]
+                header_years=re.findall(r'20\d{2}',lines[candidates[-1]-1]) if candidates else []
+                if (number<=pending or not years<={year for year,_ in columns} or not candidates
+                    or len(header_years)!=len(set(header_years)) or not years<={int(y) for y in header_years}):
                     issues.append(f'p{page.number}: нет однозначных годовых колонок движения')
                 else:regions.append(RollforwardRegion(topic,span.note_number,page.number,pending,number,candidates[-1],span.title))
                 pending=None

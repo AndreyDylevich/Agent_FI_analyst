@@ -290,3 +290,14 @@ def test_general_rollforward_only_source_dash_and_nonmonetary_edges_can_be_norma
  with pytest.raises(ValueError,match='не нуля'):validate_inventory(json.dumps(data),pdf,region,**options)
  data['rows'][3].update(role='heading',values={'2022':None,'2021':None})
  with pytest.raises(ValueError,match='скрыть'):validate_inventory(json.dumps(data),pdf,region,**options)
+
+
+@pytest.mark.parametrize('header',['2022','2022              2022'])
+def test_general_rollforward_never_borrows_years_from_an_earlier_table(header):
+ from dataclasses import replace
+ from agent.extract.rollforward_inventory import find_regions
+ pdf,region,data,options=generic_rollforward()
+ lines=pdf.pages[1].text.splitlines();lines.insert(4,' '+header)
+ changed=replace(pdf,pages=(pdf.pages[0],replace(pdf.pages[1],text='\n'.join(lines))))
+ regions,issues=find_regions(changed,'debt',options['period'])
+ assert not regions and issues
