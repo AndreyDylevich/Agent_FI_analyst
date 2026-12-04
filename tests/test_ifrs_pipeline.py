@@ -425,3 +425,20 @@ def test_notes_reject_opening_stock_or_percentage_as_money(opening,rate):
   evidence=Citation(page=2,quote=row,start_line=4,end_line=4),
   unit_evidence=Citation(page=2,quote='В миллионах рублей',start_line=2,end_line=2))
  with pytest.raises(ValueError,match='начальный|процентная'):verify_note_facts([fact],pdf,note_spans(pdf),config.line_items())
+
+
+def test_general_note_batches_keep_one_physical_page_for_compact_unit(tmp_path):
+ import copy
+ pdf,answer=note_inputs();lines=pdf.pages[1].text.splitlines()[:7]
+ continuation=Page(3,'\n'.join(lines[:3]+['Продолжение примечания',lines[4],lines[5]]))
+ pdf=PDFText(pdf.sha256,(pdf.pages[0],Page(2,'\n'.join(lines)),continuation))
+ comparative=copy.deepcopy(answer)
+ comparative['facts'][0].update(raw_value='90',period_start='2025-01-01',period_end='2025-06-30',
+  column_header='2025',evidence={'page':3,'start_line':6,'end_line':6},
+  unit_evidence={'page':3,'start_line':2,'end_line':2})
+ provider=Provider([answer,comparative])
+ run=extract_pdf(pdf,provider,ticker='TEST',entity_token='Тест',period=PERIOD,
+  line_items={'note_interest_borrowings':config.line_items()['note_interest_borrowings']},output=tmp_path,sections=('interest',))
+ assert len(run.facts)==len(provider.calls)==2
+ assert [call['target_pages'] for call in provider.calls]==[[2],[3]]
+ assert all(f.unit_evidence.page==f.evidence.page for f in run.facts)
