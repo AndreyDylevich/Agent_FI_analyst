@@ -1,0 +1,1773 @@
+{
+  "checked_date_moscow": "2026-12-04",
+  "ok": true,
+  "canonical_prompt_version": 43,
+  "generation_prompt_version": 42,
+  "note_scope_version": 2,
+  "compact_contract_version_unchanged": 14,
+  "fact_schema_version_unchanged": 15,
+  "sqlite_schema_version_unchanged": 3,
+  "general_algorithm": true,
+  "pdf_specific_profiles_added": false,
+  "forms_profile": "lease_notes",
+  "selected_items": [
+    "note_lease_undiscounted",
+    "note_lease_discount",
+    "note_lease_present_value",
+    "note_lease_current",
+    "note_lease_noncurrent"
+  ],
+  "source_commit": "58a4fbdcf1c1b6ba852068bce099a0eb130c04d5",
+  "source_generation_result_accepted": false,
+  "validation_from_unchanged_responses": true,
+  "validation_model_requests": 0,
+  "note_caption_binding_version": 1,
+  "source_values_reference_sha256": "86181d193986a9a5863f5f11e0402b7d03ffbde780bfc499ecb03a4cfca474f3",
+  "reviewer": "Codex",
+  "review_method": "До запуска модели сохранены двадцать независимых исходных сумм. Оригинальные страницы 68 МТС/56 Сегежи просмотрены визуально; сверены все суммы, обе колонки, подписи, исходные знаки, масштаб, даты и цитаты. Эталоны и адреса не передаются модели.",
+  "requested_positions": 20,
+  "verified_values": 20,
+  "missing_positions": 0,
+  "missing_not_replaced_by_zero": true,
+  "manual_financial_statuses_promoted": false,
+  "automatic_identity_statuses": true,
+  "fresh_responses": 10,
+  "fresh_tokens": 33766,
+  "one_physical_page_per_general_note_request": true,
+  "compact_unit_page_matches_fact_page": true,
+  "note_hierarchy": "Для v2 отступ корневого нумерованного заголовка выводится из текста notes. Вложенный пункт учётной политики не становится самостоятельным арендным примечанием. Значения не извлекаются по регулярным выражениям.",
+  "date_validation": "В v2 ближайшие явные даты проверяются полностью, в том числе раздельные строки дня/месяца и годов с общим или отдельными префиксами. Поддержаны day month year RU/EN и dd.mm.yyyy/dd/mm/yyyy. Без распознанной полной даты применяется прежняя проверка года; это не подтверждает полную дату произвольного макета.",
+  "percentage_and_opening_stock_guards": true,
+  "neighbors_excluded_from_model_input": true,
+  "scoped_cached_replay_identical": true,
+  "cached_replay_model_requests": 0,
+  "saved_scope_checked_by_document_reader": true,
+  "legacy_v1_runs_revalidated_under_v1": true,
+  "legacy_runs_without_scope_tags_not_reinterpreted": true,
+  "reference_mode_behavior_unchanged": true,
+  "prior_databases_before": {
+    "data/agent.db": "1e13a951dded6f3bbfce71f77fe37adcdcec9e051483bdc5faa8749b4ad3f143",
+    "validation/general-sgzh-review-20261201/replay-final.db": "471aff06e53fc199902464d93dde165f24de521f0a860fd99c6e386952619a82",
+    "validation/general-source-review-20261201/reviewed.db": "1822d6526ffc83dc6da80d0f135bab5f9cdd2aa0d7ff8741c0bfaa5b893eb3f1",
+    "validation/general-income-cash-review-20261201/replay-final.db": "f1f29780e29bfa0934a95db590d2f4b79d73976849e70c52a442c5e838620481",
+    "validation/cash-import-sgzh-final-20261202.db": "9fbf37a6c570875beb1061e1bb272f2166567b1bd84235755575a5eba887948e",
+    "validation/cash-import-mtss-final-20261202.db": "b82465812616b4a983f6fd1cc30fc26fe143cc8b192593b06cb20484054ea56a",
+    "validation/cash-financial-review-20261203/sgzh/reviewed.db": "859dafd6a64f873c7247d61c2846331fd2a3cece596fded9736e8f947b5f8574",
+    "validation/cash-financial-review-20261203/mtss/reviewed.db": "32dfda801a0a4566c7cab4df071078e08c9f8535d2e89f7179cfca3e6f090714",
+    "validation/cash-definitions-independent-20261203/sgzh/candidates.db": "4ddb122b8b8fa650a9b007e753da55f03fb8269ae4837b6d70b451046564e6d6",
+    "validation/cash-definitions-independent-20261203/mtss/candidates.db": "017d7eb09f9b035f60c20df06a6da7e343717064971e61251438fe14b002219e",
+    "validation/native-history-general-interest-notes-mtss-20261203-artifacts/47180518482/check.db": "94a4531493885ebe60789574e6785c5f57932b251094d2c374327da0c504d399",
+    "validation/general-interest-notes-independent-20261203/mtss/replay.db": "c597878fc60ea9eed635c00817a7563659a9e12b21792ffb62e5fb4eaa902c56",
+    "validation/native-history-general-interest-notes-sgzh-20261203-artifacts/47180531637/check.db": "ded2a4cd9e9d635dcf9877eca1c8908fddabb301c5a94f9646db1a1bb0f446c9",
+    "validation/general-interest-notes-independent-20261203/sgzh/replay.db": "66e17098358b9c698720ef92f0a31647d8a4d3a5ff518e97a362085f62c8752e"
+  },
+  "prior_databases_after": {
+    "data/agent.db": "1e13a951dded6f3bbfce71f77fe37adcdcec9e051483bdc5faa8749b4ad3f143",
+    "validation/general-sgzh-review-20261201/replay-final.db": "471aff06e53fc199902464d93dde165f24de521f0a860fd99c6e386952619a82",
+    "validation/general-source-review-20261201/reviewed.db": "1822d6526ffc83dc6da80d0f135bab5f9cdd2aa0d7ff8741c0bfaa5b893eb3f1",
+    "validation/general-income-cash-review-20261201/replay-final.db": "f1f29780e29bfa0934a95db590d2f4b79d73976849e70c52a442c5e838620481",
+    "validation/cash-import-sgzh-final-20261202.db": "9fbf37a6c570875beb1061e1bb272f2166567b1bd84235755575a5eba887948e",
+    "validation/cash-import-mtss-final-20261202.db": "b82465812616b4a983f6fd1cc30fc26fe143cc8b192593b06cb20484054ea56a",
+    "validation/cash-financial-review-20261203/sgzh/reviewed.db": "859dafd6a64f873c7247d61c2846331fd2a3cece596fded9736e8f947b5f8574",
+    "validation/cash-financial-review-20261203/mtss/reviewed.db": "32dfda801a0a4566c7cab4df071078e08c9f8535d2e89f7179cfca3e6f090714",
+    "validation/cash-definitions-independent-20261203/sgzh/candidates.db": "4ddb122b8b8fa650a9b007e753da55f03fb8269ae4837b6d70b451046564e6d6",
+    "validation/cash-definitions-independent-20261203/mtss/candidates.db": "017d7eb09f9b035f60c20df06a6da7e343717064971e61251438fe14b002219e",
+    "validation/native-history-general-interest-notes-mtss-20261203-artifacts/47180518482/check.db": "94a4531493885ebe60789574e6785c5f57932b251094d2c374327da0c504d399",
+    "validation/general-interest-notes-independent-20261203/mtss/replay.db": "c597878fc60ea9eed635c00817a7563659a9e12b21792ffb62e5fb4eaa902c56",
+    "validation/native-history-general-interest-notes-sgzh-20261203-artifacts/47180531637/check.db": "ded2a4cd9e9d635dcf9877eca1c8908fddabb301c5a94f9646db1a1bb0f446c9",
+    "validation/general-interest-notes-independent-20261203/sgzh/replay.db": "66e17098358b9c698720ef92f0a31647d8a4d3a5ff518e97a362085f62c8752e"
+  },
+  "all_fourteen_prior_databases_byte_identical": true,
+  "financial_audit_complete": false,
+  "comparability_approved": false,
+  "stage4_complete": false,
+  "messages_sent": 0,
+  "limitations": [
+    "Проверены пять определений аренды и две годовые колонки двух PDF. Это не полный состав арендного примечания, всех примечаний и истории 3–5 лет.",
+    "Краткосрочная часть обязательства — весь раскрытый остаток, не недисконтированный платёж следующего года и не денежная выплата периода.",
+    "Нумерованные корневые заголовки требуют читаемой иерархии отступов и notes-заголовка страницы. Нераспознанный формат не подтверждается этим набором.",
+    "Сложные заголовки дат/ставок с дополнительными подколонками и OCR требуют дальнейшего общего развития.",
+    "Арифметическая проверка двух арендных тождеств не одобряет сопоставимость, остальные формы или автоматические аналитические метрики."
+  ],
+  "cases": [
+    {
+      "ticker": "MTSS",
+      "run_id": 47384784900,
+      "run_url": "https://github.com/AndreyDylevich/Agent_FI_analyst/actions/runs/47384784900",
+      "source_commit": "58a4fbdcf1c1b6ba852068bce099a0eb130c04d5",
+      "generation_prompt_version": 42,
+      "validation_prompt_version": 43,
+      "generation_result_accepted": false,
+      "generation_database": "validation/native-history-general-lease-page-notes-mtss-20261204-artifacts/47384784900/check.db",
+      "generation_database_sha256": null,
+      "generation_database_unchanged": true,
+      "generation_report_sha256": "a3a25d8742fef3f42eec49df111302cac5b1de4db7f07abe5944c6b68a24587f",
+      "caption_bindings": [
+        {
+          "item_id": "note_lease_undiscounted",
+          "period_end": "2022-12-31",
+          "model_original_name": "Арендные платежи",
+          "model_evidence": {
+            "page": 68,
+            "start_line": 56,
+            "end_line": 60
+          },
+          "source_original_name": "арендные платежи",
+          "source_evidence": {
+            "page": 68,
+            "start_line": 56,
+            "end_line": 60
+          }
+        },
+        {
+          "item_id": "note_lease_undiscounted",
+          "period_end": "2021-12-31",
+          "model_original_name": "Арендные платежи",
+          "model_evidence": {
+            "page": 68,
+            "start_line": 56,
+            "end_line": 60
+          },
+          "source_original_name": "арендные платежи",
+          "source_evidence": {
+            "page": 68,
+            "start_line": 56,
+            "end_line": 60
+          }
+        },
+        {
+          "item_id": "note_lease_present_value",
+          "period_end": "2022-12-31",
+          "model_original_name": "Приведенная стоимость чистых арендных платежей",
+          "model_evidence": {
+            "page": 68,
+            "start_line": 63,
+            "end_line": 63
+          },
+          "source_original_name": "П риведенная стоимость чистых арендных платежей",
+          "source_evidence": {
+            "page": 68,
+            "start_line": 63,
+            "end_line": 63
+          }
+        },
+        {
+          "item_id": "note_lease_present_value",
+          "period_end": "2021-12-31",
+          "model_original_name": "Приведенная стоимость чистых арендных платежей",
+          "model_evidence": {
+            "page": 68,
+            "start_line": 63,
+            "end_line": 63
+          },
+          "source_original_name": "П риведенная стоимость чистых арендных платежей",
+          "source_evidence": {
+            "page": 68,
+            "start_line": 63,
+            "end_line": 63
+          }
+        }
+      ],
+      "rejected_observations": [
+        {
+          "item_id": "note_lease_undiscounted",
+          "period_start": null,
+          "period_end": "2022-12-31",
+          "reason": "note_lease_undiscounted: подпись/число '40,963' отсутствуют в цитате строки; скопируй исходную запись целиком"
+        },
+        {
+          "item_id": "note_lease_undiscounted",
+          "period_start": null,
+          "period_end": "2021-12-31",
+          "reason": "note_lease_undiscounted: подпись/число '38,996' отсутствуют в цитате строки; скопируй исходную запись целиком"
+        }
+      ],
+      "pdf_sha256": "ae2da2e15ca9706cc9888b17403bd2337c80b152078fa74b17b600757edb3251",
+      "source_url": "https://static.mts.ru/mts_rf/contents/10677/mts_ifrs_cons_fs_21_22_rus.pdf",
+      "source_page": 68,
+      "selected_note_regions": [
+        {
+          "page": 67,
+          "start_line": 6,
+          "end_line": 69,
+          "note_number": 24,
+          "title": "АКТИВЫ В ФОРМЕ ПРАВА ПОЛЬЗОВАНИЯ И ОБЯЗАТЕЛЬСТВА ПО АРЕНДЕ",
+          "topics": [
+            "leases"
+          ]
+        },
+        {
+          "page": 68,
+          "start_line": 6,
+          "end_line": 68,
+          "note_number": 24,
+          "title": "АКТИВЫ В ФОРМЕ ПРАВА ПОЛЬЗОВАНИЯ И ОБЯЗАТЕЛЬСТВА ПО АРЕНДЕ",
+          "topics": [
+            "leases"
+          ]
+        },
+        {
+          "page": 69,
+          "start_line": 9,
+          "end_line": 78,
+          "note_number": 24,
+          "title": "АКТИВЫ В ФОРМЕ ПРАВА ПОЛЬЗОВАНИЯ И ОБЯЗАТЕЛЬСТВА ПО АРЕНДЕ",
+          "topics": [
+            "leases"
+          ]
+        }
+      ],
+      "facts": [
+        {
+          "item_id": "note_lease_undiscounted",
+          "original_name": "арендные платежи",
+          "raw_value": "212,918",
+          "number_format": "comma_grouped_dot_decimal",
+          "value": "212918",
+          "normalized": "212918000000",
+          "unit": "млн руб.",
+          "start": null,
+          "end": "2022-12-31",
+          "period_type": "FY",
+          "statement": "notes",
+          "evidence": {
+            "page": 68,
+            "quote": "      Арендные платежи, в том числе:\n         До одного года                                                                     31,450                29,758\n         От одного года до пяти лет                                                         96,822              101,965\n         Свыше пяти лет                                                                     84,646                91,031\n      Итого арендные платежи                                                              212,918               222,754",
+            "start_line": 56,
+            "end_line": 60
+          },
+          "unit_evidence": {
+            "page": 68,
+            "quote": "(в миллионах российских рублей, если не указано иное)",
+            "start_line": 4,
+            "end_line": 4
+          },
+          "column_header": "2022",
+          "cash_flow_section": null,
+          "from_ocr": false,
+          "model_raw_value": null,
+          "model_observation_key": "note_lease_undiscounted__2022_12_31"
+        },
+        {
+          "item_id": "note_lease_undiscounted",
+          "original_name": "арендные платежи",
+          "raw_value": "222,754",
+          "number_format": "comma_grouped_dot_decimal",
+          "value": "222754",
+          "normalized": "222754000000",
+          "unit": "млн руб.",
+          "start": null,
+          "end": "2021-12-31",
+          "period_type": "FY",
+          "statement": "notes",
+          "evidence": {
+            "page": 68,
+            "quote": "      Арендные платежи, в том числе:\n         До одного года                                                                     31,450                29,758\n         От одного года до пяти лет                                                         96,822              101,965\n         Свыше пяти лет                                                                     84,646                91,031\n      Итого арендные платежи                                                              212,918               222,754",
+            "start_line": 56,
+            "end_line": 60
+          },
+          "unit_evidence": {
+            "page": 68,
+            "quote": "(в миллионах российских рублей, если не указано иное)",
+            "start_line": 4,
+            "end_line": 4
+          },
+          "column_header": "2021",
+          "cash_flow_section": null,
+          "from_ocr": false,
+          "model_raw_value": null,
+          "model_observation_key": "note_lease_undiscounted__2021_12_31"
+        },
+        {
+          "item_id": "note_lease_discount",
+          "original_name": "За вычетом эффекта дисконтирования",
+          "raw_value": "(69,416)",
+          "number_format": "comma_grouped_dot_decimal",
+          "value": "-69416",
+          "normalized": "69416000000",
+          "unit": "млн руб.",
+          "start": null,
+          "end": "2022-12-31",
+          "period_type": "FY",
+          "statement": "notes",
+          "evidence": {
+            "page": 68,
+            "quote": "      За вычетом эффекта дисконтирования                                                   (69,416)              (68,245)",
+            "start_line": 62,
+            "end_line": 62
+          },
+          "unit_evidence": {
+            "page": 68,
+            "quote": "(в миллионах российских рублей, если не указано иное)",
+            "start_line": 4,
+            "end_line": 4
+          },
+          "column_header": "2022",
+          "cash_flow_section": null,
+          "from_ocr": false,
+          "model_raw_value": null,
+          "model_observation_key": "note_lease_discount__2022_12_31"
+        },
+        {
+          "item_id": "note_lease_discount",
+          "original_name": "За вычетом эффекта дисконтирования",
+          "raw_value": "(68,245)",
+          "number_format": "comma_grouped_dot_decimal",
+          "value": "-68245",
+          "normalized": "68245000000",
+          "unit": "млн руб.",
+          "start": null,
+          "end": "2021-12-31",
+          "period_type": "FY",
+          "statement": "notes",
+          "evidence": {
+            "page": 68,
+            "quote": "      За вычетом эффекта дисконтирования                                                   (69,416)              (68,245)",
+            "start_line": 62,
+            "end_line": 62
+          },
+          "unit_evidence": {
+            "page": 68,
+            "quote": "(в миллионах российских рублей, если не указано иное)",
+            "start_line": 4,
+            "end_line": 4
+          },
+          "column_header": "2021",
+          "cash_flow_section": null,
+          "from_ocr": false,
+          "model_raw_value": null,
+          "model_observation_key": "note_lease_discount__2021_12_31"
+        },
+        {
+          "item_id": "note_lease_present_value",
+          "original_name": "П риведенная стоимость чистых арендных платежей",
+          "raw_value": "143,502",
+          "number_format": "comma_grouped_dot_decimal",
+          "value": "143502",
+          "normalized": "143502000000",
+          "unit": "млн руб.",
+          "start": null,
+          "end": "2022-12-31",
+          "period_type": "FY",
+          "statement": "notes",
+          "evidence": {
+            "page": 68,
+            "quote": "      П риведенная стоимость чистых арендных платежей                                     143,502               154,509",
+            "start_line": 63,
+            "end_line": 63
+          },
+          "unit_evidence": {
+            "page": 68,
+            "quote": "(в миллионах российских рублей, если не указано иное)",
+            "start_line": 4,
+            "end_line": 4
+          },
+          "column_header": "2022",
+          "cash_flow_section": null,
+          "from_ocr": false,
+          "model_raw_value": null,
+          "model_observation_key": "note_lease_present_value__2022_12_31"
+        },
+        {
+          "item_id": "note_lease_present_value",
+          "original_name": "П риведенная стоимость чистых арендных платежей",
+          "raw_value": "154,509",
+          "number_format": "comma_grouped_dot_decimal",
+          "value": "154509",
+          "normalized": "154509000000",
+          "unit": "млн руб.",
+          "start": null,
+          "end": "2021-12-31",
+          "period_type": "FY",
+          "statement": "notes",
+          "evidence": {
+            "page": 68,
+            "quote": "      П риведенная стоимость чистых арендных платежей                                     143,502               154,509",
+            "start_line": 63,
+            "end_line": 63
+          },
+          "unit_evidence": {
+            "page": 68,
+            "quote": "(в миллионах российских рублей, если не указано иное)",
+            "start_line": 4,
+            "end_line": 4
+          },
+          "column_header": "2021",
+          "cash_flow_section": null,
+          "from_ocr": false,
+          "model_raw_value": null,
+          "model_observation_key": "note_lease_present_value__2021_12_31"
+        },
+        {
+          "item_id": "note_lease_current",
+          "original_name": "За вычетом краткосрочной части обязательств по аренде",
+          "raw_value": "(19,608)",
+          "number_format": "comma_grouped_dot_decimal",
+          "value": "-19608",
+          "normalized": "19608000000",
+          "unit": "млн руб.",
+          "start": null,
+          "end": "2022-12-31",
+          "period_type": "FY",
+          "statement": "notes",
+          "evidence": {
+            "page": 68,
+            "quote": "      За вычетом краткосрочной части обязательств по аренде                                (19,608)              (18,709)",
+            "start_line": 64,
+            "end_line": 64
+          },
+          "unit_evidence": {
+            "page": 68,
+            "quote": "(в миллионах российских рублей, если не указано иное)",
+            "start_line": 4,
+            "end_line": 4
+          },
+          "column_header": "2022",
+          "cash_flow_section": null,
+          "from_ocr": false,
+          "model_raw_value": null,
+          "model_observation_key": "note_lease_current__2022_12_31"
+        },
+        {
+          "item_id": "note_lease_current",
+          "original_name": "За вычетом краткосрочной части обязательств по аренде",
+          "raw_value": "(18,709)",
+          "number_format": "comma_grouped_dot_decimal",
+          "value": "-18709",
+          "normalized": "18709000000",
+          "unit": "млн руб.",
+          "start": null,
+          "end": "2021-12-31",
+          "period_type": "FY",
+          "statement": "notes",
+          "evidence": {
+            "page": 68,
+            "quote": "      За вычетом краткосрочной части обязательств по аренде                                (19,608)              (18,709)",
+            "start_line": 64,
+            "end_line": 64
+          },
+          "unit_evidence": {
+            "page": 68,
+            "quote": "(в миллионах российских рублей, если не указано иное)",
+            "start_line": 4,
+            "end_line": 4
+          },
+          "column_header": "2021",
+          "cash_flow_section": null,
+          "from_ocr": false,
+          "model_raw_value": null,
+          "model_observation_key": "note_lease_current__2021_12_31"
+        },
+        {
+          "item_id": "note_lease_noncurrent",
+          "original_name": "Долгосрочные обязательства по аренде",
+          "raw_value": "123,894",
+          "number_format": "comma_grouped_dot_decimal",
+          "value": "123894",
+          "normalized": "123894000000",
+          "unit": "млн руб.",
+          "start": null,
+          "end": "2022-12-31",
+          "period_type": "FY",
+          "statement": "notes",
+          "evidence": {
+            "page": 68,
+            "quote": "      Долгосрочные обязательства по аренде                                                123,894               135,800",
+            "start_line": 65,
+            "end_line": 65
+          },
+          "unit_evidence": {
+            "page": 68,
+            "quote": "(в миллионах российских рублей, если не указано иное)",
+            "start_line": 4,
+            "end_line": 4
+          },
+          "column_header": "2022",
+          "cash_flow_section": null,
+          "from_ocr": false,
+          "model_raw_value": null,
+          "model_observation_key": "note_lease_noncurrent__2022_12_31"
+        },
+        {
+          "item_id": "note_lease_noncurrent",
+          "original_name": "Долгосрочные обязательства по аренде",
+          "raw_value": "135,800",
+          "number_format": "comma_grouped_dot_decimal",
+          "value": "135800",
+          "normalized": "135800000000",
+          "unit": "млн руб.",
+          "start": null,
+          "end": "2021-12-31",
+          "period_type": "FY",
+          "statement": "notes",
+          "evidence": {
+            "page": 68,
+            "quote": "      Долгосрочные обязательства по аренде                                                123,894               135,800",
+            "start_line": 65,
+            "end_line": 65
+          },
+          "unit_evidence": {
+            "page": 68,
+            "quote": "(в миллионах российских рублей, если не указано иное)",
+            "start_line": 4,
+            "end_line": 4
+          },
+          "column_header": "2021",
+          "cash_flow_section": null,
+          "from_ocr": false,
+          "model_raw_value": null,
+          "model_observation_key": "note_lease_noncurrent__2021_12_31"
+        }
+      ],
+      "facts_count": 10,
+      "all_amounts_types_signs_units_periods_independently_verified": true,
+      "missing_observations": [],
+      "statuses": {
+        "проверено_авто": 10
+      },
+      "fresh_responses": 5,
+      "fresh_tokens": 16376,
+      "validation_model_requests": 0,
+      "raw_response_checksums_unchanged": true,
+      "neighbors_excluded_from_model_input": true,
+      "saved_note_regions_revalidated_from_pdf": true,
+      "database": "validation/general-lease-notes-independent-20261204/mtss-validated.db",
+      "database_sha256": "5108979b96c07f741029b8404a965ce7b8dc0c9da7a3d7c343153163bd0bd7b3",
+      "database_readonly_audit_byte_identical": true,
+      "metric_attempts": [
+        {
+          "metric_id": "current_ratio",
+          "status": "недостаточно_данных",
+          "value": null
+        }
+      ],
+      "no_calculated_metrics": true,
+      "cached_replay_identical": true,
+      "cached_replay_model_requests": 0,
+      "replay_database": "validation/general-lease-notes-independent-20261204/mtss/replay.db",
+      "replay_database_sha256": "f2c36367ab983c9242c4d166dba25098c7d85d16270d496ca83c20de58fa7694",
+      "source_integrity_verified": true,
+      "cross_form_complete": false,
+      "comparability_approved": false,
+      "financial_audit_complete": false,
+      "manual_financial_statuses_promoted": false,
+      "automatic_identity_statuses": true,
+      "checks": [
+        {
+          "rule": "note_lease_discounting",
+          "start": null,
+          "end": "2022-12-31",
+          "result": {
+            "name": "note_lease_discounting",
+            "status": "пройдено",
+            "delta": "0",
+            "tolerance": "1000000",
+            "missing": [],
+            "reasons": []
+          },
+          "fact_indices": [
+            0,
+            2,
+            4
+          ],
+          "version": 13,
+          "basis": null
+        },
+        {
+          "rule": "note_lease_maturity",
+          "start": null,
+          "end": "2022-12-31",
+          "result": {
+            "name": "note_lease_maturity",
+            "status": "пройдено",
+            "delta": "0",
+            "tolerance": "1000000",
+            "missing": [],
+            "reasons": []
+          },
+          "fact_indices": [
+            4,
+            6,
+            8
+          ],
+          "version": 13,
+          "basis": null
+        },
+        {
+          "rule": "note_lease_current_vs_balance",
+          "start": null,
+          "end": "2022-12-31",
+          "result": {
+            "name": "note_lease_current_vs_balance",
+            "status": "недостаточно_данных",
+            "delta": null,
+            "tolerance": "1000000",
+            "missing": [
+              "lease_liabilities_short"
+            ],
+            "reasons": []
+          },
+          "fact_indices": [
+            6
+          ],
+          "version": 13,
+          "basis": null
+        },
+        {
+          "rule": "note_lease_noncurrent_vs_balance",
+          "start": null,
+          "end": "2022-12-31",
+          "result": {
+            "name": "note_lease_noncurrent_vs_balance",
+            "status": "недостаточно_данных",
+            "delta": null,
+            "tolerance": "1000000",
+            "missing": [
+              "lease_liabilities_long"
+            ],
+            "reasons": []
+          },
+          "fact_indices": [
+            8
+          ],
+          "version": 13,
+          "basis": null
+        },
+        {
+          "rule": "note_lease_total_vs_balance",
+          "start": null,
+          "end": "2022-12-31",
+          "result": {
+            "name": "note_lease_total_vs_balance",
+            "status": "недостаточно_данных",
+            "delta": null,
+            "tolerance": "1000000",
+            "missing": [
+              "lease_liabilities_long",
+              "lease_liabilities_short"
+            ],
+            "reasons": []
+          },
+          "fact_indices": [
+            4
+          ],
+          "version": 13,
+          "basis": null
+        },
+        {
+          "rule": "note_lease_discounting",
+          "start": null,
+          "end": "2021-12-31",
+          "result": {
+            "name": "note_lease_discounting",
+            "status": "пройдено",
+            "delta": "0",
+            "tolerance": "1000000",
+            "missing": [],
+            "reasons": []
+          },
+          "fact_indices": [
+            1,
+            3,
+            5
+          ],
+          "version": 13,
+          "basis": null
+        },
+        {
+          "rule": "note_lease_maturity",
+          "start": null,
+          "end": "2021-12-31",
+          "result": {
+            "name": "note_lease_maturity",
+            "status": "пройдено",
+            "delta": "0",
+            "tolerance": "1000000",
+            "missing": [],
+            "reasons": []
+          },
+          "fact_indices": [
+            5,
+            7,
+            9
+          ],
+          "version": 13,
+          "basis": null
+        },
+        {
+          "rule": "note_lease_current_vs_balance",
+          "start": null,
+          "end": "2021-12-31",
+          "result": {
+            "name": "note_lease_current_vs_balance",
+            "status": "недостаточно_данных",
+            "delta": null,
+            "tolerance": "1000000",
+            "missing": [
+              "lease_liabilities_short"
+            ],
+            "reasons": []
+          },
+          "fact_indices": [
+            7
+          ],
+          "version": 13,
+          "basis": null
+        },
+        {
+          "rule": "note_lease_noncurrent_vs_balance",
+          "start": null,
+          "end": "2021-12-31",
+          "result": {
+            "name": "note_lease_noncurrent_vs_balance",
+            "status": "недостаточно_данных",
+            "delta": null,
+            "tolerance": "1000000",
+            "missing": [
+              "lease_liabilities_long"
+            ],
+            "reasons": []
+          },
+          "fact_indices": [
+            9
+          ],
+          "version": 13,
+          "basis": null
+        },
+        {
+          "rule": "note_lease_total_vs_balance",
+          "start": null,
+          "end": "2021-12-31",
+          "result": {
+            "name": "note_lease_total_vs_balance",
+            "status": "недостаточно_данных",
+            "delta": null,
+            "tolerance": "1000000",
+            "missing": [
+              "lease_liabilities_long",
+              "lease_liabilities_short"
+            ],
+            "reasons": []
+          },
+          "fact_indices": [
+            5
+          ],
+          "version": 13,
+          "basis": null
+        }
+      ],
+      "messages_sent": 0,
+      "validation_batches": [
+        {
+          "accepted": true,
+          "tokens": 0,
+          "response_sha256": "17bee54189ca598d8cbe932c09ab700eaaa80b9a9f9ee56f4db74a3d2757fcda",
+          "error": null,
+          "source_note_regions": [
+            {
+              "page": 67,
+              "start_line": 6,
+              "end_line": 69,
+              "note_number": 24,
+              "title": "АКТИВЫ В ФОРМЕ ПРАВА ПОЛЬЗОВАНИЯ И ОБЯЗАТЕЛЬСТВА ПО АРЕНДЕ",
+              "topics": [
+                "leases"
+              ]
+            }
+          ]
+        },
+        {
+          "accepted": true,
+          "tokens": 0,
+          "response_sha256": "feb01769d8643905ad4eedebab5121cd4dc8133488053f0e30dcf827c03b7755",
+          "error": null,
+          "source_note_regions": [
+            {
+              "page": 68,
+              "start_line": 6,
+              "end_line": 68,
+              "note_number": 24,
+              "title": "АКТИВЫ В ФОРМЕ ПРАВА ПОЛЬЗОВАНИЯ И ОБЯЗАТЕЛЬСТВА ПО АРЕНДЕ",
+              "topics": [
+                "leases"
+              ]
+            }
+          ]
+        },
+        {
+          "accepted": true,
+          "tokens": 0,
+          "response_sha256": "56d0fdea825e59f3be9b6d8307a2b97e1149a8280bc518de89666cb67b77528f",
+          "error": null,
+          "source_note_regions": [
+            {
+              "page": 69,
+              "start_line": 9,
+              "end_line": 78,
+              "note_number": 24,
+              "title": "АКТИВЫ В ФОРМЕ ПРАВА ПОЛЬЗОВАНИЯ И ОБЯЗАТЕЛЬСТВА ПО АРЕНДЕ",
+              "topics": [
+                "leases"
+              ]
+            }
+          ]
+        }
+      ],
+      "generation_attempts": [
+        {
+          "batch": 1,
+          "attempt": 1,
+          "accepted": true,
+          "target_pages": [
+            67
+          ],
+          "tokens": 2999,
+          "error": null,
+          "response_sha256": "17bee54189ca598d8cbe932c09ab700eaaa80b9a9f9ee56f4db74a3d2757fcda"
+        },
+        {
+          "batch": 2,
+          "attempt": 1,
+          "accepted": false,
+          "target_pages": [
+            68
+          ],
+          "tokens": 3703,
+          "error": "note_lease_present_value@2022-12-31: note_lease_present_value / 2022: original_name 'Приведенная стоимость чистых арендных платежей' отсутствует в цитате. Скопируй дословную подпись из evidence без добавленных слов. Включи все строки подписи и строку числа в evidence. Если отдельной исходной строки нет, верни null под соответствующим ключом observations. Рядом в исходнике: L061|\nL062|      За вычетом эффекта дисконтирования                                                   (69,416)              (68,245)\nL063|      П риведенная стоимость чистых арендных платежей                                     143,502               154,509\nL064|      За вычетом краткосрочной части обязательств по аренде                                (19,608)              (18,709)\nnote_lease_present_value@2021-12-31: note_lease_present_value / 2021: original_name 'Приведенная стоимость чистых арендных платежей' отсутствует в цитате. Скопируй дословную подпись из evidence без добавленных слов. Включи все строки подписи и строку числа в evidence. Если отдельной исходной строки нет, верни null под соответствующим ключом observations. Рядом в исходнике: L061|\nL062|      За вычетом эффекта дисконтирования                                                   (69,416)              (68,245)\nL063|      П риведенная стоимость чистых арендных платежей                                     143,502               154,509\nL064|      За вычетом краткосрочной части обязательств по аренде                                (19,608)              (18,709)",
+          "response_sha256": "feb01769d8643905ad4eedebab5121cd4dc8133488053f0e30dcf827c03b7755"
+        },
+        {
+          "batch": 2,
+          "attempt": 2,
+          "accepted": true,
+          "target_pages": [
+            68
+          ],
+          "tokens": 4252,
+          "error": null,
+          "response_sha256": "1f862b81fb48cf19bb85448f5a2a1decfdd4e815ffc38f37c70cf9a295fc8f23"
+        },
+        {
+          "batch": 3,
+          "attempt": 1,
+          "accepted": false,
+          "target_pages": [
+            69
+          ],
+          "tokens": 2621,
+          "error": "note_lease_undiscounted@2022-12-31: note_lease_undiscounted: подпись/число '40,963' отсутствуют в цитате строки; скопируй исходную запись целиком\nnote_lease_undiscounted@2021-12-31: note_lease_undiscounted: подпись/число '38,996' отсутствуют в цитате строки; скопируй исходную запись целиком",
+          "response_sha256": "56d0fdea825e59f3be9b6d8307a2b97e1149a8280bc518de89666cb67b77528f"
+        },
+        {
+          "batch": 3,
+          "attempt": 2,
+          "accepted": false,
+          "target_pages": [
+            69
+          ],
+          "tokens": 2801,
+          "error": "note_lease_undiscounted@2022-12-31: note_lease_undiscounted: подпись/число '40,963' отсутствуют в цитате строки; скопируй исходную запись целиком\nnote_lease_undiscounted@2021-12-31: note_lease_undiscounted: подпись/число '38,996' отсутствуют в цитате строки; скопируй исходную запись целиком",
+          "response_sha256": "56d0fdea825e59f3be9b6d8307a2b97e1149a8280bc518de89666cb67b77528f"
+        }
+      ]
+    },
+    {
+      "ticker": "SGZH",
+      "run_id": 47384640620,
+      "run_url": "https://github.com/AndreyDylevich/Agent_FI_analyst/actions/runs/47384640620",
+      "source_commit": "58a4fbdcf1c1b6ba852068bce099a0eb130c04d5",
+      "generation_prompt_version": 42,
+      "validation_prompt_version": 43,
+      "generation_result_accepted": false,
+      "generation_database": "validation/native-history-general-lease-page-notes-sgzh-20261204-artifacts/47384640620/check.db",
+      "generation_database_sha256": "1e046f7caddcd6c417b1c2f7217de8de3dd9464d742c6e969a1e1a3437197733",
+      "generation_database_unchanged": true,
+      "generation_report_sha256": "7119486e71ea66140270fbaaf287b64d234d36bc4c9b473e1a9aae42ca5210e4",
+      "caption_bindings": [
+        {
+          "item_id": "note_lease_present_value",
+          "period_end": "2022-12-31",
+          "model_original_name": "Итого обязательство по аренде в консолидированном отчете о финансовом положении Группы",
+          "model_evidence": {
+            "page": 56,
+            "start_line": 51,
+            "end_line": 51
+          },
+          "source_original_name": "Итого обязательство по аренде в консолидированном отчете о финансовом положении Группы",
+          "source_evidence": {
+            "page": 56,
+            "start_line": 50,
+            "end_line": 51
+          }
+        },
+        {
+          "item_id": "note_lease_present_value",
+          "period_end": "2021-12-31",
+          "model_original_name": "Итого обязательство по аренде в консолидированном отчете о финансовом положении Группы",
+          "model_evidence": {
+            "page": 56,
+            "start_line": 51,
+            "end_line": 51
+          },
+          "source_original_name": "Итого обязательство по аренде в консолидированном отчете о финансовом положении Группы",
+          "source_evidence": {
+            "page": 56,
+            "start_line": 50,
+            "end_line": 51
+          }
+        }
+      ],
+      "rejected_observations": [
+        {
+          "item_id": "note_lease_present_value",
+          "period_start": null,
+          "period_end": "2022-12-31",
+          "reason": "note_lease_present_value: подпись не подтверждает денежное определение статьи"
+        },
+        {
+          "item_id": "note_lease_present_value",
+          "period_start": null,
+          "period_end": "2021-12-31",
+          "reason": "note_lease_present_value / 2021: original_name 'На 31 декабря 2021 года' отсутствует в цитате. Скопируй дословную подпись из evidence без добавленных слов. Включи все строки подписи и строку числа в evidence. Если отдельной исходной строки нет, верни null под соответствующим ключом observations. Рядом в исходнике: L058|        в валюту отчетности               -           (82)          (49)            2             -            (3)        (132)\nL059|      На 31 декабря\nL060|        2021 года                  57 731          1 619         1 689         1 510         1 185           327        64 061\nL061|      Консолидация активов\nL062|        Группы «Сегежа"
+        }
+      ],
+      "pdf_sha256": "5fdc407326433bea53855e1aeaaf6e569e483bfac65cf93903a5901e930dbf90",
+      "source_url": "https://segezha-group.com/upload/iblock/91d/0r3xa6k330atuj72rx7prs6hbixb65st.pdf",
+      "source_page": 56,
+      "selected_note_regions": [
+        {
+          "page": 54,
+          "start_line": 6,
+          "end_line": 71,
+          "note_number": 29,
+          "title": "АКТИВЫ В ФОРМЕ ПРАВА ПОЛЬЗОВАНИЯ И ОБЯЗАТЕЛЬСТВО ПО АРЕНДЕ",
+          "topics": [
+            "leases"
+          ]
+        },
+        {
+          "page": 55,
+          "start_line": 6,
+          "end_line": 79,
+          "note_number": 29,
+          "title": "АКТИВЫ В ФОРМЕ ПРАВА ПОЛЬЗОВАНИЯ И ОБЯЗАТЕЛЬСТВО ПО АРЕНДЕ",
+          "topics": [
+            "leases"
+          ]
+        },
+        {
+          "page": 56,
+          "start_line": 9,
+          "end_line": 55,
+          "note_number": 29,
+          "title": "АКТИВЫ В ФОРМЕ ПРАВА ПОЛЬЗОВАНИЯ И ОБЯЗАТЕЛЬСТВО ПО АРЕНДЕ",
+          "topics": [
+            "leases"
+          ]
+        }
+      ],
+      "facts": [
+        {
+          "item_id": "note_lease_undiscounted",
+          "original_name": "Итого арендные платежи",
+          "raw_value": "77 120",
+          "number_format": "space_grouped_decimal",
+          "value": "77120",
+          "normalized": "77120000000",
+          "unit": "млн руб.",
+          "start": null,
+          "end": "2022-12-31",
+          "period_type": "FY",
+          "statement": "notes",
+          "evidence": {
+            "page": 56,
+            "quote": "      Итого арендные платежи                                                            77 120               72 319",
+            "start_line": 43,
+            "end_line": 43
+          },
+          "unit_evidence": {
+            "page": 56,
+            "quote": "(в миллионах российских рублей, если не указано иное)",
+            "start_line": 4,
+            "end_line": 4
+          },
+          "column_header": "2022",
+          "cash_flow_section": null,
+          "from_ocr": false,
+          "model_raw_value": null,
+          "model_observation_key": "note_lease_undiscounted__2022_12_31"
+        },
+        {
+          "item_id": "note_lease_undiscounted",
+          "original_name": "Итого арендные платежи",
+          "raw_value": "72 319",
+          "number_format": "space_grouped_decimal",
+          "value": "72319",
+          "normalized": "72319000000",
+          "unit": "млн руб.",
+          "start": null,
+          "end": "2021-12-31",
+          "period_type": "FY",
+          "statement": "notes",
+          "evidence": {
+            "page": 56,
+            "quote": "      Итого арендные платежи                                                            77 120               72 319",
+            "start_line": 43,
+            "end_line": 43
+          },
+          "unit_evidence": {
+            "page": 56,
+            "quote": "(в миллионах российских рублей, если не указано иное)",
+            "start_line": 4,
+            "end_line": 4
+          },
+          "column_header": "2021",
+          "cash_flow_section": null,
+          "from_ocr": false,
+          "model_raw_value": null,
+          "model_observation_key": "note_lease_undiscounted__2021_12_31"
+        },
+        {
+          "item_id": "note_lease_discount",
+          "original_name": "За вычетом эффекта дисконтирования",
+          "raw_value": "(53 605)",
+          "number_format": "space_grouped_decimal",
+          "value": "-53605",
+          "normalized": "53605000000",
+          "unit": "млн руб.",
+          "start": null,
+          "end": "2022-12-31",
+          "period_type": "FY",
+          "statement": "notes",
+          "evidence": {
+            "page": 56,
+            "quote": "      За вычетом эффекта дисконтирования                                               (53 605)              (47 145)",
+            "start_line": 44,
+            "end_line": 44
+          },
+          "unit_evidence": {
+            "page": 56,
+            "quote": "(в миллионах российских рублей, если не указано иное)",
+            "start_line": 4,
+            "end_line": 4
+          },
+          "column_header": "2022",
+          "cash_flow_section": null,
+          "from_ocr": false,
+          "model_raw_value": null,
+          "model_observation_key": "note_lease_discount__2022_12_31"
+        },
+        {
+          "item_id": "note_lease_discount",
+          "original_name": "За вычетом эффекта дисконтирования",
+          "raw_value": "(47 145)",
+          "number_format": "space_grouped_decimal",
+          "value": "-47145",
+          "normalized": "47145000000",
+          "unit": "млн руб.",
+          "start": null,
+          "end": "2021-12-31",
+          "period_type": "FY",
+          "statement": "notes",
+          "evidence": {
+            "page": 56,
+            "quote": "      За вычетом эффекта дисконтирования                                               (53 605)              (47 145)",
+            "start_line": 44,
+            "end_line": 44
+          },
+          "unit_evidence": {
+            "page": 56,
+            "quote": "(в миллионах российских рублей, если не указано иное)",
+            "start_line": 4,
+            "end_line": 4
+          },
+          "column_header": "2021",
+          "cash_flow_section": null,
+          "from_ocr": false,
+          "model_raw_value": null,
+          "model_observation_key": "note_lease_discount__2021_12_31"
+        },
+        {
+          "item_id": "note_lease_present_value",
+          "original_name": "Итого обязательство по аренде в консолидированном отчете о финансовом положении Группы",
+          "raw_value": "23 515",
+          "number_format": "space_grouped_decimal",
+          "value": "23515",
+          "normalized": "23515000000",
+          "unit": "млн руб.",
+          "start": null,
+          "end": "2022-12-31",
+          "period_type": "FY",
+          "statement": "notes",
+          "evidence": {
+            "page": 56,
+            "quote": "      Итого обязательство по аренде в        консолидированном отчете\n       о финансовом положении Группы                                                    23 515               25 174",
+            "start_line": 50,
+            "end_line": 51
+          },
+          "unit_evidence": {
+            "page": 56,
+            "quote": "(в миллионах российских рублей, если не указано иное)",
+            "start_line": 4,
+            "end_line": 4
+          },
+          "column_header": "2022",
+          "cash_flow_section": null,
+          "from_ocr": false,
+          "model_raw_value": null,
+          "model_observation_key": "note_lease_present_value__2022_12_31"
+        },
+        {
+          "item_id": "note_lease_present_value",
+          "original_name": "Итого обязательство по аренде в консолидированном отчете о финансовом положении Группы",
+          "raw_value": "25 174",
+          "number_format": "space_grouped_decimal",
+          "value": "25174",
+          "normalized": "25174000000",
+          "unit": "млн руб.",
+          "start": null,
+          "end": "2021-12-31",
+          "period_type": "FY",
+          "statement": "notes",
+          "evidence": {
+            "page": 56,
+            "quote": "      Итого обязательство по аренде в        консолидированном отчете\n       о финансовом положении Группы                                                    23 515               25 174",
+            "start_line": 50,
+            "end_line": 51
+          },
+          "unit_evidence": {
+            "page": 56,
+            "quote": "(в миллионах российских рублей, если не указано иное)",
+            "start_line": 4,
+            "end_line": 4
+          },
+          "column_header": "2021",
+          "cash_flow_section": null,
+          "from_ocr": false,
+          "model_raw_value": null,
+          "model_observation_key": "note_lease_present_value__2021_12_31"
+        },
+        {
+          "item_id": "note_lease_current",
+          "original_name": "Краткосрочное",
+          "raw_value": "3 953",
+          "number_format": "space_grouped_decimal",
+          "value": "3953",
+          "normalized": "3953000000",
+          "unit": "млн руб.",
+          "start": null,
+          "end": "2022-12-31",
+          "period_type": "FY",
+          "statement": "notes",
+          "evidence": {
+            "page": 56,
+            "quote": "         Краткосрочное                                                                    3 953                3 903",
+            "start_line": 53,
+            "end_line": 53
+          },
+          "unit_evidence": {
+            "page": 56,
+            "quote": "(в миллионах российских рублей, если не указано иное)",
+            "start_line": 4,
+            "end_line": 4
+          },
+          "column_header": "2022",
+          "cash_flow_section": null,
+          "from_ocr": false,
+          "model_raw_value": null,
+          "model_observation_key": "note_lease_current__2022_12_31"
+        },
+        {
+          "item_id": "note_lease_current",
+          "original_name": "Краткосрочное",
+          "raw_value": "3 903",
+          "number_format": "space_grouped_decimal",
+          "value": "3903",
+          "normalized": "3903000000",
+          "unit": "млн руб.",
+          "start": null,
+          "end": "2021-12-31",
+          "period_type": "FY",
+          "statement": "notes",
+          "evidence": {
+            "page": 56,
+            "quote": "         Краткосрочное                                                                    3 953                3 903",
+            "start_line": 53,
+            "end_line": 53
+          },
+          "unit_evidence": {
+            "page": 56,
+            "quote": "(в миллионах российских рублей, если не указано иное)",
+            "start_line": 4,
+            "end_line": 4
+          },
+          "column_header": "2021",
+          "cash_flow_section": null,
+          "from_ocr": false,
+          "model_raw_value": null,
+          "model_observation_key": "note_lease_current__2021_12_31"
+        },
+        {
+          "item_id": "note_lease_noncurrent",
+          "original_name": "Долгосрочное",
+          "raw_value": "19 562",
+          "number_format": "space_grouped_decimal",
+          "value": "19562",
+          "normalized": "19562000000",
+          "unit": "млн руб.",
+          "start": null,
+          "end": "2022-12-31",
+          "period_type": "FY",
+          "statement": "notes",
+          "evidence": {
+            "page": 56,
+            "quote": "         Долгосрочное                                                                   19 562                21 271",
+            "start_line": 52,
+            "end_line": 52
+          },
+          "unit_evidence": {
+            "page": 56,
+            "quote": "(в миллионах российских рублей, если не указано иное)",
+            "start_line": 4,
+            "end_line": 4
+          },
+          "column_header": "2022",
+          "cash_flow_section": null,
+          "from_ocr": false,
+          "model_raw_value": null,
+          "model_observation_key": "note_lease_noncurrent__2022_12_31"
+        },
+        {
+          "item_id": "note_lease_noncurrent",
+          "original_name": "Долгосрочное",
+          "raw_value": "21 271",
+          "number_format": "space_grouped_decimal",
+          "value": "21271",
+          "normalized": "21271000000",
+          "unit": "млн руб.",
+          "start": null,
+          "end": "2021-12-31",
+          "period_type": "FY",
+          "statement": "notes",
+          "evidence": {
+            "page": 56,
+            "quote": "         Долгосрочное                                                                   19 562                21 271",
+            "start_line": 52,
+            "end_line": 52
+          },
+          "unit_evidence": {
+            "page": 56,
+            "quote": "(в миллионах российских рублей, если не указано иное)",
+            "start_line": 4,
+            "end_line": 4
+          },
+          "column_header": "2021",
+          "cash_flow_section": null,
+          "from_ocr": false,
+          "model_raw_value": null,
+          "model_observation_key": "note_lease_noncurrent__2021_12_31"
+        }
+      ],
+      "facts_count": 10,
+      "all_amounts_types_signs_units_periods_independently_verified": true,
+      "missing_observations": [],
+      "statuses": {
+        "проверено_авто": 10
+      },
+      "fresh_responses": 5,
+      "fresh_tokens": 17390,
+      "validation_model_requests": 0,
+      "raw_response_checksums_unchanged": true,
+      "neighbors_excluded_from_model_input": true,
+      "saved_note_regions_revalidated_from_pdf": true,
+      "database": "validation/general-lease-notes-independent-20261204/sgzh-revalidated.db",
+      "database_sha256": "4709cb0b7814df50b87b8b0c46f0a437bf9c0c73ead81bedce7375cdc5a8aa3d",
+      "database_readonly_audit_byte_identical": true,
+      "metric_attempts": [
+        {
+          "metric_id": "current_ratio",
+          "status": "недостаточно_данных",
+          "value": null
+        }
+      ],
+      "no_calculated_metrics": true,
+      "cached_replay_identical": true,
+      "cached_replay_model_requests": 0,
+      "replay_database": "validation/general-lease-notes-independent-20261204/sgzh/replay.db",
+      "replay_database_sha256": "ea9966aef545b4160c20f893832fdfaae85021d1f70fa3c038778f18e2e2b4d9",
+      "source_integrity_verified": true,
+      "cross_form_complete": false,
+      "comparability_approved": false,
+      "financial_audit_complete": false,
+      "manual_financial_statuses_promoted": false,
+      "automatic_identity_statuses": true,
+      "checks": [
+        {
+          "rule": "note_lease_discounting",
+          "start": null,
+          "end": "2022-12-31",
+          "result": {
+            "name": "note_lease_discounting",
+            "status": "пройдено",
+            "delta": "0",
+            "tolerance": "1000000",
+            "missing": [],
+            "reasons": []
+          },
+          "fact_indices": [
+            0,
+            2,
+            4
+          ],
+          "version": 13,
+          "basis": null
+        },
+        {
+          "rule": "note_lease_maturity",
+          "start": null,
+          "end": "2022-12-31",
+          "result": {
+            "name": "note_lease_maturity",
+            "status": "пройдено",
+            "delta": "0",
+            "tolerance": "1000000",
+            "missing": [],
+            "reasons": []
+          },
+          "fact_indices": [
+            4,
+            6,
+            8
+          ],
+          "version": 13,
+          "basis": null
+        },
+        {
+          "rule": "note_lease_current_vs_balance",
+          "start": null,
+          "end": "2022-12-31",
+          "result": {
+            "name": "note_lease_current_vs_balance",
+            "status": "недостаточно_данных",
+            "delta": null,
+            "tolerance": "1000000",
+            "missing": [
+              "lease_liabilities_short"
+            ],
+            "reasons": []
+          },
+          "fact_indices": [
+            6
+          ],
+          "version": 13,
+          "basis": null
+        },
+        {
+          "rule": "note_lease_noncurrent_vs_balance",
+          "start": null,
+          "end": "2022-12-31",
+          "result": {
+            "name": "note_lease_noncurrent_vs_balance",
+            "status": "недостаточно_данных",
+            "delta": null,
+            "tolerance": "1000000",
+            "missing": [
+              "lease_liabilities_long"
+            ],
+            "reasons": []
+          },
+          "fact_indices": [
+            8
+          ],
+          "version": 13,
+          "basis": null
+        },
+        {
+          "rule": "note_lease_total_vs_balance",
+          "start": null,
+          "end": "2022-12-31",
+          "result": {
+            "name": "note_lease_total_vs_balance",
+            "status": "недостаточно_данных",
+            "delta": null,
+            "tolerance": "1000000",
+            "missing": [
+              "lease_liabilities_long",
+              "lease_liabilities_short"
+            ],
+            "reasons": []
+          },
+          "fact_indices": [
+            4
+          ],
+          "version": 13,
+          "basis": null
+        },
+        {
+          "rule": "note_lease_discounting",
+          "start": null,
+          "end": "2021-12-31",
+          "result": {
+            "name": "note_lease_discounting",
+            "status": "пройдено",
+            "delta": "0",
+            "tolerance": "1000000",
+            "missing": [],
+            "reasons": []
+          },
+          "fact_indices": [
+            1,
+            3,
+            5
+          ],
+          "version": 13,
+          "basis": null
+        },
+        {
+          "rule": "note_lease_maturity",
+          "start": null,
+          "end": "2021-12-31",
+          "result": {
+            "name": "note_lease_maturity",
+            "status": "пройдено",
+            "delta": "0",
+            "tolerance": "1000000",
+            "missing": [],
+            "reasons": []
+          },
+          "fact_indices": [
+            5,
+            7,
+            9
+          ],
+          "version": 13,
+          "basis": null
+        },
+        {
+          "rule": "note_lease_current_vs_balance",
+          "start": null,
+          "end": "2021-12-31",
+          "result": {
+            "name": "note_lease_current_vs_balance",
+            "status": "недостаточно_данных",
+            "delta": null,
+            "tolerance": "1000000",
+            "missing": [
+              "lease_liabilities_short"
+            ],
+            "reasons": []
+          },
+          "fact_indices": [
+            7
+          ],
+          "version": 13,
+          "basis": null
+        },
+        {
+          "rule": "note_lease_noncurrent_vs_balance",
+          "start": null,
+          "end": "2021-12-31",
+          "result": {
+            "name": "note_lease_noncurrent_vs_balance",
+            "status": "недостаточно_данных",
+            "delta": null,
+            "tolerance": "1000000",
+            "missing": [
+              "lease_liabilities_long"
+            ],
+            "reasons": []
+          },
+          "fact_indices": [
+            9
+          ],
+          "version": 13,
+          "basis": null
+        },
+        {
+          "rule": "note_lease_total_vs_balance",
+          "start": null,
+          "end": "2021-12-31",
+          "result": {
+            "name": "note_lease_total_vs_balance",
+            "status": "недостаточно_данных",
+            "delta": null,
+            "tolerance": "1000000",
+            "missing": [
+              "lease_liabilities_long",
+              "lease_liabilities_short"
+            ],
+            "reasons": []
+          },
+          "fact_indices": [
+            5
+          ],
+          "version": 13,
+          "basis": null
+        }
+      ],
+      "messages_sent": 0,
+      "validation_batches": [
+        {
+          "accepted": true,
+          "tokens": 0,
+          "response_sha256": "f9630c3f111a65ab522e22154550fa206c5185a1bef815ece14cc0916d6d7454",
+          "error": null,
+          "source_note_regions": [
+            {
+              "page": 54,
+              "start_line": 6,
+              "end_line": 71,
+              "note_number": 29,
+              "title": "АКТИВЫ В ФОРМЕ ПРАВА ПОЛЬЗОВАНИЯ И ОБЯЗАТЕЛЬСТВО ПО АРЕНДЕ",
+              "topics": [
+                "leases"
+              ]
+            }
+          ]
+        },
+        {
+          "accepted": true,
+          "tokens": 0,
+          "response_sha256": "b13d55ba0c1b6a53daee3c1d925846c1e268cae57bcb828482451362a54e861d",
+          "error": null,
+          "source_note_regions": [
+            {
+              "page": 55,
+              "start_line": 6,
+              "end_line": 79,
+              "note_number": 29,
+              "title": "АКТИВЫ В ФОРМЕ ПРАВА ПОЛЬЗОВАНИЯ И ОБЯЗАТЕЛЬСТВО ПО АРЕНДЕ",
+              "topics": [
+                "leases"
+              ]
+            }
+          ]
+        },
+        {
+          "accepted": true,
+          "tokens": 0,
+          "response_sha256": "bb8fbac67f87d0bd14def2ad3dbd36fc93072fdb5e058b0d92413d70a0c8b515",
+          "error": null,
+          "source_note_regions": [
+            {
+              "page": 56,
+              "start_line": 9,
+              "end_line": 55,
+              "note_number": 29,
+              "title": "АКТИВЫ В ФОРМЕ ПРАВА ПОЛЬЗОВАНИЯ И ОБЯЗАТЕЛЬСТВО ПО АРЕНДЕ",
+              "topics": [
+                "leases"
+              ]
+            }
+          ]
+        }
+      ],
+      "generation_attempts": [
+        {
+          "batch": 1,
+          "attempt": 1,
+          "accepted": true,
+          "target_pages": [
+            54
+          ],
+          "tokens": 2833,
+          "error": null,
+          "response_sha256": "f9630c3f111a65ab522e22154550fa206c5185a1bef815ece14cc0916d6d7454"
+        },
+        {
+          "batch": 2,
+          "attempt": 1,
+          "accepted": false,
+          "target_pages": [
+            55
+          ],
+          "tokens": 3440,
+          "error": "note_lease_present_value@2021-12-31: note_lease_present_value / 2021: original_name 'На 31 декабря 2021 года' отсутствует в цитате. Скопируй дословную подпись из evidence без добавленных слов. Включи все строки подписи и строку числа в evidence. Если отдельной исходной строки нет, верни null под соответствующим ключом observations. Рядом в исходнике: L058|        в валюту отчетности               -           (82)          (49)            2             -            (3)        (132)\nL059|      На 31 декабря\nL060|        2021 года                  57 731          1 619         1 689         1 510         1 185           327        64 061\nL061|      Консолидация активов\nL062|        Группы «Сегежа",
+          "response_sha256": "1fc37bb9ca931353a3d63a711bff4f2df54c7ee7e9b7d0dce563bd33e6c6692b"
+        },
+        {
+          "batch": 2,
+          "attempt": 2,
+          "accepted": true,
+          "target_pages": [
+            55
+          ],
+          "tokens": 3655,
+          "error": null,
+          "response_sha256": "b13d55ba0c1b6a53daee3c1d925846c1e268cae57bcb828482451362a54e861d"
+        },
+        {
+          "batch": 3,
+          "attempt": 1,
+          "accepted": false,
+          "target_pages": [
+            56
+          ],
+          "tokens": 3657,
+          "error": "note_lease_present_value@2022-12-31: note_lease_present_value: подпись/число '23 515' отсутствуют в цитате строки; скопируй исходную запись целиком\nnote_lease_present_value@2021-12-31: note_lease_present_value: подпись/число '25 174' отсутствуют в цитате строки; скопируй исходную запись целиком",
+          "response_sha256": "e599a9fa1a855fc1e60686e07a432dac9e7dcf79b95a481b5e2ba2d57bc173d2"
+        },
+        {
+          "batch": 3,
+          "attempt": 2,
+          "accepted": true,
+          "target_pages": [
+            56
+          ],
+          "tokens": 3805,
+          "error": null,
+          "response_sha256": "bb8fbac67f87d0bd14def2ad3dbd36fc93072fdb5e058b0d92413d70a0c8b515"
+        }
+      ]
+    }
+  ],
+  "failed_initial_multi_page_runs": [
+    {
+      "ticker": "MTSS",
+      "run": {
+        "id": 47383656401,
+        "status": "completed",
+        "conclusion": "failure",
+        "head_sha": "ab3f807c97758dd5a3e589a059ac326780a22b8f",
+        "html_url": "https://github.com/AndreyDylevich/Agent_FI_analyst/actions/runs/47383656401"
+      },
+      "attempts": [
+        {
+          "accepted": false,
+          "tokens": 6320,
+          "error": "note_lease_present_value@2022-12-31: note_lease_present_value / 2022: original_name 'Приведенная стоимость чистых арендных платежей' отсутствует в цитате. Скопируй дословную подпись из evidence без добавленных слов. Включи все строки подписи и строку числа в evidence. Если отдельной исходной строки нет, верни null под соответствующим ключом observations. Рядом в исходнике: L061|\nL062|      За вычетом эффекта дисконтирования                                                   (69,416)              (68,245)\nL063|      П риведенная стоимость чистых арендных платежей                                     143,502               154,509\nL064|      За вычетом краткосрочной части обязательств по аренде                                (19,608)              (18,709)\nnote_lease_present_value@2021-12-31: note_lease_present_value / 2021: original_name 'Приведенная стоимость чистых арендных платежей' отсутствует в цитате. Скопируй дословную подпись из evidence без добавленных слов. Включи все строки подписи и строку числа в evidence. Если отдельной исходной строки нет, верни null под соответствующим ключом observations. Рядом в исходнике: L061|\nL062|      За вычетом эффекта дисконтирования                                                   (69,416)              (68,245)\nL063|      П риведенная стоимость чистых арендных платежей                                     143,502               154,509\nL064|      За вычетом краткосрочной части обязательств по аренде                                (19,608)              (18,709)",
+          "response_sha256": "d4aece3ec369b428f6d9e130e59213c0dcffbcf8e446908f2ac35c43adfe1646"
+        },
+        {
+          "accepted": false,
+          "tokens": 7765,
+          "error": "note_lease_undiscounted: единица взята вне заголовка/выбранного примечания",
+          "response_sha256": "1e0346c4893ba9bdfcacda9702e125f3bb8f373e1ee050552385983d66837918"
+        }
+      ],
+      "source_values_accepted": false,
+      "source_commit": "ab3f807c97758dd5a3e589a059ac326780a22b8f"
+    },
+    {
+      "ticker": "SGZH",
+      "run": {
+        "id": 47383656644,
+        "status": "completed",
+        "conclusion": "failure",
+        "head_sha": "ab3f807c97758dd5a3e589a059ac326780a22b8f",
+        "html_url": "https://github.com/AndreyDylevich/Agent_FI_analyst/actions/runs/47383656644"
+      },
+      "attempts": [
+        {
+          "accepted": false,
+          "tokens": 7938,
+          "error": "note_lease_present_value@2022-12-31: note_lease_present_value / 2022: original_name 'Итого обязательство по аренде в консолидированном отчете о финансовом положении Группы' отсутствует в цитате. Скопируй дословную подпись из evidence без добавленных слов. Включи все строки подписи и строку числа в evidence. Если отдельной исходной строки нет, верни null под соответствующим ключом observations. Рядом в исходнике: L049|         более 5 лет                                                                    10 845                12 269\nL050|      Итого обязательство по аренде в        консолидированном отчете\nL051|       о финансовом положении Группы                                                    23 515               25 174\nL052|         Долгосрочное                                                                   19 562                21 271\nnote_lease_present_value@2021-12-31: note_lease_present_value / 2021: original_name 'Итого обязательство по аренде в консолидированном отчете о финансовом положении Группы' отсутствует в цитате. Скопируй дословную подпись из evidence без добавленных слов. Включи все строки подписи и строку числа в evidence. Если отдельной исходной строки нет, верни null под соответствующим ключом observations. Рядом в исходнике: L049|         более 5 лет                                                                    10 845                12 269\nL050|      Итого обязательство по аренде в        консолидированном отчете\nL051|       о финансовом положении Группы                                                    23 515               25 174\nL052|         Долгосрочное                                                                   19 562                21 271",
+          "response_sha256": "413f534a61f5a056c04507a154560a6f2902fbe4cd8a2ca1e3fbb4b14b95839c"
+        },
+        {
+          "accepted": false,
+          "tokens": 8119,
+          "error": "note_lease_undiscounted: единица взята вне заголовка/выбранного примечания",
+          "response_sha256": "70e0c40e3f991170e3163bcb2f73a83ebface4bab3b34f1b00ace1dff9c65ed2"
+        }
+      ],
+      "source_values_accepted": false,
+      "source_commit": "ab3f807c97758dd5a3e589a059ac326780a22b8f"
+    }
+  ],
+  "recovery": "Multi-page requests rejected for cross-page units; general notes split into physical pages. Fresh single-page responses also had invalid asset classifications and incomplete caption addresses. Validation prompt 43 revalidates unchanged saved response files, including previously rejected scoped responses, without API: explicit lease liability caption guard rejects ROU/date-only values; exact whitespace-only caption binding extends addresses inside the same note and never changes amounts. All rejected original observations and hashes retained; original failed runs not approved.",
+  "all_fresh_responses_including_failed_initial_runs": 14,
+  "all_fresh_tokens_including_failed_initial_runs": 63908,
+  "final_reader_check": [
+    {
+      "ticker": "MTSS",
+      "values": 10,
+      "reader_verified_under_final_definition": true,
+      "database_byte_identical": true
+    },
+    {
+      "ticker": "SGZH",
+      "values": 10,
+      "reader_verified_under_final_definition": true,
+      "database_byte_identical": true
+    }
+  ],
+  "independent_arithmetic_checks": [
+    {
+      "ticker": "MTSS",
+      "year": 2022,
+      "rule": "note_lease_discounting",
+      "delta_million_rub": "0",
+      "source_reference_only": true
+    },
+    {
+      "ticker": "MTSS",
+      "year": 2022,
+      "rule": "note_lease_maturity",
+      "delta_million_rub": "0",
+      "source_reference_only": true
+    },
+    {
+      "ticker": "MTSS",
+      "year": 2021,
+      "rule": "note_lease_discounting",
+      "delta_million_rub": "0",
+      "source_reference_only": true
+    },
+    {
+      "ticker": "MTSS",
+      "year": 2021,
+      "rule": "note_lease_maturity",
+      "delta_million_rub": "0",
+      "source_reference_only": true
+    },
+    {
+      "ticker": "SGZH",
+      "year": 2022,
+      "rule": "note_lease_discounting",
+      "delta_million_rub": "0",
+      "source_reference_only": true
+    },
+    {
+      "ticker": "SGZH",
+      "year": 2022,
+      "rule": "note_lease_maturity",
+      "delta_million_rub": "0",
+      "source_reference_only": true
+    },
+    {
+      "ticker": "SGZH",
+      "year": 2021,
+      "rule": "note_lease_discounting",
+      "delta_million_rub": "0",
+      "source_reference_only": true
+    },
+    {
+      "ticker": "SGZH",
+      "year": 2021,
+      "rule": "note_lease_maturity",
+      "delta_million_rub": "0",
+      "source_reference_only": true
+    }
+  ],
+  "validation_commit": "0db60f77b3f4918254b864e85861e31854940446",
+  "raw_monetary_values_modified": false,
+  "rejected_scoped_cache_revalidated_not_approved": true,
+  "final_targeted_check": {
+    "log_sha256": "eb0f8f41dccc35ae28ef2420e66276df6cdc63dbeb137ae4d514c938c6ed8719",
+    "passed": 101
+  },
+  "superseded_test_run": {
+    "failed": 1,
+    "passed": 1195,
+    "cause": "Dictionary was saved during a test read; UnicodeDecodeError. Repeated full suite on unchanged validation commit.",
+    "log_sha256": "28ba5ee15e04220703b4ea747463c15ba47494fe2359efb16f00e320df9ef3ab"
+  },
+  "local_tests": {
+    "passed": 1196,
+    "seconds": "291.59",
+    "new_general_cases": 22,
+    "log_sha256": "ae8a92a6c424337c7de8fff00c146b3624be5f8323db87de4ff95041bc3cd55c",
+    "company_specific_test_modules_added": false
+  }
+}
