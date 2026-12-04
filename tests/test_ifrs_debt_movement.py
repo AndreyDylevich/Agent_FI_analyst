@@ -276,3 +276,17 @@ def test_rollforward_cli_not_found_uses_no_provider_or_sqlite(tmp_path,monkeypat
  assert tool.main(['--ticker','TEST','--year','2022','--topic',topic,'--output',str(output)])==0
  report=json.loads((output/'rollforward_source_check.json').read_text())
  assert report['ok'] and not report['batches'] and not report['tables'] and not list(output.rglob('*.db'))
+
+
+def test_general_rollforward_only_source_dash_and_nonmonetary_edges_can_be_normalized():
+ from agent.extract.rollforward_inventory import validate_inventory
+ pdf,region,data,options=generic_rollforward(missing=True)
+ data['rows'][2]['children']=[6,8];data['rows'][3]['values']['2022']='-'
+ checked=validate_inventory(json.dumps(data),pdf,region,**options)
+ assert checked['rows'][2]['children']==[] and checked['rows'][3]['observations'][0]['missing']
+ assert {b['kind'] for b in checked['source_bindings']}=={'nonmonetary_heading_children','source_missing_marker'}
+ assert checked['year_summary'][0]['status']=='недостаточно_данных'
+ data['rows'][3]['values']['2022']='0'
+ with pytest.raises(ValueError,match='не нуля'):validate_inventory(json.dumps(data),pdf,region,**options)
+ data['rows'][3].update(role='heading',values={'2022':None,'2021':None})
+ with pytest.raises(ValueError,match='скрыть'):validate_inventory(json.dumps(data),pdf,region,**options)

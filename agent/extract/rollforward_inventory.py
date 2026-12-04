@@ -18,7 +18,8 @@ from agent.extract.table_cells import numeric_line,source_caption
 from agent.metrics.data import UNIT_MULTIPLIERS
 from agent.metrics.engine import Period
 
-VERSION=1
+VERSION=2
+SUPPORTED_VERSIONS=(1,2)
 TOPICS=('debt','leases')
 
 class RollforwardCacheError(ValueError):
@@ -116,7 +117,7 @@ def validate_inventory(content,pdf,region,*,ticker,entity_token,period,context):
     years=[str(p.end.year) for p in (period,period.shift_years(-1))]
     rows=data['rows']
     if not isinstance(rows,list) or not 3<=len(rows)<=100:raise ValueError('Нужны строки начала, изменения и закрытия')
-    occupied=set();previous=region.start_line-1;frontier=[];known={};effective={};bad={};results=[];checks=[]
+    occupied=set();previous=region.start_line-1;frontier=[];known={};effective={};bad={};results=[];checks=[];bindings=[]
     for index,row in enumerate(rows):
         _keys(row,{'role','original_name','evidence','values','children'});_keys(row['values'],set(years))
         proof=citation(row['evidence'],pages);key=proof.start_line;role=row['role'];children=row['children']
@@ -133,11 +134,14 @@ def validate_inventory(content,pdf,region,*,ticker,entity_token,period,context):
         name=row['original_name'];source_name=source_caption(name,proof.quote) if isinstance(name,str) and name.strip() else None
         if not source_name:raise ValueError(f'L{key}: скопируй точную полную подпись из evidence')
         if role=='heading':
-            if (not re.search(INNER,source_name,re.I) or re.search(r'\d',proof.quote) or children or any(v is not None for v in row['values'].values())):
+            if (not re.search(INNER,source_name,re.I) or re.search(r'\d',proof.quote) or any(v is not None for v in row['values'].values())):
                 raise ValueError('Денежную строку нельзя скрыть как заголовок')
             try:numeric_line(page,proof,years,data['number_format'])
             except ValueError:pass
             else:raise ValueError('Заголовок содержит денежные ячейки/прочерки')
+            if children:
+                bindings.append({'kind':'nonmonetary_heading_children','row':key,'model_children':list(children),'resolved_children':[]})
+                row={**row,'children':[]}
             results.append({**row,'source_quote':proof.quote,'source_caption':source_name,'observations':[]});continue
         if role in ('opening','closing') and not re.search(OPEN if role=='opening' else CLOSE,source_name,re.I):
             raise ValueError('Роль остатка не подтверждена исходной подписью')
@@ -145,7 +149,9 @@ def validate_inventory(content,pdf,region,*,ticker,entity_token,period,context):
         for year in years:
             raw=row['values'][year];cell=cells[year];window=period if year==years[0] else period.shift_years(-1)
             if cell in ('','-','—','–'):
-                if raw is not None:raise ValueError(f'L{key}/{year}: прочерк/пустота требуют null, не нуля')
+                if raw is not None:
+                    if cell not in ('-','—','–') or raw not in ('-','—','–'):raise ValueError(f'L{key}/{year}: прочерк/пустота требуют пропуска, не нуля')
+                    bindings.append({'kind':'source_missing_marker','row':key,'year':year,'model_marker':raw,'source_marker':cell,'normalized_missing':True})
                 values[year]=None;source_raw=None
             else:
                 if not isinstance(raw,str) or parse_amount(raw,data['number_format'])!=parse_amount(cell,data['number_format']):
@@ -196,7 +202,8 @@ def validate_inventory(content,pdf,region,*,ticker,entity_token,period,context):
             'недостаточно_данных' if any(c['status']=='недостаточно_данных' for c in checks_year) else 'пройдено')
         summaries.append({'year':year,'status':status})
     return {'region':asdict(region),'number_format':data['number_format'],'unit':data['unit'],'unit_evidence':data['unit_evidence'],
-        'rows':results,'checks':checks,'year_summary':summaries,'source_coverage_verified':True}
+        'rows':results,'checks':checks,'year_summary':summaries,'source_coverage_verified':True,
+        **({'source_bindings':bindings} if bindings else {})}
 
 
 def _contract(pdf,region,period):
@@ -218,7 +225,7 @@ def run_rollforward_inventory(pdf,provider,*,ticker,entity_token,period,topic,ou
     (output/'pages.json').write_text(json.dumps(asdict(pdf),ensure_ascii=False,indent=2)+'\n')
     expected_period={'start':str(period.start),'end':str(period.end),'kind':period.kind}
     old=json.loads((reuse_from/'rollforward_inventory_check.json').read_text()) if reuse_from else None
-    if old and (old.get('version')!=VERSION or old.get('note_scope_version')!=note_scope.VERSION or old.get('pdf_sha256')!=pdf.sha256 or old.get('period')!=expected_period
+    if old and (old.get('version') not in SUPPORTED_VERSIONS or old.get('note_scope_version')!=note_scope.VERSION or old.get('pdf_sha256')!=pdf.sha256 or old.get('period')!=expected_period
         or old.get('ticker')!=ticker or old.get('topic')!=topic or old.get('extraction_mode')!='general'):
         raise ValueError('Кэш относится к другой версии/PDF/компании/периоду/теме')
     for region in regions:
@@ -263,7 +270,7 @@ def run_rollforward_inventory(pdf,provider,*,ticker,entity_token,period,topic,ou
         'all_years_reconciled':bool(tables) and all(c['status']=='пройдено' for t in tables for c in t['checks']),
         'canonical_values_promoted':False,'financial_audit_complete':False,'comparability_approved':False,'messages_sent':0,
         'limitations':['Не сохраняет SQLite/канонические показатели и не повышает финансовые статусы.',
-        'v1: явные opening/closing подписи и две годовые колонки на одной нативной странице; другие макеты не подтверждены.',
+        'v2: явные opening/closing подписи и две годовые колонки на одной нативной странице; другие макеты не подтверждены.',
         'Прочерки/пустоты — пропуски; неподтверждённое слагаемое блокирует вложенные расчёты.',
         'Не найдена таблица означает только отсутствие однозначного распознанного движения в выбранных notes, не отсутствие раскрытия во всём PDF.',
         'График будущих платежей не является движением остатка. Сроки погашения требуют отдельной описи.']}
@@ -275,7 +282,7 @@ def verify_saved_report(folder,pdf,*,ticker,entity_token,period,topic):
     """Повторная проверка исходных ответов и сохранённых таблиц перед дальнейшим использованием."""
     report=json.loads((folder/'rollforward_inventory_check.json').read_text())
     expected_period={'start':str(period.start),'end':str(period.end),'kind':period.kind}
-    if (report.get('version')!=VERSION or report.get('note_scope_version')!=note_scope.VERSION or not report.get('ok') or report.get('pdf_sha256')!=pdf.sha256
+    if (report.get('version') not in SUPPORTED_VERSIONS or report.get('note_scope_version')!=note_scope.VERSION or not report.get('ok') or report.get('pdf_sha256')!=pdf.sha256
         or report.get('period')!=expected_period or report.get('ticker')!=ticker or report.get('topic')!=topic
         or report.get('extraction_mode')!='general'):
         raise ValueError('Журнал описи не подтверждён для этой версии/PDF/компании/периода/темы')
