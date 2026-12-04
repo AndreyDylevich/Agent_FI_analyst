@@ -1,0 +1,127 @@
+{
+  "checked_date_moscow": "2026-12-04",
+  "stage": 4,
+  "stage4_complete": false,
+  "estimated_completion_percent_range": [
+    65,
+    70
+  ],
+  "assessment_type": "Инженерная оценка по критериям приёмки, не автоматически измеренная доля работ.",
+  "assessment_basis": "Действующие требования этапа 4 и позднее уточнение пользователя об одном общем алгоритме. Профильные эталоны подтверждают отдельные источники, но не закрывают общий путь незнакомых PDF.",
+  "not_derived_from_test_count": true,
+  "not_derived_from_cash_mapping_percentage": true,
+  "missing_source_values_are_not_automatically_unfinished_software": true,
+  "profiled_success_is_not_general_acceptance": true,
+  "criteria_groups": [
+    {
+      "id": "general_forms",
+      "status": "частично",
+      "evidence": [
+        "ifrs_general_income_cash_units_check.json",
+        "ifrs_general_sgzh_income_cash_check.json",
+        "ifrs_general_cash_inventory_check.json"
+      ],
+      "done": "Общий путь баланса и выбранных ОПУ/ОДДС проверен на МТС/Сегеже FY2022 без индивидуальной схемы; полная опись трёх разделов ОДДС сохраняется. Общая типизация ОДДС расширена до 19 определений, 47 точных числовых кандидатов проверены свежими ответами.",
+      "remaining": "Подтвердить полный общий охват основных форм и корректную обработку разных макетов/OCR на дополнительных незнакомых PDF."
+    },
+    {
+      "id": "notes",
+      "status": "частично",
+      "evidence": [
+        "ifrs_mts_source_links_fresh_check.json",
+        "ifrs_segments_fresh_check.json",
+        "ifrs_general_interest_notes_check.json",
+        "ifrs_general_lease_notes_check.json",
+        "ifrs_general_debt_notes_check.json",
+        "ifrs_general_rollforward_inventory_check.json"
+      ],
+      "done": "Долг, аренда, проценты и сегменты проверены на эталонных наборах; составы и адресные связи реализованы. Общий путь трёх выбранных процентных статей двух годовых PDF прошёл свежую проверку с автоматическими границами исходного примечания. Общий состав пяти арендных показателей двух PDF проверен повторной валидацией неизменённых ответов: 20 исходных сумм, полные даты и границы примечаний. Общие пять долговых определений двух PDF: 12 уникальных значений и 8 исходных пропусков сверены, частичные подытоги не агрегировались. Две повторные цитаты итогов Сегежи сохранены отдельно. Общая опись движения долга/аренды проверяет весь состав строк, обе годовые колонки, роли/знаки и дерево слагаемых. В двух таблицах независимо подтверждены 27 чисел и три пропуска; одна годовая сверка полная, три недостаточно_данных.",
+      "remaining": "Общая опись графиков погашения по инструментам; типизация движения в канонический словарь и отдельный финансовый допуск; остальные примечания, дополнительные PDF/макеты/OCR и история 3–5 лет."
+    },
+    {
+      "id": "checks",
+      "status": "в_основном_готово",
+      "evidence": [
+        "ifrs_cross_form_coverage_check.json",
+        "ifrs_source_position_coverage_check.json",
+        "ifrs_general_cash_inventory_check.json"
+      ],
+      "done": "Тождества, межформенные связи, источник/знак/масштаб/колонка, исходные расхождения и неполные составы различаются.",
+      "remaining": "Свести итоговую матрицу общего охвата; существующие профильные проверки не считать доказательством универсальности."
+    },
+    {
+      "id": "provenance_and_safety",
+      "status": "в_основном_готово",
+      "evidence": [
+        "ifrs_general_cash_import_check.json",
+        "ifrs_general_cash_financial_review_check.json"
+      ],
+      "done": "SQLite/Decimal/цитаты/оригинальные ответы/история/совместный журнал/отдельный допуск/идемпотентность и откат проверены.",
+      "remaining": "Подтвердить эти свойства для расширенного общего состава форм и примечаний."
+    },
+    {
+      "id": "history",
+      "status": "частично",
+      "evidence": [
+        "ifrs_history_balance_acceptance_check.json",
+        "ifrs_native_history_forms_fresh_check.json",
+        "ifrs_mvid_annual_forms_fresh_check.json"
+      ],
+      "done": "Архив и выбранная история балансов/потоков приняты; два годовых окна рассчитываются отдельно.",
+      "remaining": "Довести общий путь всех требуемых форм/примечаний за 3–5 лет; выбранные суммы не объявлять полной историей."
+    },
+    {
+      "id": "comparability",
+      "status": "частично",
+      "evidence": [
+        "ifrs_annual_comparability_guard_check.json",
+        "ifrs_annual_preparation_basis_check.json",
+        "ifrs_comparability_guard_reload_check.json"
+      ],
+      "done": "Политика, база, периметр и IFRS16/18 учитываются; неизвестная сопоставимость блокирует рост и после открытия базы.",
+      "remaining": "Завершить содержательный анализ исторических окон и последовательные решения с доказательствами. Допустима обоснованная недостаточность, положительные решения не форсируются."
+    }
+  ],
+  "evidence_sha256": {
+    "docs/validation/ifrs_annual_comparability_guard_check.json": "55b7fc3cd0a8a105180fc4510cca5d131845056ed58bf6a9992a0e2ff99e347d",
+    "docs/validation/ifrs_annual_preparation_basis_check.json": "bd30bcfcab68014e15a6e0f15065932d43f2343438d2ddf652162a70e8f90eda",
+    "docs/validation/ifrs_comparability_guard_reload_check.json": "0866b46b05062461fa182efd9482e97230d3d738d67e6375ea84f670e98e358a",
+    "docs/validation/ifrs_cross_form_coverage_check.json": "5bd2ade4431ce28635887f1459f0818ea4bdb98a5e8bb0755cea5ca67f6aee81",
+    "docs/validation/ifrs_general_cash_coverage_check.json": "076eee7c6ae9a21384f327bb4838d87f5ccd3bea070f809692d3e179d0c16728",
+    "docs/validation/ifrs_general_cash_financial_review_check.json": "cb622963fab4495bbe9683cf5f4f76d77a210ddbd363c0028d14abe2f1dac468",
+    "docs/validation/ifrs_general_cash_import_check.json": "7b48723fd79f1a03fddc4a62170314968ce175b9f952f5ba4c10be63563daa8b",
+    "docs/validation/ifrs_general_cash_inventory_check.json": "504b11a852ca9c9ac4ac19e036ecd12a13a0b3f409112d25e62531232d029443",
+    "docs/validation/ifrs_general_income_cash_units_check.json": "087c689df2660ed5eaaad1ba6c9f055e0f76327d4d616dab4b058fc6e921c702",
+    "docs/validation/ifrs_general_sgzh_income_cash_check.json": "45dfd605e2c0432315c26a1cfbec2a9b4a42ce838cd8af3b9b57bc7d8defdaae",
+    "docs/validation/ifrs_history_balance_acceptance_check.json": "07e90ba8aa31f34877a4ab0343bf115970568b0af7b52728e34c631623e4cd88",
+    "docs/validation/ifrs_mts_source_links_fresh_check.json": "de69b05acc3fdd5af69804ff4ba030226e4526c66344da11dfe387242525f3dd",
+    "docs/validation/ifrs_mvid_annual_forms_fresh_check.json": "92cf1927c3ed70877b0edaf38d2d44ed7d37314e851032fdd73292c13fbe6c22",
+    "docs/validation/ifrs_native_history_forms_fresh_check.json": "f1df4bbd6dc90da9c78a4242251fc5e44450641c89ac356938fbd3f2e68daa2b",
+    "docs/validation/ifrs_segments_fresh_check.json": "ce930fe883207a8b90363b636dbb7e6411df3a019498d5e9c27698e5cabe57c7",
+    "docs/validation/ifrs_source_position_coverage_check.json": "b9682b9d21d732f35c9b6799b598d97d47b74df13c372bc981f2e336b88ff2be",
+    "docs/validation/ifrs_general_cash_definitions_check.json": "07d8ef5e92ba15d95304b3a9721dfcfee67ab7db9c0cbc81e9fbd0ff3a8c439a",
+    "docs/validation/ifrs_general_interest_notes_check.json": "c769093f69bd873a062f4cb56b551bf6a4eededfdc273c89da0403ec1ef08259",
+    "docs/validation/ifrs_general_lease_notes_check.json": "41a463f1fa5aa461991402758726b5fea0fe5c98fd5f028c18952660520a301a",
+    "docs/validation/ifrs_general_debt_notes_check.json": "9d9843d624497d341086f9c0d029d9075eee0a497c129b6e35faac91b0900b88",
+    "docs/validation/ifrs_general_rollforward_inventory_check.json": "42b6a3911a1eae522f4a101880d84c90f27bbf43049216f8ec2d4074d03e7287"
+  },
+  "next_priorities": [
+    "Общая опись сроков погашения: будущие денежные потоки, проценты и балансовая стоимость по инструментам отдельно; затем типизация подтверждённого движения долга/аренды.",
+    "Остальные формы и определения CFO/оборотного капитала/инвестиций; проверка дополнительных незнакомых PDF.",
+    "Полный требуемый охват истории 3–5 лет и итоговые решения по сопоставимости."
+  ],
+  "current_increment": "Общая опись движения обязательств по долгу/аренде v2 без схем PDF: 17 строк, 30 годовых позиций, 27 чисел/3 исходных пропуска Сегежи FY2022 независимо проверены. Полное движение долга 2021 сошлось; остальные три годовых расчёта недостаточно_данных из-за прочерков. График будущих платежей МТС не стал движением остатка. Канонические значения/статусы/SQLite не менялись.",
+  "model_requests": 0,
+  "source_values_modified": false,
+  "messages_sent": 0,
+  "zero_candidate_coverage_audit_supported": true,
+  "latest_local_tests": {
+    "passed": 1238,
+    "seconds": "295.84",
+    "new_general_cases": 21,
+    "log_sha256": "67875242b97bd36b5f8720d2adb6b79c46bf6d7570b5ade1e5300d597ff805c8",
+    "company_specific_test_modules_added": false
+  },
+  "previous_assessment": "docs/validation/stage4_readiness_20261204_debt.json",
+  "fresh_model_requests_for_increment": 4
+}
