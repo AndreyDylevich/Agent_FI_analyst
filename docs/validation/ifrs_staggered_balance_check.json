@@ -1,0 +1,192 @@
+{
+  "checked_date_moscow": "2026-12-05",
+  "scope": "staggered_native_balance_dates_and_column_qualifiers",
+  "general_algorithm": true,
+  "pdf_specific_profiles_added": false,
+  "prompt_version": 49,
+  "source_coverage_version": 4,
+  "cases": [
+    {
+      "ticker": "MTSS",
+      "report": "validation/balance-header-20261205/mtss/report/report.html",
+      "report_sha256": "5e01e8043ab7bda78a629da197edc14bcc315306ac98cf41d0393da2cd5a407c",
+      "metric_states": {
+        "verified": 11,
+        "insufficient": 1
+      },
+      "source_values": 80,
+      "extraction_gaps": 16,
+      "old_source_money_and_statuses_preserved": true,
+      "original_income_cash_scope": 25,
+      "report_replay_tokens": 0,
+      "source_approval": "previous explicit native-v4 revalidated; no new manual source approvals",
+      "source_coverage": {
+        "unresolved": 32,
+        "numeric_candidate": 14
+      }
+    },
+    {
+      "ticker": "SGZH",
+      "report": "validation/balance-header-20261205/sgzh/report/report.html",
+      "report_sha256": "cf2c8960eb1d0c55b08e0aabe5cc847ff30320225883a80b386655c3c099a32a",
+      "metric_states": {
+        "verified": 5,
+        "insufficient": 7
+      },
+      "source_values": 72,
+      "extraction_gaps": 22,
+      "old_source_money_and_statuses_preserved": true,
+      "original_income_cash_scope": 24,
+      "report_replay_tokens": 0,
+      "source_approval": "previous explicit native-v4 revalidated; no new manual source approvals",
+      "source_coverage": {
+        "numeric_candidate": 32,
+        "unresolved": 14
+      }
+    }
+  ],
+  "fresh_balance": {
+    "fresh_run": {
+      "id": 47538555650,
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/AndreyDylevich/Agent_FI_analyst/actions/runs/47538555650",
+      "head_sha": "01d3039d748708f45a918efc0b4f02ea78f07e02",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-python@v5",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run pip install -r requirements.txt",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Проверить общий путь извлечения",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Проверить выбранные эталонные структуры",
+          "status": "completed",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Установить OCR для сканов",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Получить ранее скачанный архив",
+          "status": "completed",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Получить исходную опись ОДДС",
+          "status": "completed",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Извлечь только закреплённую версию годового PDF",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Сверить выбранные балансы с независимыми эталонами",
+          "status": "completed",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Run actions/upload-artifact@v4",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/setup-python@v5",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ]
+    },
+    "facts": 38,
+    "requested": 46,
+    "missing": 8,
+    "disclosed_values_not_extracted": [
+      {
+        "item_id": "debt_long_term",
+        "end": "2021-12-31"
+      },
+      {
+        "item_id": "debt_long_term",
+        "end": "2022-12-31"
+      },
+      {
+        "item_id": "debt_short_term",
+        "end": "2021-12-31"
+      },
+      {
+        "item_id": "debt_short_term",
+        "end": "2022-12-31"
+      }
+    ],
+    "all_source_values_match_independent_visual_reference": true,
+    "all_normalized_values_match": true,
+    "pdf_sha256": "5fdc407326433bea53855e1aeaaf6e569e483bfac65cf93903a5901e930dbf90",
+    "reference_was_not_model_input": true,
+    "reference_mode": false,
+    "prompt_version": 49,
+    "source_coverage_version": 4,
+    "attempts": 3,
+    "model_tokens": 22182,
+    "financial_statuses_manually_promoted": false,
+    "comparability_approved": false,
+    "stage4_complete": false
+  },
+  "independent_visual_reference": "validation/balance-header-20261205/independent-balance-values.json",
+  "independent_reference_used_for_model_input": false,
+  "shared_note_date_function_ast_unchanged": true,
+  "regression": {
+    "passed": 1319,
+    "seconds": "334.25",
+    "new_generic_test_cases": 15,
+    "log": "validation/balance-header-20261205/full-tests.log"
+  },
+  "prior_database_snapshot": "validation/balance-header-20261205/databases_before.json",
+  "prior_database_snapshot_sha256": "3b89e59cd76f4b30cd85bf3d167057b82d71ad11f2b53d9869b0248ca87b8d12",
+  "all_original_databases_preserved": 144,
+  "original_main_and_index_unchanged": true,
+  "limitations": [
+    "Only strict contiguous header blocks with uniquely bound date parts and recognized per-column labels are supported.",
+    "Known restated/revised labels are preserved; unknown, crossed or ambiguous qualifiers do not get forced into a column.",
+    "Four disclosed debt values remain null: identical loan captions require a general liability-section binder; no values are copied from the QA reference.",
+    "Four other unreturned balance observations are not silently zeroed or automatically declared undisclosed.",
+    "SGZH income/cash still replays its original 24-item scope; total depreciation and general comparability remain open.",
+    "Balance composition, remaining cash components, proven absence and general notes coverage are not complete."
+  ],
+  "stage4_complete": false,
+  "financial_audit_complete": false,
+  "comparability_approved": false,
+  "messages_sent": 0
+}
