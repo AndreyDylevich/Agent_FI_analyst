@@ -346,7 +346,7 @@ items:
     sign: outflow
     notes: Включается в EBITDA, только если отражено в операционной прибыли и раскрыто.
     ifrs_synonyms:
-      ru: [Обесценение основных средств, Обесценение внеоборотных активов, Обесценение гудвила]
+      ru: [Обесценение основных средств, Обесценение внеоборотных активов, Резерв под обесценение внеоборотных активов, Обесценение гудвила]
       en: [Impairment of property, plant and equipment, Impairment of non-current assets, Impairment of goodwill]
     rsbu_codes: []
 

@@ -118,6 +118,7 @@ class Engine:
         require_comparability: bool = False,
         require_verified: bool = False,
         queried_observations: frozenset[tuple[str, date, date]] | None = None,
+        unavailable_observations: dict[tuple[str, date | None, date], str] | None = None,
     ) -> None:
         if standard not in ("IFRS", "RSBU"):
             raise ValueError("Нужен стандарт IFRS или RSBU")
@@ -130,6 +131,7 @@ class Engine:
         self.require_comparability = require_comparability
         self.require_verified = require_verified
         self.queried_observations = queried_observations
+        self.unavailable_observations = dict(unavailable_observations or {})
         self.allowed = {d.id for d in for_industry(industry_id, industries)}
         note = industries[industry_id].get("notes")
         self.company_notes = (note,) if note else ()
@@ -258,6 +260,11 @@ class Engine:
                 and (item_id, shifted.start, shifted.end) not in self.queried_observations):
             prepared = replace(prepared, absent=False, blocked=True,
                                reason=f'статья не запрашивалась: {item_id}, {shifted.start} — {shifted.end}')
+        if name in definition.optional_inputs and prepared.absent:
+            issue = self.unavailable_observations.get((item_id, shifted.start, shifted.end))
+            if issue:
+                prepared = replace(prepared, absent=False, blocked=True,
+                                   reason=f'{item_id}: {issue}; необязательный вход не считается нулевым')
         return prepared
 
     def _resolve(self, name: str, rule: PeriodRule, period: Period,

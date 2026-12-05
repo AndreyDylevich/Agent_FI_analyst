@@ -11,7 +11,7 @@ from sqlite3 import Connection
 from agent import config
 from agent.checks.document import load_document
 from agent.extract.pdf_text import PDFText
-from agent.metrics.data import load_facts, queried_observations
+from agent.metrics.data import load_facts, queried_observations, extraction_gaps, gap_reasons
 from agent.metrics.engine import Calculation, Engine, Period
 from agent.metrics.registry import REGISTRY, Status, get
 
@@ -78,9 +78,11 @@ def build_report(conn: Connection, pdf: PDFText, *, ticker: str, period: Period,
     # Не удаляем проблемные строки: это могло бы незаметно включить fallback.
     usable = [fact if fact.source_id in eligible else replace(fact, check_status='расхождение')
               for fact in facts]
+    gaps = extraction_gaps(conn, {document['id']})
     options = dict(company_id=document['company_id'], standard='IFRS', scope='group',
                    industry_id=company['industry']['id'], industries=config.industries(),
-                   require_comparability=True, queried_observations=queried_observations(conn, {document['id']}))
+                   require_comparability=True, queried_observations=queried_observations(conn, {document['id']}),
+                   unavailable_observations=gap_reasons(gaps))
     verified = Engine(usable, require_verified=True, **options)
     preliminary = Engine(usable, **options)
     sources = []
@@ -129,7 +131,7 @@ def build_report(conn: Connection, pdf: PDFText, *, ticker: str, period: Period,
             'financial_audit_complete': False, 'comparability_approved': False,
             'stage4_complete': False, 'messages_sent': 0,
             'summary': dict(Counter(metric['state'] for metric in metrics)),
-            'metrics': metrics, 'sources': sources, 'source_reviews': reviews}
+            'metrics': metrics, 'sources': sources, 'source_reviews': reviews, 'extraction_gaps': gaps}
 
 
 def _number(value, unit='руб.') -> str:
@@ -203,6 +205,11 @@ def render_html(report: dict, *, pdf_href: str) -> str:
     review_html = ('<h2>Проверка источников</h2><p>Часть сумм сверена вручную по оригиналу PDF; '
                    'это отмечено в статусах источников. Полная финансовая приёмка этим не подтверждается.</p>'
                    f'<ul>{reviews}</ul>') if reviews else ''
+    gaps = ''.join(f"<tr><td>{e(items.get(row['item_id'], {}).get('name', row['item_id']))}</td>"
+                   f"<td>{e(row['period_end'])}</td><td>{e(row['reason'])}</td></tr>"
+                   for row in report.get('extraction_gaps', []))
+    gap_html = ('<h2>Что не удалось извлечь</h2><p>Пропуск извлечения не доказывает отсутствия статьи.</p>'
+                '<table><tr><th>Статья</th><th>Дата</th><th>Причина</th></tr>'+gaps+'</table>') if gaps else ''
     return f'''<!doctype html><html lang="ru"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1"><title>{e(report['ticker'])} — МСФО</title>
 <style>body{{font:16px/1.5 system-ui,sans-serif;max-width:1100px;margin:32px auto;padding:0 20px;color:#152536;background:#f7f9fc}}
@@ -221,7 +228,7 @@ pre{{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px}}details{{margin
 <h2>Показатели</h2><div class="grid">{''.join(cards)}</div>
 <h2>Основные исходные суммы</h2><p>Млн руб.; каждая дата показана отдельно.</p>
 <div style="overflow-x:auto"><table><tr><th>Статья</th><th>Дата</th><th>Млн руб.</th><th>Проверка</th><th>Источник</th></tr>{''.join(primary)}</table></div>
-{review_html}<h2>Источники и цитаты</h2>{''.join(citations)}<p>SHA256 PDF: <code>{e(report['pdf_sha256'])}</code></p></html>'''
+{gap_html}{review_html}<h2>Источники и цитаты</h2>{''.join(citations)}<p>SHA256 PDF: <code>{e(report['pdf_sha256'])}</code></p></html>'''
 
 
 def write_report(report: dict, output: Path, *, pdf_href: str) -> None:

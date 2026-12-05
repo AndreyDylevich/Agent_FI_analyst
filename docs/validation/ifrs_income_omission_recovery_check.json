@@ -1,0 +1,85 @@
+{
+  "checked_date_moscow": "2026-12-05",
+  "scope": "source_bound_income_omission_recovery_and_gap_reporting",
+  "general_algorithm": true,
+  "pdf_specific_profiles_added": false,
+  "prompt_version": 46,
+  "coverage_version": 1,
+  "recalculation_policy_version": 3,
+  "cases": [
+    {
+      "ticker": "MTSS",
+      "report": "validation/income-omission-recovery-20261205/mtss/report/report.html",
+      "report_sha256": "a7080bdbee9532c6f4d0f3545f537afbeb82e3b07dbb87126f2caf316539f881",
+      "metric_states": {
+        "verified": 11,
+        "insufficient": 1
+      },
+      "extraction_gaps": 16,
+      "source_money_and_statuses_equal_to_prior_approved_database": true,
+      "customer_report_uses_synthetic_fault_data": false,
+      "new_model_generation": false,
+      "source_approval": "previous_explicit_native_v4_revalidated_for_same_PDF"
+    },
+    {
+      "ticker": "SGZH",
+      "report": "validation/income-omission-recovery-20261205/sgzh/report/report.html",
+      "report_sha256": "d75cbfb7309f27d575d11b6aa03b40c6b7ae9f2c5eb63cc225c8657042d4d9cb",
+      "metric_states": {
+        "insufficient": 8,
+        "verified": 4
+      },
+      "extraction_gaps": 14,
+      "source_money_and_statuses_equal_to_prior_approved_database": true,
+      "customer_report_uses_synthetic_fault_data": false,
+      "new_model_generation": false,
+      "source_approval": "previous_explicit_native_v4_revalidated_for_same_PDF"
+    }
+  ],
+  "controlled_recovery_proof": "validation/income-omission-recovery-20261205/controlled_recovery.json",
+  "controlled_test_summary": [
+    {
+      "controlled_test_only": true,
+      "recovery_response_enabled": true,
+      "provider_replay_calls": 6,
+      "new_model_tokens": 0,
+      "facts": 36,
+      "missing": 14,
+      "ebitda_value": "224319000000",
+      "ebitda_blocked": false
+    },
+    {
+      "controlled_test_only": true,
+      "recovery_response_enabled": false,
+      "provider_replay_calls": 6,
+      "new_model_tokens": 0,
+      "facts": 35,
+      "missing": 15,
+      "ebitda_value": null,
+      "ebitda_blocked": true
+    }
+  ],
+  "controlled_test_method": "synthetic null injection into copies; accepted archived response replay for recovery; no fresh GigaChat",
+  "new_model_tokens": 0,
+  "financial_statuses_automatically_promoted": false,
+  "prior_database_snapshot": "validation/income-omission-recovery-20261205/databases_before.json",
+  "prior_database_snapshot_sha256": "d43b77b867dac476cfefac6a0ef8844b31f23d95fb9169c00597f85231a81cd0",
+  "all_original_databases_preserved": 121,
+  "original_main_and_index_unchanged": true,
+  "regression": {
+    "passed": 1265,
+    "seconds": "345.91",
+    "log": "validation/income-omission-recovery-20261205/full-tests.log",
+    "new_generic_test_cases": 14
+  },
+  "limitations": [
+    "Automatic source-presence detection covers native primary income statements with exact unambiguous dictionary captions and explicit year columns.",
+    "Unsupported layouts, OCR, components and ambiguous captions do not prove absence; null is never promoted to nondisclosure.",
+    "Controlled omission cases replay archived responses with a synthetic null, not a new GigaChat generation. Customer reports use unmodified archived responses.",
+    "Cash/balance completeness, independently confirmed nondisclosure and period comparability remain open."
+  ],
+  "stage4_complete": false,
+  "financial_audit_complete": false,
+  "comparability_approved": false,
+  "messages_sent": 0
+}

@@ -11,7 +11,7 @@ from agent.extract.ocr_review import apply_ocr_balance_review, reference_sha256
 from agent.extract.ocr_source_review import apply_ocr_source_review
 from agent.extract.pdf_text import read_pdf, PDFText, Page
 from agent.extract.restatements import original_status
-from agent.metrics.data import load_facts, queried_observations
+from agent.metrics.data import load_facts, queried_observations, extraction_gaps, gap_reasons
 from agent.metrics.engine import Engine, Period
 from agent.metrics.registry import REGISTRY
 
@@ -42,9 +42,12 @@ def recalculate_reviewed(conn: sqlite3.Connection, review: dict, metric_ids: lis
     # Старый режим удалял непроверенные строки: необязательный вход мог стать «не раскрыт».
     # Его сохранённые результаты не переиспользуются после перехода к строгой политике.
     requested = queried_observations(conn, {row['document_id'] for row in snapshot if row['document_id'] is not None})
+    unavailable = gap_reasons(extraction_gaps(conn, {row['document_id'] for row in snapshot if row['document_id'] is not None}))
     calculation_basis = {'metrics': {metric: REGISTRY[metric].version for metric in metrics}, 'sources': snapshot,
-                         'verification_policy_version': 2,
-                         'queried_observations': sorted((item,str(start),str(end)) for item,start,end in requested)}
+                         'verification_policy_version': 3,
+                         'queried_observations': sorted((item,str(start),str(end)) for item,start,end in requested),
+                         'unavailable_observations': sorted((item,str(start),str(end),reason)
+                                                            for (item,start,end),reason in unavailable.items())}
     period = Period(date.fromisoformat(review['period_start']), date.fromisoformat(review['period_end']), review['period_type'])
     periods = (period, period.shift_years(-1)) if include_comparative else (period,)
     if include_comparative:
@@ -60,7 +63,8 @@ def recalculate_reviewed(conn: sqlite3.Connection, review: dict, metric_ids: lis
     engine = Engine(facts,
                     company_id=review['company_id'], standard='IFRS', scope='group',
                     industry_id=company['industry']['id'], industries=config.industries(),
-                    require_comparability=True, require_verified=True, queried_observations=requested)
+                    require_comparability=True, require_verified=True, queried_observations=requested,
+                    unavailable_observations=unavailable)
     result = []
     for window in periods:
         for metric in metrics:

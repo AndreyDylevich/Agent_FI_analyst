@@ -88,6 +88,20 @@ def test_source_issue_in_optional_input_blocks_instead_of_becoming_zero():
         assert 'направление корректировки' in result.result.reason
 
 
+def test_extraction_gap_does_not_prove_optional_nondisclosure():
+    rows = [fact('operating_profit', '100', FY), fact('d_and_a', '20', FY)]
+    key = ('impairment_noncurrent', FY.start, FY.end)
+    for strict in (False, True):
+        result = engine(rows, require_verified=strict, queried_observations=frozenset({key}),
+                        unavailable_observations={key: 'Числовая строка найдена, но не извлечена'}).calculate('ebitda', FY)
+        assert result.result.value is None and result.blocked
+        assert 'не считается нулевым' in result.result.reason
+    # Новое исходное нулевое значение закрывает старый пропуск; ноль не выдумывается.
+    result = engine([*rows, fact('impairment_noncurrent', '0', FY)], require_verified=True,
+                    unavailable_observations={key: 'старый пропуск'}).calculate('ebitda', FY)
+    assert result.result.value == D('120')
+
+
 def test_ltm_of_derived_ebitda_and_debt_dependencies():
     facts = ebitda_facts() + [fact('debt_long_term', '300', stock=True),
                              fact('debt_short_term', '150', stock=True),

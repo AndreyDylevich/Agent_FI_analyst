@@ -5,7 +5,7 @@ import json
 from datetime import date
 from decimal import Decimal
 
-from agent.config import is_stock
+from agent.config import is_stock, line_items as configured_line_items
 from agent.metrics.engine import Fact, Period
 
 UNIT_MULTIPLIERS = {"руб.": Decimal("1"), "тыс. руб.": Decimal("1000"), "млн руб.": Decimal("1000000")}
@@ -38,6 +38,8 @@ def queried_observations(conn: sqlite3.Connection, document_ids: set[int]) -> fr
     for document_id in document_ids:
         for row in conn.execute('SELECT value FROM meta WHERE key LIKE ?', (f'ifrs_extraction:{document_id}:%',)):
             run = json.loads(row['value'])
+            if run.get('data_scope', 'group') != 'group':
+                continue
             items = {item for batch in run.get('batches', []) for item in batch.get('item_ids', [])}
             for context in run.get('contexts', []):
                 if not all(context.get(key) for key in ('period_start','period_end','period_type')):
@@ -47,6 +49,57 @@ def queried_observations(conn: sqlite3.Connection, document_ids: set[int]) -> fr
                 for period in (window, window.shift_years(-1)):
                     result.update((item, period.start, period.end) for item in items)
     return frozenset(result)
+
+
+def extraction_gaps(conn: sqlite3.Connection, document_ids: set[int]) -> list[dict]:
+    """Пробелы извлечения не являются доказательством отсутствия финансовой статьи."""
+    labels = {'numeric_candidate': 'Найдена числовая строка, но корректное значение не извлечено',
+              'dash': 'В исходной ячейке прочерк; это не ноль',
+              'blank': 'Исходная ячейка пуста; это не ноль',
+              'ambiguous': 'Найдено несколько строк или определений; требуется уточнение',
+              'unresolved': 'Строка не определена однозначно; отсутствие статьи не подтверждено'}
+    result = {}
+    definitions = configured_line_items()
+    for document_id in sorted(document_ids):
+        for saved in conn.execute('SELECT value FROM meta WHERE key LIKE ?', (f'ifrs_extraction:{document_id}:%',)):
+            run = json.loads(saved['value'])
+            if run.get('data_scope', 'group') != 'group':
+                continue
+            coverage = {(row['item_id'], row['period_start'], row['period_end']): row
+                        for batch in run.get('batches', []) if batch.get('accepted')
+                        for row in batch.get('source_coverage', [])}
+            missing_rows = {(row['item_id'], row.get('period_start'), row['period_end']): row
+                            for row in run.get('missing_observations', [])}
+            # В ранних протоколах список пропусков мог отсутствовать. Состав запроса
+            # всё равно не доказывает, что невыданная моделью статья не раскрыта.
+            flow_items = {item for batch in run.get('batches', []) for item in batch.get('item_ids', [])
+                          if item in definitions and not is_stock(definitions[item])}
+            for context in run.get('contexts', []):
+                if not all(context.get(key) for key in ('period_start','period_end','period_type')):
+                    continue
+                window = Period(date.fromisoformat(context['period_start']), date.fromisoformat(context['period_end']), context['period_type'])
+                for period in (window, window.shift_years(-1)):
+                    for item in flow_items:
+                        missing_rows.setdefault((item, str(period.start), str(period.end)),
+                            {'item_id': item, 'period_start': str(period.start), 'period_end': str(period.end),
+                             'statement': definitions[item]['statement']})
+            for missing in missing_rows.values():
+                key = (missing['item_id'], missing.get('period_start'), missing['period_end'])
+                source = coverage.get(key, {})
+                state = source.get('source_state', 'unresolved')
+                result[document_id, *key] = {**missing, 'document_id': document_id,
+                    'source_state': state, 'reason': labels.get(state, labels['unresolved']),
+                    'evidence': source.get('evidence', [])}
+    # Более позднее извлечение может закрыть старый пропуск. Не показываем его как текущий.
+    present = {(row['document_id'], row['item_id'], row['period_start'], row['period_end']) for row in conn.execute(
+        "SELECT document_id,item_id,period_start,period_end FROM source_values_current "
+        "WHERE standard='IFRS' AND scope='group' AND segment_name IS NULL AND currency='RUB'")}
+    return [result[key] for key in sorted(result, key=str) if key not in present]
+
+
+def gap_reasons(gaps: list[dict]) -> dict:
+    return {(row['item_id'], date.fromisoformat(row['period_start']) if row.get('period_start') else None,
+             date.fromisoformat(row['period_end'])): row['reason'] for row in gaps}
 
 
 def load_facts(
