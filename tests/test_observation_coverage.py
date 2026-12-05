@@ -152,3 +152,120 @@ def test_legacy_missing_list_does_not_turn_null_into_nondisclosure_and_new_fact_
     gaps=extraction_gaps(conn,{stored['document_id']})
     assert len(gaps)==1 and gaps[0]['source_state']=='dash'
     conn.close()
+
+
+def cash_inputs():
+    from tests.test_cash_inventory import inputs as original, PERIOD as period
+    pdf,answers,_=original()
+    items={key:config.line_items()[key] for key in ('cfo','cfi','cff')}
+    response={'number_format':'space_grouped_decimal','unit':'млн руб.',
+              'unit_evidence':{'page':1,'start_line':3,'end_line':3},'observations':{}}
+    for item,section in [('cfo','operating'),('cfi','investing'),('cff','financing')]:
+        total=next(row for row in answers[section]['rows'] if row['role']=='total')
+        for year,value in total['values'].items():
+            response['observations'][f'{item}__{year}_12_31']=(None if value is None else
+                {'original_name':total['original_name'],'raw_value':value,'cash_flow_section':section,'evidence':total['evidence']})
+    return pdf,items,response,period
+
+
+@pytest.mark.parametrize('retry',['recover','still_null','provider_error'])
+def test_cash_section_total_omission_uses_the_same_bounded_retry(tmp_path,retry):
+    pdf,items,complete,period=cash_inputs()
+    first=deepcopy(complete);first['observations']['cfo__2022_12_31']=None
+    class Provider:
+        calls=0
+        def extract(self,system,text,schema):
+            self.calls+=1
+            if self.calls==2:
+                assert 'cfo / 2022-12-31' in text
+                if retry=='provider_error':raise ProviderError('synthetic timeout')
+            return Completion(json.dumps(complete if self.calls==2 and retry=='recover' else first,ensure_ascii=False),'synthetic',1)
+    provider=Provider()
+    run=extract_pdf(pdf,provider,ticker='TEST',entity_token='Тест',period=period,line_items=items,
+                    output=tmp_path/'extraction',sections=('cash_flow',),compact=True)
+    assert provider.calls==2
+    current=[f for f in run.facts if f.item_id=='cfo' and f.end.year==2022]
+    assert bool(current)==(retry=='recover')
+    assert any(f.item_id=='cfi' and f.end.year==2022 for f in run.facts)
+    coverage=next(row for row in run.batches[0]['source_coverage'] if row['item_id']=='cfo' and row['period_end']=='2022-12-31')
+    assert coverage['source_state']=='numeric_candidate' and coverage['cash_flow_section']=='operating'
+
+
+@pytest.mark.parametrize('case',['duplicate','split','wrong_packet','definition','ocr','mixed_ocr','missing_year'])
+def test_cash_totals_are_not_forced_without_an_unambiguous_section(case):
+    pdf,items,_,period=cash_inputs();page=pdf.pages[0]
+    if case=='duplicate':pdf=replace(pdf,pages=(page,replace(page,number=2)))
+    if case=='split':
+        lines=page.text.splitlines();total=next(i for i,t in enumerate(lines) if t.startswith('Чистые денежные средства от операционной'))
+        pdf=replace(pdf,pages=(replace(page,text='\n'.join(lines[:total])),Page(2,'\n'.join(lines[:4]+lines[total:]))))
+    if case=='definition':items={**items,'other_cfo':items['cfo']}
+    if case=='ocr':pdf=replace(pdf,pages=(replace(page,method='ocr'),))
+    if case=='mixed_ocr':pdf=replace(pdf,pages=(page,replace(page,number=2,method='ocr')))
+    plan=observation_plan(items,period)
+    if case=='missing_year':
+        for row in plan:row['column_header']='2024'
+    target=(Page(99,page.text),) if case=='wrong_packet' else pdf.pages
+    rows=source_coverage(target,plan,items,form='cash_flow',pdf=pdf)
+    assert all(row['source_state']!='numeric_candidate' for row in rows if row['item_id']=='cfo')
+
+
+@pytest.mark.parametrize('hfs',[False,True])
+def test_cash_balances_keep_column_year_separate_from_balance_date_and_hfs(hfs):
+    pdf,items,_,period=cash_inputs()
+    line=lambda label,a,b:f'{label:<60}{a:>12}{b:>16}'
+    text=pdf.pages[0].text+'\n'+line('Чистое увеличение денежных средств и их эквивалентов','30','20')+'\n'
+    text+=line('Денежные средства и их эквиваленты на начало года','10','9')+'\n'
+    text+=line('Денежные средства и их эквиваленты на конец года','40','29')+'\n'
+    if hfs:
+        text+=line('За вычетом денежных средств в активах для продажи','(5)','(4)')+'\n'
+        text+=line('Денежные средства и их эквиваленты на конец года','35','25')+'\n'
+    pdf=replace(pdf,pages=(replace(pdf.pages[0],text=text),))
+    keys=('cf_cash_opening','cf_cash_closing_gross','cf_cash_closing_after_hfs')
+    items={key:config.line_items()[key] for key in keys}
+    rows=source_coverage(pdf.pages,observation_plan(items,period),items,form='cash_flow',pdf=pdf)
+    opening=next(r for r in rows if r['item_id']=='cf_cash_opening' and r['column_header']=='2022')
+    assert opening['period_end']=='2021-12-31' and opening['source_state']=='numeric_candidate'
+    closing=next(r for r in rows if r['item_id']=='cf_cash_closing_gross' and r['column_header']=='2022')
+    adjusted=next(r for r in rows if r['item_id']=='cf_cash_closing_after_hfs' and r['column_header']=='2022')
+    assert closing['source_state']=='numeric_candidate'
+    assert (adjusted['source_state']=='numeric_candidate')==hfs
+    if hfs:assert closing['evidence'][0]['end_line']<adjusted['evidence'][0]['start_line']
+
+
+@pytest.mark.parametrize('fx_first',[False,True])
+def test_cash_change_coverage_requires_the_disclosed_fx_side(fx_first):
+    pdf,_,_,period=cash_inputs()
+    line=lambda label,a,b:f'{label:<60}{a:>12}{b:>16}'
+    change=line('Чистое увеличение денежных средств и их эквивалентов','30','20')
+    fx=line('Влияние изменений валютных курсов','2','1')
+    text=pdf.pages[0].text+'\n'+'\n'.join((fx,change) if fx_first else (change,fx))+'\n'
+    pdf=replace(pdf,pages=(replace(pdf.pages[0],text=text),))
+    items={key:config.line_items()[key] for key in ('cf_cash_change','cf_cash_change_before_fx')}
+    rows=source_coverage(pdf.pages,observation_plan(items,period),items,form='cash_flow',pdf=pdf)
+    for row in rows:
+        expected='cf_cash_change' if fx_first else 'cf_cash_change_before_fx'
+        assert (row['source_state']=='numeric_candidate')==(row['item_id']==expected)
+
+
+@pytest.mark.parametrize('cell,state',[('0','numeric_candidate'),('—','dash'),('','blank')])
+def test_cash_total_keeps_literal_zero_dash_and_blank_distinct(cell,state):
+    pdf,items,_,period=cash_inputs();lines=pdf.pages[0].text.splitlines()
+    number=next(i for i,t in enumerate(lines) if t.startswith('Чистые денежные средства от операционной'))
+    label='Чистые денежные средства от операционной деятельности'
+    lines[number]=f'{label:<60}{cell:>12}{"95":>16}'
+    pdf=replace(pdf,pages=(replace(pdf.pages[0],text='\n'.join(lines)),))
+    rows=source_coverage(pdf.pages,observation_plan(items,period),items,form='cash_flow',pdf=pdf)
+    assert next(r for r in rows if r['item_id']=='cfo' and r['column_header']=='2022')['source_state']==state
+
+
+def test_cash_balance_uses_whole_primary_statement_not_a_misleading_packet_hint():
+    pdf,_,_,period=cash_inputs()
+    line=f'{"Денежные средства и их эквиваленты на конец года":<60}{"40":>12}{"29":>16}'
+    page=replace(pdf.pages[0],text=pdf.pages[0].text+'\n'+line)
+    second=Page(2,'\n'.join(pdf.pages[0].text.splitlines()[:4])+'\n'+line)
+    pdf=replace(pdf,pages=(page,second))
+    items={key:config.line_items()[key] for key in ('cf_cash_closing_gross',)}
+    plan=observation_plan(items,period)
+    for row in plan:row['source_row_hints']=[{'page':1,'start_line':1,'end_line':1}]
+    rows=source_coverage((page,),plan,items,form='cash_flow',pdf=pdf)
+    assert all(r['source_state']=='unresolved' for r in rows)

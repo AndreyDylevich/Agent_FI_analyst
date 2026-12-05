@@ -205,11 +205,16 @@ def render_html(report: dict, *, pdf_href: str) -> str:
     review_html = ('<h2>Проверка источников</h2><p>Часть сумм сверена вручную по оригиналу PDF; '
                    'это отмечено в статусах источников. Полная финансовая приёмка этим не подтверждается.</p>'
                    f'<ul>{reviews}</ul>') if reviews else ''
-    gaps = ''.join(f"<tr><td>{e(items.get(row['item_id'], {}).get('name', row['item_id']))}</td>"
-                   f"<td>{e(row['period_end'])}</td><td>{e(row['reason'])}</td></tr>"
-                   for row in report.get('extraction_gaps', []))
+    gap_rows = []
+    for row in report.get('extraction_gaps', []):
+        links = ', '.join(f"<a href='{e(pdf_href)}#page={proof['page']}'>PDF, стр. {proof['page']}</a>"
+                          for proof in row.get('evidence', []))
+        column = f" · колонка {e(row['column_header'])}" if row.get('column_header') and links else ''
+        gap_rows.append(f"<tr><td>{e(items.get(row['item_id'], {}).get('name', row['item_id']))}</td>"
+                        f"<td>{e(row['period_end'])}</td><td>{e(row['reason'])}</td><td>{links or '—'}{column}</td></tr>")
+    gaps = ''.join(gap_rows)
     gap_html = ('<h2>Что не удалось извлечь</h2><p>Пропуск извлечения не доказывает отсутствия статьи.</p>'
-                '<table><tr><th>Статья</th><th>Дата</th><th>Причина</th></tr>'+gaps+'</table>') if gaps else ''
+                '<table><tr><th>Статья</th><th>Дата</th><th>Причина</th><th>Источник</th></tr>'+gaps+'</table>') if gaps else ''
     return f'''<!doctype html><html lang="ru"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1"><title>{e(report['ticker'])} — МСФО</title>
 <style>body{{font:16px/1.5 system-ui,sans-serif;max-width:1100px;margin:32px auto;padding:0 20px;color:#152536;background:#f7f9fc}}
