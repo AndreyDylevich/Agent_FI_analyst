@@ -114,6 +114,16 @@ def build_report(conn: Connection, pdf: PDFText, *, ticker: str, period: Period,
         reviews.append({'review_sha256': journal['review_sha256'], 'reviewer': decision['reviewer'],
                         'reason': decision['reason'], 'reviewed_pages': decision['reviewed_pages'],
                         'source_ids': linked, 'reviewed_at_utc': journal['reviewed_at_utc']})
+    comparison_reviews=[]
+    effective={key for fact in facts for key in fact.comparability_review_ids}
+    for row in conn.execute("SELECT key,value FROM meta WHERE key LIKE 'ifrs_comparability_review:%'"):
+        journal=json.loads(row['value']);decision=journal['payload']['review']
+        linked=sorted(set(saved).intersection(s['id'] for s in journal['payload']['snapshots']))
+        if not linked:continue
+        comparison_reviews.append({'review_key':row['key'],'reviewer':decision['reviewer'],'reason':decision['reason'],
+            'decision':decision['decision'],'effective':row['key'] in effective,
+            'comparison_basis':decision.get('comparison_basis'),'limitations':decision.get('limitations',[]),
+            'source_ids':linked,'evidence':journal['payload']['evidence']})
     metrics = []
     for metric_id in metric_ids:
         definition = get(metric_id)
@@ -126,8 +136,12 @@ def build_report(conn: Connection, pdf: PDFText, *, ticker: str, period: Period,
             if candidate.result.value is not None and not candidate.blocked:
                 chosen, state = candidate, 'preliminary'
         used = sorted(_sources(chosen))
+        comparison_basis=None
+        if metric_id=='revenue_yoy' and used and {fact.comparison_basis for fact in usable if fact.source_id in used}=={'reported_annual_revenue'}:
+            comparison_basis='reported_annual_revenue'
         unchecked = [source for source in used if saved[source]['check_status'] == 'не_проверено']
-        metrics.append({'id': metric_id, 'name': definition.name, 'state': state,
+        metrics.append({'id': metric_id, 'name': 'Рост выручки по опубликованным данным' if comparison_basis else definition.name, 'state': state,
+                        'comparison_basis':comparison_basis,
                         'unit': definition.unit, 'formula': definition.formula,
                         'meaning': definition.meaning, 'limitations': definition.limitations,
                         'source_ids': used, 'unchecked_source_ids': unchecked,
@@ -138,7 +152,8 @@ def build_report(conn: Connection, pdf: PDFText, *, ticker: str, period: Period,
             'financial_audit_complete': False, 'comparability_approved': False,
             'stage4_complete': False, 'messages_sent': 0,
             'summary': dict(Counter(metric['state'] for metric in metrics)),
-            'metrics': metrics, 'sources': sources, 'source_reviews': reviews, 'extraction_gaps': gaps}
+            'metrics': metrics, 'sources': sources, 'source_reviews': reviews, 'extraction_gaps': gaps,
+            'comparability_reviews':comparison_reviews}
 
 
 def _number(value, unit='руб.') -> str:
@@ -183,6 +198,8 @@ def render_html(report: dict, *, pdf_href: str) -> str:
         calc = metric['calculation']
         unit = 'млн руб.' if metric['unit'] == 'руб.' else metric['unit']
         reason = calc['reason'] or ''
+        if metric.get('comparison_basis')=='reported_annual_revenue':
+            reason='Годовая пара выбранного отчёта; отражённые изменения состава группы входят в рост.'
         if metric['state'] == 'preliminary':
             reason = 'Исходные суммы сверены с текстом PDF; финансовая проверка не завершена.'
         links = ', '.join(f"<a href='#source-{source}'>#{source}</a>" for source in metric['source_ids'])
@@ -217,6 +234,16 @@ def render_html(report: dict, *, pdf_href: str) -> str:
     review_html = ('<h2>Проверка источников</h2><p>Часть сумм сверена вручную по оригиналу PDF; '
                    'это отмечено в статусах источников. Полная финансовая приёмка этим не подтверждается.</p>'
                    f'<ul>{reviews}</ul>') if reviews else ''
+    comparison_rows=[]
+    for review in report.get('comparability_reviews',[]):
+        links=', '.join(f"<a href='{e(pdf_href)}#page={proof['page']}'>PDF, стр. {proof['page']}</a>"
+                        for proof in review['evidence'] if proof['pdf_sha256']==report['pdf_sha256'])
+        label='Рост по представленным годовым данным' if review.get('comparison_basis')=='reported_annual_revenue' else 'Адресная проверка сопоставимости'
+        limitations=' '.join(review.get('limitations',[]))
+        state='Допуск действует' if review['effective'] else 'Расчёт этим решением не допущен'
+        comparison_rows.append(f"<li><b>{e(label)}</b>. {e(state)}. {e(review['reviewer'])}: {e(review['reason'])} "
+                               f"{e(limitations)}. {links}</li>")
+    comparison_html=('<h2>Основание сравнения выручки</h2><ul>'+''.join(comparison_rows)+'</ul>') if comparison_rows else ''
     gap_rows = []
     for row in report.get('extraction_gaps', []):
         links = ', '.join(f"<a href='{e(pdf_href)}#page={proof['page']}'>PDF, стр. {proof['page']}</a>"
@@ -248,7 +275,7 @@ pre{{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px}}details{{margin
 <h2>Показатели</h2><div class="grid">{''.join(cards)}</div>
 <h2>Основные исходные суммы</h2><p>Млн руб.; каждая дата показана отдельно.</p>
 <div style="overflow-x:auto"><table><tr><th>Статья</th><th>Дата</th><th>Млн руб.</th><th>Проверка</th><th>Источник</th></tr>{''.join(primary)}</table></div>
-{gap_html}{review_html}<h2>Источники и цитаты</h2>{''.join(citations)}<p>SHA256 PDF: <code>{e(report['pdf_sha256'])}</code></p></html>'''
+{gap_html}{review_html}{comparison_html}<h2>Источники и цитаты</h2>{''.join(citations)}<p>SHA256 PDF: <code>{e(report['pdf_sha256'])}</code></p></html>'''
 
 
 def write_report(report: dict, output: Path, *, pdf_href: str) -> None:

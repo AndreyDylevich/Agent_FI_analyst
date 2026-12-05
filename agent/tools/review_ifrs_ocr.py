@@ -53,10 +53,12 @@ def recalculate_reviewed(conn: sqlite3.Connection, review: dict, metric_ids: lis
     for metric in metrics:visit(metric)
     calculation_basis = {'metrics': {metric: REGISTRY[metric].version for metric in metrics}, 'sources': snapshot,
                          'metric_graph_versions':graph_versions,
-                         'verification_policy_version': 3,
+                         'verification_policy_version': 4,
                          'queried_observations': sorted((item,str(start),str(end)) for item,start,end in requested),
                          'unavailable_observations': sorted((item,str(start),str(end),reason)
                                                             for (item,start,end),reason in unavailable.items())}
+    from agent.extract.comparability_review import comparability_for_sources
+    calculation_basis['comparability']=comparability_for_sources(conn,{row['id'] for row in snapshot})
     period = Period(date.fromisoformat(review['period_start']), date.fromisoformat(review['period_end']), review['period_type'])
     periods = (period, period.shift_years(-1)) if include_comparative else (period,)
     if include_comparative:

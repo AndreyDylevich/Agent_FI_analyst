@@ -70,6 +70,9 @@ class Fact:
     comparison_evidence: str | None = None
     comparison_issue: str | None = None
     comparability_review_ids: tuple[str, ...] = ()
+    comparison_basis: str | None = None
+    comparison_metric_ids: tuple[str, ...] | None = None
+    comparison_notes: tuple[str, ...] = ()
     source_issue: str | None = None
 
     def __post_init__(self) -> None:
@@ -162,7 +165,7 @@ class Engine:
             prepared = {name: self._prepare_input(d, name, rule, target)
                         for name, rule in {**d.inputs, **d.optional_inputs}.items()}
             result = evaluate(metric_id, {name: p.value for name, p in prepared.items()})
-            comparison_problem = self._comparison_problem(prepared)
+            comparison_problem = self._comparison_problem(prepared,metric_id)
             if any(part.blocked for part in prepared.values()):
                 result = replace(result, status=Status.INSUFFICIENT_DATA, value=None, explanation=None,
                                  reason='; '.join(dict.fromkeys(
@@ -183,6 +186,9 @@ class Engine:
             notes = _unique((*self.company_notes, *result.notes,
                              *(n for p in prepared.values() for n in p.notes),
                              *(f"{name}: {p.reason}" for name, p in prepared.items() if p.reason)))
+            if metric_id=='revenue_yoy':
+                used={source for part in prepared.values() for source in part.source_ids}
+                notes=_unique((*notes,*(note for fact in self.facts if fact.source_id in used for note in fact.comparison_notes)))
             if self.standard == "RSBU":
                 notes += ("Отчётность отдельного юрлица, не группы",)
             mandatory = [prepared[name] for name in d.inputs]
@@ -196,7 +202,7 @@ class Engine:
         finally:
             self._active.remove(key)
 
-    def _comparison_problem(self, prepared: dict[str, Prepared]) -> str | None:
+    def _comparison_problem(self, prepared: dict[str, Prepared], metric_id: str | None = None) -> str | None:
         """Автоматический путь МСФО требует раскрытий для YoY/CAGR/LTM и средних остатков.
 
         Одни даты/равные числа не подтверждают одинаковые политику, периметр и определение статьи.
@@ -213,6 +219,8 @@ class Engine:
         for item,observations in groups.items():
             if len({(fact.start,fact.end) for fact in observations})<2:
                 continue
+            if any(fact.comparison_metric_ids is not None and metric_id not in fact.comparison_metric_ids for fact in observations):
+                reasons.append(f'{item}: решение о сопоставимости не допускает показатель {metric_id}')
             reasons.extend(f'{item}: {fact.comparison_issue}' for fact in observations if fact.comparison_issue)
             for field in ('accounting_basis','perimeter_basis','methodology_version'):
                 values = {getattr(fact,field) for fact in observations}

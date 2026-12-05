@@ -1,0 +1,118 @@
+{
+  "checked_date_moscow": "2026-12-06",
+  "scope": "reported_annual_revenue_pair_from_one_publication",
+  "general_algorithm": true,
+  "pdf_specific_profiles_added": false,
+  "decisions": "explicit Codex review of original disclosures; preparation tool does not approve",
+  "review_version": 2,
+  "comparison_basis": "reported_annual_revenue",
+  "allowed_metric_ids": [
+    "revenue_yoy"
+  ],
+  "excluded_interpretations": [
+    "organic_growth",
+    "constant_perimeter_growth",
+    "constant_currency_growth",
+    "cross_publication_comparison",
+    "CAGR",
+    "LTM"
+  ],
+  "cases": [
+    {
+      "ticker": "MTSS",
+      "report": "validation/revenue-comparability-20261206/mtss/report/report.html",
+      "report_sha256": "5c809c0de9967d1adfee7f0489eb23b640805d0dcffee2c521e3cff292ddb783",
+      "metric_states": {
+        "verified": 12
+      },
+      "source_count": 80,
+      "reported_revenue_growth_percent": "2.619331301463665965172819400",
+      "selected_source_ids": [
+        49,
+        50
+      ],
+      "review_sha256": "a7a70c2a1bf2ebafdbfe2a50dd0153cbf54fed1d977b2f251a6c66805f633e33",
+      "decision": "validation/revenue-comparability-20261206/mtss/decision.json",
+      "physical_evidence_pages": [
+        13,
+        19,
+        22,
+        26,
+        31,
+        36,
+        41
+      ],
+      "original_tables_unchanged": true,
+      "old_metadata_preserved": true,
+      "only_new_metadata": "one immutable bounded comparability journal",
+      "old_11_metrics_unchanged": true,
+      "source_precision_reviews_unchanged": true,
+      "from_db_report_readonly": true,
+      "preparation_readonly_and_unapproved": true
+    },
+    {
+      "ticker": "SGZH",
+      "report": "validation/revenue-comparability-20261206/sgzh/report/report.html",
+      "report_sha256": "69649f5260071d45ba67c62dc45d81b948059ad456abf54a0445a0e09504ce1b",
+      "metric_states": {
+        "verified": 6,
+        "preliminary": 6
+      },
+      "source_count": 80,
+      "reported_revenue_growth_percent": "15.49512126522576318123796540",
+      "selected_source_ids": [
+        47,
+        48
+      ],
+      "review_sha256": "357bf16d488cb8861987fde5df4e413c24e8e7bfec1c6f2028e062e08dcd0f9d",
+      "decision": "validation/revenue-comparability-20261206/sgzh/decision.json",
+      "physical_evidence_pages": [
+        9,
+        15,
+        16,
+        17,
+        19,
+        23,
+        24
+      ],
+      "original_tables_unchanged": true,
+      "old_metadata_preserved": true,
+      "only_new_metadata": "one immutable bounded comparability journal",
+      "old_11_metrics_unchanged": true,
+      "source_precision_reviews_unchanged": true,
+      "from_db_report_readonly": true,
+      "preparation_readonly_and_unapproved": true
+    }
+  ],
+  "regression": {
+    "passed": 1376,
+    "seconds": "367.98",
+    "log": "validation/revenue-comparability-20261206/full-tests-final.log",
+    "new_synthetic_cases": 14
+  },
+  "cache": {
+    "verification_policy_version": 4,
+    "comparability_journal_in_key": true,
+    "approval_and_conflict_invalidation_tested": true,
+    "old_calculations_preserved": true
+  },
+  "original_databases": {
+    "count": 160,
+    "all_hashes_unchanged": true,
+    "manifest": "validation/revenue-comparability-20261206/databases_before.json"
+  },
+  "original_main_unchanged": true,
+  "original_main_head": "c1846536ec8cc5f59dead31f28599c492dba417a",
+  "original_index_empty": true,
+  "fresh_model_calls": 0,
+  "messages_sent": 0,
+  "financial_audit_complete": false,
+  "comparability_approved_globally": false,
+  "stage4_complete": false,
+  "remaining": [
+    "financial acceptance and composition of preliminary sources",
+    "broader statement/note coverage and evidence of absence",
+    "other PDF layouts and OCR",
+    "comparability of history across publications"
+  ]
+}
