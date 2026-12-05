@@ -10,7 +10,7 @@ from agent.extract.table_cells import numeric_line, numeric_cells
 from agent.extract.table_dates import balance_header
 from agent.extract.cash_observations import cash_stock_hints, cash_change_hints
 
-VERSION = 3
+VERSION = 4
 
 
 def _label(text):
@@ -182,7 +182,11 @@ def source_coverage(pages, plan, items, *, form, pdf=None):
                             start = max(0,(columns[index-1][1]+columns[index][1])//4 if index else left)
                             end = (columns[index][1]+columns[index+1][1])//4 if index+1<len(columns) else len(line)
                             source['column_date'] = column
+                            source['column_qualifiers'] = [{'text':text,'page':page.number,'line':line_number}
+                                for day,text,line_number in header.qualifiers if str(day)==column]
+                            source['header_evidence'] = {'page':page.number,'start_line':header.first_line,'end_line':header.last_line}
                             source['column_context'] = {'page':page.number,'line':number,'column_date':column,
+                                'column_qualifiers':source['column_qualifiers'],'header_evidence':source['header_evidence'],
                                 'text':line[:start]+' <SELECTED_COLUMN> '+line[start:end]+' </SELECTED_COLUMN> '+line[end:]}
                         candidates[item_id, column].append(source)
                 break
@@ -207,6 +211,8 @@ def source_coverage(pages, plan, items, *, form, pdf=None):
             elif state in ('numeric_candidate','dash','blank'):
                 record['column_date']=found[0]['column_date']
                 record['column_context']=found[0]['column_context']
+                record['column_qualifiers']=found[0]['column_qualifiers']
+                record['header_evidence']=found[0]['header_evidence']
             elif not found:
                 record['binding_issue']='Не найдена однозначная строка с колонкой на требуемую полную дату'
         result.append(record)

@@ -41,6 +41,36 @@ def test_report_distinguishes_preliminary_and_missing_without_writes(source):
     assert '<script>' not in render_html(report, pdf_href='pdf/source.pdf')
 
 
+def test_report_rechecks_and_displays_only_the_selected_balance_column_qualifier(tmp_path,monkeypatch):
+    from agent import db
+    from agent.extract.llm import Completion
+    from agent.extract.pipeline import extract_pdf
+    from agent.extract.store import store_extraction
+    from tests.test_balance_coverage import staggered_inputs
+    pdf,items,response=staggered_inputs()
+    class Provider:
+        def extract(self,*args):return Completion(json.dumps(response,ensure_ascii=False),'synthetic',0)
+    run=extract_pdf(pdf,Provider(),ticker='TEST',entity_token='Тест',period=PERIOD,line_items=items,
+                    output=tmp_path/'extraction',sections=('balance',),compact=True)
+    conn=db.init_db(tmp_path/'source.db')
+    with conn:store_extraction(conn,run,ticker='TEST',name='Тест',source_url='https://example.test/general.pdf',
+                               period=PERIOD,local_path='synthetic')
+    original=config.load
+    monkeypatch.setattr(config,'load',lambda name:{'companies':[
+        {'ticker':'TEST','name':'Тест','industry':{'id':'retail','confirmed':True}}]}
+        if name=='watchlist' else original(name))
+    before='\n'.join(conn.iterdump())
+    report=build_report(conn,pdf,ticker='TEST',period=PERIOD,metric_ids=['current_ratio'])
+    assert not report['comparability_approved'] and not report['financial_audit_complete']
+    for source in report['sources']:
+        assert source['column_date']==str(source['end'])
+        assert bool(source['column_qualifiers'])==(str(source['end'])=='2025-12-31')
+    html=render_html(report,pdf_href='pdf/source.pdf')
+    assert 'Пометка колонки: (пересмотрено)*' in html and 'Сопоставимость требует отдельной проверки' in html
+    assert before=='\n'.join(conn.iterdump())
+    conn.close()
+
+
 def test_report_rejects_modified_source_amount_and_keeps_dispute_blocked(source):
     conn, pdf = source
     conn.execute("UPDATE source_values SET check_status='расхождение' WHERE item_id='capex_ppe'")

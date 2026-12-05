@@ -39,6 +39,79 @@ def inputs(style='numeric', second='31.12.2025'):
     return PDFText('c'*64,(Page(1,'\n'.join(lines)+'\n'),)),{item:config.line_items()[item] for item,_,_,_ in rows},response
 
 
+def staggered_inputs(qualifier='(пересмотрено)*', english=False):
+    pdf,items,response=inputs()
+    lines=pdf.pages[0].text.splitlines()
+    current,prior=('30 June','31 December') if english else ('30 июня','31 декабря')
+    lines[3:4]=[f'{"":84}{prior:>24}',f'{"":60}{current:>24}{"2025 года":>24}',
+                f'{"Прим.":>60}{"2026 года":>24}{qualifier:>24}']
+    for row in response['observations'].values():
+        row['evidence']['start_line']+=2
+        row['evidence']['end_line']+=2
+    return replace(pdf,pages=(replace(pdf.pages[0],text='\n'.join(lines)+'\n'),)),items,response
+
+
+@pytest.mark.parametrize('qualifier,english',[('(пересмотрено)*',False),('(пересчитано)',False),
+                                             ('(restated)',True),('(revised)*',True),('',False)])
+def test_staggered_header_keeps_each_day_month_year_and_comparative_qualifier(qualifier,english):
+    pdf,items,_=staggered_inputs(qualifier,english)
+    header=balance_header(pdf.pages[0].text.splitlines(),9)
+    assert header and not header.issue
+    assert [day for day,_ in header.columns]==[date(2026,6,30),date(2025,12,31)]
+    assert header.first_line==4 and header.last_line==6
+    rows=source_coverage(pdf.pages,observation_plan(items,PERIOD),items,form='balance',pdf=pdf)
+    assert len(rows)==4 and all(row['source_state']=='numeric_candidate' for row in rows)
+    for row in rows:
+        expected=[] if row['period_end']=='2026-06-30' or not qualifier else [{'text':qualifier,'page':1,'line':6}]
+        assert row['column_qualifiers']==expected
+        assert row['column_context']['column_qualifiers']==expected
+        assert row['header_evidence']=={'page':1,'start_line':4,'end_line':6}
+
+
+def test_full_date_qualified_inline_header_is_supported_without_approving_comparability():
+    pdf,_,_=inputs()
+    lines=pdf.pages[0].text.splitlines()
+    lines[3]=f'{"":60}{"30.06.2026":>24}{"31.12.2025 (restated)":>30}'
+    header=balance_header(lines,5)
+    assert header and not header.issue
+    assert header.qualifiers==((date(2025,12,31),'(restated)',4),)
+
+
+@pytest.mark.parametrize('problem',['missing_day_month','duplicate_day_month','duplicate_year',
+                                  'unknown_qualifier','shared_day_month','invalid_date','later_year_header'])
+def test_staggered_header_uncertainty_never_forces_a_source_cell(problem):
+    pdf,items,_=staggered_inputs()
+    lines=pdf.pages[0].text.splitlines()
+    if problem=='missing_day_month':lines[3]=''
+    if problem=='duplicate_day_month':lines.insert(4,lines[3])
+    if problem=='duplicate_year':lines.insert(6,f'{"":60}{"2026 года":>24}')
+    if problem=='unknown_qualifier':lines[5]=lines[5].replace('(пересмотрено)*','(неизвестно)')
+    if problem=='shared_day_month':lines[4]=f'{"":60}{"2025 года":>24}'
+    if problem=='invalid_date':lines[3]=lines[3].replace('31 декабря','31 февраля')
+    if problem=='later_year_header':lines+=['Другая таблица',f'{"":60}{"2026":>24}{"2025":>24}',f'{"Итого оборотные активы":<60}{"200":>24}{"160":>24}']
+    page=replace(pdf.pages[0],text='\n'.join(lines)+'\n');pdf=replace(pdf,pages=(page,))
+    rows=source_coverage(pdf.pages,observation_plan(items,PERIOD),items,form='balance',pdf=pdf)
+    assert all(row['source_state']!='numeric_candidate' for row in rows)
+
+
+def test_staggered_qualifier_reaches_retry_without_being_a_financial_approval(tmp_path):
+    pdf,items,complete=staggered_inputs()
+    class Provider:
+        calls=0
+        def extract(self,system,text,schema):
+            self.calls+=1
+            request=json.JSONDecoder().raw_decode(text)[0]
+            prior=next(row for row in request['requested_observations'] if row['period_end']=='2025-12-31')
+            assert prior['year_column_context']['column_qualifiers']==[{'text':'(пересмотрено)*','page':1,'line':6}]
+            response=deepcopy(complete)
+            if self.calls==1:response['observations']['current_assets__2026_06_30']=None
+            return Completion(json.dumps(response,ensure_ascii=False),'synthetic',0)
+    provider=Provider()
+    run=extract_pdf(pdf,provider,ticker='TEST',entity_token='Тест',period=PERIOD,line_items=items,
+                    output=tmp_path/'out',sections=('balance',),compact=True)
+    assert provider.calls==2 and len(run.facts)==4
+
+
 @pytest.mark.parametrize('style',['numeric','iso','ru','en','month_first','split'])
 def test_full_dates_keep_header_coordinates_and_bind_exact_stock_date(style):
     pdf,items,_=inputs(style)
@@ -101,7 +174,7 @@ def test_shifted_header_cannot_split_a_numeric_token_or_grouping_space(raw):
 def test_ambiguous_dates_and_rows_do_not_force_a_balance_number(case):
     pdf,items,_=inputs();lines=pdf.pages[0].text.splitlines()
     if case=='duplicate_date':lines[3]=f'{"":60}{"30.06.2026":>24}{"30.06.2026":>24}'
-    if case=='qualified':lines[3]=f'{"":60}{"30.06.2026 (пересчитано)":>24}{"31.12.2025":>24}'
+    if case=='qualified':lines[3]=f'{"":60}{"30.06.2026 (неизвестно)":>24}{"31.12.2025":>24}'
     if case=='year_only':lines[3]=f'{"":60}{"2026":>24}{"2025":>24}'
     if case=='shared_month':lines[3:4]=[f'{"":60}{"30 июня":>24}',f'{"":60}{"2026":>24}{"2025":>24}']
     if case=='invalid_date':lines[3]=f'{"":60}{"31.02.2026":>24}{"31.12.2025":>24}'

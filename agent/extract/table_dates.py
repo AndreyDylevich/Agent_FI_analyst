@@ -3,6 +3,7 @@
 import re
 from dataclasses import dataclass
 from datetime import date
+from functools import lru_cache
 
 _MONTHS={name:n for n,names in enumerate((
  ('января','january'),('февраля','february'),('марта','march'),('апреля','april'),
@@ -44,11 +45,110 @@ class BalanceHeader:
     first_line: int = 0
     last_line: int = 0
     issue: str | None = None
+    qualifiers: tuple[tuple[date, str, int], ...] = ()
 
 
 _ISO_DATE = re.compile(r'(?P<y>20\d{2})-(?P<m>\d{2})-(?P<d>\d{2})')
 _MONTH_FIRST = re.compile(r'(?P<m>' + _MONTH + r')\s+(?P<d>\d{1,2}),?\s+(?P<y>20\d{2})', re.I)
 _PREFIX = re.compile(r'^\s*(?:Прим\.?|Notes?|По состоянию на|As at|As of|На)(?=\s|$)\s*', re.I)
+_QUALIFIER = re.compile(r'\(?(?:пересмотрено|пересчитано|restated|revised)\)?\*?', re.I)
+_YEAR_TOKEN = re.compile(r'20\d{2}(?:\s*г(?:ода|од|\.)?)?', re.I)
+
+
+@lru_cache(maxsize=4096)
+def _header_tokens(line):
+    remaining = line
+    result = []
+    for kind, pattern in (('full', _ISO_DATE), ('full', _MONTH_FIRST), ('full', _FULL_DATE),
+                          ('full', _NUMERIC_DATE), ('day_month', _DAY_MONTH),
+                          ('year', _YEAR_TOKEN),
+                          ('qualifier', _QUALIFIER)):
+        for match in pattern.finditer(remaining):
+            if kind=='full' and re.search(r'[ \t]{2,}',match[0]):
+                # День/месяц одной колонки и год соседней могут оказаться на одной строке.
+                continue
+            result.append((kind, match, line[match.start():match.end()]))
+            remaining = remaining[:match.start()] + ' '*(match.end()-match.start()) + remaining[match.end():]
+    return result if not remaining.strip() else None
+
+
+def _extended_balance_header(lines, before):
+    """Строгий блок смещённых дат/пометок. Никаких денежных строк и догадок о дате."""
+    tokens = [_header_tokens(line) for line in lines]
+    anchor = None
+    for index in range(min(before-2,len(lines)-1),-1,-1):
+        row = tokens[index]
+        if row and any(kind in ('year','full') for kind,_,_ in row):
+            anchor = index
+            break
+        # Более близкий неподдержанный заголовок нельзя перескочить.
+        if len(re.findall(r'20\d{2}',lines[index]))>=2:
+            return False,None
+    if anchor is None:
+        return False,None
+    first = last = anchor
+    while first>0 and tokens[first-1]:first-=1
+    while last+1<len(lines) and tokens[last+1]:last+=1
+    parts = [(kind,match,raw,index+1) for index in range(first,last+1) for kind,match,raw in tokens[index]]
+    years = [(match,index) for kind,match,_,index in parts if kind=='year']
+    extended = any(kind=='qualifier' for kind,_,_,_ in parts) or len({index for _,index in years})>1
+    if not extended:
+        return False,None
+    if last>=before-1:
+        # Вызов на самой строке заголовка: дождаться полного блока, не копить ложный пробел.
+        return True,None
+    def issue(message):
+        return True,BalanceHeader(first_line=first+1,last_line=last+1,issue=message)
+    if last-first>4:
+        return issue('Блок дат слишком велик для однозначной привязки')
+    columns = []
+    for kind,match,_,index in parts:
+        if kind not in ('year','full'):continue
+        center = match.start('y')+match.end('y') if kind=='full' else match.start()+match.start()+4
+        columns.append((center,kind,match,index))
+    columns.sort(key=lambda value:value[0])
+    if len(columns)<2 or any(b[0]-a[0]<8 for a,b in zip(columns,columns[1:])):
+        return issue('Нет разных горизонтальных колонок дат')
+    if last+1<len(lines):
+        following=lines[last+1]
+        if following.lstrip().startswith('(') and len(following)-len(following.lstrip())>=columns[0][0]//2-8:
+            return issue('Неизвестная пометка под датами колонок')
+    def belongs(center, number):
+        distances = [abs(center-column[0]) for column in columns]
+        return distances[number]==min(distances) and distances.count(min(distances))==1
+    result = []
+    used = set()
+    try:
+        for number,(center,kind,match,index) in enumerate(columns):
+            if kind=='full':
+                month = _MONTHS[match['m'].lower()] if match['m'].lower() in _MONTHS else int(match['m'])
+                day = date(int(match['y']),month,int(match['d']))
+                date_center=match.start()+match.end()
+            else:
+                matching = [(part,line) for label,part,_,line in parts if label=='day_month'
+                            and 0<=index-line<=2 and belongs(part.start()+part.end(),number)]
+                if len(matching)!=1:return issue('День и месяц каждой колонки не подтверждены однозначно')
+                part,line = matching[0]
+                used.add((line,part.start()))
+                day = date(int(match[0][:4]),_MONTHS[part[2].lower()],int(part[1]))
+                # Центр всей подписи даты, включая «года», а не последних цифр года.
+                date_center=min(match.start(),part.start())+max(match.end(),part.end())
+            result.append((day,date_center))
+    except ValueError:
+        return issue('Некорректная календарная дата')
+    if len(used)!=sum(kind=='day_month' for kind,_,_,_ in parts) or len({day for day,_ in result})!=len(result):
+        return issue('Даты колонок повторяются или неоднозначны')
+    qualifiers = []
+    for kind,match,raw,index in parts:
+        if kind!='qualifier':continue
+        selected = [number for number in range(len(columns)) if belongs(match.start()+match.end(),number)]
+        if len(selected)!=1:return issue('Пометка не связана с единственной колонкой')
+        number = selected[0]
+        # Пометка, пересекающая границу колонок, не приписывается ближайшей дате.
+        if not belongs(2*match.start(),number) or not belongs(2*match.end(),number):
+            return issue('Пометка пересекает границу колонок')
+        qualifiers.append((result[number][0],raw,index))
+    return True,BalanceHeader(tuple(result),first+1,last+1,qualifiers=tuple(qualifiers))
 
 
 def balance_header(lines: list[str], before: int) -> BalanceHeader | None:
@@ -65,6 +165,10 @@ def balance_header(lines: list[str], before: int) -> BalanceHeader | None:
                 break
             line = ' ' * match.end() + line[match.end():]
         cleaned.append(line)
+
+    handled,extended = _extended_balance_header(cleaned,before)
+    if handled:
+        return extended
 
     def finish(columns, first, last):
         if len(columns) < 2 or len({day for day, _ in columns}) != len(columns):

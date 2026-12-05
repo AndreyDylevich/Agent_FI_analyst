@@ -86,8 +86,12 @@ def build_report(conn: Connection, pdf: PDFText, *, ticker: str, period: Period,
     verified = Engine(usable, require_verified=True, **options)
     preliminary = Engine(usable, **options)
     sources = []
+    from agent.extract.table_cells import check_balance_column
+    pages = {page.number:page for page in pdf.pages}
     for original, proof in evidence:
         row = saved[proof['source_id']]
+        column = (check_balance_column(pages[original.evidence.page],original.evidence,original.raw_value,
+                                       original.end,original.number_format) or {}) if original.statement=='balance' else {}
         sources.append({**proof, 'item_id': original.item_id, 'name': items[original.item_id]['name'],
                         'original_name': original.original_name, 'value': original.normalized,
                         'raw_value': original.raw_value, 'unit': original.unit,
@@ -95,7 +99,7 @@ def build_report(conn: Connection, pdf: PDFText, *, ticker: str, period: Period,
                         'quote': original.evidence.quote, 'unit_quote': original.unit_evidence.quote,
                         'source_url': document['url'], 'from_ocr': original.from_ocr,
                         'cash_flow_section': row['cash_flow_section'],
-                        'calculation_issue': source_issues.get(row['id'])})
+                        'calculation_issue': source_issues.get(row['id']), **column})
     reviews = []
     manual = {source['source_id'] for source in sources if source['stored_status'] == 'проверено_вручную'}
     for row in conn.execute("SELECT value FROM meta WHERE key LIKE 'ifrs_source_review:%' OR key LIKE 'ifrs_ocr_review:%'"):
@@ -190,11 +194,14 @@ def render_html(report: dict, *, pdf_href: str) -> str:
                      f"</details></article>")
     citations = []
     for source in report['sources']:
+        qualifiers = ', '.join(note['text'] for note in source.get('column_qualifiers', []))
+        column_note = f"<p>Пометка колонки: {e(qualifiers)}. Сопоставимость требует отдельной проверки.</p>" if qualifiers else ''
         citations.append(f"<details id='source-{source['source_id']}'><summary>#{source['source_id']} · "
                          f"{e(source['name'])} · {e(source['end'])} · {_number(source['value'])} млн руб. · "
                          f"{e(source['stored_status'])}</summary><p><a href='{e(pdf_href)}#page={source['page']}'>"
                          f"PDF, стр. {source['page']}</a> · {e(source['original_name'])}</p>"
                          f"<p>В источнике: {e(source['raw_value'])}; единица: {e(source['unit'])}</p>"
+                         f"{column_note}"
                          f"<p>{e(source.get('calculation_issue') or '')}</p>"
                          f"<pre>{e(source['quote'])}</pre><pre>{e(source['unit_quote'])}</pre></details>")
     problems = ''.join(f"<li>{e(stage['name'])}: {e(stage.get('error') or 'есть расхождения; см. протокол извлечения')}</li>"
@@ -211,6 +218,8 @@ def render_html(report: dict, *, pdf_href: str) -> str:
                           for proof in row.get('evidence', []))
         column_label = row.get('column_date') or row.get('column_header')
         column = f" · колонка {e(column_label)}" if column_label and links else ''
+        qualifiers = ', '.join(note['text'] for note in row.get('column_qualifiers', []))
+        if qualifiers:column += f" · {e(qualifiers)}"
         gap_rows.append(f"<tr><td>{e(items.get(row['item_id'], {}).get('name', row['item_id']))}</td>"
                         f"<td>{e(row['period_end'])}</td><td>{e(row['reason'])}</td><td>{links or '—'}{column}</td></tr>")
     gaps = ''.join(gap_rows)

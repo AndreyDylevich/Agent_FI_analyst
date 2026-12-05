@@ -52,7 +52,7 @@ def source_caption(name: str, quote: str) -> str | None:
     return matches[0].group() if len(matches)==1 else None
 
 
-def check_balance_column(page: Page, proof, raw: str, end, number_format: str) -> None:
+def check_balance_column(page: Page, proof, raw: str, end, number_format: str) -> dict | None:
     """При подтверждённой геометрии баланса проверяет полную дату, а не только год.
 
     Старые невыравненные/неоднозначные макеты не получают новой привязки автоматически.
@@ -71,3 +71,6 @@ def check_balance_column(page: Page, proof, raw: str, end, number_format: str) -
     if str(end) not in possible:
         raise ValueError(f'Полная дата денежной колонки {possible} не соответствует остатку на {end}; '
                          'одинаковый год не заменяет день и месяц')
+    return {'column_date':str(end),
+            'column_qualifiers':[{'text':text,'page':page.number,'line':line} for day,text,line in header.qualifiers if day==end],
+            'header_evidence':{'page':page.number,'start_line':header.first_line,'end_line':header.last_line}}
