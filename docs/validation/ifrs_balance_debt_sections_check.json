@@ -1,0 +1,175 @@
+{
+  "checked_date_moscow": "2026-12-05",
+  "scope": "liability_section_bound_balance_debt_and_lease_extraction",
+  "general_algorithm": true,
+  "pdf_specific_profiles_added": false,
+  "prompt_version": 50,
+  "source_coverage_version": 5,
+  "cases": [
+    {
+      "ticker": "MTSS",
+      "report": "validation/balance-debt-sections-20261205/mtss/report/report.html",
+      "report_sha256": "0694ecb8307e5d651fd2e1f470f77da45db1e53d4cd8ea1e85f4c147bf57446a",
+      "metric_states": {
+        "verified": 11,
+        "insufficient": 1
+      },
+      "source_values": 80,
+      "extraction_gaps": 16,
+      "old_source_money_and_statuses_preserved": true,
+      "original_income_cash_scope": 25,
+      "report_replay_tokens": 0,
+      "source_approval": "previous explicit native-v4 revalidated; no new manual source approvals",
+      "source_coverage": {
+        "unresolved": 32,
+        "numeric_candidate": 14
+      }
+    },
+    {
+      "ticker": "SGZH",
+      "report": "validation/balance-debt-sections-20261205/sgzh/report/report.html",
+      "report_sha256": "c0af942f795371d280a6c65d40beda26a2a75f3c221c3218c7865b25039ce64c",
+      "metric_states": {
+        "verified": 5,
+        "insufficient": 4,
+        "preliminary": 3
+      },
+      "source_values": 76,
+      "extraction_gaps": 18,
+      "old_source_money_and_statuses_preserved": true,
+      "original_income_cash_scope": 24,
+      "report_replay_tokens": 0,
+      "source_approval": "previous explicit native-v4 revalidated; no new manual source approvals",
+      "source_coverage": {
+        "numeric_candidate": 40,
+        "unresolved": 6
+      }
+    }
+  ],
+  "fresh_balance": {
+    "fresh_run": {
+      "id": 47540670654,
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/AndreyDylevich/Agent_FI_analyst/actions/runs/47540670654",
+      "head_sha": "44ac43644100569a7a090554945a562ae4e4cf55",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-python@v5",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run pip install -r requirements.txt",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Проверить общий путь извлечения",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Проверить выбранные эталонные структуры",
+          "status": "completed",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Установить OCR для сканов",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Получить ранее скачанный архив",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Получить исходную опись ОДДС",
+          "status": "completed",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Извлечь только закреплённую версию годового PDF",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Сверить выбранные балансы с независимыми эталонами",
+          "status": "completed",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Run actions/upload-artifact@v4",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/setup-python@v5",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ]
+    },
+    "facts": 42,
+    "requested": 46,
+    "missing": 4,
+    "disclosed_values_not_extracted": [],
+    "all_source_values_match_independent_visual_reference": true,
+    "all_normalized_values_match": true,
+    "pdf_sha256": "5fdc407326433bea53855e1aeaaf6e569e483bfac65cf93903a5901e930dbf90",
+    "reference_was_not_model_input": true,
+    "reference_mode": false,
+    "prompt_version": 50,
+    "source_coverage_version": 5,
+    "attempts": 3,
+    "model_tokens": 24891,
+    "financial_statuses_manually_promoted": false,
+    "comparability_approved": false,
+    "stage4_complete": false
+  },
+  "independent_visual_reference": "validation/balance-header-20261205/independent-balance-values.json",
+  "independent_reference_used_for_model_input": false,
+  "regression": {
+    "passed": 1342,
+    "seconds": "354.20",
+    "new_generic_test_cases": 23,
+    "log": "validation/balance-debt-sections-20261205/full-tests.log"
+  },
+  "prior_database_snapshot": "validation/balance-debt-sections-20261205/databases_before.json",
+  "prior_database_snapshot_sha256": "f4c0422dde39a9eef2590d962789ec5b935ff736380be151705b3a8edd3b17d0",
+  "all_original_databases_preserved": 149,
+  "original_main_and_index_unchanged": true,
+  "limitations": [
+    "Only uniquely headed native liability sections closed on the same page are bound; repeated headings, unknown boundaries, page continuations and mixed OCR do not yield forced hints.",
+    "Known maturity geometry rejects swapped section citations; unsupported legacy layouts retain existing validation.",
+    "Separate disclosed bond components prevent a bare loans caption being forced into a full debt total; this is not a full debt-composition audit.",
+    "Remaining deposit/investment nulls are not zeros and are not automatically declared undisclosed.",
+    "SGZH income/cash still replays its original 24-item scope; total depreciation and general comparability remain open.",
+    "General notes coverage, arbitrary cash components and proof of absence remain incomplete."
+  ],
+  "stage4_complete": false,
+  "financial_audit_complete": false,
+  "comparability_approved": false,
+  "messages_sent": 0
+}
