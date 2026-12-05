@@ -1,10 +1,105 @@
 {
-  "checked_at_moscow": "2026-12-05T10:57:45.945891+03:00",
+  "checked_date_moscow": "2026-12-05",
   "scope": "working_pdf_calculations_report",
   "stage4_complete": false,
   "full_stage6_report_complete": false,
   "financial_statuses_promoted": false,
-  "new_model_tokens": 0,
+  "new_model_tokens": 41016,
+  "fresh_income_cash_generation": {
+    "source_run": {
+      "id": 47496666329,
+      "status": "completed",
+      "conclusion": "success",
+      "head_sha": "41e52c2a48c5aa63ab5e2c01f47f61f13b951e7d",
+      "html_url": "https://github.com/AndreyDylevich/Agent_FI_analyst/actions/runs/47496666329"
+    },
+    "source_commit": "41e52c2a48c5aa63ab5e2c01f47f61f13b951e7d",
+    "source_values": 34,
+    "source_facts_equal_to_previous_independent_acceptance": 34,
+    "fresh_model_calls": 6,
+    "attempt_token_fields": [
+      {
+        "tokens": 5687
+      },
+      {
+        "tokens": 5579
+      },
+      {
+        "tokens": 8345
+      },
+      {
+        "tokens": 9315
+      },
+      {
+        "tokens": 6392
+      },
+      {
+        "tokens": 5698
+      }
+    ],
+    "response_files": [
+      {
+        "file": "batch_1_attempt_1.json",
+        "response_sha256": "32d0bd77b4ba654e074d21658164c120b8d7d1d6e3892ba5e3aca3ed7fa76c31",
+        "accepted": true,
+        "reused_from": null
+      },
+      {
+        "file": "batch_2_attempt_1.json",
+        "response_sha256": "0c3a17ce07526da28347d6b920e5e10436a9b888213dd22654f718273f937fa4",
+        "accepted": true,
+        "reused_from": null
+      },
+      {
+        "file": "batch_3_attempt_1.json",
+        "response_sha256": "9c0c987ae3c5174518b1135aeef69421005e5f51cb0b49b6d19768753a077cd8",
+        "accepted": false,
+        "reused_from": null
+      },
+      {
+        "file": "batch_3_attempt_2.json",
+        "response_sha256": "400cffbba8443f20a4ed74c3ae8b996279e395a442b9581b9a553f54b36e46e0",
+        "accepted": true,
+        "reused_from": null
+      },
+      {
+        "file": "batch_4_attempt_1.json",
+        "response_sha256": "7e8e912516c90b6483e973432684be588cf89dc5fef56f739129a84f1659609e",
+        "accepted": false,
+        "reused_from": null
+      },
+      {
+        "file": "batch_4_attempt_2.json",
+        "response_sha256": "4e92ef43b68c92d5f886b0aefb4c18c08aa6c1590a124ab2996388f90467bf4d",
+        "accepted": true,
+        "reused_from": null
+      }
+    ],
+    "final_report": "validation/working-report-20261205/MTSS_2022_full/report.html",
+    "report_sha256": "147d4b627d3f6c5f0b83389b6eaade20febc9af14c6a3bd529cad66262a3afb8",
+    "summary": {
+      "verified": 1,
+      "preliminary": 10,
+      "insufficient": 1
+    },
+    "all_source_values": 78,
+    "stages": [
+      {
+        "name": "balance",
+        "ok": true,
+        "facts_count": 44,
+        "error": null,
+        "protocol": "balance/extraction/extraction_check.json"
+      },
+      {
+        "name": "income_cash",
+        "ok": true,
+        "facts_count": 34,
+        "error": null,
+        "protocol": "income_cash/extraction/extraction_check.json"
+      }
+    ]
+  },
   "regression": {
     "passed": 1245,
     "seconds": "298.95",
@@ -14,7 +109,7 @@
     {
       "ticker": "MTSS",
       "year": 2022,
-      "report": "validation/working-report-20261205/MTSS_2022_report/report.html",
+      "report": "validation/working-report-20261205/MTSS_2022_full/report.html",
       "report_sha256": "147d4b627d3f6c5f0b83389b6eaade20febc9af14c6a3bd529cad66262a3afb8",
       "source_values": 78,
       "metrics": {
@@ -23,8 +118,8 @@
         "insufficient": 1
       },
       "financial_audit_complete": false,
-      "mode": "read_only_report_from_new_combined_existing_protocols",
-      "fresh_model_generation": false,
+      "mode": "one_entry_point_both_forms_to_new_database_revalidating_ordinary_balance_and_fresh_income_cash",
+      "fresh_model_generation": true,
       "fcf_simple_million_rub": "78011"
     },
     {
@@ -72,9 +167,9 @@
   "original_main_and_index_unchanged": true,
   "visual_browser_review": "unavailable: browser access host unavailable; HTML source links and graph checked programmatically",
   "limitations": [
-    "Full default two-form real-PDF generation has not been run on this implementation; synthetic partial-failure path and cached SGZH income/cash verified.",
-    "Old MTSS income/cash response batches do not match current requested item sets; its initial cached-only combined run was partial, retained in validation/working-report-20261205/MTSS_2022.",
-    "MTSS final report uses existing accepted income/cash protocols combined with balance in a NEW database; no fresh model generation.",
+    "The full MTSS entry point revalidates ordinary cached balance responses and fresh GigaChat income/cash responses; both stages pass in a NEW database without manual merging.",
+    "Old MTSS income/cash response batches do not match current requested item sets; the initial partial run is retained in validation/working-report-20261205/MTSS_2022 and superseded by MTSS_2022_full.",
+    "The fresh MTSS income/cash request has 48 observations, 34 source values and 14 missing; full financial acceptance is not implied.",
     "SGZH report covers income/cash only; balance-dependent metrics remain unavailable.",
     "Preliminary metrics require financial approval; missing values, OCR without review, disputes and comparability remain blocked."
   ]
