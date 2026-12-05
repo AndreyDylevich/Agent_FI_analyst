@@ -1,6 +1,7 @@
 """Нормализация денежных значений и чтение актуальных исходных строк из SQLite."""
 
 import sqlite3
+import json
 from datetime import date
 from decimal import Decimal
 
@@ -25,6 +26,27 @@ def normalize_money(value: str, unit: str, sign: str) -> Decimal:
         raise ValueError("Значение должно быть конечным")
     # Рубли = исходное значение × множитель единицы; оттоки — по модулю.
     return (abs(number) if sign == "outflow" else number) * UNIT_MULTIPLIERS[unit]
+
+
+def queried_observations(conn: sqlite3.Connection, document_ids: set[int]) -> frozenset:
+    """Запрошенное отсутствие отделяется от статьи, которую конвейер вообще не искал.
+
+    Общее извлечение первичных форм запрашивает текущее и сравнительное окна.
+    У старого протокола без состава запроса отсутствие не считается подтверждённым.
+    """
+    result = set()
+    for document_id in document_ids:
+        for row in conn.execute('SELECT value FROM meta WHERE key LIKE ?', (f'ifrs_extraction:{document_id}:%',)):
+            run = json.loads(row['value'])
+            items = {item for batch in run.get('batches', []) for item in batch.get('item_ids', [])}
+            for context in run.get('contexts', []):
+                if not all(context.get(key) for key in ('period_start','period_end','period_type')):
+                    continue
+                window = Period(date.fromisoformat(context['period_start']), date.fromisoformat(context['period_end']),
+                                context['period_type'])
+                for period in (window, window.shift_years(-1)):
+                    result.update((item, period.start, period.end) for item in items)
+    return frozenset(result)
 
 
 def load_facts(
@@ -66,6 +88,9 @@ def load_facts(
             segment_name=segment_name, currency=row["currency"], check_status=row["check_status"],
             cash_flow_section=section,
             document_id=row['document_id'],
+            source_issue=('Отрицательное обесценение требует подтверждения направления расхода/восстановления; '
+                          'расчёт по модулю недопустим'
+                          if row['item_id']=='impairment_noncurrent' and Decimal(row['value']) < 0 else None),
             **comparison.get(row['id'],{}),
         ))
     return result

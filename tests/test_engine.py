@@ -68,6 +68,26 @@ def test_unchecked_input_blocks_only_dependent_metric():
     assert strict.calculate('net_margin', FY).result.value == D('10')
 
 
+def test_optional_absence_requires_request_for_the_actual_window():
+    rows = [fact('operating_profit', '100', FY), fact('d_and_a', '20', FY)]
+    for requests in (frozenset(), frozenset({('impairment_noncurrent', H1.start, H1.end)})):
+        result = engine(rows, require_verified=True, queried_observations=requests).calculate('ebitda', FY)
+        assert result.result.value is None and result.blocked
+        assert 'статья не запрашивалась' in result.result.reason
+    result = engine(rows, require_verified=True, queried_observations=frozenset({
+        ('impairment_noncurrent', FY.start, FY.end)})).calculate('ebitda', FY)
+    assert result.result.value == D('120')
+
+
+def test_source_issue_in_optional_input_blocks_instead_of_becoming_zero():
+    rows = [fact('operating_profit', '100', FY), fact('d_and_a', '20', FY),
+            fact('impairment_noncurrent', '5', FY, source_issue='Не подтверждено направление корректировки')]
+    for strict in (False, True):
+        result = engine(rows, require_verified=strict).calculate('ebitda', FY)
+        assert result.result.value is None and result.blocked
+        assert 'направление корректировки' in result.result.reason
+
+
 def test_ltm_of_derived_ebitda_and_debt_dependencies():
     facts = ebitda_facts() + [fact('debt_long_term', '300', stock=True),
                              fact('debt_short_term', '150', stock=True),

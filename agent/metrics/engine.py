@@ -70,6 +70,7 @@ class Fact:
     comparison_evidence: str | None = None
     comparison_issue: str | None = None
     comparability_review_ids: tuple[str, ...] = ()
+    source_issue: str | None = None
 
     def __post_init__(self) -> None:
         if not isinstance(self.value, Decimal) or not self.value.is_finite():
@@ -116,6 +117,7 @@ class Engine:
         scope: str, industry_id: str, industries: dict, segment_name: str | None = None,
         require_comparability: bool = False,
         require_verified: bool = False,
+        queried_observations: frozenset[tuple[str, date, date]] | None = None,
     ) -> None:
         if standard not in ("IFRS", "RSBU"):
             raise ValueError("Нужен стандарт IFRS или RSBU")
@@ -127,6 +129,7 @@ class Engine:
         self.segment_name = segment_name
         self.require_comparability = require_comparability
         self.require_verified = require_verified
+        self.queried_observations = queried_observations
         self.allowed = {d.id for d in for_industry(industry_id, industries)}
         note = industries[industry_id].get("notes")
         self.company_notes = (note,) if note else ()
@@ -158,7 +161,7 @@ class Engine:
                         for name, rule in {**d.inputs, **d.optional_inputs}.items()}
             result = evaluate(metric_id, {name: p.value for name, p in prepared.items()})
             comparison_problem = self._comparison_problem(prepared)
-            if self.require_verified and any(part.blocked for part in prepared.values()):
+            if any(part.blocked for part in prepared.values()):
                 result = replace(result, status=Status.INSUFFICIENT_DATA, value=None, explanation=None,
                                  reason='; '.join(dict.fromkeys(
                                      ([result.reason] if result.reason else []) +
@@ -251,6 +254,10 @@ class Engine:
         if item_id != name or offset:
             note = f"{name}: {item_id}, {shifted.start} — {shifted.end} ({shifted.kind})"
             prepared = replace(prepared, notes=prepared.notes + (note,))
+        if (name in definition.optional_inputs and prepared.absent and self.queried_observations is not None
+                and (item_id, shifted.start, shifted.end) not in self.queried_observations):
+            prepared = replace(prepared, absent=False, blocked=True,
+                               reason=f'статья не запрашивалась: {item_id}, {shifted.start} — {shifted.end}')
         return prepared
 
     def _resolve(self, name: str, rule: PeriodRule, period: Period,
@@ -325,6 +332,10 @@ class Engine:
                       and f.start == start and (start is None or f.period_type == kind)]
         if not candidates:
             return Prepared(None, reason="нет исходных данных", absent=True)
+        if any(f.source_issue for f in candidates):
+            return Prepared(None, source_ids=_unique(f.source_id for f in candidates),
+                            reason='; '.join(dict.fromkeys(f.source_issue for f in candidates if f.source_issue)),
+                            blocked=True)
         if any(f.check_status == "расхождение" for f in candidates):
             return Prepared(None, source_ids=_unique(f.source_id for f in candidates),
                             reason=f"расхождение в исходных данных: {name}, {end}", blocked=True)

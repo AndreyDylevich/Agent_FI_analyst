@@ -65,6 +65,31 @@ def test_unreviewed_ocr_is_not_used_for_preview(source, monkeypatch):
     assert report['metrics'][0]['state'] == 'insufficient'
 
 
+def test_report_displays_explicit_manual_source_review(source):
+    from agent.extract.ocr_source_review import apply_native_source_review
+    # Тот же синтетический источник, но с оформленным решением о точности трёх сумм.
+    from agent.extract.ocr_review import reference_sha256
+    conn,pdf=source
+    run=json.loads(conn.execute("SELECT value FROM meta WHERE key LIKE 'ifrs_extraction:%'").fetchone()[0])
+    rows=[]
+    for fact in run['facts']:
+        rows.append({**{k:fact[k] for k in ('item_id','statement','start','end','cash_flow_section','original_name',
+                                          'raw_value','column_header','value')},
+                     'normalized_value':fact['normalized'],'status':'не_проверено',
+                     **{field:{k:fact[field][k] for k in ('page','start_line','end_line')}
+                        for field in ('evidence','unit_evidence')}})
+    reference={'pdf_sha256':pdf.sha256,'source_url':'https://example.test/general.pdf','unit':'млн руб.','rows':rows}
+    decision={'version':4,'ticker':'TEST','reviewer':'Независимый тест','reason':'Только точность исходных сумм',
+              'pdf_sha256':pdf.sha256,'reference_sha256':reference_sha256(reference),'reviewed_pages':[1],
+              'source_context_reviewed':True,'standard':'IFRS','scope':'group',
+              'selected_observations':[{k:r[k] for k in ('item_id','statement','start','end')} for r in rows]}
+    with conn:apply_native_source_review(conn,pdf,reference,decision)
+    report=build_report(conn,pdf,ticker='TEST',period=PERIOD,metric_ids=['fcf_simple'])
+    assert report['metrics'][0]['state']=='verified'
+    assert report['source_reviews'][0]['reviewer']=='Независимый тест'
+    assert 'сверена вручную' in render_html(report,pdf_href='pdf/source.pdf')
+
+
 def test_cli_continues_other_form_after_failure(source, tmp_path, monkeypatch):
     from agent.tools import analyze_ifrs as tool
     conn, pdf = source

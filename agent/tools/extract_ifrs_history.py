@@ -25,7 +25,7 @@ from agent.tools.extract_ifrs import main as extract_main
 BALANCE_ITEMS=('total_assets','non_current_assets','current_assets','equity_total',
                'non_current_liabilities','current_liabilities','total_equity_and_liabilities')
 INCOME_CASH_ITEMS=('revenue','operating_profit','net_profit','profit_before_tax','income_tax','income_tax_benefit',
-                   'd_and_a','cf_depreciation_all_operations','cf_depreciation_ppe_intangibles','cf_depreciation_rou',
+                   'd_and_a','impairment_noncurrent','cf_depreciation_all_operations','cf_depreciation_ppe_intangibles','cf_depreciation_rou',
                    'cfo','cfi','cff','capex_ppe','capex_intangibles','capex_total_ppe_intangibles',
                    'cf_cash_opening','cf_cash_closing_gross','cf_cash_change','cf_cash_change_before_fx',
                    'cf_fx_effect','cf_starting_net_profit','cf_starting_operating_profit','cf_starting_profit_before_tax')

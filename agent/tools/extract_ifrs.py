@@ -14,7 +14,7 @@ from agent.extract.ocr_transcript import apply_reviewed_ocr_punctuation
 from agent.extract.pipeline import extract_pdf
 from agent.checks.reviewed_tables import CATALOG, compile_reviewed_tables
 from agent.extract.store import store_extraction
-from agent.metrics.data import load_facts
+from agent.metrics.data import load_facts, queried_observations
 from agent.metrics.engine import Engine, Period
 from agent.metrics.registry import REGISTRY
 from agent.sources.files import checked_url
@@ -108,11 +108,12 @@ def main(argv: list[str] | None = None) -> int:
                                             source_url=source_url, period=period, local_path=str(args.pdf))
                 facts = load_facts(conn, company_id=imported['company_id'], standard='IFRS', scope='group',
                                    segment_name=None, line_items=config.line_items())
-                # Неисследованные/OCR-строки сохраняются, но в автоматический расчёт не допускаются.
-                checked = [f for f in facts if f.check_status != 'не_проверено']
-                engine = Engine(checked, company_id=imported['company_id'], standard='IFRS', scope='group',
+                # Строгий допуск сохраняет непроверенные строки как блокировки, не удаляет их.
+                engine = Engine(facts, company_id=imported['company_id'], standard='IFRS', scope='group',
                                 industry_id=company['industry']['id'], industries=config.industries(),
-                                require_comparability=True)
+                                require_comparability=True, require_verified=True,
+                                queried_observations=queried_observations(conn, {
+                                    fact.document_id for fact in facts if fact.document_id is not None}))
                 calculations = []
                 for metric in args.metric or ['current_ratio', 'net_debt', 'revenue_yoy', 'fcf_simple']:
                     result = engine.calculate(metric, period)

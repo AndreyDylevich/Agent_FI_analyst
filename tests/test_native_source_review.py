@@ -133,6 +133,58 @@ def test_general_native_review_without_catalog_unblocks_only_verified_inputs(tmp
  conn.close()
 
 
+@pytest.mark.parametrize('status',['не_проверено','расхождение'])
+def test_review_recalculation_does_not_ignore_pending_optional_amount(tmp_path,status):
+ """Непроверенное обесценение нельзя удалить и затем принять равным нулю в EBITDA."""
+ from dataclasses import replace
+ from agent.extract.pdf_text import Page
+ conn,pdf,reference,decision=general_setup(tmp_path)
+ lines=[' '*64+'2026      2025']
+ labels={'operating_profit':'Операционная прибыль','d_and_a':'Амортизация основных средств и нематериальных активов',
+         'impairment_noncurrent':'Обесценение внеоборотных активов'}
+ values={'operating_profit':'100','d_and_a':'20','impairment_noncurrent':'5'}
+ lines.extend(f'{label:<60}{values[item]:>8}        9' for item,label in labels.items())
+ text=pdf.pages[0].text+'\n'+'\n'.join(lines)+'\n'
+ pdf=replace(pdf,pages=(Page(1,text),))
+ context=source_context(pdf.pages,ticker='TEST',period=PERIOD,entity_token='Тест',line_items=config.line_items())
+ rows=[]
+ for item,label in labels.items():
+  line=next(n for n,t in enumerate(text.splitlines(),1) if t.startswith(label+' '))
+  rows.append({'item_id':item,'original_name':label,'raw_value':values[item],
+   'number_format':'space_grouped_decimal','unit':'млн руб.','unit_evidence':{'page':1,'start_line':2,'end_line':2},
+   'evidence':{'page':1,'start_line':line,'end_line':line},'column_header':'2026',
+   'period_start':'2026-01-01','period_end':'2026-06-30','period_type':'H1','statement':'income','cash_flow_section':None})
+ parsed=parse_extraction(json.dumps({**context,'facts':rows,'warnings':[]},ensure_ascii=False),pdf.pages,
+  ticker='TEST',period=PERIOD,entity_token='Тест',line_items=config.line_items())
+ # Два входа уже приняты предыдущими проверками; третий ждёт отдельного решения.
+ run=ExtractionRun(pdf.sha256,(),(parsed.context,),parsed.facts,(),('проверено_авто','проверено_авто',status),())
+ with conn:
+  store_extraction(conn,run,ticker='TEST',name='Тест',source_url=reference['source_url'],period=PERIOD,local_path='general.pdf')
+  accepted=apply_native_source_review(conn,pdf,reference,decision)
+  results=recalculate_reviewed(conn,accepted,['ebitda'],companies={'TEST':{'industry':{'id':'forestry'}}})
+ assert results[0]['value'] is None and results[0]['status']=='недостаточно_данных'
+ assert conn.execute("SELECT value FROM metric_values WHERE metric_id='ebitda'").fetchone()[0] is None
+ conn.close()
+
+
+def test_strict_recalculation_keeps_but_does_not_reuse_legacy_cache(tmp_path):
+ conn,pdf,reference,decision=general_setup(tmp_path)
+ with conn:
+  accepted=apply_native_source_review(conn,pdf,reference,decision)
+  snapshot=[dict(row) for row in conn.execute('SELECT * FROM source_values_current WHERE company_id=? ORDER BY id',
+                                             (accepted['company_id'],))]
+  # Ключ прежней политики не содержал режима допуска источников.
+  legacy_basis={'metrics':{'fcf_simple':1},'sources':snapshot}
+  key=f"ifrs_source_calculations:{accepted['review_sha256']}:{reference_sha256(legacy_basis)}"
+  old=[{'metric_id':'fcf_simple','value':'999','saved_id':-1}]
+  conn.execute('INSERT INTO meta(key,value) VALUES (?,?)',(key,json.dumps(old)))
+  result=recalculate_reviewed(conn,accepted,['fcf_simple'],companies={'TEST':{'industry':{'id':'forestry'}}})
+ assert result[0]['value']=='50000000'
+ assert json.loads(conn.execute('SELECT value FROM meta WHERE key=?',(key,)).fetchone()[0])==old
+ assert conn.execute("SELECT count(*) FROM meta WHERE key LIKE 'ifrs_source_calculations:%'").fetchone()[0]==2
+ conn.close()
+
+
 @pytest.mark.parametrize('change',[
  'value','raw_sign','column','address','unit_address','missing_column','section',
  'status','recognition','text','location','confirmation','version'])

@@ -11,7 +11,7 @@ from sqlite3 import Connection
 from agent import config
 from agent.checks.document import load_document
 from agent.extract.pdf_text import PDFText
-from agent.metrics.data import load_facts
+from agent.metrics.data import load_facts, queried_observations
 from agent.metrics.engine import Calculation, Engine, Period
 from agent.metrics.registry import REGISTRY, Status, get
 
@@ -64,6 +64,7 @@ def build_report(conn: Connection, pdf: PDFText, *, ticker: str, period: Period,
              if fact.document_id == document['id']]
     saved = {row['id']: dict(row) for row in conn.execute(
         'SELECT * FROM source_values_current WHERE document_id=?', (document['id'],))}
+    source_issues = {fact.source_id: fact.source_issue for fact in facts if fact.source_issue}
     for original, proof in evidence:
         row = saved[proof['source_id']]
         expected = (str(original.value), str(original.normalized), original.unit,
@@ -79,7 +80,7 @@ def build_report(conn: Connection, pdf: PDFText, *, ticker: str, period: Period,
               for fact in facts]
     options = dict(company_id=document['company_id'], standard='IFRS', scope='group',
                    industry_id=company['industry']['id'], industries=config.industries(),
-                   require_comparability=True)
+                   require_comparability=True, queried_observations=queried_observations(conn, {document['id']}))
     verified = Engine(usable, require_verified=True, **options)
     preliminary = Engine(usable, **options)
     sources = []
@@ -91,7 +92,19 @@ def build_report(conn: Connection, pdf: PDFText, *, ticker: str, period: Period,
                         'start': original.start, 'end': original.end,
                         'quote': original.evidence.quote, 'unit_quote': original.unit_evidence.quote,
                         'source_url': document['url'], 'from_ocr': original.from_ocr,
-                        'cash_flow_section': row['cash_flow_section']})
+                        'cash_flow_section': row['cash_flow_section'],
+                        'calculation_issue': source_issues.get(row['id'])})
+    reviews = []
+    manual = {source['source_id'] for source in sources if source['stored_status'] == 'проверено_вручную'}
+    for row in conn.execute("SELECT value FROM meta WHERE key LIKE 'ifrs_source_review:%' OR key LIKE 'ifrs_ocr_review:%'"):
+        journal = json.loads(row['value'])
+        linked = sorted(manual.intersection(change['source_id'] for change in journal.get('changes', [])))
+        if journal.get('document_id') != document['id'] or not linked:
+            continue
+        decision = journal['review']
+        reviews.append({'review_sha256': journal['review_sha256'], 'reviewer': decision['reviewer'],
+                        'reason': decision['reason'], 'reviewed_pages': decision['reviewed_pages'],
+                        'source_ids': linked, 'reviewed_at_utc': journal['reviewed_at_utc']})
     metrics = []
     for metric_id in metric_ids:
         definition = get(metric_id)
@@ -116,7 +129,7 @@ def build_report(conn: Connection, pdf: PDFText, *, ticker: str, period: Period,
             'financial_audit_complete': False, 'comparability_approved': False,
             'stage4_complete': False, 'messages_sent': 0,
             'summary': dict(Counter(metric['state'] for metric in metrics)),
-            'metrics': metrics, 'sources': sources}
+            'metrics': metrics, 'sources': sources, 'source_reviews': reviews}
 
 
 def _number(value, unit='руб.') -> str:
@@ -180,9 +193,16 @@ def render_html(report: dict, *, pdf_href: str) -> str:
                          f"{e(source['stored_status'])}</summary><p><a href='{e(pdf_href)}#page={source['page']}'>"
                          f"PDF, стр. {source['page']}</a> · {e(source['original_name'])}</p>"
                          f"<p>В источнике: {e(source['raw_value'])}; единица: {e(source['unit'])}</p>"
+                         f"<p>{e(source.get('calculation_issue') or '')}</p>"
                          f"<pre>{e(source['quote'])}</pre><pre>{e(source['unit_quote'])}</pre></details>")
     problems = ''.join(f"<li>{e(stage['name'])}: {e(stage.get('error') or 'есть расхождения; см. протокол извлечения')}</li>"
                        for stage in report.get('extraction_stages', []) if not stage['ok'])
+    reviews = ''.join(f"<li>{e(review['reviewer'])}: {e(review['reason'])} "
+                      f"Страницы PDF: {e(', '.join(map(str, review['reviewed_pages'])))}.</li>"
+                      for review in report.get('source_reviews', []))
+    review_html = ('<h2>Проверка источников</h2><p>Часть сумм сверена вручную по оригиналу PDF; '
+                   'это отмечено в статусах источников. Полная финансовая приёмка этим не подтверждается.</p>'
+                   f'<ul>{reviews}</ul>') if reviews else ''
     return f'''<!doctype html><html lang="ru"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1"><title>{e(report['ticker'])} — МСФО</title>
 <style>body{{font:16px/1.5 system-ui,sans-serif;max-width:1100px;margin:32px auto;padding:0 20px;color:#152536;background:#f7f9fc}}
@@ -201,7 +221,7 @@ pre{{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px}}details{{margin
 <h2>Показатели</h2><div class="grid">{''.join(cards)}</div>
 <h2>Основные исходные суммы</h2><p>Млн руб.; каждая дата показана отдельно.</p>
 <div style="overflow-x:auto"><table><tr><th>Статья</th><th>Дата</th><th>Млн руб.</th><th>Проверка</th><th>Источник</th></tr>{''.join(primary)}</table></div>
-<h2>Источники и цитаты</h2>{''.join(citations)}<p>SHA256 PDF: <code>{e(report['pdf_sha256'])}</code></p></html>'''
+{review_html}<h2>Источники и цитаты</h2>{''.join(citations)}<p>SHA256 PDF: <code>{e(report['pdf_sha256'])}</code></p></html>'''
 
 
 def write_report(report: dict, output: Path, *, pdf_href: str) -> None:
