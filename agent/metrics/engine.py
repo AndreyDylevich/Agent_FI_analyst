@@ -115,6 +115,7 @@ class Engine:
         self, facts: Iterable[Fact], *, company_id: int, standard: str,
         scope: str, industry_id: str, industries: dict, segment_name: str | None = None,
         require_comparability: bool = False,
+        require_verified: bool = False,
     ) -> None:
         if standard not in ("IFRS", "RSBU"):
             raise ValueError("Нужен стандарт IFRS или RSBU")
@@ -125,6 +126,7 @@ class Engine:
         self.company_id, self.standard, self.scope = company_id, standard, scope
         self.segment_name = segment_name
         self.require_comparability = require_comparability
+        self.require_verified = require_verified
         self.allowed = {d.id for d in for_industry(industry_id, industries)}
         note = industries[industry_id].get("notes")
         self.company_notes = (note,) if note else ()
@@ -156,6 +158,12 @@ class Engine:
                         for name, rule in {**d.inputs, **d.optional_inputs}.items()}
             result = evaluate(metric_id, {name: p.value for name, p in prepared.items()})
             comparison_problem = self._comparison_problem(prepared)
+            if self.require_verified and any(part.blocked for part in prepared.values()):
+                result = replace(result, status=Status.INSUFFICIENT_DATA, value=None, explanation=None,
+                                 reason='; '.join(dict.fromkeys(
+                                     ([result.reason] if result.reason else []) +
+                                     [part.reason or 'заблокированы исходные данные'
+                                      for part in prepared.values() if part.blocked])))
             if comparison_problem:
                 result = replace(result,status=Status.INSUFFICIENT_DATA,value=None,explanation=None,
                                  reason=comparison_problem)
@@ -335,6 +343,16 @@ class Engine:
             if None in documents or None in groups or 'mixed' in groups or not complete:
                 return Prepared(None, source_ids=_unique(f.source_id for f in candidates),
                                 reason=f'несогласованная классификация по разделам ОДДС: {name}, {end}', blocked=True)
+        if self.require_verified:
+            verified = {section: [f for f in group if f.check_status in
+                                 ('проверено_авто', 'проверено_вручную')]
+                        for section, group in groups.items()}
+            if any(not group for group in verified.values()):
+                return Prepared(None, source_ids=_unique(f.source_id for f in candidates),
+                                reason=f'нет финансовой проверки: {name}, {end}', blocked=True)
+            # Противоречия проверены выше, в том числе в неподтверждённых дубликатах.
+            groups = verified
+            candidates = [f for group in groups.values() for f in group]
         notes = (f"{name}, {end}: данные не проверены",) if any(
             f.check_status == "не_проверено" for f in candidates) else ()
         observations = tuple(group[0].value for group in groups.values())

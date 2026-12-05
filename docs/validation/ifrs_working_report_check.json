@@ -1,0 +1,81 @@
+{
+  "checked_at_moscow": "2026-12-05T10:57:45.945891+03:00",
+  "scope": "working_pdf_calculations_report",
+  "stage4_complete": false,
+  "full_stage6_report_complete": false,
+  "financial_statuses_promoted": false,
+  "new_model_tokens": 0,
+  "regression": {
+    "passed": 1245,
+    "seconds": "298.95",
+    "log": "validation/pytest-working-report-20261205.log"
+  },
+  "cases": [
+    {
+      "ticker": "MTSS",
+      "year": 2022,
+      "report": "validation/working-report-20261205/MTSS_2022_report/report.html",
+      "report_sha256": "147d4b627d3f6c5f0b83389b6eaade20febc9af14c6a3bd529cad66262a3afb8",
+      "source_values": 78,
+      "metrics": {
+        "verified": 1,
+        "preliminary": 10,
+        "insufficient": 1
+      },
+      "financial_audit_complete": false,
+      "mode": "read_only_report_from_new_combined_existing_protocols",
+      "fresh_model_generation": false,
+      "fcf_simple_million_rub": "78011"
+    },
+    {
+      "ticker": "SGZH",
+      "year": 2022,
+      "report": "validation/working-report-20261205/SGZH_2022/report.html",
+      "report_sha256": "e48b0912a7e1bb846fdf618c2eaa0209e6d1468753c196d9b1615ddbca06b618",
+      "source_values": 34,
+      "metrics": {
+        "insufficient": 8,
+        "preliminary": 4
+      },
+      "financial_audit_complete": false,
+      "mode": "cached_only_general_income_cash_to_new_database",
+      "fresh_model_generation": false,
+      "fcf_simple_million_rub": "-7922"
+    }
+  ],
+  "prior_databases_after": {
+    "data/agent.db": "1e13a951dded6f3bbfce71f77fe37adcdcec9e051483bdc5faa8749b4ad3f143",
+    "validation/general-sgzh-review-20261201/replay-final.db": "471aff06e53fc199902464d93dde165f24de521f0a860fd99c6e386952619a82",
+    "validation/general-source-review-20261201/reviewed.db": "1822d6526ffc83dc6da80d0f135bab5f9cdd2aa0d7ff8741c0bfaa5b893eb3f1",
+    "validation/general-income-cash-review-20261201/replay-final.db": "f1f29780e29bfa0934a95db590d2f4b79d73976849e70c52a442c5e838620481",
+    "validation/cash-import-sgzh-final-20261202.db": "9fbf37a6c570875beb1061e1bb272f2166567b1bd84235755575a5eba887948e",
+    "validation/cash-import-mtss-final-20261202.db": "b82465812616b4a983f6fd1cc30fc26fe143cc8b192593b06cb20484054ea56a",
+    "validation/cash-financial-review-20261203/sgzh/reviewed.db": "859dafd6a64f873c7247d61c2846331fd2a3cece596fded9736e8f947b5f8574",
+    "validation/cash-financial-review-20261203/mtss/reviewed.db": "32dfda801a0a4566c7cab4df071078e08c9f8535d2e89f7179cfca3e6f090714",
+    "validation/cash-definitions-independent-20261203/sgzh/candidates.db": "4ddb122b8b8fa650a9b007e753da55f03fb8269ae4837b6d70b451046564e6d6",
+    "validation/cash-definitions-independent-20261203/mtss/candidates.db": "017d7eb09f9b035f60c20df06a6da7e343717064971e61251438fe14b002219e",
+    "validation/native-history-general-interest-notes-mtss-20261203-artifacts/47180518482/check.db": "94a4531493885ebe60789574e6785c5f57932b251094d2c374327da0c504d399",
+    "validation/general-interest-notes-independent-20261203/mtss/replay.db": "c597878fc60ea9eed635c00817a7563659a9e12b21792ffb62e5fb4eaa902c56",
+    "validation/native-history-general-interest-notes-sgzh-20261203-artifacts/47180531637/check.db": "ded2a4cd9e9d635dcf9877eca1c8908fddabb301c5a94f9646db1a1bb0f446c9",
+    "validation/general-interest-notes-independent-20261203/sgzh/replay.db": "66e17098358b9c698720ef92f0a31647d8a4d3a5ff518e97a362085f62c8752e",
+    "validation/general-lease-notes-independent-20261204/mtss-validated.db": "5108979b96c07f741029b8404a965ce7b8dc0c9da7a3d7c343153163bd0bd7b3",
+    "validation/general-lease-notes-independent-20261204/mtss/replay.db": "f2c36367ab983c9242c4d166dba25098c7d85d16270d496ca83c20de58fa7694",
+    "validation/general-lease-notes-independent-20261204/sgzh-revalidated.db": "4709cb0b7814df50b87b8b0c46f0a437bf9c0c73ead81bedce7375cdc5a8aa3d",
+    "validation/general-lease-notes-independent-20261204/sgzh/replay.db": "ea9966aef545b4160c20f893832fdfaae85021d1f70fa3c038778f18e2e2b4d9",
+    "validation/native-history-general-lease-page-notes-sgzh-20261204-artifacts/47384640620/check.db": "1e046f7caddcd6c417b1c2f7217de8de3dd9464d742c6e969a1e1a3437197733",
+    "validation/native-history-general-debt-notes-mtss-20261204-artifacts/47395540908/check.db": "4e5ca025bd434f3d9d0578510d9331e83892868e841ebd34fa2a5d516c30f10b",
+    "validation/general-debt-notes-independent-20261204/mtss/replay.db": "510c467711686c9062a97d06e036daba18f551bee156c65d0ac9a6ae69f4d500",
+    "validation/native-history-general-debt-notes-sgzh-20261204-artifacts/47395334914/check.db": "6d5dbd4012e16adc9a79485b1cd5a9f54852d74ce55a20696bbcd86251c44bad",
+    "validation/general-debt-notes-independent-20261204/sgzh/replay.db": "26de1156e35b5582b965a62b04d90bdf7e4f80f2d07623b3abe416ab8c168490"
+  },
+  "all_23_prior_databases_unchanged": true,
+  "original_main_and_index_unchanged": true,
+  "visual_browser_review": "unavailable: browser access host unavailable; HTML source links and graph checked programmatically",
+  "limitations": [
+    "Full default two-form real-PDF generation has not been run on this implementation; synthetic partial-failure path and cached SGZH income/cash verified.",
+    "Old MTSS income/cash response batches do not match current requested item sets; its initial cached-only combined run was partial, retained in validation/working-report-20261205/MTSS_2022.",
+    "MTSS final report uses existing accepted income/cash protocols combined with balance in a NEW database; no fresh model generation.",
+    "SGZH report covers income/cash only; balance-dependent metrics remain unavailable.",
+    "Preliminary metrics require financial approval; missing values, OCR without review, disputes and comparability remain blocked."
+  ]
+}

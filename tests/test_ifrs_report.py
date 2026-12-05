@@ -1,0 +1,100 @@
+"""Отчёт по синтетическому незнакомому PDF; никаких схем компаний."""
+
+import json
+from decimal import Decimal
+
+import pytest
+
+from agent import config
+from agent.report.full_report import build_report, render_html
+from tests.test_extraction_schema import PERIOD
+from tests.test_native_source_review import general_setup
+
+
+@pytest.fixture
+def source(tmp_path, monkeypatch):
+    conn, pdf, _, _ = general_setup(tmp_path)
+    original = config.load
+    monkeypatch.setattr(config, 'load', lambda name: {'companies': [
+        {'ticker': 'TEST', 'name': 'Тест', 'industry': {'id': 'retail', 'confirmed': True}}]}
+        if name == 'watchlist' else original(name))
+    yield conn, pdf
+    conn.close()
+
+
+def test_report_distinguishes_preliminary_and_missing_without_writes(source):
+    conn, pdf = source
+    before = '\n'.join(conn.iterdump())
+    report = build_report(conn, pdf, ticker='TEST', period=PERIOD,
+                          metric_ids=['fcf_simple', 'current_ratio'])
+    fcf, ratio = report['metrics']
+    assert fcf['state'] == 'preliminary'
+    assert fcf['calculation']['value'] == Decimal('50000000')
+    assert fcf['verified_calculation']['value'] is None
+    assert len(fcf['unchecked_source_ids']) == 3
+    assert ratio['state'] == 'insufficient' and ratio['calculation']['value'] is None
+    assert all(row['stored_status'] == 'не_проверено' for row in report['sources'])
+    assert before == '\n'.join(conn.iterdump())
+    html = render_html(report, pdf_href='pdf/source.pdf')
+    assert '50,00 млн руб.' in html and 'PDF, стр. 1' in html and 'Предварительно' in html
+    report['company'] = '<script>alert(1)</script>'
+    assert '<script>' not in render_html(report, pdf_href='pdf/source.pdf')
+
+
+def test_report_rejects_modified_source_amount_and_keeps_dispute_blocked(source):
+    conn, pdf = source
+    conn.execute("UPDATE source_values SET check_status='расхождение' WHERE item_id='capex_ppe'")
+    report = build_report(conn, pdf, ticker='TEST', period=PERIOD, metric_ids=['fcf_simple'])
+    assert report['metrics'][0]['state'] == 'insufficient'
+    assert report['metrics'][0]['calculation']['value'] is None
+    conn.execute("UPDATE source_values SET value='-41',value_norm='41000000' WHERE item_id='capex_ppe'")
+    with pytest.raises(ValueError, match='не совпадает с .*протоколом'):
+        build_report(conn, pdf, ticker='TEST', period=PERIOD, metric_ids=['fcf_simple'])
+
+
+def test_unreviewed_ocr_is_not_used_for_preview(source, monkeypatch):
+    conn, pdf = source
+    import agent.report.full_report as module
+    original = module.load_document
+    def ocr(*args):
+        document, evidence = original(*args)
+        return document, [(fact, {**proof, 'citation_rechecked_from_pdf': False})
+                          for fact, proof in evidence]
+    monkeypatch.setattr(module, 'load_document', ocr)
+    report = build_report(conn, pdf, ticker='TEST', period=PERIOD, metric_ids=['fcf_simple'])
+    assert report['metrics'][0]['state'] == 'insufficient'
+
+
+def test_cli_continues_other_form_after_failure(source, tmp_path, monkeypatch):
+    from agent.tools import analyze_ifrs as tool
+    conn, pdf = source
+    input_pdf = tmp_path / 'input.pdf'
+    input_pdf.write_bytes(b'synthetic PDF')
+    output = tmp_path / 'report'
+    original = config.load
+    company = {'ticker': 'TEST', 'name': 'Тест', 'ir_pages': [{'allowed_hosts': ['example.test']}],
+               'industry': {'id': 'retail', 'confirmed': True}}
+    monkeypatch.setattr(config, 'load', lambda name: {'companies': [company]}
+                        if name == 'watchlist' else original(name))
+    called = []
+    def extract(argv):
+        sections = argv[argv.index('--sections') + 1]
+        called.append(sections)
+        if sections == 'balance':
+            raise RuntimeError('нет ответа по балансу')
+        folder = tool.Path(argv[argv.index('--output') + 1])
+        folder.mkdir()
+        (folder / 'extraction_check.json').write_text(json.dumps({'facts': [1, 2, 3]}))
+        target = tool.sqlite3.connect(argv[argv.index('--db') + 1])
+        conn.backup(target)
+        target.close()
+        return 0
+    monkeypatch.setattr(tool, 'extract', extract)
+    monkeypatch.setattr(tool, 'read_pdf', lambda *args, **kwargs: pdf)
+    result = tool.main([str(input_pdf), '--ticker', 'TEST', '--year', '2026', '--period', 'H1',
+                        '--source-url', 'https://example.test/source.pdf', '--output', str(output),
+                        '--metric', 'fcf_simple', '--no-ocr'])
+    assert result == 1 and called == ['balance', 'income']
+    assert json.loads((output / 'report.json').read_text())['metrics'][0]['state'] == 'preliminary'
+    assert 'нет ответа по балансу' in (output / 'report.html').read_text()
+    assert not json.loads((output / 'run.json').read_text())['ok']

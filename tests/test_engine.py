@@ -38,6 +38,36 @@ def ebitda_facts():
             for item, value in [('operating_profit', op), ('d_and_a', da)]]
 
 
+def test_verified_mode_keeps_conflicts_and_selects_verified_duplicate_provenance():
+    approved = fact('current_assets', '40', stock=True)
+    unchecked = replace(approved, source_id=next(IDS), check_status='не_проверено')
+    liability = fact('current_liabilities', '20', stock=True)
+    calc = engine([approved, unchecked, liability], require_verified=True).calculate('current_ratio', H1)
+    assert calc.result.value == D('2')
+    assert calc.inputs['current_assets'].source_ids == (approved.source_id,)
+    conflict = replace(unchecked, value=D('41'))
+    calc = engine([approved, conflict, liability], require_verified=True).calculate('current_ratio', H1)
+    assert calc.result.value is None and calc.blocked
+
+
+def test_verified_mode_does_not_replace_unchecked_optional_input_with_zero():
+    rows = [fact('operating_profit', '100', FY), fact('d_and_a', '20', FY),
+            fact('impairment_noncurrent', '5', FY, check_status='не_проверено')]
+    strict = engine(rows, require_verified=True).calculate('ebitda', FY)
+    assert strict.result.value is None and strict.blocked
+    assert 'нет финансовой проверки' in strict.result.reason
+    assert engine(rows).calculate('ebitda', FY).result.value == D('125')
+
+
+def test_unchecked_input_blocks_only_dependent_metric():
+    rows = [fact('current_assets', '40', FY, stock=True, check_status='не_проверено'),
+            fact('current_liabilities', '20', FY, stock=True),
+            fact('net_profit', '10', FY), fact('revenue', '100', FY)]
+    strict = engine(rows, require_verified=True)
+    assert strict.calculate('current_ratio', FY).result.value is None
+    assert strict.calculate('net_margin', FY).result.value == D('10')
+
+
 def test_ltm_of_derived_ebitda_and_debt_dependencies():
     facts = ebitda_facts() + [fact('debt_long_term', '300', stock=True),
                              fact('debt_short_term', '150', stock=True),
