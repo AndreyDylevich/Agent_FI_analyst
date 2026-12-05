@@ -80,6 +80,22 @@ def test_old_note_scope_versions_do_not_acquire_new_operating_topics():
     assert all('operating_expenses' not in span.topics for span in note_spans(pdf,version=3))
 
 
+def test_segment_table_cannot_borrow_the_consolidated_label_of_an_earlier_paragraph(tmp_path):
+    pdf,response=inputs();lines=pdf.pages[0].text.splitlines()
+    lines[7:7]=['','Отдельный сегмент Бумага']
+    pdf=replace(pdf,pages=(replace(pdf.pages[0],text='\n'.join(lines)+'\n'),))
+    for row in response['observations'].values():
+        row['evidence']['start_line']+=2;row['evidence']['end_line']+=2
+    class Provider:
+        def extract(self,system,text,schema):
+            data=deepcopy(response);data['observations']={key:data['observations'][key] for key in schema['properties']['observations']['properties']}
+            return Completion(json.dumps(data,ensure_ascii=False),'synthetic',0)
+    items={key:config.line_items()[key] for key in ('d_and_a','note_operating_impairment_net')}
+    run=extract_pdf(pdf,Provider(),ticker='TEST',entity_token='Тест',period=PERIOD,line_items=items,
+        output=tmp_path/'out',sections=('segments','operating_expenses'),compact=True)
+    assert not any(row.item_id=='d_and_a' for row in run.facts)
+
+
 def test_continued_note_keeps_consolidated_reconciliation_preamble_in_header(tmp_path):
     pdf,response=inputs();lines=pdf.pages[0].text.splitlines()
     continued=lines[:5]+[lines[6]+' за отчетный год','Приводится следующая таблица:']+lines[7:]

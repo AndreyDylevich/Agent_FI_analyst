@@ -1,0 +1,182 @@
+{
+  "checked_date_moscow": "2026-12-05",
+  "scope": "full_consolidated_depreciation_and_signed_operating_impairment_notes",
+  "general_algorithm": true,
+  "pdf_specific_profiles_added": false,
+  "prompt_version": 51,
+  "note_scope_version": 4,
+  "ebitda_formula_version": 2,
+  "cases": [
+    {
+      "ticker": "MTSS",
+      "report": "validation/ebitda-notes-20261205/mtss/report-final/report.html",
+      "report_sha256": "35d04dd5dbe0944e96233e4ea2becf3c358286aa68f2809f97d718b5c807acbc",
+      "metric_states": {
+        "verified": 11,
+        "insufficient": 1
+      },
+      "source_values": 80,
+      "extraction_gaps": 16,
+      "old_source_money_and_statuses_preserved": true,
+      "original_income_cash_scope": 25,
+      "report_replay_tokens": 0,
+      "source_approval": "previous explicit native-v4 revalidated; no new manual source approvals"
+    },
+    {
+      "ticker": "SGZH",
+      "report": "validation/ebitda-notes-20261205/sgzh/report-final/report.html",
+      "report_sha256": "b71977143fa78d2667c8a1b54102972c7babf37e032eab1dad119f5ffad59688",
+      "metric_states": {
+        "verified": 5,
+        "preliminary": 6,
+        "insufficient": 1
+      },
+      "source_values": 80,
+      "extraction_gaps": 16,
+      "old_source_money_and_statuses_preserved": true,
+      "original_income_cash_scope": 24,
+      "report_replay_tokens": 0,
+      "source_approval": "previous explicit native-v4 revalidated; no new manual source approvals"
+    }
+  ],
+  "fresh_notes": {
+    "fresh_run": {
+      "id": 47562361239,
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/AndreyDylevich/Agent_FI_analyst/actions/runs/47562361239",
+      "head_sha": "5fc038c5dd0eaa984415a61bf648fc8171415b67",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-python@v5",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run pip install -r requirements.txt",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Проверить общий путь извлечения",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Проверить выбранные эталонные структуры",
+          "status": "completed",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Установить OCR для сканов",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Получить ранее скачанный архив",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Получить исходную опись ОДДС",
+          "status": "completed",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Извлечь только закреплённую версию годового PDF",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Сверить выбранные балансы с независимыми эталонами",
+          "status": "completed",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Run actions/upload-artifact@v4",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/setup-python@v5",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ]
+    },
+    "facts": 4,
+    "requested": 4,
+    "missing": [],
+    "all_original_and_normalized_values_match_independent_visual_reference": true,
+    "reference_not_model_input": true,
+    "revalidated_with_closest_table_scope": true,
+    "note_scope_version": 4,
+    "prompt_version": 51,
+    "ebitda_formula_version": 2,
+    "attempts": 8,
+    "model_tokens": 18798,
+    "pdf_sha256": "5fdc407326433bea53855e1aeaaf6e569e483bfac65cf93903a5901e930dbf90",
+    "financial_statuses_manually_promoted": false,
+    "comparability_approved": false,
+    "stage4_complete": false
+  },
+  "independent_visual_reference": "validation/ebitda-notes-20261205/independent-values.json",
+  "independent_reference_used_for_model_input": false,
+  "dependency_cache_check": {
+    "dependency_version_invalidates_cache": true,
+    "old_results_preserved": true,
+    "same_numeric_value": "50000000"
+  },
+  "closest_table_validation_tightened_after_fresh_run": true,
+  "raw_fresh_responses_revalidated_with_final_guard": true,
+  "regression": {
+    "passed": 1362,
+    "seconds": "354.15",
+    "additional_generic_test_cases": 20,
+    "log": "validation/ebitda-notes-20261205/full-tests-closest.log"
+  },
+  "prior_database_snapshot": "validation/ebitda-notes-20261205/databases_before.json",
+  "prior_database_snapshot_sha256": "543d5198dddb699503dc418c8333f3f60a4dbcd50b01916333bd014a767d2377",
+  "all_original_databases_preserved": 155,
+  "original_main_and_index_unchanged": true,
+  "ebitda_vs_reported_oibda": {
+    "operating_profit_million_rub": "10111",
+    "full_depreciation_million_rub": "14551",
+    "signed_operating_impairment_million_rub": "-13",
+    "project_ebitda_million_rub": "24675",
+    "reported_oibda_million_rub": "24662",
+    "difference_reason": "Project EBITDA adds the disclosed impairment expense; reported OIBDA is not substituted."
+  },
+  "limitations": [
+    "Only a full total in a nearby explicitly consolidated operating-profit reconciliation qualifies as note depreciation; segment and expense-category components are rejected.",
+    "Signed impairment requires an explicit operating income/(expenses) convention; reserve movements, inventories and financial assets are rejected.",
+    "Ambiguous or disputed primary impairment is not bypassed by the signed-note fallback; unchecked note sources keep EBITDA preliminary.",
+    "New note validation currently requires native annual columns; other layouts/OCR and arbitrary note coverage remain open.",
+    "SGZH primary income/cash still replays original 24-item scope; the new notes are a separate fresh general profile.",
+    "Comparability and complete financial composition audit are not approved; stage 4 remains open."
+  ],
+  "stage4_complete": false,
+  "financial_audit_complete": false,
+  "comparability_approved": false,
+  "messages_sent": 0
+}

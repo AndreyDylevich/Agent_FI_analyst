@@ -9,7 +9,7 @@ from agent.metrics.registry import MONEY_UNIT, PeriodRule, Values, metric
     id='operating_impairment_expense',name='Обесценение внеоборотных активов: расход из знаковой таблицы',
     industry='common',group='profitability',standards=('IFRS',),
     formula='− Обесценение в знаках операционных доходов/(расходов)',
-    expression='−{note_operating_impairment_net}',inputs={'note_operating_impairment_net':PeriodRule.FLOW},
+    expression='−({note_operating_impairment_net})',inputs={'note_operating_impairment_net':PeriodRule.FLOW},
     unit=MONEY_UNIT,result_period=PeriodRule.FLOW,
     missing_data_rule='Нет явно знаковой строки примечания — не рассчитывается; пропуск не считается нулём.',
     meaning='Переводит отрицательный операционный расход в положительную корректировку EBITDA; восстановление уменьшает EBITDA.',
@@ -43,6 +43,7 @@ def operating_impairment_expense(x: Values) -> Decimal:
     meaning="Операционный результат до амортизации — приближение операционного денежного потока.",
     limitations=(
         "Только МСФО: по РСБУ операционной прибыли и амортизации в основных формах нет. "
+        "Обесценение учитывается отдельной корректировкой, поэтому результат может отличаться от OIBDA компании. "
         "«Скорректированная EBITDA» компании хранится отдельно и здесь не используется. "
         "LTM получается преобразованием периода в движке, а не отдельным показателем."
     ),
