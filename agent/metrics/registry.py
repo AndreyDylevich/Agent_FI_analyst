@@ -257,9 +257,12 @@ def validate_registry(line_items: Mapping[str, Mapping[str, Any]]) -> list[str]:
     for d in REGISTRY.values():
         for name, fallback in d.input_fallbacks.items():
             source = d.input_items.get(name, name)
+            # Исходные денежные строки нормализованы в рубли так же, как расчётные суммы.
+            source_unit = REGISTRY[source].unit if source in REGISTRY else (
+                line_items[source].get('unit',MONEY_UNIT) if source in line_items else None)
             if fallback not in REGISTRY:
                 errors.append(f"{d.id}: резервный показатель {fallback!r} не найден")
-            elif source not in REGISTRY or REGISTRY[source].unit != REGISTRY[fallback].unit:
+            elif source_unit != REGISTRY[fallback].unit:
                 errors.append(f"{d.id}: единицы основного и резервного показателей не согласованы")
         for name, rule in {**d.inputs, **d.optional_inputs}.items():
             if name in d.input_cash_flow_sections:

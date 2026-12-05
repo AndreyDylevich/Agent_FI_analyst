@@ -287,8 +287,8 @@ def test_save_records_whole_formula_graph_and_does_not_overwrite(conn):
     assert saved['formula_version'] == 1
     assert saved['period_start'] is None  # остаток / EBITDA LTM, результат на дату
     assert saved['period_end'] == '2026-06-30'
-    # Корень, чистый долг и три EBITDA: каждому результату сохранена собственная версия формулы.
-    assert conn.execute('SELECT count(*) FROM metric_values').fetchone()[0] == 5
+    # Корень, чистый долг, три EBITDA и три попытки знакового резервного входа: версии сохраняются.
+    assert conn.execute('SELECT count(*) FROM metric_values').fetchone()[0] == 8
     dependencies = conn.execute('SELECT input_metric_value_id FROM metric_inputs '
                                 'WHERE metric_value_id=?', (saved_id,)).fetchall()
     assert len(dependencies) == 4
@@ -297,4 +297,4 @@ def test_save_records_whole_formula_graph_and_does_not_overwrite(conn):
                                             'WHERE source_value_id IS NOT NULL')}
     assert referenced == {f.source_id for f in facts}
     e.save(conn, calculation)
-    assert conn.execute('SELECT count(*) FROM metric_values').fetchone()[0] == 10
+    assert conn.execute('SELECT count(*) FROM metric_values').fetchone()[0] == 16

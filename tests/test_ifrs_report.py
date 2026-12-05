@@ -179,7 +179,7 @@ def test_cli_continues_other_form_after_failure(source, tmp_path, monkeypatch):
     result = tool.main([str(input_pdf), '--ticker', 'TEST', '--year', '2026', '--period', 'H1',
                         '--source-url', 'https://example.test/source.pdf', '--output', str(output),
                         '--metric', 'fcf_simple', '--no-ocr'])
-    assert result == 1 and called == ['balance', 'income']
+    assert result == 1 and called == ['balance', 'income', 'segments']
     assert json.loads((output / 'report.json').read_text())['metrics'][0]['state'] == 'preliminary'
     assert 'нет ответа по балансу' in (output / 'report.html').read_text()
     assert not json.loads((output / 'run.json').read_text())['ok']

@@ -21,7 +21,19 @@ from agent.metrics.registry import REGISTRY
 from agent.report.full_report import DEFAULT_METRICS, build_report, write_report
 from agent.sources.files import checked_url
 from agent.tools.extract_ifrs import main as extract
-from agent.tools.extract_ifrs_history import INCOME_CASH_ITEMS
+from agent.tools.extract_ifrs_history import INCOME_CASH_ITEMS,EBITDA_NOTE_ITEMS
+
+
+def _ebitda_available(database,pdf,ticker,period):
+    if not database.is_file():return False
+    conn=sqlite3.connect(f'{database.resolve().as_uri()}?mode=ro',uri=True)
+    conn.row_factory=sqlite3.Row
+    try:
+        report=build_report(conn,pdf,ticker=ticker,period=period,metric_ids=['ebitda'])
+        return report['metrics'][0]['calculation']['value'] is not None
+    except (ValueError,sqlite3.Error):
+        return False
+    finally:conn.close()
 
 
 def main(argv=None) -> int:
@@ -39,8 +51,8 @@ def main(argv=None) -> int:
     parser.add_argument('--ocr', action=argparse.BooleanOptionalAction, default=True)
     parser.add_argument('--certificate', type=Path, default=CA_PATH)
     parser.add_argument('--metric', choices=sorted(REGISTRY), action='append')
-    parser.add_argument('--forms', choices=['balance', 'income_cash'], nargs='+',
-                        default=['balance', 'income_cash'], help='По умолчанию обе группы первичных форм')
+    parser.add_argument('--forms', choices=['balance', 'income_cash','ebitda_notes'], nargs='+',
+                        help='По умолчанию первичные формы и, если нужны входы EBITDA, примечания')
     args = parser.parse_args(argv)
     if not args.pdf.is_file():
         parser.error('Исходный PDF не найден')
@@ -74,14 +86,22 @@ def main(argv=None) -> int:
         pdf_copy = args.output / 'pdf' / f'{digest}.pdf'
         pdf_copy.parent.mkdir()
         shutil.copyfile(args.pdf, pdf_copy)
+        prepared_pdf=None
         if not args.from_db:
             balance = sorted(key for key, item in config.extraction_items().items()
                              if 'balance' in config.source_forms(item))
             plans = [('balance', ['balance'], balance),
-                     ('income_cash', ['income', 'cash_flow'], INCOME_CASH_ITEMS)]
+                     ('income_cash', ['income', 'cash_flow'], INCOME_CASH_ITEMS),
+                     ('ebitda_notes',['segments','operating_expenses'],EBITDA_NOTE_ITEMS)]
             for name, sections, items in plans:
-                if name not in args.forms:
+                if name not in (args.forms or ['balance','income_cash','ebitda_notes']):
                     continue
+                if name=='ebitda_notes' and args.forms is None:
+                    prepared_pdf=read_pdf(pdf_copy,use_ocr=args.ocr)
+                    if _ebitda_available(database,prepared_pdf,args.ticker,period):
+                        summary['stages'].append({'name':name,'ok':True,'skipped':True,
+                                                  'reason':'Входы EBITDA уже получены из исходных форм'})
+                        continue
                 print(f'{args.ticker}: {name}…', flush=True)
                 stage = args.output / name
                 (stage / 'pdf').mkdir(parents=True)
@@ -110,7 +130,7 @@ def main(argv=None) -> int:
                                               'error': f'{type(error).__name__}: {error}'})
         if not database.is_file():
             raise ValueError('Нет сохранённых извлечений для расчёта; подробности в run.json')
-        pdf = read_pdf(pdf_copy, use_ocr=args.ocr)
+        pdf = prepared_pdf or read_pdf(pdf_copy, use_ocr=args.ocr)
         conn = sqlite3.connect(f'{database.resolve().as_uri()}?mode=ro', uri=True)
         conn.row_factory = sqlite3.Row
         try:

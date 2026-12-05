@@ -123,7 +123,7 @@ def test_income_cash_profile_requires_core_figures_for_both_full_years(monkeypat
  assert bool(report['missing_core_flow_observations']) is (not complete)
 
 
-@pytest.mark.parametrize('profile,topic,items', [('interest_notes','interest','INTEREST_NOTE_ITEMS'),('lease_notes','leases','LEASE_NOTE_ITEMS'),('debt_notes','debt','DEBT_NOTE_ITEMS')])
+@pytest.mark.parametrize('profile,topic,items', [('interest_notes','interest','INTEREST_NOTE_ITEMS'),('lease_notes','leases','LEASE_NOTE_ITEMS'),('debt_notes','debt','DEBT_NOTE_ITEMS'),('ebitda_notes','segments','EBITDA_NOTE_ITEMS')])
 def test_notes_profile_uses_common_items_and_reports_absence(monkeypatch,tmp_path,profile,topic,items):
  entry=next(r for r in json.loads(tool.MANIFEST.read_text())['documents'] if r['ticker']=='SGZH' and r['expected_year']==2025)
  text='ПАО СЕГЕЖА ГРУПП. Консолидированная финансовая отчетность по МСФО за 2025 год. В миллионах российских рублей'
@@ -142,12 +142,12 @@ def test_notes_profile_uses_common_items_and_reports_absence(monkeypatch,tmp_pat
  assert {args[n+1] for n,a in enumerate(args) if a=='--item'}==set(getattr(tool,items))
  assert '--reference-mode' not in args and '--reviewed-catalog' not in args
  report=json.loads((tmp_path/'out/history_extraction_check.json').read_text())
- assert report['missing_'+topic.removesuffix('s')+'_observations']==[{'item_id':'note_capitalized_interest_expense'}]
+ assert report['missing_'+('ebitda' if profile=='ebitda_notes' else topic.removesuffix('s'))+'_observations']==[{'item_id':'note_capitalized_interest_expense'}]
  assert report['source_note_regions']==[{'page':2}] and not report['financial_audit_complete']
 
 
 @pytest.mark.parametrize('extra',[['--reference-mode'],['--sections','debt'],['--item','revenue']])
-@pytest.mark.parametrize('profile',['interest_notes','lease_notes','debt_notes'])
+@pytest.mark.parametrize('profile',['interest_notes','lease_notes','debt_notes','ebitda_notes'])
 def test_note_profile_rejects_mixed_reference_or_custom_selection(tmp_path,extra,profile):
  with pytest.raises(SystemExit):tool.main(command(tmp_path)+['--forms-profile',profile]+extra)
  assert not (tmp_path/'out').exists()

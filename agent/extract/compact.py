@@ -193,3 +193,12 @@ def expand(content: str, *, plan: list[dict], context: dict, statement: str) -> 
             {**found,'number_format':data['number_format'],'unit':data['unit'],
              'unit_evidence':data['unit_evidence'],'statement':statement})
     return json.dumps({**context,'facts':facts,'warnings':warnings},ensure_ascii=False)
+
+INSTRUCTION+='''
+Для d_and_a в notes нужен полный итог в сверке консолидированной операционной прибыли,
+включающий ОС, НМА и права пользования. Отдельная себестоимость, сегмент или актив — не итог.
+note_operating_impairment_net — только строка внеоборотных активов в явно знаковой таблице
+операционных доходов/(расходов). Сохрани исходные скобки и знак; не делай сумму положительной.
+Python отдельно переведёт знаковой расход в корректировку. Движение накопленного резерва
+и обесценение запасов/финансовых активов не подходят. Нет нужной строки — null.
+'''

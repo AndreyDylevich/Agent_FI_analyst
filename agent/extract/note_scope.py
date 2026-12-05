@@ -7,8 +7,8 @@ from datetime import date
 from agent.extract.pdf_text import HEADINGS, PDFText, Page
 from agent.extract.schemas import check_year_column, year_columns, normalized_text
 
-VERSION = 3
-SUPPORTED_VERSIONS = (1, 2, 3)
+VERSION = 4
+SUPPORTED_VERSIONS = (1, 2, 3, 4)
 
 
 def feedback_summary(error: Exception) -> str:
@@ -54,7 +54,8 @@ def note_spans(pdf: PDFText, *, version: int = VERSION) -> tuple[NoteSpan, ...]:
     margins=[len(line)-len(line.lstrip()) for p in pdf.pages if p.method!='unreadable' and header_end(p)
              for line in p.text.splitlines()[header_end(p):] if re.fullmatch(title_pattern,line)]
     margin=min(margins,default=0)
-    topics={k:p for k,p in HEADINGS.items() if k not in ('balance','income','cash_flow','equity')}
+    topics={k:p for k,p in HEADINGS.items() if k not in ('balance','income','cash_flow','equity')
+            and (version>=4 or k!='operating_expenses')}
     if version>=3:topics['debt']='(?:'+topics['debt']+r'|облигаци|\bbonds\b)'
     for page in pdf.pages:
         prefix=header_end(page)
@@ -104,6 +105,9 @@ def verify_note_facts(facts, pdf: PDFText, spans: tuple[NoteSpan, ...], items: d
         matching=[s for s in spans if s.page==proof.page and topics.intersection(s.topics)
                   and proof.start_line is not None and s.start_line<=proof.start_line<=proof.end_line<=s.end_line]
         if not matching:raise ValueError(f'{fact.item_id}: значение находится вне выбранного примечания')
+        if version>=4:
+            from agent.extract.operating_notes import verify
+            verify(fact,original[proof.page],matching,items[fact.item_id])
         unit=fact.unit_evidence
         allowed_unit=(unit.start_line is not None and unit.page==proof.page and
             (1<=unit.start_line<=unit.end_line<=header_end(original[unit.page]) or

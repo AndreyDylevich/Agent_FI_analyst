@@ -35,6 +35,7 @@ FINANCING_ITEMS=('cash_and_equivalents','debt_long_term','debt_short_term',
 INTEREST_NOTE_ITEMS=('note_interest_borrowings','note_interest_leases','note_capitalized_interest_expense')
 LEASE_NOTE_ITEMS=('note_lease_undiscounted','note_lease_discount','note_lease_present_value','note_lease_current','note_lease_noncurrent')
 DEBT_NOTE_ITEMS=('note_debt_total','note_debt_current','note_debt_noncurrent','note_loans_and_other_borrowings','note_bonds')
+EBITDA_NOTE_ITEMS=('d_and_a','note_operating_impairment_net')
 FINANCING_CATALOG=Path(__file__).resolve().parents[2]/'config/ifrs_history_financing_tables.json'
 
 
@@ -53,7 +54,7 @@ def main(argv=None):
     parser.add_argument('--reuse-from',type=Path,action='append')
     parser.add_argument('--cached-only',action='store_true')
     parser.add_argument('--archive',type=Path,help='Уже скачанный архив с pdf/<sha256>.pdf; файл обязательно сверяется')
-    parser.add_argument('--forms-profile',choices=['balance','income_cash','balance_financing','interest_notes','lease_notes','debt_notes'])
+    parser.add_argument('--forms-profile',choices=['balance','income_cash','balance_financing','interest_notes','lease_notes','debt_notes','ebitda_notes'])
     parser.add_argument('--prepare-text-only',action='store_true')
     parser.add_argument('--reference-mode',action='store_true',help='Явная проверка размеченных эталонов; обычное извлечение их не использует')
     args=parser.parse_args(argv)
@@ -65,11 +66,13 @@ def main(argv=None):
     elif args.forms_profile=='balance_financing':
         if args.item or args.sections!=['balance']:parser.error('Профиль форм нельзя смешивать с --item/--sections')
         args.item=list(FINANCING_ITEMS)
-    elif args.forms_profile in ('interest_notes','lease_notes','debt_notes'):
+    elif args.forms_profile in ('interest_notes','lease_notes','debt_notes','ebitda_notes'):
         if args.item or args.sections!=['balance'] or args.reference_mode:
             parser.error('Общие примечания не смешиваются с item/sections/reference-mode')
-        args.sections=[{'interest_notes':'interest','lease_notes':'leases','debt_notes':'debt'}[args.forms_profile]]
-        args.item=list({'interest_notes':INTEREST_NOTE_ITEMS,'lease_notes':LEASE_NOTE_ITEMS,'debt_notes':DEBT_NOTE_ITEMS}[args.forms_profile])
+        args.sections={'interest_notes':['interest'],'lease_notes':['leases'],'debt_notes':['debt'],
+                       'ebitda_notes':['segments','operating_expenses']}[args.forms_profile]
+        args.item=list({'interest_notes':INTEREST_NOTE_ITEMS,'lease_notes':LEASE_NOTE_ITEMS,'debt_notes':DEBT_NOTE_ITEMS,
+                        'ebitda_notes':EBITDA_NOTE_ITEMS}[args.forms_profile])
     if not args.reference_mode:
         common=config.extraction_items()
         if default_balance:
@@ -168,8 +171,8 @@ def main(argv=None):
                           missing_requested_observations=extraction.get('missing_observations',[]),
                           requested_observations_count=extraction.get('requested_observations_count'))
             if required:report['ok']=False
-        elif args.forms_profile in ('interest_notes','lease_notes','debt_notes'):
-            report['missing_'+{'interest_notes':'interest','lease_notes':'lease','debt_notes':'debt'}[args.forms_profile]+'_observations']=extraction.get('missing_observations',[])
+        elif args.forms_profile in ('interest_notes','lease_notes','debt_notes','ebitda_notes'):
+            report['missing_'+{'interest_notes':'interest','lease_notes':'lease','debt_notes':'debt','ebitda_notes':'ebitda'}[args.forms_profile]+'_observations']=extraction.get('missing_observations',[])
             report.update(
                           requested_observations_count=extraction.get('requested_observations_count'),
                           source_note_regions=[r for b in extraction.get('batches',[]) for r in b.get('source_note_regions',[])])

@@ -344,7 +344,10 @@ items:
 
   - id: d_and_a
     statement: income
-    source_forms: [income]
+    source_forms: [income, notes]
+    source_topics: [segments, operating_expenses]
+    source_match:
+      operating_depreciation_reconciliation: true
     reference_source_forms: [income, cash_flow]
     name: Амортизация (ОС, НМА, права пользования)
     sign: outflow
@@ -352,6 +355,22 @@ items:
     ifrs_synonyms:
       ru: [Амортизация, Износ и амортизация, Амортизация основных средств и нематериальных активов]
       en: [Depreciation and amortisation, Depreciation and amortization, D&A]
+    rsbu_codes: []
+
+  - id: note_operating_impairment_net
+    statement: notes
+    value_kind: flow
+    source_forms: [notes]
+    source_topics: [operating_expenses]
+    source_match:
+      signed_operating_income_expense: true
+    name: Обесценение внеоборотных активов в знаках операционных доходов/(расходов)
+    sign: natural
+    notes: >-
+      Только строка обесценения внеоборотных активов в явно знаковой таблице операционных доходов/(расходов). Сохранять знак исходника: отрицательное — расход, положительное — восстановление. Не брать изменение накопленного резерва, запасы, финансовые активы или корректировку ОДДС.
+    ifrs_synonyms:
+      ru: [Обесценение основных средств и незавершенного строительства, Обесценение внеоборотных активов, Восстановление обесценения внеоборотных активов]
+      en: ["Impairment of property, plant and equipment", Impairment of non-current assets, Reversal of impairment of non-current assets]
     rsbu_codes: []
 
   - id: impairment_noncurrent

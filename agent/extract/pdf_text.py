@@ -132,6 +132,7 @@ HEADINGS = {
     'debt': r'долговые обязательства|кредиты и займы|кредиты и прочие финансовые обязательства|заемные средства|loans and borrowings',
     'leases': r'активы в форме права пользования|обязательства по аренде|lease liabilities|leases',
     'interest': r'финансовые доходы и расходы|finance income and costs|finance costs|interest expense',
+    'operating_expenses': r'себестоимость реализован|коммерческие и управленческие расходы|прочие операционные доходы|операционные расходы|cost of sales|selling and administrative|other operating income|operating expenses',
     'perimeter': r'выбытие компаний|приобретение компаний|объединени.{0,10}бизнес|disposal of subsidiar|business combinations|acquisitions',
     'segments': r'сегментная информация|информация по сегментам|операционные сегменты|segment information|operating segments',
     'basis': r'основа подготовки|основы подготовки|принципы подготовки|принцип.{0,20}учетной политик|положени.{0,20}учетной политик|международн.{0,60}стандарт|international financial reporting|basis of preparation|accounting policies',

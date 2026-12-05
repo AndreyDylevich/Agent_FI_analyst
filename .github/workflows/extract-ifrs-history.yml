@@ -23,7 +23,7 @@ on:
       forms_profile:
         description: Выбранные формы
         type: choice
-        options: [balance, income_cash, balance_financing, interest_notes, lease_notes, debt_notes, cash_inventory, cash_mapping, debt_rollforward_inventory, lease_rollforward_inventory]
+        options: [balance, income_cash, balance_financing, interest_notes, lease_notes, debt_notes, ebitda_notes, cash_inventory, cash_mapping, debt_rollforward_inventory, lease_rollforward_inventory]
         default: balance
       years:
         description: Необязательный явный список закреплённых лет через запятую
@@ -72,7 +72,7 @@ jobs:
           tests/test_ifrs_compact.py tests/test_ifrs_cache.py tests/test_ifrs_extraction_cli.py
           tests/test_ifrs_history_extraction.py tests/test_ifrs_history_batch.py
           tests/test_cash_inventory.py
-          tests/test_cash_mapping.py tests/test_ifrs_debt_movement.py
+          tests/test_cash_mapping.py tests/test_ifrs_debt_movement.py tests/test_ebitda_notes.py
       - name: Проверить выбранные эталонные структуры
         if: inputs.reference_mode
         run: pytest -q tests/test_native_history_forms.py tests/test_history_financing.py tests/test_mvid_history_forms.py

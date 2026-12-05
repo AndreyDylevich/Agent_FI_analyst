@@ -43,7 +43,16 @@ def recalculate_reviewed(conn: sqlite3.Connection, review: dict, metric_ids: lis
     # Его сохранённые результаты не переиспользуются после перехода к строгой политике.
     requested = queried_observations(conn, {row['document_id'] for row in snapshot if row['document_id'] is not None})
     unavailable = gap_reasons(extraction_gaps(conn, {row['document_id'] for row in snapshot if row['document_id'] is not None}))
+    graph_versions={}
+    def visit(metric):
+        if metric not in REGISTRY or metric in graph_versions:return
+        definition=REGISTRY[metric];graph_versions[metric]=definition.version
+        for name in (*definition.inputs,*definition.optional_inputs):
+            visit(definition.input_items.get(name,name))
+        for fallback in definition.input_fallbacks.values():visit(fallback)
+    for metric in metrics:visit(metric)
     calculation_basis = {'metrics': {metric: REGISTRY[metric].version for metric in metrics}, 'sources': snapshot,
+                         'metric_graph_versions':graph_versions,
                          'verification_policy_version': 3,
                          'queried_observations': sorted((item,str(start),str(end)) for item,start,end in requested),
                          'unavailable_observations': sorted((item,str(start),str(end),reason)
