@@ -6,10 +6,11 @@ from types import SimpleNamespace
 
 from agent.config import source_forms
 from agent.extract.schemas import normalized_text, year_columns
-from agent.extract.table_cells import numeric_line
+from agent.extract.table_cells import numeric_line, numeric_cells
+from agent.extract.table_dates import balance_header
 from agent.extract.cash_observations import cash_stock_hints, cash_change_hints
 
-VERSION = 2
+VERSION = 3
 
 
 def _label(text):
@@ -105,8 +106,15 @@ def source_coverage(pages, plan, items, *, form, pdf=None):
     """
     if form == 'cash_flow':
         return _cash_coverage(pages, plan, items, pdf)
-    if form != 'income':
+    if form not in ('income','balance'):
         return []
+    target_numbers = {page.number for page in pages}
+    scan_pages = pages
+    if form=='balance' and pdf is not None:
+        from agent.extract.pdf_text import find_sections
+        primary = set(find_sections(pdf).groups['balance'])
+        scan_pages = tuple(page for page in pdf.pages if page.number in primary)
+    scope_complete = bool(scan_pages) and all(page.method=='native' for page in scan_pages)
     aliases = defaultdict(set)
     for item_id, item in items.items():
         if form not in source_forms(item):
@@ -115,12 +123,25 @@ def source_coverage(pages, plan, items, *, form, pdf=None):
         for name in names:
             aliases[_label(name)].add(item_id)
     candidates = defaultdict(list)
-    for page in pages:
+    header_issues = []
+    dated_headers = defaultdict(set)
+    uncertain_headers = defaultdict(set)
+    for page in scan_pages:
         if page.method != 'native':
             continue
         lines = page.text.splitlines()
         for number, line in enumerate(lines, 1):
-            columns = year_columns(lines, number)
+            if form=='balance':
+                header = balance_header(lines,number)
+                if header is None or header.issue:
+                    if header and header.issue:
+                        header_issues.append(header.issue)
+                        uncertain_headers[page.number].add((header.first_line,header.issue))
+                    continue
+                dated_headers[page.number].add(header.first_line)
+                columns = [(str(day),center) for day,center in header.columns]
+            else:
+                columns = [(str(year),center) for year,center in year_columns(lines, number)]
             if len(columns) < 2:
                 continue
             left = (3 * columns[0][1] - columns[1][1]) // 4
@@ -144,28 +165,51 @@ def source_coverage(pages, plan, items, *, form, pdf=None):
                 cells = None
                 for number_format in ('space_grouped_decimal', 'comma_grouped_dot_decimal'):
                     try:
-                        cells = numeric_line(page, proof, [str(year) for year, _ in columns], number_format)
+                        cells = numeric_cells(page, proof, columns, number_format)
                         break
                     except ValueError:
                         continue
                 if cells is None:
                     continue
                 for item_id in matched:
-                    for year, raw in cells.items():
+                    for column, raw in cells.items():
                         state = ('dash' if raw in ('-', '—', '–') else 'blank' if not raw else 'numeric_candidate')
-                        candidates[item_id, year].append({'source_state': state,
+                        source = {'source_state': state,
                             'evidence': {'page': page.number, 'start_line': first, 'end_line': number},
-                            'ambiguous_definition': len(matched) != 1})
+                            'ambiguous_definition': len(matched) != 1}
+                        if form=='balance':
+                            index = next(i for i,(day,_) in enumerate(columns) if day==column)
+                            start = max(0,(columns[index-1][1]+columns[index][1])//4 if index else left)
+                            end = (columns[index][1]+columns[index+1][1])//4 if index+1<len(columns) else len(line)
+                            source['column_date'] = column
+                            source['column_context'] = {'page':page.number,'line':number,'column_date':column,
+                                'text':line[:start]+' <SELECTED_COLUMN> '+line[start:end]+' </SELECTED_COLUMN> '+line[end:]}
+                        candidates[item_id, column].append(source)
                 break
     result = []
+    date_scope_complete = (form!='balance' or all(dated_headers[page.number] and not any(
+        line>=min(dated_headers[page.number]) for line,_ in uncertain_headers[page.number]) for page in scan_pages))
     for row in plan:
-        found = candidates.get((row['item_id'], row['column_header']), [])
+        found = candidates.get((row['item_id'], row['period_end'] if form=='balance' else row['column_header']), [])
         unique = {tuple(proof['evidence'].values()): proof for proof in found}
         state = ('ambiguous' if len(unique) > 1 or any(p['ambiguous_definition'] for p in found) else
                  found[0]['source_state'] if found else 'unresolved')
-        result.append({key: row[key] for key in ('item_id', 'period_start', 'period_end', 'column_header')} |
-                      {'statement': form, 'source_state': state,
-                       'evidence': [proof['evidence'] for proof in unique.values()]})
+        record = {key: row[key] for key in ('item_id', 'period_start', 'period_end', 'column_header')} | {
+                  'statement': form, 'source_state': state,'evidence': [proof['evidence'] for proof in unique.values()]}
+        if form=='balance':
+            record['binding_kind']='balance_exact_date'
+            if not scope_complete:
+                record.update(source_state='unresolved',evidence=[],binding_issue='Полный набор страниц баланса не подтверждён native-текстом')
+            elif not date_scope_complete:
+                record.update(source_state='unresolved',evidence=[],binding_issue='Не все заголовки дат первичного баланса однозначно подтверждены')
+            elif any(proof['evidence']['page'] not in target_numbers for proof in found):
+                record.update(source_state='unresolved',binding_issue='Связанная строка находится вне текущего пакета страниц')
+            elif state in ('numeric_candidate','dash','blank'):
+                record['column_date']=found[0]['column_date']
+                record['column_context']=found[0]['column_context']
+            elif not found:
+                record['binding_issue']='Не найдена однозначная строка с колонкой на требуемую полную дату'
+        result.append(record)
     return result
 
 

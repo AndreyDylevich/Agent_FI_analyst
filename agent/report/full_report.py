@@ -209,7 +209,8 @@ def render_html(report: dict, *, pdf_href: str) -> str:
     for row in report.get('extraction_gaps', []):
         links = ', '.join(f"<a href='{e(pdf_href)}#page={proof['page']}'>PDF, стр. {proof['page']}</a>"
                           for proof in row.get('evidence', []))
-        column = f" · колонка {e(row['column_header'])}" if row.get('column_header') and links else ''
+        column_label = row.get('column_date') or row.get('column_header')
+        column = f" · колонка {e(column_label)}" if column_label and links else ''
         gap_rows.append(f"<tr><td>{e(items.get(row['item_id'], {}).get('name', row['item_id']))}</td>"
                         f"<td>{e(row['period_end'])}</td><td>{e(row['reason'])}</td><td>{links or '—'}{column}</td></tr>")
     gaps = ''.join(gap_rows)

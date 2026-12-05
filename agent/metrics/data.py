@@ -90,7 +90,8 @@ def extraction_gaps(conn: sqlite3.Connection, document_ids: set[int]) -> list[di
                 result[document_id, *key] = {**missing, 'document_id': document_id,
                     'source_state': state, 'reason': labels.get(state, labels['unresolved']),
                     'evidence': source.get('evidence', []), 'column_header': source.get('column_header'),
-                    'binding_kind': source.get('binding_kind'), 'cash_flow_section': source.get('cash_flow_section')}
+                    'binding_kind': source.get('binding_kind'), 'cash_flow_section': source.get('cash_flow_section'),
+                    'column_date': source.get('column_date')}
                 if source.get('binding_issue'):
                     result[document_id, *key]['reason'] += ': ' + source['binding_issue']
     # Более позднее извлечение может закрыть старый пропуск. Не показываем его как текущий.
