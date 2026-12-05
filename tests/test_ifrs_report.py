@@ -71,6 +71,36 @@ def test_report_rechecks_and_displays_only_the_selected_balance_column_qualifier
     conn.close()
 
 
+def test_report_displays_maturity_section_with_source_address(tmp_path,monkeypatch):
+    from agent import db
+    from agent.extract.llm import Completion
+    from agent.extract.pipeline import extract_pdf
+    from agent.extract.store import store_extraction
+    from tests.test_balance_sections import inputs
+    pdf,items,response=inputs()
+    class Provider:
+        def extract(self,*args):return Completion(json.dumps(response,ensure_ascii=False),'synthetic',0)
+    run=extract_pdf(pdf,Provider(),ticker='TEST',entity_token='Тест',period=PERIOD,line_items=items,
+                    output=tmp_path/'extraction',sections=('balance',),compact=True)
+    conn=db.init_db(tmp_path/'source.db')
+    with conn:store_extraction(conn,run,ticker='TEST',name='Тест',source_url='https://example.test/general.pdf',
+                               period=PERIOD,local_path='synthetic')
+    original=config.load
+    monkeypatch.setattr(config,'load',lambda name:{'companies':[
+        {'ticker':'TEST','name':'Тест','industry':{'id':'retail','confirmed':True}}]}
+        if name=='watchlist' else original(name))
+    before='\n'.join(conn.iterdump())
+    report=build_report(conn,pdf,ticker='TEST',period=PERIOD,metric_ids=['net_debt_incl_leases'])
+    for source in report['sources']:
+        assert source['balance_section']==items[source['item_id']]['balance_binding']['section']
+        assert source['section_evidence']['page']==source['page']
+    html=render_html(report,pdf_href='pdf/source.pdf')
+    assert 'Раздел баланса: Долгосрочные обязательства' in html and 'Раздел баланса: Краткосрочные обязательства' in html
+    assert report['metrics'][0]['state']=='insufficient' and not report['financial_audit_complete']
+    assert before=='\n'.join(conn.iterdump())
+    conn.close()
+
+
 def test_report_rejects_modified_source_amount_and_keeps_dispute_blocked(source):
     conn, pdf = source
     conn.execute("UPDATE source_values SET check_status='расхождение' WHERE item_id='capex_ppe'")

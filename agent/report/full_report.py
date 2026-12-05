@@ -87,11 +87,14 @@ def build_report(conn: Connection, pdf: PDFText, *, ticker: str, period: Period,
     preliminary = Engine(usable, **options)
     sources = []
     from agent.extract.table_cells import check_balance_column
+    from agent.extract.balance_sections import check_section
     pages = {page.number:page for page in pdf.pages}
     for original, proof in evidence:
         row = saved[proof['source_id']]
         column = (check_balance_column(pages[original.evidence.page],original.evidence,original.raw_value,
                                        original.end,original.number_format) or {}) if original.statement=='balance' else {}
+        if original.statement=='balance':
+            column.update(check_section(pages.values(),original.evidence,items[original.item_id],original.original_name) or {})
         sources.append({**proof, 'item_id': original.item_id, 'name': items[original.item_id]['name'],
                         'original_name': original.original_name, 'value': original.normalized,
                         'raw_value': original.raw_value, 'unit': original.unit,
@@ -196,6 +199,8 @@ def render_html(report: dict, *, pdf_href: str) -> str:
     for source in report['sources']:
         qualifiers = ', '.join(note['text'] for note in source.get('column_qualifiers', []))
         column_note = f"<p>Пометка колонки: {e(qualifiers)}. Сопоставимость требует отдельной проверки.</p>" if qualifiers else ''
+        section_label={'non_current_liabilities':'Долгосрочные обязательства','current_liabilities':'Краткосрочные обязательства'}.get(source.get('balance_section'))
+        if section_label:column_note+=f"<p>Раздел баланса: {e(section_label)}.</p>"
         citations.append(f"<details id='source-{source['source_id']}'><summary>#{source['source_id']} · "
                          f"{e(source['name'])} · {e(source['end'])} · {_number(source['value'])} млн руб. · "
                          f"{e(source['stored_status'])}</summary><p><a href='{e(pdf_href)}#page={source['page']}'>"

@@ -505,7 +505,9 @@ def parse_extraction(content: str, pages: tuple[Page, ...], *, ticker: str, peri
                 check_year_column(evidence, by_number[evidence.page], raw, number_pattern, column_year)
                 if row['statement']=='balance':
                     from agent.extract.table_cells import check_balance_column
+                    from agent.extract.balance_sections import check_section
                     check_balance_column(by_number[evidence.page], evidence, raw, end, row['number_format'])
+                    check_section(by_number.values(), evidence, item, name)
             except ValueError as error:
                 raise ValueError(f'{item_id}: {error}') from None
         if is_stock(item) != (start is None):

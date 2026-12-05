@@ -9,8 +9,9 @@ from agent.extract.schemas import normalized_text, year_columns
 from agent.extract.table_cells import numeric_line, numeric_cells
 from agent.extract.table_dates import balance_header
 from agent.extract.cash_observations import cash_stock_hints, cash_change_hints
+from agent.extract import balance_sections
 
-VERSION = 4
+VERSION = 5
 
 
 def _label(text):
@@ -115,13 +116,18 @@ def source_coverage(pages, plan, items, *, form, pdf=None):
         primary = set(find_sections(pdf).groups['balance'])
         scan_pages = tuple(page for page in pdf.pages if page.number in primary)
     scope_complete = bool(scan_pages) and all(page.method=='native' for page in scan_pages)
+    section_regions,section_issue = balance_sections.regions(scan_pages) if form=='balance' else ((),None)
     aliases = defaultdict(set)
+    scoped_aliases = defaultdict(set)
     for item_id, item in items.items():
         if form not in source_forms(item):
             continue
         names = [item['name'], *(name for group in item.get('ifrs_synonyms', {}).values() for name in group)]
         for name in names:
             aliases[_label(name)].add(item_id)
+        binding=item.get('balance_binding',{}) if form=='balance' else {}
+        for name in binding.get('shared_names',[]):
+            scoped_aliases[_label(name),binding['section']].add(item_id)
     candidates = defaultdict(list)
     header_issues = []
     dated_headers = defaultdict(set)
@@ -159,6 +165,17 @@ def source_coverage(pages, plan, items, *, form, pdf=None):
                 caption = ' '.join(text[:left].strip() for text in lines[first - 1:number])
                 names = {_label(caption), _label(re.sub(r'\s+\(?\d+(?:\s*[,;]\s*\d+)*\)?\s*$', '', caption))}
                 matched = set().union(*(aliases.get(name, set()) for name in names))
+                region = balance_sections.at(section_regions,page.number,first,number) if form=='balance' else None
+                if region:
+                    matched.update(set().union(*(scoped_aliases.get((name,region.section),set()) for name in names)))
+                    matched={item_id for item_id in matched if not items[item_id].get('balance_binding') or
+                             items[item_id]['balance_binding']['section']==region.section}
+                    matched={item_id for item_id in matched if not (names & {
+                        _label(value) for value in items[item_id].get('balance_binding',{}).get('shared_names',[])}) or
+                        not balance_sections.component_conflict(region,scan_pages,items[item_id]['balance_binding'])}
+                elif form=='balance':
+                    matched={item_id for item_id in matched if not names & {
+                        _label(value) for value in items[item_id].get('balance_binding',{}).get('shared_names',[])}}
                 if not matched:
                     continue
                 proof = SimpleNamespace(start_line=number, end_line=number)
@@ -178,6 +195,8 @@ def source_coverage(pages, plan, items, *, form, pdf=None):
                             'evidence': {'page': page.number, 'start_line': first, 'end_line': number},
                             'ambiguous_definition': len(matched) != 1}
                         if form=='balance':
+                            if region and items[item_id].get('balance_binding'):
+                                source.update(region.metadata())
                             index = next(i for i,(day,_) in enumerate(columns) if day==column)
                             start = max(0,(columns[index-1][1]+columns[index][1])//4 if index else left)
                             end = (columns[index][1]+columns[index+1][1])//4 if index+1<len(columns) else len(line)
@@ -187,6 +206,7 @@ def source_coverage(pages, plan, items, *, form, pdf=None):
                             source['header_evidence'] = {'page':page.number,'start_line':header.first_line,'end_line':header.last_line}
                             source['column_context'] = {'page':page.number,'line':number,'column_date':column,
                                 'column_qualifiers':source['column_qualifiers'],'header_evidence':source['header_evidence'],
+                                **(region.metadata() if region and items[item_id].get('balance_binding') else {}),
                                 'text':line[:start]+' <SELECTED_COLUMN> '+line[start:end]+' </SELECTED_COLUMN> '+line[end:]}
                         candidates[item_id, column].append(source)
                 break
@@ -213,8 +233,12 @@ def source_coverage(pages, plan, items, *, form, pdf=None):
                 record['column_context']=found[0]['column_context']
                 record['column_qualifiers']=found[0]['column_qualifiers']
                 record['header_evidence']=found[0]['header_evidence']
+                if found[0].get('balance_section'):
+                    for key in ('balance_section','section_evidence','section_bounds'):record[key]=found[0][key]
             elif not found:
                 record['binding_issue']='Не найдена однозначная строка с колонкой на требуемую полную дату'
+                if items[row['item_id']].get('balance_binding') and section_issue:
+                    record['binding_issue']+=': '+section_issue
         result.append(record)
     return result
 

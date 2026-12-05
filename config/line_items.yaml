@@ -163,6 +163,10 @@ items:
     name: Долгосрочные кредиты, займы и облигации
     sign: natural
     notes: Без аренды. Кредиты + займы + облигации, долгосрочная часть.
+    balance_binding:
+      section: non_current_liabilities
+      shared_names: [Кредиты и займы, Заемные средства, Заёмные средства, Loans and borrowings, Borrowings]
+      separate_components: [Облигации, Bonds, Bonds issued]
     ifrs_synonyms:
       ru: [Долгосрочные кредиты и займы, Кредиты и займы (долгосрочные), Долгосрочные заёмные средства]
       en: [Long-term borrowings, Non-current borrowings, Loans and borrowings, non-current]
@@ -171,6 +175,9 @@ items:
   - id: lease_liabilities_long
     statement: balance
     name: Долгосрочные обязательства по аренде
+    balance_binding:
+      section: non_current_liabilities
+      shared_names: [Обязательства по аренде, Lease liabilities]
     sign: natural
     ifrs_synonyms:
       ru: [Долгосрочные обязательства по аренде, Обязательства по аренде (долгосрочные)]
@@ -191,6 +198,10 @@ items:
     name: Краткосрочные кредиты, займы и облигации
     sign: natural
     notes: Без аренды. Включает текущую часть долгосрочного долга.
+    balance_binding:
+      section: current_liabilities
+      shared_names: [Кредиты и займы, Заемные средства, Заёмные средства, Loans and borrowings, Borrowings]
+      separate_components: [Облигации, Bonds, Bonds issued]
     ifrs_synonyms:
       ru: [Краткосрочные кредиты и займы, Кредиты и займы (краткосрочные), Текущая часть долгосрочных кредитов и займов]
       en: [Short-term borrowings, Current borrowings, Current portion of long-term borrowings]
@@ -199,6 +210,9 @@ items:
   - id: lease_liabilities_short
     statement: balance
     name: Краткосрочные обязательства по аренде
+    balance_binding:
+      section: current_liabilities
+      shared_names: [Обязательства по аренде, Lease liabilities]
     sign: natural
     ifrs_synonyms:
       ru: [Краткосрочные обязательства по аренде, Текущая часть обязательств по аренде]
