@@ -1,0 +1,113 @@
+{
+  "checked_date_moscow": "2026-12-05",
+  "scope": "verified_source_reports_and_optional_input_policy",
+  "general_algorithm": true,
+  "pdf_specific_profiles_added": false,
+  "stage4_complete": false,
+  "financial_audit_complete": false,
+  "comparability_approved": false,
+  "native_source_acceptance": "explicit_manual_after_visual_review_not_automatic_approval",
+  "cases": [
+    {
+      "ticker": "MTSS",
+      "year": 2022,
+      "accepted_native_source_values": 21,
+      "acceptance_mode": "explicit_manual_native_v4",
+      "report": "validation/native-report-approval-20261205/mtss/report/report.html",
+      "report_sha256": "160ddbc2c8b52df18603ee80ff702517bd07b2f46865b4b961853dcd2d774ad4",
+      "summary": {
+        "verified": 11,
+        "insufficient": 1
+      },
+      "review_sha256": "d2e54030b5c4576a56a27b556f38fa3aa05eaad48ef92895379a383fe11dfa44",
+      "source_money_period_units_locations_unchanged": true,
+      "previous_metric_history_unchanged": true
+    },
+    {
+      "ticker": "SGZH",
+      "year": 2022,
+      "accepted_native_source_values": 8,
+      "acceptance_mode": "explicit_manual_native_v4",
+      "report": "validation/native-report-approval-20261205/sgzh/report/report.html",
+      "report_sha256": "91dd1df4f77058cdfc974019ba52edafca07fba20fdd3eba669da145f918f86b",
+      "summary": {
+        "insufficient": 8,
+        "verified": 4
+      },
+      "review_sha256": "642ef03cf2fa306c734a03a68dab67b57ecd525b557374a740b5b4e71fa8274e",
+      "source_money_period_units_locations_unchanged": true,
+      "previous_metric_history_unchanged": true
+    }
+  ],
+  "fresh_general_income_cash_generation": {
+    "run": {
+      "id": 47500492619,
+      "status": "completed",
+      "conclusion": "success",
+      "head_sha": "75df08eba08437d040a7797c1a2b7f9cc8c545d4",
+      "html_url": "https://github.com/AndreyDylevich/Agent_FI_analyst/actions/runs/47500492619"
+    },
+    "source_values": 36,
+    "requested": 50,
+    "missing": 14,
+    "tokens": 41296,
+    "source_response_files": [
+      {
+        "file": "batch_1_attempt_1.json",
+        "response_sha256": "1939b6f44731eb250b451685fceb83478e6c181405946889f717c4b8d9567241",
+        "accepted": true
+      },
+      {
+        "file": "batch_2_attempt_1.json",
+        "response_sha256": "722adc2c2c9f943feddaff05c1870b622d69cbb6fce7f0b31a47cfe72f5896e5",
+        "accepted": false
+      },
+      {
+        "file": "batch_2_attempt_2.json",
+        "response_sha256": "ebce80bc69db97c56bba74201af2d179b5e2abe9aed57549ae76fef5fd9c83f3",
+        "accepted": true
+      },
+      {
+        "file": "batch_3_attempt_1.json",
+        "response_sha256": "492c83d044e2c12add716a407b19a316e2f5892e8ed93bd1b395e60a3824b1de",
+        "accepted": false
+      },
+      {
+        "file": "batch_3_attempt_2.json",
+        "response_sha256": "400cffbba8443f20a4ed74c3ae8b996279e395a442b9581b9a553f54b36e46e0",
+        "accepted": true
+      },
+      {
+        "file": "batch_4_attempt_1.json",
+        "response_sha256": "7e8e912516c90b6483e973432684be588cf89dc5fef56f739129a84f1659609e",
+        "accepted": false
+      },
+      {
+        "file": "batch_4_attempt_2.json",
+        "response_sha256": "4e92ef43b68c92d5f886b0aefb4c18c08aa6c1590a124ab2996388f90467bf4d",
+        "accepted": true
+      }
+    ],
+    "model_input_does_not_include_independent_transcript": true,
+    "pdf_specific_profiles_used": false
+  },
+  "independent_values_sha256": "cd1c5ff29daf41f33e1800978dab4fae3e3db9ed7a1c8012a09caf177cedf029",
+  "prior_database_snapshot": "validation/native-report-approval-20261205/databases_before.json",
+  "prior_database_snapshot_sha256": "772c04037c098d77c9248db299d3077e90fe2c77f8723a15631f4b1901a84228",
+  "all_original_databases_preserved": 116,
+  "original_main_and_index_unchanged": true,
+  "regression": {
+    "passed": 1251,
+    "seconds": "303.14",
+    "log": "validation/native-report-approval-20261205/full-tests.log",
+    "new_generic_test_cases": 6
+  },
+  "legacy_optional_input_bug_reproduced": "validation/native-report-approval-20261205/legacy-reproduction.log",
+  "limitations": [
+    "Manual acceptance confirms selected native source precision; it is not automatic full financial audit.",
+    "MTSS 2021 negative impairment remains unapproved and blocks dependent strict and preliminary calculations until signed expense/reversal scope is resolved.",
+    "SGZH still lacks confirmed total depreciation and balance data in this report; eight metrics remain unavailable.",
+    "Missing observations do not automatically prove nondisclosure; full statement composition and comparability remain open."
+  ],
+  "messages_sent": 0
+}
