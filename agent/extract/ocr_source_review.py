@@ -26,7 +26,7 @@ def _general_reference(reference: dict) -> None:
     """Эталон выбранных сумм — отдельный вход приёмки, не схема извлечения PDF."""
     _keys(reference,{'pdf_sha256','source_url','unit','rows'})
     if not isinstance(reference['rows'],list) or not reference['rows']:
-        raise ValueError('Нужен непустой независимый эталон выбранных native-значений')
+        raise ValueError('Нужен непустой независимый эталон выбранных исходных значений')
     fields={'item_id','statement','start','end','value','normalized_value','status',
             'cash_flow_section','original_name','raw_value','column_header','evidence','unit_evidence'}
     for row in reference['rows']:
@@ -35,8 +35,8 @@ def _general_reference(reference: dict) -> None:
             _keys(row[field],{'page','start_line','end_line'})
 
 
-def _revalidate_native_fact(pdf: PDFText, run: dict, fact: dict, context: dict,
-                            period: Period, ticker: str, expected: dict) -> None:
+def _revalidate_general_fact(pdf: PDFText, run: dict, fact: dict, context: dict,
+                            period: Period, ticker: str, expected: dict, recognition: str) -> None:
     """Повторяет общий валидатор колонки/знака/единицы/периода по оригинальному PDF."""
     if run['pdf_sha256']!=pdf.sha256:
         raise ValueError('Исходный протокол относится к другой версии PDF')
@@ -49,8 +49,10 @@ def _revalidate_native_fact(pdf: PDFText, run: dict, fact: dict, context: dict,
     proofs=[fact['evidence'],fact['unit_evidence'],
             *(context[key] for key in ('identity_evidence','standard_evidence','scope_evidence',
                                       'currency_evidence','period_evidence'))]
-    if any(proof['page'] not in pages or pages[proof['page']].method!='native' for proof in proofs):
-        raise ValueError('Общая native-приёмка требует нативный текст числа, единицы и контекста')
+    allowed={'native'} if recognition=='native' else {'native','ocr'}
+    if (any(proof['page'] not in pages or pages[proof['page']].method not in allowed for proof in proofs)
+            or pages[fact['evidence']['page']].method!=recognition):
+        raise ValueError('Способ распознавания числа, единицы или контекста не соответствует приёмке')
     payload={key:value for key,value in context.items()}
     for key in ('identity_evidence','standard_evidence','scope_evidence','currency_evidence','period_evidence'):
         payload[key]=_address(context[key])
@@ -88,7 +90,7 @@ def _apply_source_review(conn, pdf, reference, review, *, recognition, version, 
         raise ValueError('Нет единственного выпуска IFRS этой компании')
     document = documents[0]
     period = Period(date.fromisoformat(document['period_start']),date.fromisoformat(document['period_end']),document['period_type'])
-    general=recognition=='native' and version==4
+    general=version in (4,5)
     structure=None
     if general:
         _general_reference(reference)
@@ -176,7 +178,7 @@ def _apply_source_review(conn, pdf, reference, review, *, recognition, version, 
                 if any(context.get(k)!=v for k,v in expected_context.items()):
                     raise ValueError('Метаданные исходного протокола не соответствуют выпуску')
                 if general:
-                    _revalidate_native_fact(pdf,run,fact,context,period,review['ticker'],expected)
+                    _revalidate_general_fact(pdf,run,fact,context,period,review['ticker'],expected,recognition)
                 for field in ('identity_evidence','standard_evidence','scope_evidence','currency_evidence','period_evidence'):
                     proof=context[field]
                     address=({k:proof[k] for k in ('page','start_line','end_line')} if proof.get('start_line') is not None
@@ -203,7 +205,7 @@ def _apply_source_review(conn, pdf, reference, review, *, recognition, version, 
             'period_start':document['period_start'],'period_end':document['period_end'],'period_type':document['period_type'],
             'reviewed_at_utc':datetime.now(timezone.utc).isoformat(),'source_numbers_modified':False,
             'comparability_approved':False,'financial_audit_complete':False,
-            **({'source_recognition':'native'} if recognition=='native' else {}),
+            **({'source_recognition':recognition} if recognition=='native' or general else {}),
             'structure_basis':structure.basis if structure else None,
             **({'source_review_mode':'general'} if general else {}),
             'limitation':f'Подтверждена точность выбранных исходных {"OCR" if recognition=="ocr" else "native"}-значений. Полнота сверок, экономический смысл и сопоставимость этим решением не одобрены.'}
@@ -214,8 +216,11 @@ def _apply_source_review(conn, pdf, reference, review, *, recognition, version, 
 
 
 def apply_ocr_source_review(conn,pdf,reference,review):
-    """Версия 2: исходные OCR-значения после просмотра изображений оригинала."""
-    return _apply_source_review(conn,pdf,reference,review,recognition='ocr',version=2,meta_prefix='ifrs_ocr_review')
+    """v2 — просмотренные таблицы; v5 — адресная визуальная приёмка OCR без каталога PDF."""
+    version=review.get('version')
+    if type(version) is not int or version not in (2,5):
+        raise ValueError('Неизвестная версия приёмки OCR-источников')
+    return _apply_source_review(conn,pdf,reference,review,recognition='ocr',version=version,meta_prefix='ifrs_ocr_review')
 
 
 def apply_native_source_review(conn,pdf,reference,review):

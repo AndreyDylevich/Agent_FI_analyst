@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+from types import SimpleNamespace
 
 import pytest
 
@@ -42,3 +43,22 @@ def test_wrong_or_ambiguous_archive_never_reaches_model(tmp_path,monkeypatch,pro
     monkeypatch.setattr(cli,'analyze',lambda values:pytest.fail('Неверный архив передан конвейеру'))
     with pytest.raises(SystemExit):cli.main(args)
     assert not (tmp_path/'result').exists()
+
+
+@pytest.mark.parametrize('changed',[False,True])
+def test_official_download_still_requires_pinned_sha_before_analysis(tmp_path,monkeypatch,changed):
+    pdf,_,entry,args=setup(tmp_path,monkeypatch)
+    offset=args.index('--archive');del args[offset:offset+2]
+    monkeypatch.setattr(cli.config,'load',lambda name:{'companies':[{'ticker':'TEST','ir_pages':[{'allowed_hosts':['example.test']}]}]})
+    downloads=[];calls=[]
+    def download(url,directory,hosts):
+        downloads.append((url,hosts))
+        if changed:pdf.write_bytes(b'%PDF-new-publication')
+        return SimpleNamespace(path=pdf)
+    monkeypatch.setattr(cli,'download_pdf',download)
+    monkeypatch.setattr(cli,'analyze',lambda values:calls.append(values) or 0)
+    if changed:
+        with pytest.raises(SystemExit):cli.main(args)
+        assert not calls
+    else:assert cli.main(args)==0 and len(calls)==1
+    assert downloads==[(entry['source_url'],{'example.test'})]

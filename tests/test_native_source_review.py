@@ -62,7 +62,7 @@ def test_native_review_cannot_promote_wrong_source_discrepancy_or_unreviewed_ocr
  assert '\n'.join(conn.iterdump())==before;conn.close()
 
 
-def general_setup(tmp_path):
+def general_setup(tmp_path,*,recognition='native'):
  """Незнакомый PDF с тремя исходными потоками, без таблиц из каталога компаний."""
  from dataclasses import asdict
  from agent.extract.pdf_text import PDFText,Page
@@ -73,7 +73,7 @@ def general_setup(tmp_path):
  rows=[' '*64+'2026      2025']
  for item,label in labels.items():rows.append(f'{label:<60}{raw[item]:>8}        9')
  page=TEXT+'\n'+'\n'.join(rows)+'\n'
- pdf=PDFText('b'*64,(Page(1,page),))
+ pdf=PDFText('b'*64,(Page(1,page,recognition),))
  ctx=source_context(pdf.pages,ticker='TEST',period=PERIOD,entity_token='Тест',line_items=config.line_items())
  model_rows=[];reference_rows=[]
  for item,label in labels.items():

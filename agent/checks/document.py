@@ -55,7 +55,7 @@ def _verify_ocr_review(conn: sqlite3.Connection, pdf: PDFText, source_id: int, v
         if saved['key'] != f"{prefix}:{reference_sha256(review['review'])}":
             raise ValueError('Контрольная сумма решения о приёмке OCR не соответствует журналу')
         # Ключ уже существует: процедура только проверяет решение и возвращает его без записи.
-        procedure=apply_native_source_review if review['review'].get('version') in (3,4) else apply_ocr_source_review if review['review'].get('version') == 2 else apply_ocr_balance_review
+        procedure=apply_native_source_review if review['review'].get('version') in (3,4) else apply_ocr_source_review if review['review'].get('version') in (2,5) else apply_ocr_balance_review
         procedure(conn, pdf, review['reference'], review['review'])
         if verified_ids is not None:
             verified_ids.update(change['source_id'] for change in review['changes'])

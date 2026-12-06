@@ -113,7 +113,7 @@ def main(argv: list[str] | None = None) -> int:
         pdf = read_pdf(args.pdf)
         reference = json.loads(args.reference.read_text())
         decision = json.loads(args.review.read_text())
-        if decision.get('version') == 2:
+        if decision.get('version') in (2,5):
             if not args.prepared_pages:
                 raise ValueError('Для многоформенной приёмки нужны исходные OCR-страницы')
             saved=json.loads(args.prepared_pages.read_text())
@@ -122,7 +122,7 @@ def main(argv: list[str] | None = None) -> int:
             pdf=PDFText(saved['sha256'],tuple(Page(**p) for p in saved['pages']),
                         tuple(saved.get('warnings',[])),saved.get('processing',{}))
         with conn:
-            procedure=apply_ocr_source_review if decision.get('version') == 2 else apply_ocr_balance_review
+            procedure=apply_ocr_source_review if decision.get('version') in (2,5) else apply_ocr_balance_review
             review = procedure(conn, pdf, reference, decision)
             metrics = recalculate_reviewed(conn, review, args.metric)
         report.update(ok=True, review=review, recalculated=metrics)
