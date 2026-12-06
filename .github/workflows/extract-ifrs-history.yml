@@ -85,6 +85,8 @@ jobs:
           tests/test_cash_inventory.py
           tests/test_cash_mapping.py tests/test_ifrs_debt_movement.py tests/test_ebitda_notes.py
           tests/test_ifrs_archive_analysis.py
+          tests/test_general_ocr_source_review.py tests/test_ocr_caption.py
+          tests/test_analysis_ocr_review.py
       - name: Проверить выбранные эталонные структуры
         if: inputs.reference_mode
         run: pytest -q tests/test_native_history_forms.py tests/test_history_financing.py tests/test_mvid_history_forms.py

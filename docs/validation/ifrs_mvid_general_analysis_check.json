@@ -1,0 +1,2408 @@
+{
+  "date": "2026-12-06",
+  "ticker": "MVID",
+  "period": "FY2025",
+  "standard": "IFRS",
+  "scope": "group",
+  "source_pdf_sha256": "2111cfe78d10e4d26fc123db2d333f91c3a542f2d5ff9146a23063b31e0f3833",
+  "source_url": "https://www.mvideoeldorado.ru/fileadmin/user_upload/konsolidirovannaya-otchyotnost-pao-mvideo-za-2025-goddlya-publikacii.pdf",
+  "fresh_run": {
+    "id": 47642817093,
+    "conclusion": "failure",
+    "html_url": "https://github.com/AndreyDylevich/Agent_FI_analyst/actions/runs/47642817093",
+    "head_sha": "272774c5d1cd6bc5e3a1e228cf057aa15feba8c0"
+  },
+  "run_conclusion_explanation": "Primary balance and income/cash stages passed. Overall Actions run is failure because mandatory EBITDA note inputs were not found among first 20 OCR pages; this is not a successful full financial acceptance.",
+  "prior_attempts": [
+    {
+      "id": 47634848917,
+      "result": "Expired/missing archived artifact, failed before model; official pinned download fallback subsequently added."
+    },
+    {
+      "id": 47635294258,
+      "facts": 64,
+      "result": "OCR 320 dpi misread loss as 53638 instead of 63638 mln RUB; 10bn RUB cross-form discrepancy detected; original database unchanged."
+    },
+    {
+      "id": 47637976978,
+      "facts": 66,
+      "result": "OCR 400 dpi still misread loss; raw snapshots and database preserved; caption OCR typo also revealed short-lease omission."
+    }
+  ],
+  "extraction_mode": "general",
+  "reference_mode": false,
+  "company_or_pdf_extraction_profiles_added": false,
+  "prompt_version": 51,
+  "extraction_schema_version": 16,
+  "source_coverage_version": 5,
+  "note_scope_version": 4,
+  "ocr": {
+    "dpi": 400,
+    "max_ocr_pages": 20,
+    "single_prepared_text_shared_by_all_stages": true,
+    "original_and_reviewed_transcripts_preserved": true,
+    "changed_physical_pages": [
+      9
+    ],
+    "exactly_one_source_token_replaced": true,
+    "correction": "Physical page 9, line 21: 53 638 -> 63 638; visually checked original image before fresh model run. Signed source loss is (63 638).",
+    "journal_path": "docs/validation/ifrs_mvid_2025_ocr_transcription.json",
+    "journal_sha256": "1c5950883e385f371d0218bf2bedde31689e10f667ef6c6c41556ccf24cc303a",
+    "independent_check_reference_supplied_to_model": false,
+    "visually_reviewed_source_transcription_supplied_to_model": true,
+    "financial_values_approved_by_transcription": false,
+    "original_pdf_unchanged": true
+  },
+  "generic_caption_validation": "Only one unambiguous letter substitution in long OCR labels. Numbers, dates and native labels remain exact; original quotation and warning retained.",
+  "stages": [
+    {
+      "stage": "balance",
+      "ok": true,
+      "facts": 40,
+      "provider_attempts": 6,
+      "tokens": 21967,
+      "error": null,
+      "extraction_mode": "general",
+      "cached_only": false
+    },
+    {
+      "stage": "income_cash",
+      "ok": true,
+      "facts": 28,
+      "provider_attempts": 11,
+      "tokens": 35239,
+      "error": null,
+      "extraction_mode": "general",
+      "cached_only": false
+    },
+    {
+      "stage": "ebitda_notes",
+      "ok": false,
+      "facts": 0,
+      "provider_attempts": 0,
+      "tokens": 0,
+      "error": "ValueError: Из выбранных страниц не извлечено ни одного исходного значения",
+      "extraction_mode": "general",
+      "cached_only": false
+    }
+  ],
+  "total_provider_attempts": 17,
+  "total_tokens": 57206,
+  "source_values": {
+    "total": 68,
+    "original_all_unchecked": true,
+    "manual_visual_accepted": 63,
+    "excluded_unchecked": 5,
+    "all_numbers_units_dates_addresses_and_provenance_preserved": true,
+    "no_sql_numeric_repair": true,
+    "independent_reference": {
+      "pdf_sha256": "2111cfe78d10e4d26fc123db2d333f91c3a542f2d5ff9146a23063b31e0f3833",
+      "source_url": "https://www.mvideoeldorado.ru/fileadmin/user_upload/konsolidirovannaya-otchyotnost-pao-mvideo-za-2025-goddlya-publikacii.pdf",
+      "unit": "млн руб.",
+      "rows": [
+        {
+          "item_id": "cash_and_equivalents",
+          "statement": "balance",
+          "original_name": "Денежные средства и их эквиваленты",
+          "raw_value": "4 737",
+          "column_header": "2025",
+          "start": null,
+          "end": "2025-12-31",
+          "cash_flow_section": null,
+          "value": "4737",
+          "normalized_value": "4737000000",
+          "status": "не_проверено",
+          "evidence": {
+            "page": 8,
+            "start_line": 24,
+            "end_line": 24
+          },
+          "unit_evidence": {
+            "page": 8,
+            "start_line": 4,
+            "end_line": 4
+          }
+        },
+        {
+          "item_id": "cash_and_equivalents",
+          "statement": "balance",
+          "original_name": "Денежные средства и их эквиваленты",
+          "raw_value": "22 659",
+          "column_header": "2024",
+          "start": null,
+          "end": "2024-12-31",
+          "cash_flow_section": null,
+          "value": "22659",
+          "normalized_value": "22659000000",
+          "status": "не_проверено",
+          "evidence": {
+            "page": 8,
+            "start_line": 24,
+            "end_line": 24
+          },
+          "unit_evidence": {
+            "page": 8,
+            "start_line": 4,
+            "end_line": 4
+          }
+        },
+        {
+          "item_id": "current_assets",
+          "statement": "balance",
+          "original_name": "Итого оборотные активы",
+          "raw_value": "124 002",
+          "column_header": "2025",
+          "start": null,
+          "end": "2025-12-31",
+          "cash_flow_section": null,
+          "value": "124002",
+          "normalized_value": "124002000000",
+          "status": "не_проверено",
+          "evidence": {
+            "page": 8,
+            "start_line": 25,
+            "end_line": 25
+          },
+          "unit_evidence": {
+            "page": 8,
+            "start_line": 4,
+            "end_line": 4
+          }
+        },
+        {
+          "item_id": "current_assets",
+          "statement": "balance",
+          "original_name": "Итого оборотные активы",
+          "raw_value": "217 250",
+          "column_header": "2024",
+          "start": null,
+          "end": "2024-12-31",
+          "cash_flow_section": null,
+          "value": "217250",
+          "normalized_value": "217250000000",
+          "status": "не_проверено",
+          "evidence": {
+            "page": 8,
+            "start_line": 25,
+            "end_line": 25
+          },
+          "unit_evidence": {
+            "page": 8,
+            "start_line": 4,
+            "end_line": 4
+          }
+        },
+        {
+          "item_id": "current_liabilities",
+          "statement": "balance",
+          "original_name": "Итого краткосрочные обязательства",
+          "raw_value": "287 665",
+          "column_header": "2025",
+          "start": null,
+          "end": "2025-12-31",
+          "cash_flow_section": null,
+          "value": "287665",
+          "normalized_value": "287665000000",
+          "status": "не_проверено",
+          "evidence": {
+            "page": 8,
+            "start_line": 50,
+            "end_line": 50
+          },
+          "unit_evidence": {
+            "page": 8,
+            "start_line": 4,
+            "end_line": 4
+          }
+        },
+        {
+          "item_id": "current_liabilities",
+          "statement": "balance",
+          "original_name": "Итого краткосрочные обязательства",
+          "raw_value": "335 387",
+          "column_header": "2024",
+          "start": null,
+          "end": "2024-12-31",
+          "cash_flow_section": null,
+          "value": "335387",
+          "normalized_value": "335387000000",
+          "status": "не_проверено",
+          "evidence": {
+            "page": 8,
+            "start_line": 50,
+            "end_line": 50
+          },
+          "unit_evidence": {
+            "page": 8,
+            "start_line": 4,
+            "end_line": 4
+          }
+        },
+        {
+          "item_id": "debt_long_term",
+          "statement": "balance",
+          "original_name": "Кредиты и прочие финансовые обязательства",
+          "raw_value": "2247",
+          "column_header": "2025",
+          "start": null,
+          "end": "2025-12-31",
+          "cash_flow_section": null,
+          "value": "2247",
+          "normalized_value": "2247000000",
+          "status": "не_проверено",
+          "evidence": {
+            "page": 8,
+            "start_line": 37,
+            "end_line": 37
+          },
+          "unit_evidence": {
+            "page": 8,
+            "start_line": 4,
+            "end_line": 4
+          }
+        },
+        {
+          "item_id": "debt_long_term",
+          "statement": "balance",
+          "original_name": "Кредиты и прочие финансовые обязательства",
+          "raw_value": "3 674",
+          "column_header": "2024",
+          "start": null,
+          "end": "2024-12-31",
+          "cash_flow_section": null,
+          "value": "3674",
+          "normalized_value": "3674000000",
+          "status": "не_проверено",
+          "evidence": {
+            "page": 8,
+            "start_line": 37,
+            "end_line": 37
+          },
+          "unit_evidence": {
+            "page": 8,
+            "start_line": 4,
+            "end_line": 4
+          }
+        },
+        {
+          "item_id": "debt_short_term",
+          "statement": "balance",
+          "original_name": "Кредиты и прочие финансовые обязательства",
+          "raw_value": "150 000",
+          "column_header": "2025",
+          "start": null,
+          "end": "2025-12-31",
+          "cash_flow_section": null,
+          "value": "150000",
+          "normalized_value": "150000000000",
+          "status": "не_проверено",
+          "evidence": {
+            "page": 8,
+            "start_line": 43,
+            "end_line": 43
+          },
+          "unit_evidence": {
+            "page": 8,
+            "start_line": 4,
+            "end_line": 4
+          }
+        },
+        {
+          "item_id": "debt_short_term",
+          "statement": "balance",
+          "original_name": "Кредиты и прочие финансовые обязательства",
+          "raw_value": "104 785",
+          "column_header": "2024",
+          "start": null,
+          "end": "2024-12-31",
+          "cash_flow_section": null,
+          "value": "104785",
+          "normalized_value": "104785000000",
+          "status": "не_проверено",
+          "evidence": {
+            "page": 8,
+            "start_line": 43,
+            "end_line": 43
+          },
+          "unit_evidence": {
+            "page": 8,
+            "start_line": 4,
+            "end_line": 4
+          }
+        },
+        {
+          "item_id": "equity_total",
+          "statement": "balance",
+          "original_name": "Итого капитал",
+          "raw_value": "(45 596)",
+          "column_header": "2025",
+          "start": null,
+          "end": "2025-12-31",
+          "cash_flow_section": null,
+          "value": "-45596",
+          "normalized_value": "-45596000000",
+          "status": "не_проверено",
+          "evidence": {
+            "page": 8,
+            "start_line": 34,
+            "end_line": 34
+          },
+          "unit_evidence": {
+            "page": 8,
+            "start_line": 4,
+            "end_line": 4
+          }
+        },
+        {
+          "item_id": "equity_total",
+          "statement": "balance",
+          "original_name": "Итого капитал",
+          "raw_value": "(20 354)",
+          "column_header": "2024",
+          "start": null,
+          "end": "2024-12-31",
+          "cash_flow_section": null,
+          "value": "-20354",
+          "normalized_value": "-20354000000",
+          "status": "не_проверено",
+          "evidence": {
+            "page": 8,
+            "start_line": 34,
+            "end_line": 34
+          },
+          "unit_evidence": {
+            "page": 8,
+            "start_line": 4,
+            "end_line": 4
+          }
+        },
+        {
+          "item_id": "goodwill",
+          "statement": "balance",
+          "original_name": "Гудвил",
+          "raw_value": "50 007",
+          "column_header": "2025",
+          "start": null,
+          "end": "2025-12-31",
+          "cash_flow_section": null,
+          "value": "50007",
+          "normalized_value": "50007000000",
+          "status": "не_проверено",
+          "evidence": {
+            "page": 8,
+            "start_line": 12,
+            "end_line": 12
+          },
+          "unit_evidence": {
+            "page": 8,
+            "start_line": 4,
+            "end_line": 4
+          }
+        },
+        {
+          "item_id": "goodwill",
+          "statement": "balance",
+          "original_name": "Гудвил",
+          "raw_value": "50 007",
+          "column_header": "2024",
+          "start": null,
+          "end": "2024-12-31",
+          "cash_flow_section": null,
+          "value": "50007",
+          "normalized_value": "50007000000",
+          "status": "не_проверено",
+          "evidence": {
+            "page": 8,
+            "start_line": 12,
+            "end_line": 12
+          },
+          "unit_evidence": {
+            "page": 8,
+            "start_line": 4,
+            "end_line": 4
+          }
+        },
+        {
+          "item_id": "intangible_assets",
+          "statement": "balance",
+          "original_name": "Нематериальные активы",
+          "raw_value": "18 144",
+          "column_header": "2025",
+          "start": null,
+          "end": "2025-12-31",
+          "cash_flow_section": null,
+          "value": "18144",
+          "normalized_value": "18144000000",
+          "status": "не_проверено",
+          "evidence": {
+            "page": 8,
+            "start_line": 11,
+            "end_line": 11
+          },
+          "unit_evidence": {
+            "page": 8,
+            "start_line": 4,
+            "end_line": 4
+          }
+        },
+        {
+          "item_id": "intangible_assets",
+          "statement": "balance",
+          "original_name": "Нематериальные активы",
+          "raw_value": "20 893",
+          "column_header": "2024",
+          "start": null,
+          "end": "2024-12-31",
+          "cash_flow_section": null,
+          "value": "20893",
+          "normalized_value": "20893000000",
+          "status": "не_проверено",
+          "evidence": {
+            "page": 8,
+            "start_line": 11,
+            "end_line": 11
+          },
+          "unit_evidence": {
+            "page": 8,
+            "start_line": 4,
+            "end_line": 4
+          }
+        },
+        {
+          "item_id": "inventories",
+          "statement": "balance",
+          "original_name": "Запасы",
+          "raw_value": "82 705",
+          "column_header": "2025",
+          "start": null,
+          "end": "2025-12-31",
+          "cash_flow_section": null,
+          "value": "82705",
+          "normalized_value": "82705000000",
+          "status": "не_проверено",
+          "evidence": {
+            "page": 8,
+            "start_line": 18,
+            "end_line": 18
+          },
+          "unit_evidence": {
+            "page": 8,
+            "start_line": 4,
+            "end_line": 4
+          }
+        },
+        {
+          "item_id": "inventories",
+          "statement": "balance",
+          "original_name": "Запасы",
+          "raw_value": "138 256",
+          "column_header": "2024",
+          "start": null,
+          "end": "2024-12-31",
+          "cash_flow_section": null,
+          "value": "138256",
+          "normalized_value": "138256000000",
+          "status": "не_проверено",
+          "evidence": {
+            "page": 8,
+            "start_line": 18,
+            "end_line": 18
+          },
+          "unit_evidence": {
+            "page": 8,
+            "start_line": 4,
+            "end_line": 4
+          }
+        },
+        {
+          "item_id": "lease_liabilities_long",
+          "statement": "balance",
+          "original_name": "Обязательства по аренде",
+          "raw_value": "42 121",
+          "column_header": "2025",
+          "start": null,
+          "end": "2025-12-31",
+          "cash_flow_section": null,
+          "value": "42121",
+          "normalized_value": "42121000000",
+          "status": "не_проверено",
+          "evidence": {
+            "page": 8,
+            "start_line": 36,
+            "end_line": 36
+          },
+          "unit_evidence": {
+            "page": 8,
+            "start_line": 4,
+            "end_line": 4
+          }
+        },
+        {
+          "item_id": "lease_liabilities_long",
+          "statement": "balance",
+          "original_name": "Обязательства по аренде",
+          "raw_value": "48 283",
+          "column_header": "2024",
+          "start": null,
+          "end": "2024-12-31",
+          "cash_flow_section": null,
+          "value": "48283",
+          "normalized_value": "48283000000",
+          "status": "не_проверено",
+          "evidence": {
+            "page": 8,
+            "start_line": 36,
+            "end_line": 36
+          },
+          "unit_evidence": {
+            "page": 8,
+            "start_line": 4,
+            "end_line": 4
+          }
+        },
+        {
+          "item_id": "lease_liabilities_short",
+          "statement": "balance",
+          "original_name": "Обязательства по аренде",
+          "raw_value": "17 114",
+          "column_header": "2025",
+          "start": null,
+          "end": "2025-12-31",
+          "cash_flow_section": null,
+          "value": "17114",
+          "normalized_value": "17114000000",
+          "status": "не_проверено",
+          "evidence": {
+            "page": 8,
+            "start_line": 46,
+            "end_line": 46
+          },
+          "unit_evidence": {
+            "page": 8,
+            "start_line": 4,
+            "end_line": 4
+          }
+        },
+        {
+          "item_id": "lease_liabilities_short",
+          "statement": "balance",
+          "original_name": "Обязательства по аренде",
+          "raw_value": "19 299",
+          "column_header": "2024",
+          "start": null,
+          "end": "2024-12-31",
+          "cash_flow_section": null,
+          "value": "19299",
+          "normalized_value": "19299000000",
+          "status": "не_проверено",
+          "evidence": {
+            "page": 8,
+            "start_line": 46,
+            "end_line": 46
+          },
+          "unit_evidence": {
+            "page": 8,
+            "start_line": 4,
+            "end_line": 4
+          }
+        },
+        {
+          "item_id": "non_current_assets",
+          "statement": "balance",
+          "original_name": "Итого внеоборотные активы",
+          "raw_value": "164 699",
+          "column_header": "2025",
+          "start": null,
+          "end": "2025-12-31",
+          "cash_flow_section": null,
+          "value": "164699",
+          "normalized_value": "164699000000",
+          "status": "не_проверено",
+          "evidence": {
+            "page": 8,
+            "start_line": 16,
+            "end_line": 16
+          },
+          "unit_evidence": {
+            "page": 8,
+            "start_line": 4,
+            "end_line": 4
+          }
+        },
+        {
+          "item_id": "non_current_assets",
+          "statement": "balance",
+          "original_name": "Итого внеоборотные активы",
+          "raw_value": "150 201",
+          "column_header": "2024",
+          "start": null,
+          "end": "2024-12-31",
+          "cash_flow_section": null,
+          "value": "150201",
+          "normalized_value": "150201000000",
+          "status": "не_проверено",
+          "evidence": {
+            "page": 8,
+            "start_line": 16,
+            "end_line": 16
+          },
+          "unit_evidence": {
+            "page": 8,
+            "start_line": 4,
+            "end_line": 4
+          }
+        },
+        {
+          "item_id": "non_current_liabilities",
+          "statement": "balance",
+          "original_name": "Итого долгосрочные обязательства",
+          "raw_value": "46 632",
+          "column_header": "2025",
+          "start": null,
+          "end": "2025-12-31",
+          "cash_flow_section": null,
+          "value": "46632",
+          "normalized_value": "46632000000",
+          "status": "не_проверено",
+          "evidence": {
+            "page": 8,
+            "start_line": 40,
+            "end_line": 40
+          },
+          "unit_evidence": {
+            "page": 8,
+            "start_line": 4,
+            "end_line": 4
+          }
+        },
+        {
+          "item_id": "non_current_liabilities",
+          "statement": "balance",
+          "original_name": "Итого долгосрочные обязательства",
+          "raw_value": "52 418",
+          "column_header": "2024",
+          "start": null,
+          "end": "2024-12-31",
+          "cash_flow_section": null,
+          "value": "52418",
+          "normalized_value": "52418000000",
+          "status": "не_проверено",
+          "evidence": {
+            "page": 8,
+            "start_line": 40,
+            "end_line": 40
+          },
+          "unit_evidence": {
+            "page": 8,
+            "start_line": 4,
+            "end_line": 4
+          }
+        },
+        {
+          "item_id": "ppe",
+          "statement": "balance",
+          "original_name": "Основные средства",
+          "raw_value": "15 222",
+          "column_header": "2025",
+          "start": null,
+          "end": "2025-12-31",
+          "cash_flow_section": null,
+          "value": "15222",
+          "normalized_value": "15222000000",
+          "status": "не_проверено",
+          "evidence": {
+            "page": 8,
+            "start_line": 9,
+            "end_line": 9
+          },
+          "unit_evidence": {
+            "page": 8,
+            "start_line": 4,
+            "end_line": 4
+          }
+        },
+        {
+          "item_id": "ppe",
+          "statement": "balance",
+          "original_name": "Основные средства",
+          "raw_value": "9 348",
+          "column_header": "2024",
+          "start": null,
+          "end": "2024-12-31",
+          "cash_flow_section": null,
+          "value": "9348",
+          "normalized_value": "9348000000",
+          "status": "не_проверено",
+          "evidence": {
+            "page": 8,
+            "start_line": 9,
+            "end_line": 9
+          },
+          "unit_evidence": {
+            "page": 8,
+            "start_line": 4,
+            "end_line": 4
+          }
+        },
+        {
+          "item_id": "right_of_use_assets",
+          "statement": "balance",
+          "original_name": "Активы в форме права пользования",
+          "raw_value": "42 179",
+          "column_header": "2025",
+          "start": null,
+          "end": "2025-12-31",
+          "cash_flow_section": null,
+          "value": "42179",
+          "normalized_value": "42179000000",
+          "status": "не_проверено",
+          "evidence": {
+            "page": 8,
+            "start_line": 13,
+            "end_line": 13
+          },
+          "unit_evidence": {
+            "page": 8,
+            "start_line": 4,
+            "end_line": 4
+          }
+        },
+        {
+          "item_id": "right_of_use_assets",
+          "statement": "balance",
+          "original_name": "Активы в форме права пользования",
+          "raw_value": "50 213",
+          "column_header": "2024",
+          "start": null,
+          "end": "2024-12-31",
+          "cash_flow_section": null,
+          "value": "50213",
+          "normalized_value": "50213000000",
+          "status": "не_проверено",
+          "evidence": {
+            "page": 8,
+            "start_line": 13,
+            "end_line": 13
+          },
+          "unit_evidence": {
+            "page": 8,
+            "start_line": 4,
+            "end_line": 4
+          }
+        },
+        {
+          "item_id": "total_assets",
+          "statement": "balance",
+          "original_name": "ИТОГО АКТИВЫ",
+          "raw_value": "288 701",
+          "column_header": "2025",
+          "start": null,
+          "end": "2025-12-31",
+          "cash_flow_section": null,
+          "value": "288701",
+          "normalized_value": "288701000000",
+          "status": "не_проверено",
+          "evidence": {
+            "page": 8,
+            "start_line": 26,
+            "end_line": 26
+          },
+          "unit_evidence": {
+            "page": 8,
+            "start_line": 4,
+            "end_line": 4
+          }
+        },
+        {
+          "item_id": "total_assets",
+          "statement": "balance",
+          "original_name": "ИТОГО АКТИВЫ",
+          "raw_value": "367 451",
+          "column_header": "2024",
+          "start": null,
+          "end": "2024-12-31",
+          "cash_flow_section": null,
+          "value": "367451",
+          "normalized_value": "367451000000",
+          "status": "не_проверено",
+          "evidence": {
+            "page": 8,
+            "start_line": 26,
+            "end_line": 26
+          },
+          "unit_evidence": {
+            "page": 8,
+            "start_line": 4,
+            "end_line": 4
+          }
+        },
+        {
+          "item_id": "total_equity_and_liabilities",
+          "statement": "balance",
+          "original_name": "Итого капитал и обязательства",
+          "raw_value": "288 701",
+          "column_header": "2025",
+          "start": null,
+          "end": "2025-12-31",
+          "cash_flow_section": null,
+          "value": "288701",
+          "normalized_value": "288701000000",
+          "status": "не_проверено",
+          "evidence": {
+            "page": 8,
+            "start_line": 51,
+            "end_line": 52
+          },
+          "unit_evidence": {
+            "page": 8,
+            "start_line": 4,
+            "end_line": 4
+          }
+        },
+        {
+          "item_id": "total_equity_and_liabilities",
+          "statement": "balance",
+          "original_name": "Итого капитал и обязательства",
+          "raw_value": "367 451",
+          "column_header": "2024",
+          "start": null,
+          "end": "2024-12-31",
+          "cash_flow_section": null,
+          "value": "367451",
+          "normalized_value": "367451000000",
+          "status": "не_проверено",
+          "evidence": {
+            "page": 8,
+            "start_line": 51,
+            "end_line": 52
+          },
+          "unit_evidence": {
+            "page": 8,
+            "start_line": 4,
+            "end_line": 4
+          }
+        },
+        {
+          "item_id": "trade_payables",
+          "statement": "balance",
+          "original_name": "Торговая кредиторская задолженность",
+          "raw_value": "100 065",
+          "column_header": "2025",
+          "start": null,
+          "end": "2025-12-31",
+          "cash_flow_section": null,
+          "value": "100065",
+          "normalized_value": "100065000000",
+          "status": "не_проверено",
+          "evidence": {
+            "page": 8,
+            "start_line": 42,
+            "end_line": 42
+          },
+          "unit_evidence": {
+            "page": 8,
+            "start_line": 4,
+            "end_line": 4
+          }
+        },
+        {
+          "item_id": "trade_payables",
+          "statement": "balance",
+          "original_name": "Торговая кредиторская задолженность",
+          "raw_value": "187 352",
+          "column_header": "2024",
+          "start": null,
+          "end": "2024-12-31",
+          "cash_flow_section": null,
+          "value": "187352",
+          "normalized_value": "187352000000",
+          "status": "не_проверено",
+          "evidence": {
+            "page": 8,
+            "start_line": 42,
+            "end_line": 42
+          },
+          "unit_evidence": {
+            "page": 8,
+            "start_line": 4,
+            "end_line": 4
+          }
+        },
+        {
+          "item_id": "trade_receivables",
+          "statement": "balance",
+          "original_name": "Дебиторская задолженность",
+          "raw_value": "23 381",
+          "column_header": "2025",
+          "start": null,
+          "end": "2025-12-31",
+          "cash_flow_section": null,
+          "value": "23381",
+          "normalized_value": "23381000000",
+          "status": "не_проверено",
+          "evidence": {
+            "page": 8,
+            "start_line": 19,
+            "end_line": 19
+          },
+          "unit_evidence": {
+            "page": 8,
+            "start_line": 4,
+            "end_line": 4
+          }
+        },
+        {
+          "item_id": "trade_receivables",
+          "statement": "balance",
+          "original_name": "Дебиторская задолженность",
+          "raw_value": "37 546",
+          "column_header": "2024",
+          "start": null,
+          "end": "2024-12-31",
+          "cash_flow_section": null,
+          "value": "37546",
+          "normalized_value": "37546000000",
+          "status": "не_проверено",
+          "evidence": {
+            "page": 8,
+            "start_line": 19,
+            "end_line": 19
+          },
+          "unit_evidence": {
+            "page": 8,
+            "start_line": 4,
+            "end_line": 4
+          }
+        },
+        {
+          "item_id": "cf_cash_opening",
+          "statement": "cash_flow",
+          "original_name": "ДЕНЕЖНЫЕ СРЕДСТВА И ИХ ЭКВИВАЛЕНТЫ на начало года",
+          "raw_value": "18 662",
+          "column_header": "2024",
+          "start": null,
+          "end": "2023-12-31",
+          "cash_flow_section": null,
+          "value": "18662",
+          "normalized_value": "18662000000",
+          "status": "не_проверено",
+          "evidence": {
+            "page": 12,
+            "start_line": 32,
+            "end_line": 32
+          },
+          "unit_evidence": {
+            "page": 11,
+            "start_line": 4,
+            "end_line": 4
+          }
+        },
+        {
+          "item_id": "cf_cash_closing_gross",
+          "statement": "cash_flow",
+          "original_name": "ДЕНЕЖНЫЕ СРЕДСТВА И ИХ ЭКВИВАЛЕНТЫ на конец года",
+          "raw_value": "4 737",
+          "column_header": "2025",
+          "start": null,
+          "end": "2025-12-31",
+          "cash_flow_section": null,
+          "value": "4737",
+          "normalized_value": "4737000000",
+          "status": "не_проверено",
+          "evidence": {
+            "page": 12,
+            "start_line": 33,
+            "end_line": 33
+          },
+          "unit_evidence": {
+            "page": 11,
+            "start_line": 4,
+            "end_line": 4
+          }
+        },
+        {
+          "item_id": "cf_cash_closing_gross",
+          "statement": "cash_flow",
+          "original_name": "ДЕНЕЖНЫЕ СРЕДСТВА И ИХ ЭКВИВАЛЕНТЫ на конец года",
+          "raw_value": "22 659",
+          "column_header": "2024",
+          "start": null,
+          "end": "2024-12-31",
+          "cash_flow_section": null,
+          "value": "22659",
+          "normalized_value": "22659000000",
+          "status": "не_проверено",
+          "evidence": {
+            "page": 12,
+            "start_line": 33,
+            "end_line": 33
+          },
+          "unit_evidence": {
+            "page": 11,
+            "start_line": 4,
+            "end_line": 4
+          }
+        },
+        {
+          "item_id": "revenue",
+          "statement": "income",
+          "original_name": "Выручка",
+          "raw_value": "324 761",
+          "column_header": "2025",
+          "start": "2025-01-01",
+          "end": "2025-12-31",
+          "cash_flow_section": null,
+          "value": "324761",
+          "normalized_value": "324761000000",
+          "status": "не_проверено",
+          "evidence": {
+            "page": 9,
+            "start_line": 8,
+            "end_line": 8
+          },
+          "unit_evidence": {
+            "page": 9,
+            "start_line": 4,
+            "end_line": 4
+          }
+        },
+        {
+          "item_id": "revenue",
+          "statement": "income",
+          "original_name": "Выручка",
+          "raw_value": "451 642",
+          "column_header": "2024",
+          "start": "2024-01-01",
+          "end": "2024-12-31",
+          "cash_flow_section": null,
+          "value": "451642",
+          "normalized_value": "451642000000",
+          "status": "не_проверено",
+          "evidence": {
+            "page": 9,
+            "start_line": 8,
+            "end_line": 8
+          },
+          "unit_evidence": {
+            "page": 9,
+            "start_line": 4,
+            "end_line": 4
+          }
+        },
+        {
+          "item_id": "operating_profit",
+          "statement": "income",
+          "original_name": "ОПЕРАЦИОННЫЙ (УБЫТОК)/ ПРИБЫЛЬ",
+          "raw_value": "(30 111)",
+          "column_header": "2025",
+          "start": "2025-01-01",
+          "end": "2025-12-31",
+          "cash_flow_section": null,
+          "value": "-30111",
+          "normalized_value": "-30111000000",
+          "status": "не_проверено",
+          "evidence": {
+            "page": 9,
+            "start_line": 15,
+            "end_line": 15
+          },
+          "unit_evidence": {
+            "page": 9,
+            "start_line": 4,
+            "end_line": 4
+          }
+        },
+        {
+          "item_id": "operating_profit",
+          "statement": "income",
+          "original_name": "ОПЕРАЦИОННЫЙ (УБЫТОК)/ ПРИБЫЛЬ",
+          "raw_value": "11 950",
+          "column_header": "2024",
+          "start": "2024-01-01",
+          "end": "2024-12-31",
+          "cash_flow_section": null,
+          "value": "11950",
+          "normalized_value": "11950000000",
+          "status": "не_проверено",
+          "evidence": {
+            "page": 9,
+            "start_line": 15,
+            "end_line": 15
+          },
+          "unit_evidence": {
+            "page": 9,
+            "start_line": 4,
+            "end_line": 4
+          }
+        },
+        {
+          "item_id": "net_profit",
+          "statement": "income",
+          "original_name": "УБЫТОК ЗА ПЕРИОД",
+          "raw_value": "(63 638)",
+          "column_header": "2025",
+          "start": "2025-01-01",
+          "end": "2025-12-31",
+          "cash_flow_section": null,
+          "value": "-63638",
+          "normalized_value": "-63638000000",
+          "status": "не_проверено",
+          "evidence": {
+            "page": 9,
+            "start_line": 21,
+            "end_line": 21
+          },
+          "unit_evidence": {
+            "page": 9,
+            "start_line": 4,
+            "end_line": 4
+          }
+        },
+        {
+          "item_id": "net_profit",
+          "statement": "income",
+          "original_name": "УБЫТОК ЗА ПЕРИОД",
+          "raw_value": "(20 121)",
+          "column_header": "2024",
+          "start": "2024-01-01",
+          "end": "2024-12-31",
+          "cash_flow_section": null,
+          "value": "-20121",
+          "normalized_value": "-20121000000",
+          "status": "не_проверено",
+          "evidence": {
+            "page": 9,
+            "start_line": 21,
+            "end_line": 21
+          },
+          "unit_evidence": {
+            "page": 9,
+            "start_line": 4,
+            "end_line": 4
+          }
+        },
+        {
+          "item_id": "profit_before_tax",
+          "statement": "income",
+          "original_name": "УБЫТОК ДО НАЛОГА НА ПРИБЫЛЬ",
+          "raw_value": "(83 007)",
+          "column_header": "2025",
+          "start": "2025-01-01",
+          "end": "2025-12-31",
+          "cash_flow_section": null,
+          "value": "-83007",
+          "normalized_value": "-83007000000",
+          "status": "не_проверено",
+          "evidence": {
+            "page": 9,
+            "start_line": 19,
+            "end_line": 19
+          },
+          "unit_evidence": {
+            "page": 9,
+            "start_line": 4,
+            "end_line": 4
+          }
+        },
+        {
+          "item_id": "profit_before_tax",
+          "statement": "income",
+          "original_name": "УБЫТОК ДО НАЛОГА НА ПРИБЫЛЬ",
+          "raw_value": "(27 388)",
+          "column_header": "2024",
+          "start": "2024-01-01",
+          "end": "2024-12-31",
+          "cash_flow_section": null,
+          "value": "-27388",
+          "normalized_value": "-27388000000",
+          "status": "не_проверено",
+          "evidence": {
+            "page": 9,
+            "start_line": 19,
+            "end_line": 19
+          },
+          "unit_evidence": {
+            "page": 9,
+            "start_line": 4,
+            "end_line": 4
+          }
+        },
+        {
+          "item_id": "cf_depreciation_all_operations",
+          "statement": "cash_flow",
+          "original_name": "Амортизация основных средств, инвестиционной недвижимости, нематериальных активов и активов в форме права пользования",
+          "raw_value": "23 046",
+          "column_header": "2025",
+          "start": "2025-01-01",
+          "end": "2025-12-31",
+          "cash_flow_section": "operating",
+          "value": "23046",
+          "normalized_value": "23046000000",
+          "status": "не_проверено",
+          "evidence": {
+            "page": 11,
+            "start_line": 12,
+            "end_line": 14
+          },
+          "unit_evidence": {
+            "page": 11,
+            "start_line": 4,
+            "end_line": 4
+          }
+        },
+        {
+          "item_id": "cf_depreciation_all_operations",
+          "statement": "cash_flow",
+          "original_name": "Амортизация основных средств, инвестиционной недвижимости, нематериальных активов и активов в форме права пользования",
+          "raw_value": "25 729",
+          "column_header": "2024",
+          "start": "2024-01-01",
+          "end": "2024-12-31",
+          "cash_flow_section": "operating",
+          "value": "25729",
+          "normalized_value": "25729000000",
+          "status": "не_проверено",
+          "evidence": {
+            "page": 11,
+            "start_line": 12,
+            "end_line": 14
+          },
+          "unit_evidence": {
+            "page": 11,
+            "start_line": 4,
+            "end_line": 4
+          }
+        },
+        {
+          "item_id": "cfo",
+          "statement": "cash_flow",
+          "original_name": "Чистые денежные средства, использованные в операционной деятельности",
+          "raw_value": "(58 183)",
+          "column_header": "2025",
+          "start": "2025-01-01",
+          "end": "2025-12-31",
+          "cash_flow_section": "operating",
+          "value": "-58183",
+          "normalized_value": "-58183000000",
+          "status": "не_проверено",
+          "evidence": {
+            "page": 11,
+            "start_line": 52,
+            "end_line": 54
+          },
+          "unit_evidence": {
+            "page": 11,
+            "start_line": 4,
+            "end_line": 4
+          }
+        },
+        {
+          "item_id": "cfo",
+          "statement": "cash_flow",
+          "original_name": "Чистые денежные средства, использованные в операционной деятельности",
+          "raw_value": "(392)",
+          "column_header": "2024",
+          "start": "2024-01-01",
+          "end": "2024-12-31",
+          "cash_flow_section": "operating",
+          "value": "-392",
+          "normalized_value": "-392000000",
+          "status": "не_проверено",
+          "evidence": {
+            "page": 11,
+            "start_line": 52,
+            "end_line": 54
+          },
+          "unit_evidence": {
+            "page": 11,
+            "start_line": 4,
+            "end_line": 4
+          }
+        },
+        {
+          "item_id": "cfi",
+          "statement": "cash_flow",
+          "original_name": "Чистые денежные средства, использованные в инвестиционной деятельности",
+          "raw_value": "(4 439)",
+          "column_header": "2025",
+          "start": "2025-01-01",
+          "end": "2025-12-31",
+          "cash_flow_section": "investing",
+          "value": "-4439",
+          "normalized_value": "-4439000000",
+          "status": "не_проверено",
+          "evidence": {
+            "page": 12,
+            "start_line": 15,
+            "end_line": 16
+          },
+          "unit_evidence": {
+            "page": 11,
+            "start_line": 4,
+            "end_line": 4
+          }
+        },
+        {
+          "item_id": "cfi",
+          "statement": "cash_flow",
+          "original_name": "Чистые денежные средства, использованные в инвестиционной деятельности",
+          "raw_value": "(5 367)",
+          "column_header": "2024",
+          "start": "2024-01-01",
+          "end": "2024-12-31",
+          "cash_flow_section": "investing",
+          "value": "-5367",
+          "normalized_value": "-5367000000",
+          "status": "не_проверено",
+          "evidence": {
+            "page": 12,
+            "start_line": 15,
+            "end_line": 16
+          },
+          "unit_evidence": {
+            "page": 11,
+            "start_line": 4,
+            "end_line": 4
+          }
+        },
+        {
+          "item_id": "cff",
+          "statement": "cash_flow",
+          "original_name": "Чистые денежные средства, полученные в финансовой деятельности",
+          "raw_value": "44 700",
+          "column_header": "2025",
+          "start": "2025-01-01",
+          "end": "2025-12-31",
+          "cash_flow_section": "financing",
+          "value": "44700",
+          "normalized_value": "44700000000",
+          "status": "не_проверено",
+          "evidence": {
+            "page": 12,
+            "start_line": 27,
+            "end_line": 27
+          },
+          "unit_evidence": {
+            "page": 11,
+            "start_line": 4,
+            "end_line": 4
+          }
+        },
+        {
+          "item_id": "cff",
+          "statement": "cash_flow",
+          "original_name": "Чистые денежные средства, полученные в финансовой деятельности",
+          "raw_value": "9756",
+          "column_header": "2024",
+          "start": "2024-01-01",
+          "end": "2024-12-31",
+          "cash_flow_section": "financing",
+          "value": "9756",
+          "normalized_value": "9756000000",
+          "status": "не_проверено",
+          "evidence": {
+            "page": 12,
+            "start_line": 27,
+            "end_line": 27
+          },
+          "unit_evidence": {
+            "page": 11,
+            "start_line": 4,
+            "end_line": 4
+          }
+        },
+        {
+          "item_id": "capex_ppe",
+          "statement": "cash_flow",
+          "original_name": "Приобретение основных средств",
+          "raw_value": "(921)",
+          "column_header": "2025",
+          "start": "2025-01-01",
+          "end": "2025-12-31",
+          "cash_flow_section": "investing",
+          "value": "-921",
+          "normalized_value": "921000000",
+          "status": "не_проверено",
+          "evidence": {
+            "page": 12,
+            "start_line": 8,
+            "end_line": 8
+          },
+          "unit_evidence": {
+            "page": 11,
+            "start_line": 4,
+            "end_line": 4
+          }
+        },
+        {
+          "item_id": "capex_ppe",
+          "statement": "cash_flow",
+          "original_name": "Приобретение основных средств",
+          "raw_value": "(3 806)",
+          "column_header": "2024",
+          "start": "2024-01-01",
+          "end": "2024-12-31",
+          "cash_flow_section": "investing",
+          "value": "-3806",
+          "normalized_value": "3806000000",
+          "status": "не_проверено",
+          "evidence": {
+            "page": 12,
+            "start_line": 8,
+            "end_line": 8
+          },
+          "unit_evidence": {
+            "page": 11,
+            "start_line": 4,
+            "end_line": 4
+          }
+        },
+        {
+          "item_id": "capex_intangibles",
+          "statement": "cash_flow",
+          "original_name": "Приобретение нематериальных активов",
+          "raw_value": "(3 801)",
+          "column_header": "2025",
+          "start": "2025-01-01",
+          "end": "2025-12-31",
+          "cash_flow_section": "investing",
+          "value": "-3801",
+          "normalized_value": "3801000000",
+          "status": "не_проверено",
+          "evidence": {
+            "page": 12,
+            "start_line": 10,
+            "end_line": 10
+          },
+          "unit_evidence": {
+            "page": 11,
+            "start_line": 4,
+            "end_line": 4
+          }
+        },
+        {
+          "item_id": "capex_intangibles",
+          "statement": "cash_flow",
+          "original_name": "Приобретение нематериальных активов",
+          "raw_value": "(4998)",
+          "column_header": "2024",
+          "start": "2024-01-01",
+          "end": "2024-12-31",
+          "cash_flow_section": "investing",
+          "value": "-4998",
+          "normalized_value": "4998000000",
+          "status": "не_проверено",
+          "evidence": {
+            "page": 12,
+            "start_line": 10,
+            "end_line": 10
+          },
+          "unit_evidence": {
+            "page": 11,
+            "start_line": 4,
+            "end_line": 4
+          }
+        },
+        {
+          "item_id": "cf_starting_net_profit",
+          "statement": "cash_flow",
+          "original_name": "Убыток за период",
+          "raw_value": "(63 638)",
+          "column_header": "2025",
+          "start": "2025-01-01",
+          "end": "2025-12-31",
+          "cash_flow_section": "operating",
+          "value": "-63638",
+          "normalized_value": "-63638000000",
+          "status": "не_проверено",
+          "evidence": {
+            "page": 11,
+            "start_line": 9,
+            "end_line": 9
+          },
+          "unit_evidence": {
+            "page": 11,
+            "start_line": 4,
+            "end_line": 4
+          }
+        },
+        {
+          "item_id": "cf_starting_net_profit",
+          "statement": "cash_flow",
+          "original_name": "Убыток за период",
+          "raw_value": "(20 121)",
+          "column_header": "2024",
+          "start": "2024-01-01",
+          "end": "2024-12-31",
+          "cash_flow_section": "operating",
+          "value": "-20121",
+          "normalized_value": "-20121000000",
+          "status": "не_проверено",
+          "evidence": {
+            "page": 11,
+            "start_line": 9,
+            "end_line": 9
+          },
+          "unit_evidence": {
+            "page": 11,
+            "start_line": 4,
+            "end_line": 4
+          }
+        }
+      ]
+    },
+    "review_decision": {
+      "version": 5,
+      "ticker": "MVID",
+      "reviewer": "Codex — визуальная проверка оригинала 06.12.2026",
+      "reason": "Подтверждена точность выбранных исходных OCR-сумм, их единиц, знаков, дат и адресов по изображениям оригинала. Состав денег, долга и аренды дополнительно сверен с примечаниями; неподтверждённые отнесения к капиталу материнской компании исключены. Это приёмка выбранных источников, не полный аудит форм и не допуск сравнения периодов.",
+      "pdf_sha256": "2111cfe78d10e4d26fc123db2d333f91c3a542f2d5ff9146a23063b31e0f3833",
+      "reference_sha256": "b1321bd52b270b87fee77c2d6de4cc74040d434b069302a3551325f571fb09ab",
+      "reviewed_pages": [
+        1,
+        3,
+        8,
+        9,
+        11,
+        12
+      ],
+      "visual_review_confirmed": true,
+      "standard": "IFRS",
+      "scope": "group",
+      "selected_observations": [
+        {
+          "item_id": "cash_and_equivalents",
+          "statement": "balance",
+          "start": null,
+          "end": "2025-12-31"
+        },
+        {
+          "item_id": "cash_and_equivalents",
+          "statement": "balance",
+          "start": null,
+          "end": "2024-12-31"
+        },
+        {
+          "item_id": "current_assets",
+          "statement": "balance",
+          "start": null,
+          "end": "2025-12-31"
+        },
+        {
+          "item_id": "current_assets",
+          "statement": "balance",
+          "start": null,
+          "end": "2024-12-31"
+        },
+        {
+          "item_id": "current_liabilities",
+          "statement": "balance",
+          "start": null,
+          "end": "2025-12-31"
+        },
+        {
+          "item_id": "current_liabilities",
+          "statement": "balance",
+          "start": null,
+          "end": "2024-12-31"
+        },
+        {
+          "item_id": "debt_long_term",
+          "statement": "balance",
+          "start": null,
+          "end": "2025-12-31"
+        },
+        {
+          "item_id": "debt_long_term",
+          "statement": "balance",
+          "start": null,
+          "end": "2024-12-31"
+        },
+        {
+          "item_id": "debt_short_term",
+          "statement": "balance",
+          "start": null,
+          "end": "2025-12-31"
+        },
+        {
+          "item_id": "debt_short_term",
+          "statement": "balance",
+          "start": null,
+          "end": "2024-12-31"
+        },
+        {
+          "item_id": "equity_total",
+          "statement": "balance",
+          "start": null,
+          "end": "2025-12-31"
+        },
+        {
+          "item_id": "equity_total",
+          "statement": "balance",
+          "start": null,
+          "end": "2024-12-31"
+        },
+        {
+          "item_id": "goodwill",
+          "statement": "balance",
+          "start": null,
+          "end": "2025-12-31"
+        },
+        {
+          "item_id": "goodwill",
+          "statement": "balance",
+          "start": null,
+          "end": "2024-12-31"
+        },
+        {
+          "item_id": "intangible_assets",
+          "statement": "balance",
+          "start": null,
+          "end": "2025-12-31"
+        },
+        {
+          "item_id": "intangible_assets",
+          "statement": "balance",
+          "start": null,
+          "end": "2024-12-31"
+        },
+        {
+          "item_id": "inventories",
+          "statement": "balance",
+          "start": null,
+          "end": "2025-12-31"
+        },
+        {
+          "item_id": "inventories",
+          "statement": "balance",
+          "start": null,
+          "end": "2024-12-31"
+        },
+        {
+          "item_id": "lease_liabilities_long",
+          "statement": "balance",
+          "start": null,
+          "end": "2025-12-31"
+        },
+        {
+          "item_id": "lease_liabilities_long",
+          "statement": "balance",
+          "start": null,
+          "end": "2024-12-31"
+        },
+        {
+          "item_id": "lease_liabilities_short",
+          "statement": "balance",
+          "start": null,
+          "end": "2025-12-31"
+        },
+        {
+          "item_id": "lease_liabilities_short",
+          "statement": "balance",
+          "start": null,
+          "end": "2024-12-31"
+        },
+        {
+          "item_id": "non_current_assets",
+          "statement": "balance",
+          "start": null,
+          "end": "2025-12-31"
+        },
+        {
+          "item_id": "non_current_assets",
+          "statement": "balance",
+          "start": null,
+          "end": "2024-12-31"
+        },
+        {
+          "item_id": "non_current_liabilities",
+          "statement": "balance",
+          "start": null,
+          "end": "2025-12-31"
+        },
+        {
+          "item_id": "non_current_liabilities",
+          "statement": "balance",
+          "start": null,
+          "end": "2024-12-31"
+        },
+        {
+          "item_id": "ppe",
+          "statement": "balance",
+          "start": null,
+          "end": "2025-12-31"
+        },
+        {
+          "item_id": "ppe",
+          "statement": "balance",
+          "start": null,
+          "end": "2024-12-31"
+        },
+        {
+          "item_id": "right_of_use_assets",
+          "statement": "balance",
+          "start": null,
+          "end": "2025-12-31"
+        },
+        {
+          "item_id": "right_of_use_assets",
+          "statement": "balance",
+          "start": null,
+          "end": "2024-12-31"
+        },
+        {
+          "item_id": "total_assets",
+          "statement": "balance",
+          "start": null,
+          "end": "2025-12-31"
+        },
+        {
+          "item_id": "total_assets",
+          "statement": "balance",
+          "start": null,
+          "end": "2024-12-31"
+        },
+        {
+          "item_id": "total_equity_and_liabilities",
+          "statement": "balance",
+          "start": null,
+          "end": "2025-12-31"
+        },
+        {
+          "item_id": "total_equity_and_liabilities",
+          "statement": "balance",
+          "start": null,
+          "end": "2024-12-31"
+        },
+        {
+          "item_id": "trade_payables",
+          "statement": "balance",
+          "start": null,
+          "end": "2025-12-31"
+        },
+        {
+          "item_id": "trade_payables",
+          "statement": "balance",
+          "start": null,
+          "end": "2024-12-31"
+        },
+        {
+          "item_id": "trade_receivables",
+          "statement": "balance",
+          "start": null,
+          "end": "2025-12-31"
+        },
+        {
+          "item_id": "trade_receivables",
+          "statement": "balance",
+          "start": null,
+          "end": "2024-12-31"
+        },
+        {
+          "item_id": "cf_cash_opening",
+          "statement": "cash_flow",
+          "start": null,
+          "end": "2023-12-31"
+        },
+        {
+          "item_id": "cf_cash_closing_gross",
+          "statement": "cash_flow",
+          "start": null,
+          "end": "2025-12-31"
+        },
+        {
+          "item_id": "cf_cash_closing_gross",
+          "statement": "cash_flow",
+          "start": null,
+          "end": "2024-12-31"
+        },
+        {
+          "item_id": "revenue",
+          "statement": "income",
+          "start": "2025-01-01",
+          "end": "2025-12-31"
+        },
+        {
+          "item_id": "revenue",
+          "statement": "income",
+          "start": "2024-01-01",
+          "end": "2024-12-31"
+        },
+        {
+          "item_id": "operating_profit",
+          "statement": "income",
+          "start": "2025-01-01",
+          "end": "2025-12-31"
+        },
+        {
+          "item_id": "operating_profit",
+          "statement": "income",
+          "start": "2024-01-01",
+          "end": "2024-12-31"
+        },
+        {
+          "item_id": "net_profit",
+          "statement": "income",
+          "start": "2025-01-01",
+          "end": "2025-12-31"
+        },
+        {
+          "item_id": "net_profit",
+          "statement": "income",
+          "start": "2024-01-01",
+          "end": "2024-12-31"
+        },
+        {
+          "item_id": "profit_before_tax",
+          "statement": "income",
+          "start": "2025-01-01",
+          "end": "2025-12-31"
+        },
+        {
+          "item_id": "profit_before_tax",
+          "statement": "income",
+          "start": "2024-01-01",
+          "end": "2024-12-31"
+        },
+        {
+          "item_id": "cf_depreciation_all_operations",
+          "statement": "cash_flow",
+          "start": "2025-01-01",
+          "end": "2025-12-31"
+        },
+        {
+          "item_id": "cf_depreciation_all_operations",
+          "statement": "cash_flow",
+          "start": "2024-01-01",
+          "end": "2024-12-31"
+        },
+        {
+          "item_id": "cfo",
+          "statement": "cash_flow",
+          "start": "2025-01-01",
+          "end": "2025-12-31"
+        },
+        {
+          "item_id": "cfo",
+          "statement": "cash_flow",
+          "start": "2024-01-01",
+          "end": "2024-12-31"
+        },
+        {
+          "item_id": "cfi",
+          "statement": "cash_flow",
+          "start": "2025-01-01",
+          "end": "2025-12-31"
+        },
+        {
+          "item_id": "cfi",
+          "statement": "cash_flow",
+          "start": "2024-01-01",
+          "end": "2024-12-31"
+        },
+        {
+          "item_id": "cff",
+          "statement": "cash_flow",
+          "start": "2025-01-01",
+          "end": "2025-12-31"
+        },
+        {
+          "item_id": "cff",
+          "statement": "cash_flow",
+          "start": "2024-01-01",
+          "end": "2024-12-31"
+        },
+        {
+          "item_id": "capex_ppe",
+          "statement": "cash_flow",
+          "start": "2025-01-01",
+          "end": "2025-12-31"
+        },
+        {
+          "item_id": "capex_ppe",
+          "statement": "cash_flow",
+          "start": "2024-01-01",
+          "end": "2024-12-31"
+        },
+        {
+          "item_id": "capex_intangibles",
+          "statement": "cash_flow",
+          "start": "2025-01-01",
+          "end": "2025-12-31"
+        },
+        {
+          "item_id": "capex_intangibles",
+          "statement": "cash_flow",
+          "start": "2024-01-01",
+          "end": "2024-12-31"
+        },
+        {
+          "item_id": "cf_starting_net_profit",
+          "statement": "cash_flow",
+          "start": "2025-01-01",
+          "end": "2025-12-31"
+        },
+        {
+          "item_id": "cf_starting_net_profit",
+          "statement": "cash_flow",
+          "start": "2024-01-01",
+          "end": "2024-12-31"
+        }
+      ]
+    },
+    "excluded": [
+      {
+        "source_id": 11,
+        "item_id": "equity_parent",
+        "end": "2025-12-31",
+        "value": "-45596",
+        "normalized": "-45596000000",
+        "reason": "No independently reviewed canonical observation; do not infer parent equity or absent items",
+        "expected_mln_rub": null
+      },
+      {
+        "source_id": 12,
+        "item_id": "equity_parent",
+        "end": "2024-12-31",
+        "value": "-20354",
+        "normalized": "-20354000000",
+        "reason": "No independently reviewed canonical observation; do not infer parent equity or absent items",
+        "expected_mln_rub": null
+      },
+      {
+        "source_id": 41,
+        "item_id": "cf_cash_opening",
+        "end": "2024-12-31",
+        "value": "18662",
+        "normalized": "18662000000",
+        "reason": "Independent value/sign differs from extraction",
+        "expected_mln_rub": "22659"
+      },
+      {
+        "source_id": 65,
+        "item_id": "capex_total_ppe_intangibles",
+        "end": "2025-12-31",
+        "value": "-921",
+        "normalized": "921000000",
+        "reason": "No independently reviewed canonical observation; do not infer parent equity or absent items",
+        "expected_mln_rub": null
+      },
+      {
+        "source_id": 66,
+        "item_id": "capex_total_ppe_intangibles",
+        "end": "2024-12-31",
+        "value": "-3806",
+        "normalized": "3806000000",
+        "reason": "No independently reviewed canonical observation; do not infer parent equity or absent items",
+        "expected_mln_rub": null
+      }
+    ],
+    "required_physical_pages": [
+      1,
+      3,
+      8,
+      9,
+      11,
+      12
+    ]
+  },
+  "independent_reference_date_semantics": "Opening cash is an as-of stock date: FY2025 opening 22659 at 2024-12-31, FY2024 opening 18662 at 2023-12-31. Initial QA date mapping was corrected before selection, with all monetary values unchanged. The model observation with 18662 at 2024-12-31 is deliberately not approved.",
+  "composition_checks": {
+    "checked_by": "Codex, source images reviewed",
+    "model_input": false,
+    "checks": [
+      {
+        "id": "cash_2025",
+        "terms_mln_rub": [
+          2924,
+          1549,
+          224,
+          40
+        ],
+        "total_mln_rub": 4737,
+        "physical_page": 42,
+        "ok": true
+      },
+      {
+        "id": "cash_2024",
+        "terms_mln_rub": [
+          16657,
+          5090,
+          321,
+          591
+        ],
+        "total_mln_rub": 22659,
+        "physical_page": 42,
+        "ok": true
+      },
+      {
+        "id": "debt_long_2025",
+        "terms_mln_rub": [
+          281,
+          1966
+        ],
+        "total_mln_rub": 2247,
+        "physical_page": 48,
+        "ok": true
+      },
+      {
+        "id": "debt_short_2025",
+        "terms_mln_rub": [
+          118665,
+          25576,
+          5759
+        ],
+        "total_mln_rub": 150000,
+        "physical_page": 48,
+        "ok": true
+      },
+      {
+        "id": "debt_short_2024",
+        "terms_mln_rub": [
+          92437,
+          12348
+        ],
+        "total_mln_rub": 104785,
+        "physical_page": 48,
+        "ok": true
+      },
+      {
+        "id": "cash_flow_2025",
+        "terms_mln_rub": [
+          -58183,
+          -4439,
+          44700
+        ],
+        "total_mln_rub": -17922,
+        "physical_page": 12,
+        "ok": true
+      },
+      {
+        "id": "cash_flow_2024",
+        "terms_mln_rub": [
+          -392,
+          -5367,
+          9756
+        ],
+        "total_mln_rub": 3997,
+        "physical_page": 12,
+        "ok": true
+      },
+      {
+        "id": "cash_bridge_2025",
+        "terms_mln_rub": [
+          22659,
+          -17922
+        ],
+        "total_mln_rub": 4737,
+        "physical_page": 12,
+        "ok": true
+      },
+      {
+        "id": "cash_bridge_2024",
+        "terms_mln_rub": [
+          18662,
+          3997
+        ],
+        "total_mln_rub": 22659,
+        "physical_page": 12,
+        "ok": true
+      },
+      {
+        "id": "lease_carrying_2025",
+        "terms_mln_rub": [
+          42121,
+          17114
+        ],
+        "total_mln_rub": 59235,
+        "physical_page": 39,
+        "ok": true
+      },
+      {
+        "id": "lease_carrying_2024",
+        "terms_mln_rub": [
+          48283,
+          19299
+        ],
+        "total_mln_rub": 67582,
+        "physical_page": 39,
+        "ok": true
+      },
+      {
+        "id": "operating_profit_2025",
+        "terms_mln_rub": [
+          37687,
+          -72254,
+          4574,
+          -246,
+          128
+        ],
+        "total_mln_rub": -30111,
+        "physical_page": 9,
+        "ok": true
+      },
+      {
+        "id": "operating_profit_2024",
+        "terms_mln_rub": [
+          90965,
+          -80430,
+          1520,
+          -105
+        ],
+        "total_mln_rub": 11950,
+        "physical_page": 9,
+        "ok": true
+      },
+      {
+        "id": "profit_before_tax_2025",
+        "terms_mln_rub": [
+          -30111,
+          781,
+          -52760,
+          -917
+        ],
+        "total_mln_rub": -83007,
+        "physical_page": 9,
+        "ok": true
+      },
+      {
+        "id": "profit_before_tax_2024",
+        "terms_mln_rub": [
+          11950,
+          1227,
+          -40353,
+          -212
+        ],
+        "total_mln_rub": -27388,
+        "physical_page": 9,
+        "ok": true
+      },
+      {
+        "id": "net_profit_2025",
+        "terms_mln_rub": [
+          -83007,
+          19369
+        ],
+        "total_mln_rub": -63638,
+        "physical_page": 9,
+        "ok": true
+      },
+      {
+        "id": "net_profit_2024",
+        "terms_mln_rub": [
+          -27388,
+          7267
+        ],
+        "total_mln_rub": -20121,
+        "physical_page": 9,
+        "ok": true
+      }
+    ],
+    "limitations": [
+      "Uses carrying amounts and current/noncurrent classification as published, including the loan extension not discounted by the Group.",
+      "No dashes treated as numerical zero; no silent additions from other captions.",
+      "Depreciation of 23046/25729 mln RUB is visible in the cash flow statement and operating expense note, but is not yet a validated canonical operating depreciation input of this general pipeline."
+    ]
+  },
+  "summary": {
+    "verified": 8,
+    "insufficient": 4
+  },
+  "metrics": [
+    {
+      "id": "current_ratio",
+      "state": "verified",
+      "value": "0.4310639111466462725740010081",
+      "reason": null,
+      "source_ids": [
+        3,
+        5
+      ]
+    },
+    {
+      "id": "operating_margin",
+      "state": "verified",
+      "value": "-9.271741372886522704388765892",
+      "reason": null,
+      "source_ids": [
+        45,
+        47
+      ]
+    },
+    {
+      "id": "net_margin",
+      "state": "verified",
+      "value": "-19.59533318347954341808283630",
+      "reason": null,
+      "source_ids": [
+        45,
+        49
+      ]
+    },
+    {
+      "id": "ebitda",
+      "state": "insufficient",
+      "value": null,
+      "reason": "нет данных: d_and_a; impairment_noncurrent: Строка не определена однозначно; отсутствие статьи не подтверждено; необязательный вход не считается нулевым",
+      "source_ids": [
+        47
+      ]
+    },
+    {
+      "id": "ebitda_margin",
+      "state": "insufficient",
+      "value": null,
+      "reason": "нет данных: ebitda; нет данных: d_and_a; impairment_noncurrent: Строка не определена однозначно; отсутствие статьи не подтверждено; необязательный вход не считается нулевым",
+      "source_ids": [
+        45,
+        47
+      ]
+    },
+    {
+      "id": "net_debt",
+      "state": "verified",
+      "value": "147510000000",
+      "reason": null,
+      "source_ids": [
+        1,
+        7,
+        9
+      ]
+    },
+    {
+      "id": "net_debt_incl_leases",
+      "state": "verified",
+      "value": "206745000000",
+      "reason": null,
+      "source_ids": [
+        1,
+        7,
+        9,
+        21,
+        23
+      ]
+    },
+    {
+      "id": "cash_to_short_term_debt",
+      "state": "verified",
+      "value": "0.03158",
+      "reason": null,
+      "source_ids": [
+        1,
+        9
+      ]
+    },
+    {
+      "id": "capex",
+      "state": "verified",
+      "value": "4722000000",
+      "reason": null,
+      "source_ids": [
+        61,
+        63
+      ]
+    },
+    {
+      "id": "fcf_simple",
+      "state": "verified",
+      "value": "-62905000000",
+      "reason": null,
+      "source_ids": [
+        55,
+        61,
+        63
+      ]
+    },
+    {
+      "id": "cash_conversion",
+      "state": "insufficient",
+      "value": null,
+      "reason": "нет данных: ebitda; нет данных: d_and_a; impairment_noncurrent: Строка не определена однозначно; отсутствие статьи не подтверждено; необязательный вход не считается нулевым",
+      "source_ids": [
+        47,
+        55
+      ]
+    },
+    {
+      "id": "revenue_yoy",
+      "state": "insufficient",
+      "value": null,
+      "reason": "Сопоставимость периодов МСФО не подтверждена: revenue: не подтверждена accounting_basis; revenue: не подтверждена perimeter_basis; revenue: не подтверждена methodology_version; revenue: нет источника подтверждения сопоставимости",
+      "source_ids": [
+        45,
+        46
+      ]
+    }
+  ],
+  "independent_expected_metric_values": {
+    "current_ratio": "0.4310639111466462725740010081",
+    "operating_margin": "-9.271741372886522704388765892",
+    "net_margin": "-19.59533318347954341808283630",
+    "net_debt": "147510000000",
+    "net_debt_incl_leases": "206745000000",
+    "cash_to_short_term_debt": "0.03158",
+    "capex": "4722000000",
+    "fcf_simple": "-62905000000"
+  },
+  "database_audit": {
+    "all_164_preexisting_databases_bytewise_unchanged": true,
+    "earlier_320_and_400_raw_databases_unchanged": true,
+    "final_raw_database_sha256": "a9cdb42cd09fb963c9c641c5cfc22b1eb3d62eb2e3a018f68f1db1fd352aa210",
+    "reviewed_database_sha256": "26b20324773ab505cbbd29bdc2106999366e6a841fe834820efff23434b9e9fd",
+    "all_previous_meta_entries_preserved": true,
+    "new_meta_entries": 2,
+    "metric_values": {
+      "before": 10,
+      "after": 28,
+      "added": 18,
+      "all_previous_rows_preserved": true
+    },
+    "metric_inputs": {
+      "before": 17,
+      "after": 51,
+      "added": 34,
+      "all_previous_rows_preserved": true
+    },
+    "root_main_unchanged": true,
+    "root_index_empty": true
+  },
+  "native_baseline": [
+    {
+      "ticker": "MTSS",
+      "summary": {
+        "verified": 12
+      },
+      "all_values_and_states_unchanged": true
+    },
+    {
+      "ticker": "SGZH",
+      "summary": {
+        "verified": 12
+      },
+      "all_values_and_states_unchanged": true
+    }
+  ],
+  "tests": {
+    "full_passed": 1425,
+    "full_seconds": "372.26",
+    "final_targeted_passed": 52,
+    "final_targeted_seconds": "10.09"
+  },
+  "report": {
+    "html_path": "validation/mvid-general-analysis-20261206/report/report.html",
+    "json_sha256": "191bdd16459c56bd4fe584d5976699a616a6c537fecd8d6ac62ed6a670134621",
+    "html_sha256": "5e28b7e4a3f11f376f8a7b4f77e79d616a42301caafd7319efed88b4df44ff3a",
+    "source_review_journal_sha256": "ed579a2999fcd6fbebcce6127c108897859880ca9f1a54c0e7731d2e41c0dc36",
+    "build_readonly_database_hash_unchanged": true
+  },
+  "open_work": [
+    "Canonical total operating depreciation/amortisation and explicitly scoped impairment evidence from OCR notes beyond default first20 pages. Cash-flow depreciation is not silently substituted.",
+    "Reported revenue comparability for scanned publications is not yet approved.",
+    "Five incorrect canonical/date observations remain unchecked; no automatic conversion to valid totals/parent equity.",
+    "Other layouts, remaining forms/notes and cross-publication history still require general coverage."
+  ],
+  "financial_audit_complete": false,
+  "comparability_approved": false,
+  "stage4_complete": false,
+  "messages_sent": false
+}
