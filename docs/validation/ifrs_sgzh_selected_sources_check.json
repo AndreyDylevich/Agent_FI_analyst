@@ -1,0 +1,951 @@
+{
+  "checked_date_moscow": "2026-12-06",
+  "scope": "explicit acceptance of selected native inputs and review of their financial composition",
+  "general_native_review_version": 4,
+  "runtime_modified": false,
+  "company_or_pdf_profiles_added": false,
+  "new_model_calls": 0,
+  "reference_values_supplied_to_model": false,
+  "source_numbers_modified": false,
+  "new_manual_source_approvals": 14,
+  "selected_source_ids": [
+    1,
+    2,
+    7,
+    8,
+    9,
+    10,
+    21,
+    22,
+    23,
+    24,
+    77,
+    78,
+    79,
+    80
+  ],
+  "review_sha256": "8351512e707d122eb717f6fa096c70eff2425daae1efa6779905d3fb63908c17",
+  "reference_sha256": "0c79392935a9125cb71461ff5625b9b042dd25e109685e8b88105e758b462f9e",
+  "review_decision": {
+    "version": 4,
+    "ticker": "SGZH",
+    "reviewer": "Codex — визуальная проверка оригинала 06.12.2026",
+    "reason": "Сверены 14 сумм баланса и примечаний за 2022/2021, единицы, даты, знаки и состав выбранных входов. Долг включает облигации; аренда взята по дисконтированной стоимости; полная амортизация и знаковое обесценение связаны с операционной прибылью. Приёмка точности этих источников; не полный аудит форм, не допуск новых сравнений и не ковенантная EBITDA.",
+    "pdf_sha256": "5fdc407326433bea53855e1aeaaf6e569e483bfac65cf93903a5901e930dbf90",
+    "reference_sha256": "0c79392935a9125cb71461ff5625b9b042dd25e109685e8b88105e758b462f9e",
+    "reviewed_pages": [
+      1,
+      3,
+      9,
+      10,
+      20,
+      21,
+      22,
+      23,
+      30,
+      31,
+      42,
+      44,
+      45,
+      46,
+      54,
+      55,
+      56
+    ],
+    "source_context_reviewed": true,
+    "standard": "IFRS",
+    "scope": "group",
+    "selected_observations": [
+      {
+        "item_id": "cash_and_equivalents",
+        "statement": "balance",
+        "start": null,
+        "end": "2022-12-31"
+      },
+      {
+        "item_id": "cash_and_equivalents",
+        "statement": "balance",
+        "start": null,
+        "end": "2021-12-31"
+      },
+      {
+        "item_id": "debt_long_term",
+        "statement": "balance",
+        "start": null,
+        "end": "2022-12-31"
+      },
+      {
+        "item_id": "debt_long_term",
+        "statement": "balance",
+        "start": null,
+        "end": "2021-12-31"
+      },
+      {
+        "item_id": "debt_short_term",
+        "statement": "balance",
+        "start": null,
+        "end": "2022-12-31"
+      },
+      {
+        "item_id": "debt_short_term",
+        "statement": "balance",
+        "start": null,
+        "end": "2021-12-31"
+      },
+      {
+        "item_id": "lease_liabilities_long",
+        "statement": "balance",
+        "start": null,
+        "end": "2022-12-31"
+      },
+      {
+        "item_id": "lease_liabilities_long",
+        "statement": "balance",
+        "start": null,
+        "end": "2021-12-31"
+      },
+      {
+        "item_id": "lease_liabilities_short",
+        "statement": "balance",
+        "start": null,
+        "end": "2022-12-31"
+      },
+      {
+        "item_id": "lease_liabilities_short",
+        "statement": "balance",
+        "start": null,
+        "end": "2021-12-31"
+      },
+      {
+        "item_id": "d_and_a",
+        "statement": "notes",
+        "start": "2022-01-01",
+        "end": "2022-12-31"
+      },
+      {
+        "item_id": "d_and_a",
+        "statement": "notes",
+        "start": "2021-01-01",
+        "end": "2021-12-31"
+      },
+      {
+        "item_id": "note_operating_impairment_net",
+        "statement": "notes",
+        "start": "2022-01-01",
+        "end": "2022-12-31"
+      },
+      {
+        "item_id": "note_operating_impairment_net",
+        "statement": "notes",
+        "start": "2021-01-01",
+        "end": "2021-12-31"
+      }
+    ]
+  },
+  "native_reference": {
+    "pdf_sha256": "5fdc407326433bea53855e1aeaaf6e569e483bfac65cf93903a5901e930dbf90",
+    "source_url": "https://segezha-group.com/upload/iblock/91d/0r3xa6k330atuj72rx7prs6hbixb65st.pdf",
+    "unit": "млн руб.",
+    "rows": [
+      {
+        "item_id": "cash_and_equivalents",
+        "statement": "balance",
+        "original_name": "Денежные средства и эквиваленты денежных средств",
+        "raw_value": "22 879",
+        "column_header": "2022",
+        "value": "22879",
+        "normalized_value": "22879000000",
+        "status": "не_проверено",
+        "start": null,
+        "end": "2022-12-31",
+        "cash_flow_section": null,
+        "evidence": {
+          "page": 10,
+          "start_line": 29,
+          "end_line": 29
+        },
+        "unit_evidence": {
+          "page": 10,
+          "start_line": 5,
+          "end_line": 5
+        }
+      },
+      {
+        "item_id": "cash_and_equivalents",
+        "statement": "balance",
+        "original_name": "Денежные средства и эквиваленты денежных средств",
+        "raw_value": "12 634",
+        "column_header": "2021",
+        "value": "12634",
+        "normalized_value": "12634000000",
+        "status": "не_проверено",
+        "start": null,
+        "end": "2021-12-31",
+        "cash_flow_section": null,
+        "evidence": {
+          "page": 10,
+          "start_line": 29,
+          "end_line": 29
+        },
+        "unit_evidence": {
+          "page": 10,
+          "start_line": 5,
+          "end_line": 5
+        }
+      },
+      {
+        "item_id": "debt_long_term",
+        "statement": "balance",
+        "original_name": "Кредиты и займы",
+        "raw_value": "86 584",
+        "column_header": "2022",
+        "value": "86584",
+        "normalized_value": "86584000000",
+        "status": "не_проверено",
+        "start": null,
+        "end": "2022-12-31",
+        "cash_flow_section": null,
+        "evidence": {
+          "page": 10,
+          "start_line": 42,
+          "end_line": 42
+        },
+        "unit_evidence": {
+          "page": 10,
+          "start_line": 5,
+          "end_line": 5
+        }
+      },
+      {
+        "item_id": "debt_long_term",
+        "statement": "balance",
+        "original_name": "Кредиты и займы",
+        "raw_value": "52 362",
+        "column_header": "2021",
+        "value": "52362",
+        "normalized_value": "52362000000",
+        "status": "не_проверено",
+        "start": null,
+        "end": "2021-12-31",
+        "cash_flow_section": null,
+        "evidence": {
+          "page": 10,
+          "start_line": 42,
+          "end_line": 42
+        },
+        "unit_evidence": {
+          "page": 10,
+          "start_line": 5,
+          "end_line": 5
+        }
+      },
+      {
+        "item_id": "debt_short_term",
+        "statement": "balance",
+        "original_name": "Кредиты и займы",
+        "raw_value": "37 257",
+        "column_header": "2022",
+        "value": "37257",
+        "normalized_value": "37257000000",
+        "status": "не_проверено",
+        "start": null,
+        "end": "2022-12-31",
+        "cash_flow_section": null,
+        "evidence": {
+          "page": 10,
+          "start_line": 51,
+          "end_line": 51
+        },
+        "unit_evidence": {
+          "page": 10,
+          "start_line": 5,
+          "end_line": 5
+        }
+      },
+      {
+        "item_id": "debt_short_term",
+        "statement": "balance",
+        "original_name": "Кредиты и займы",
+        "raw_value": "21 408",
+        "column_header": "2021",
+        "value": "21408",
+        "normalized_value": "21408000000",
+        "status": "не_проверено",
+        "start": null,
+        "end": "2021-12-31",
+        "cash_flow_section": null,
+        "evidence": {
+          "page": 10,
+          "start_line": 51,
+          "end_line": 51
+        },
+        "unit_evidence": {
+          "page": 10,
+          "start_line": 5,
+          "end_line": 5
+        }
+      },
+      {
+        "item_id": "lease_liabilities_long",
+        "statement": "balance",
+        "original_name": "Обязательства по аренде",
+        "raw_value": "19 562",
+        "column_header": "2022",
+        "value": "19562",
+        "normalized_value": "19562000000",
+        "status": "не_проверено",
+        "start": null,
+        "end": "2022-12-31",
+        "cash_flow_section": null,
+        "evidence": {
+          "page": 10,
+          "start_line": 43,
+          "end_line": 43
+        },
+        "unit_evidence": {
+          "page": 10,
+          "start_line": 5,
+          "end_line": 5
+        }
+      },
+      {
+        "item_id": "lease_liabilities_long",
+        "statement": "balance",
+        "original_name": "Обязательства по аренде",
+        "raw_value": "21 271",
+        "column_header": "2021",
+        "value": "21271",
+        "normalized_value": "21271000000",
+        "status": "не_проверено",
+        "start": null,
+        "end": "2021-12-31",
+        "cash_flow_section": null,
+        "evidence": {
+          "page": 10,
+          "start_line": 43,
+          "end_line": 43
+        },
+        "unit_evidence": {
+          "page": 10,
+          "start_line": 5,
+          "end_line": 5
+        }
+      },
+      {
+        "item_id": "lease_liabilities_short",
+        "statement": "balance",
+        "original_name": "Обязательства по аренде",
+        "raw_value": "3 953",
+        "column_header": "2022",
+        "value": "3953",
+        "normalized_value": "3953000000",
+        "status": "не_проверено",
+        "start": null,
+        "end": "2022-12-31",
+        "cash_flow_section": null,
+        "evidence": {
+          "page": 10,
+          "start_line": 53,
+          "end_line": 53
+        },
+        "unit_evidence": {
+          "page": 10,
+          "start_line": 5,
+          "end_line": 5
+        }
+      },
+      {
+        "item_id": "lease_liabilities_short",
+        "statement": "balance",
+        "original_name": "Обязательства по аренде",
+        "raw_value": "3 903",
+        "column_header": "2021",
+        "value": "3903",
+        "normalized_value": "3903000000",
+        "status": "не_проверено",
+        "start": null,
+        "end": "2021-12-31",
+        "cash_flow_section": null,
+        "evidence": {
+          "page": 10,
+          "start_line": 53,
+          "end_line": 53
+        },
+        "unit_evidence": {
+          "page": 10,
+          "start_line": 5,
+          "end_line": 5
+        }
+      },
+      {
+        "item_id": "d_and_a",
+        "statement": "notes",
+        "original_name": "Амортизация",
+        "raw_value": "(14 551)",
+        "column_header": "2022",
+        "value": "-14551",
+        "normalized_value": "14551000000",
+        "status": "не_проверено",
+        "start": "2022-01-01",
+        "end": "2022-12-31",
+        "cash_flow_section": null,
+        "evidence": {
+          "page": 22,
+          "start_line": 12,
+          "end_line": 13
+        },
+        "unit_evidence": {
+          "page": 22,
+          "start_line": 4,
+          "end_line": 4
+        }
+      },
+      {
+        "item_id": "d_and_a",
+        "statement": "notes",
+        "original_name": "Амортизация",
+        "raw_value": "(6 902)",
+        "column_header": "2021",
+        "value": "-6902",
+        "normalized_value": "6902000000",
+        "status": "не_проверено",
+        "start": "2021-01-01",
+        "end": "2021-12-31",
+        "cash_flow_section": null,
+        "evidence": {
+          "page": 22,
+          "start_line": 12,
+          "end_line": 13
+        },
+        "unit_evidence": {
+          "page": 22,
+          "start_line": 4,
+          "end_line": 4
+        }
+      },
+      {
+        "item_id": "note_operating_impairment_net",
+        "statement": "notes",
+        "original_name": "Обесценение основных средств и незавершенного строительства",
+        "raw_value": "(13)",
+        "column_header": "2022",
+        "value": "-13",
+        "normalized_value": "-13000000",
+        "status": "не_проверено",
+        "start": "2022-01-01",
+        "end": "2022-12-31",
+        "cash_flow_section": null,
+        "evidence": {
+          "page": 30,
+          "start_line": 58,
+          "end_line": 59
+        },
+        "unit_evidence": {
+          "page": 30,
+          "start_line": 4,
+          "end_line": 4
+        }
+      },
+      {
+        "item_id": "note_operating_impairment_net",
+        "statement": "notes",
+        "original_name": "Обесценение основных средств и незавершенного строительства",
+        "raw_value": "(907)",
+        "column_header": "2021",
+        "value": "-907",
+        "normalized_value": "-907000000",
+        "status": "не_проверено",
+        "start": "2021-01-01",
+        "end": "2021-12-31",
+        "cash_flow_section": null,
+        "evidence": {
+          "page": 30,
+          "start_line": 58,
+          "end_line": 59
+        },
+        "unit_evidence": {
+          "page": 30,
+          "start_line": 4,
+          "end_line": 4
+        }
+      }
+    ]
+  },
+  "composition_checks": [
+    {
+      "name": "debt_short_term_including_bonds",
+      "year": 2022,
+      "terms_mln_rub": [
+        "1376",
+        "17683",
+        "18198"
+      ],
+      "expected_mln_rub": "37257",
+      "actual_mln_rub": "37257",
+      "ok": true,
+      "interpretation": "Краткосрочная часть облигаций включена в итог баланса; повторное прибавление недопустимо. Прочерки не считались нулями.",
+      "evidence_id": "p44:32-49"
+    },
+    {
+      "name": "debt_long_term_including_bonds",
+      "year": 2022,
+      "terms_mln_rub": [
+        "2131",
+        "25847",
+        "58606"
+      ],
+      "expected_mln_rub": "86584",
+      "actual_mln_rub": "86584",
+      "ok": true,
+      "interpretation": "Балансовая стоимость включает долгосрочные кредиты, займы и облигации; срок выбран по балансу.",
+      "evidence_id": "p44:51-63"
+    },
+    {
+      "name": "debt_primary_total",
+      "year": 2022,
+      "terms_mln_rub": [
+        "37257",
+        "86584"
+      ],
+      "expected_mln_rub": "123841",
+      "actual_mln_rub": "123841",
+      "ok": true,
+      "interpretation": "Итог примечания совпадает с суммой двух сроков первичного баланса.",
+      "evidence_id": "p44:29-63"
+    },
+    {
+      "name": "debt_short_term_including_bonds",
+      "year": 2021,
+      "terms_mln_rub": [
+        "4624",
+        "16784"
+      ],
+      "expected_mln_rub": "21408",
+      "actual_mln_rub": "21408",
+      "ok": true,
+      "interpretation": "Краткосрочная часть облигаций включена в итог баланса; повторное прибавление недопустимо. Прочерки не считались нулями.",
+      "evidence_id": "p44:32-49"
+    },
+    {
+      "name": "debt_long_term_including_bonds",
+      "year": 2021,
+      "terms_mln_rub": [
+        "22454",
+        "29908"
+      ],
+      "expected_mln_rub": "52362",
+      "actual_mln_rub": "52362",
+      "ok": true,
+      "interpretation": "Балансовая стоимость включает долгосрочные кредиты, займы и облигации; срок выбран по балансу.",
+      "evidence_id": "p44:51-63"
+    },
+    {
+      "name": "debt_primary_total",
+      "year": 2021,
+      "terms_mln_rub": [
+        "21408",
+        "52362"
+      ],
+      "expected_mln_rub": "73770",
+      "actual_mln_rub": "73770",
+      "ok": true,
+      "interpretation": "Итог примечания совпадает с суммой двух сроков первичного баланса.",
+      "evidence_id": "p44:29-63"
+    },
+    {
+      "name": "cash_components",
+      "year": 2022,
+      "terms_mln_rub": [
+        "5",
+        "4794",
+        "18080"
+      ],
+      "expected_mln_rub": "22879",
+      "actual_mln_rub": "22879",
+      "ok": true,
+      "interpretation": "Депозиты с первоначальным сроком менее трёх месяцев включены в раскрытые денежные эквиваленты; отдельные вложения/депозиты извне этой строки не добавлялись.",
+      "evidence_id": "p42:6-23"
+    },
+    {
+      "name": "cash_currency_breakdown",
+      "year": 2022,
+      "terms_mln_rub": [
+        "15330",
+        "5876",
+        "899",
+        "697",
+        "77"
+      ],
+      "expected_mln_rub": "22879",
+      "actual_mln_rub": "22879",
+      "ok": true,
+      "interpretation": "Суммы валютного состава приведены в рублёвых эквивалентах.",
+      "evidence_id": "p42:26-37"
+    },
+    {
+      "name": "cash_components",
+      "year": 2021,
+      "terms_mln_rub": [
+        "3",
+        "2619",
+        "10012"
+      ],
+      "expected_mln_rub": "12634",
+      "actual_mln_rub": "12634",
+      "ok": true,
+      "interpretation": "Депозиты с первоначальным сроком менее трёх месяцев включены в раскрытые денежные эквиваленты; отдельные вложения/депозиты извне этой строки не добавлялись.",
+      "evidence_id": "p42:6-23"
+    },
+    {
+      "name": "cash_currency_breakdown",
+      "year": 2021,
+      "terms_mln_rub": [
+        "11209",
+        "161",
+        "365",
+        "673",
+        "226"
+      ],
+      "expected_mln_rub": "12634",
+      "actual_mln_rub": "12634",
+      "ok": true,
+      "interpretation": "Суммы валютного состава приведены в рублёвых эквивалентах.",
+      "evidence_id": "p42:26-37"
+    },
+    {
+      "name": "lease_current_and_noncurrent",
+      "year": 2022,
+      "terms_mln_rub": [
+        "19562",
+        "3953"
+      ],
+      "expected_mln_rub": "23515",
+      "actual_mln_rub": "23515",
+      "ok": true,
+      "interpretation": "Дисконтированные обязательства; недисконтированные платежи не использованы вместо долга.",
+      "evidence_id": "p56:33-53"
+    },
+    {
+      "name": "lease_discounted_total",
+      "year": 2022,
+      "terms_mln_rub": [
+        "77120",
+        "-53605"
+      ],
+      "expected_mln_rub": "23515",
+      "actual_mln_rub": "23515",
+      "ok": true,
+      "interpretation": "Эффект дисконтирования сохранён со знаком минус.",
+      "evidence_id": "p56:38-51"
+    },
+    {
+      "name": "lease_noncurrent_buckets",
+      "year": 2022,
+      "terms_mln_rub": [
+        "8717",
+        "10845"
+      ],
+      "expected_mln_rub": "19562",
+      "actual_mln_rub": "19562",
+      "ok": true,
+      "interpretation": "Сумма дисконтированных сроков свыше года совпадает с долгосрочной частью баланса.",
+      "evidence_id": "p56:45-53"
+    },
+    {
+      "name": "lease_current_and_noncurrent",
+      "year": 2021,
+      "terms_mln_rub": [
+        "21271",
+        "3903"
+      ],
+      "expected_mln_rub": "25174",
+      "actual_mln_rub": "25174",
+      "ok": true,
+      "interpretation": "Дисконтированные обязательства; недисконтированные платежи не использованы вместо долга.",
+      "evidence_id": "p56:33-53"
+    },
+    {
+      "name": "lease_discounted_total",
+      "year": 2021,
+      "terms_mln_rub": [
+        "72319",
+        "-47145"
+      ],
+      "expected_mln_rub": "25174",
+      "actual_mln_rub": "25174",
+      "ok": true,
+      "interpretation": "Эффект дисконтирования сохранён со знаком минус.",
+      "evidence_id": "p56:38-51"
+    },
+    {
+      "name": "lease_noncurrent_buckets",
+      "year": 2021,
+      "terms_mln_rub": [
+        "9002",
+        "12269"
+      ],
+      "expected_mln_rub": "21271",
+      "actual_mln_rub": "21271",
+      "ok": true,
+      "interpretation": "Сумма дисконтированных сроков свыше года совпадает с долгосрочной частью баланса.",
+      "evidence_id": "p56:45-53"
+    },
+    {
+      "name": "full_depreciation_expense_composition",
+      "year": 2022,
+      "terms_mln_rub": [
+        "13579",
+        "879",
+        "93"
+      ],
+      "expected_mln_rub": "14551",
+      "actual_mln_rub": "14551",
+      "ok": true,
+      "interpretation": "Три раздела операционных расходов дают полную амортизацию сверки на физической странице 22; только отдельный компонент не использовался.",
+      "evidence_id": "p30:6-61"
+    },
+    {
+      "name": "consolidated_operating_reconciliation",
+      "year": 2022,
+      "terms_mln_rub": [
+        "10111",
+        "14551"
+      ],
+      "expected_mln_rub": "24662",
+      "actual_mln_rub": "24662",
+      "ok": true,
+      "interpretation": "Амортизация относится к консолидированной операционной прибыли, включая ОС, НМА и права пользования.",
+      "evidence_id": "p22:6-20"
+    },
+    {
+      "name": "full_depreciation_expense_composition",
+      "year": 2021,
+      "terms_mln_rub": [
+        "6178",
+        "641",
+        "83"
+      ],
+      "expected_mln_rub": "6902",
+      "actual_mln_rub": "6902",
+      "ok": true,
+      "interpretation": "Три раздела операционных расходов дают полную амортизацию сверки на физической странице 22; только отдельный компонент не использовался.",
+      "evidence_id": "p30:6-61"
+    },
+    {
+      "name": "consolidated_operating_reconciliation",
+      "year": 2021,
+      "terms_mln_rub": [
+        "22350",
+        "6902"
+      ],
+      "expected_mln_rub": "29252",
+      "actual_mln_rub": "29252",
+      "ok": true,
+      "interpretation": "Амортизация относится к консолидированной операционной прибыли, включая ОС, НМА и права пользования.",
+      "evidence_id": "p22:6-20"
+    }
+  ],
+  "composition_evidence": {
+    "p44:32-49": {
+      "physical_page": 44,
+      "start_line": 32,
+      "end_line": 49,
+      "quote": "                                                           31 декабря 2022 года          31 декабря 2021 года\n                                                          Эффектив-                     Эффектив-\n                                                              ная                           ная\n                                                         процентная     Балансовая     процентная     Балансовая\n                                               Валюта       ставка       стоимость        ставка       стоимость\n     Краткосрочные кредиты и займы\n     Обеспеченные залогом\n     Краткосрочные кредиты банков                RUB         9.35%             1 152       9.18%             4 307\n     Краткосрочные кредиты банков                EUR         4.78%                 14      2.45%                25\n     Прочие                                                                      210                           292\n                                                                               1 376                         4 624\n     Без обеспечения\n     Краткосрочные кредиты банков                RUB        10.50%            14 285       9.67%             7 132\n     Краткосрочные кредиты банков                EUR         3.91%             2 903       1.27%             9 652\n     Краткосрочные кредиты банков                CNY         3.50%               495                              -\n                                                                             17 683                        16 784\n     Краткосрочная часть\n       долгосрочных облигаций                    RUB         9.05%           18 198                               -"
+    },
+    "p44:51-63": {
+      "physical_page": 44,
+      "start_line": 51,
+      "end_line": 63,
+      "quote": "     Долгосрочные кредиты и займы\n     Обеспеченные залогом                        RUB         9.14%             2 131                              -\n     Без обеспечения\n     Долгосрочные кредиты банков                 RUB        10.34%            25 622       9.16%             5 154\n     Долгосрочные кредиты банков                 EUR         0.55%               128       3.22%            17 188\n     Прочие                                                  3.19%                 97                          112\n                                                                             25 847                        22 454\n     Биржевые долгосрочные\n       облигации\n     Долгосрочные облигации                      RUB        10.62%            53 659       9.34%            29 908\n     Долгосрочные облигации                      CNY         4.15%             4 947                              -\n                                                                             58 606                        29 908\n     Итого кредиты и займы                                                  123 841                        73 770"
+    },
+    "p44:29-63": {
+      "physical_page": 44,
+      "start_line": 29,
+      "end_line": 63,
+      "quote": "     Кредиты и займы по состоянию на 31 декабря 2022 и 2021 годов представлены следующим\n     образом:\n\n                                                           31 декабря 2022 года          31 декабря 2021 года\n                                                          Эффектив-                     Эффектив-\n                                                              ная                           ная\n                                                         процентная     Балансовая     процентная     Балансовая\n                                               Валюта       ставка       стоимость        ставка       стоимость\n     Краткосрочные кредиты и займы\n     Обеспеченные залогом\n     Краткосрочные кредиты банков                RUB         9.35%             1 152       9.18%             4 307\n     Краткосрочные кредиты банков                EUR         4.78%                 14      2.45%                25\n     Прочие                                                                      210                           292\n                                                                               1 376                         4 624\n     Без обеспечения\n     Краткосрочные кредиты банков                RUB        10.50%            14 285       9.67%             7 132\n     Краткосрочные кредиты банков                EUR         3.91%             2 903       1.27%             9 652\n     Краткосрочные кредиты банков                CNY         3.50%               495                              -\n                                                                             17 683                        16 784\n     Краткосрочная часть\n       долгосрочных облигаций                    RUB         9.05%           18 198                               -\n\n     Долгосрочные кредиты и займы\n     Обеспеченные залогом                        RUB         9.14%             2 131                              -\n     Без обеспечения\n     Долгосрочные кредиты банков                 RUB        10.34%            25 622       9.16%             5 154\n     Долгосрочные кредиты банков                 EUR         0.55%               128       3.22%            17 188\n     Прочие                                                  3.19%                 97                          112\n                                                                             25 847                        22 454\n     Биржевые долгосрочные\n       облигации\n     Долгосрочные облигации                      RUB        10.62%            53 659       9.34%            29 908\n     Долгосрочные облигации                      CNY         4.15%             4 947                              -\n                                                                             58 606                        29 908\n     Итого кредиты и займы                                                  123 841                        73 770"
+    },
+    "p42:6-23": {
+      "physical_page": 42,
+      "start_line": 6,
+      "end_line": 23,
+      "quote": "16.  ДЕНЕЖНЫЕ СРЕДСТВА И ЭКВИВАЛЕНТЫ ДЕНЕЖНЫХ СРЕДСТВ\n\n     Денежные средства и эквиваленты денежных средств включают денежные средства в кассе,\n     средства на банковских счетах до востребования и другие краткосрочные высоколиквидные\n     инвестиции с первоначальным сроком погашения по договору не более трех месяцев.\n     Денежные средства и эквиваленты денежных средств отражаются по амортизированной\n     стоимости, так как (i) они удерживаются для получения предусмотренных договором\n     денежных потоков и эти денежные потоки представл              яют собой исключительно платежи\n     в счет основной суммы долга и процентов и (ii) они не отнесены к категории оцениваемых\n     по справедливой стоимости через прибыль или убыток.\n\n                                                                               31 декабря           31 декабря\n                                                                                2022 года            2021 года\n     Денежные средства в кассе                                                              5                    3\n     Денежные средства на расчетных счетах                                             4 794                2 619\n     Банковские депозиты с первоначальным сроком погашения менее\n       трех месяцев (процентные ставки: 0    .01%- 10%)                               18 080               10 012\n     Итого денежные средства в кассе и банках                                         22 879              12 634"
+    },
+    "p42:26-37": {
+      "physical_page": 42,
+      "start_line": 26,
+      "end_line": 37,
+      "quote": "     По состоянию на отчетные даты денежные средства и их эквиваленты были представлены\n     в следующих валютах (суммы в иностранных валютах представлены рублевыми\n     эквивалентами):\n\n                                                                               31 декабря           31 декабря\n                                                                                2022 года            2021 года\n     Российский рубль                                                                 15 330               11 209\n     Китайский юань                                                                    5 876                  161\n     Доллар США                                                                          899                  365\n     Евро                                                                                697                  673\n     Прочие денежные средства, выраженные в разных валютах                                 77                 226\n                                                                                      22 879              12 634"
+    },
+    "p56:33-53": {
+      "physical_page": 56,
+      "start_line": 33,
+      "end_line": 53,
+      "quote": "     По состоянию на 31 декабря 2022 и 2021 годов обязательство по аренде представлено\n     следующим образом:\n\n                                                                                 31 декабря           31 декабря\n                                                                                  2022 года            2021 года\n      Арендные платежи, причитающиеся по обязательствам\n       по аренде:\n         менее 1 года                                                                     4 053                4 186\n         от 1 года до 5 лет                                                             10 961                11 583\n         более 5 лет                                                                    62 106                56 550\n      Итого арендные платежи                                                            77 120               72 319\n      За вычетом эффекта дисконтирования                                               (53 605)              (47 145)\n      Дисконтированная стоимость чистых арендных платежей,\n       в том числе:\n         менее 1 года                                                                     3 953                3 903\n         от 1 года до 5 лет                                                               8 717                9 002\n         более 5 лет                                                                    10 845                12 269\n      Итого обязательство по аренде в        консолидированном отчете\n       о финансовом положении Группы                                                    23 515               25 174\n         Долгосрочное                                                                   19 562                21 271\n         Краткосрочное                                                                    3 953                3 903"
+    },
+    "p56:38-51": {
+      "physical_page": 56,
+      "start_line": 38,
+      "end_line": 51,
+      "quote": "      Арендные платежи, причитающиеся по обязательствам\n       по аренде:\n         менее 1 года                                                                     4 053                4 186\n         от 1 года до 5 лет                                                             10 961                11 583\n         более 5 лет                                                                    62 106                56 550\n      Итого арендные платежи                                                            77 120               72 319\n      За вычетом эффекта дисконтирования                                               (53 605)              (47 145)\n      Дисконтированная стоимость чистых арендных платежей,\n       в том числе:\n         менее 1 года                                                                     3 953                3 903\n         от 1 года до 5 лет                                                               8 717                9 002\n         более 5 лет                                                                    10 845                12 269\n      Итого обязательство по аренде в        консолидированном отчете\n       о финансовом положении Группы                                                    23 515               25 174"
+    },
+    "p56:45-53": {
+      "physical_page": 56,
+      "start_line": 45,
+      "end_line": 53,
+      "quote": "      Дисконтированная стоимость чистых арендных платежей,\n       в том числе:\n         менее 1 года                                                                     3 953                3 903\n         от 1 года до 5 лет                                                               8 717                9 002\n         более 5 лет                                                                    10 845                12 269\n      Итого обязательство по аренде в        консолидированном отчете\n       о финансовом положении Группы                                                    23 515               25 174\n         Долгосрочное                                                                   19 562                21 271\n         Краткосрочное                                                                    3 953                3 903"
+    },
+    "p30:6-61": {
+      "physical_page": 30,
+      "start_line": 6,
+      "end_line": 61,
+      "quote": "7.   СЕБЕСТОИМОСТЬ РЕАЛИЗОВАННОЙ ПРОДУКЦИИ\n\n     Классификация себестоимости реализованной продукции за годы, закончившиеся\n     31 декабря 2022 и 2021 годов, по характеру расходов представлена следующим образом:\n\n                                                                                     2022                 2021\n      Использованное сырье и расходные материалы                                        25 178                26 605\n      Расходы на вознаграждение работникам, включая отчисления\n       в социальные фонды                                                               18 532                11 276\n      Услуги поставщиков и подрядчиков                                                  18 029                10 705\n      Амортизационные расходы                                                           13 579                 6 178\n      Прочие расходы                                                                      1 061                  671\n      Чистое изменение запасов, готовой продукции и незавершенного\n       производства                                                                      (2 317)              (2 419)\n      Итого себестоимость реализованной продукции                                       74 062               53 016\n\n\n8.   КОММЕРЧЕСКИЕ И УПРАВЛЕНЧЕСКИЕ РАСХОДЫ\n\n     Классификация коммерческих и управленческих расходов за год                   ы, закончившиеся\n     31 декабря 2022 и 2021 годов, по характеру расходов представлена следующим образом:\n\n                                                                                     2022                 2021\n      Расходы по доставке готовой продукции и\n       прочие коммерческие расходы                                                      16 356                 8 364\n      Расходы на вознаграждение работникам, включая отчисления\n       в социальные фонды                                                                 7 591                7 508\n      Услуги поставщиков и подрядчиков                                                    1 904                1 612\n      Амортизационные расходы                                                               879                  641\n      Использованное сырье и расходные материалы                                            298                  252\n      Налоги (за исключением налога на прибыль)                                             119                  159\n      (Уменьшение)/увеличение оценочного резерва\n       под ожидаемые кредитные убытки, нетто                                                (61)                 339\n      Прочие расходы                                                                      1 130                1 125\n      Итого коммерческие и управленческие расходы                                       28 216               20 000\n\n\n9.   ПРОЧИЕ ОПЕРАЦИОННЫЕ ДОХОДЫ/(РАСХОДЫ), НЕТТО\n\n     Классификация прочих операционных доходов и расходов за год                    ы, закончившиеся\n     31 декабря 2022 и 2021 годов, по характеру расходов представлена следующим образом:\n\n                                                                                     2022                 2021\n      Частичное прощение долга по приобретению компаний\n       (Примечание 5)                                                                     3 386                     -\n      Доход от государственных субсидий                                                   2 147                  771\n      Прибыль от реализации основных средств и нематериальных\n       активов                                                                              174                  205\n      Восстановление/(начисление) резерва под обесценение товарно-\n       материальных запасов                                                                 179                 (649)\n      Амортизация основных средств и нематериальных активов                                 (93)                 (83)\n      Убыток от списания товарно    -материальных запасов                                  (117)                 (45)\n      Обесценение основных средств и незавершенного строительства\n       (Примечание 12)                                                                      (13)                (907)\n      Прочее                                                                                (40)                (190)\n      Прочие операционные доходы/(расходы), нетто                                        5 623                 (898)"
+    },
+    "p22:6-20": {
+      "physical_page": 22,
+      "start_line": 6,
+      "end_line": 20,
+      "quote": "      Сверка сегментной OIBDA и консолидированной операционной прибыли, а также прибыли\n      Группы до налогообложения за годы, закончившиеся 31 декабря 2022 и 2021 годов,\n      приводится в таблице ниже:\n\n                                                                                      2022                  2021\n      OIBDA                                                                              24 662                29 252\n      Амортизация основных средств, нематериальных активов и активов\n       в форме прав пользования                                                          (14 551)               (6 902)\n      Операционная прибыль                                                               10 111                22 350\n      Процентные доходы                                                                    1 627                   772\n      Процентные расходы                                                                 (11 626)               (3 911)\n      Прочие финансовые доходы                                                             2 892                   380\n      Курсовые разницы, нетто                                                              4 467                   760\n      Прочие доходы                                                                          (14)                     1\n      Прибыль до налогообложения                                                           7 457               20 352"
+    }
+  },
+  "operating_impairment_evidence": {
+    "physical_page": 30,
+    "start_line": 43,
+    "end_line": 61,
+    "raw_signed_mln_rub": {
+      "2022": "-13",
+      "2021": "-907"
+    },
+    "expense_adjustment_mln_rub": {
+      "2022": "13",
+      "2021": "907"
+    },
+    "scope": "Основные средства и незавершённое строительство в прочих операционных доходах/(расходах); запасы и финансовые активы не подмешивались.",
+    "quote": "9.   ПРОЧИЕ ОПЕРАЦИОННЫЕ ДОХОДЫ/(РАСХОДЫ), НЕТТО\n\n     Классификация прочих операционных доходов и расходов за год                    ы, закончившиеся\n     31 декабря 2022 и 2021 годов, по характеру расходов представлена следующим образом:\n\n                                                                                     2022                 2021\n      Частичное прощение долга по приобретению компаний\n       (Примечание 5)                                                                     3 386                     -\n      Доход от государственных субсидий                                                   2 147                  771\n      Прибыль от реализации основных средств и нематериальных\n       активов                                                                              174                  205\n      Восстановление/(начисление) резерва под обесценение товарно-\n       материальных запасов                                                                 179                 (649)\n      Амортизация основных средств и нематериальных активов                                 (93)                 (83)\n      Убыток от списания товарно    -материальных запасов                                  (117)                 (45)\n      Обесценение основных средств и незавершенного строительства\n       (Примечание 12)                                                                      (13)                (907)\n      Прочее                                                                                (40)                (190)\n      Прочие операционные доходы/(расходы), нетто                                        5 623                 (898)"
+  },
+  "limitations": [
+    "Финансовая приёмка ограничена выбранными входами и определениями проекта; не полный аудит форм и примечаний.",
+    "EBITDA проекта включает отдельную корректировку обесценения и не подменяет OIBDA компании или EBITDA для ковенантов.",
+    "В отчёте раскрыта переклассификация 2337 млн руб. в краткосрочный долг FY2022 из-за нарушения ограничительного условия; опубликованная классификация сохранена.",
+    "Проценты к уплате раскрыты в торговой и прочей кредиторской задолженности отдельно (1628/561 млн руб.); в определение проекта по строкам кредитов/займов/облигаций дополнительно не включались.",
+    "Отсутствующие четыре наблюдения отдельных инвестиций/депозитов не признаны нулём или доказанным отсутствием.",
+    "Сопоставимость новых показателей и разных выпусков не одобряется."
+  ],
+  "recalculated": [
+    {
+      "metric_id": "cash_conversion",
+      "period_end": "2022-12-31",
+      "saved_id": 34,
+      "status": "рассчитан",
+      "value": "0.09155015197568389057750759878",
+      "explanation": "Конверсия EBITDA в денежный поток = 2 259,0 / 24 675,0 = 0,09 (суммы в млн руб.)"
+    },
+    {
+      "metric_id": "cash_to_short_term_debt",
+      "period_end": "2022-12-31",
+      "saved_id": 37,
+      "status": "рассчитан",
+      "value": "0.6140859435810720133129344821",
+      "explanation": "Деньги / краткосрочный долг = 22 879,0 / 37 257,0 = 0,61 (суммы в млн руб.)"
+    },
+    {
+      "metric_id": "ebitda",
+      "period_end": "2022-12-31",
+      "saved_id": 38,
+      "status": "рассчитан",
+      "value": "24675000000",
+      "explanation": "EBITDA = 10 111,0 + 14 551,0 + 13,0 = 24 675,0 млн руб."
+    },
+    {
+      "metric_id": "ebitda_margin",
+      "period_end": "2022-12-31",
+      "saved_id": 40,
+      "status": "рассчитан",
+      "value": "23.11129011108405297566641066",
+      "explanation": "Рентабельность EBITDA = 24 675,0 / 106 766,0 × 100 = 23,11 % (суммы в млн руб.)"
+    },
+    {
+      "metric_id": "net_debt",
+      "period_end": "2022-12-31",
+      "saved_id": 43,
+      "status": "рассчитан",
+      "value": "100962000000",
+      "explanation": "Чистый долг = 86 584,0 + 37 257,0 − 22 879,0 = 100 962,0 млн руб."
+    },
+    {
+      "metric_id": "net_debt_incl_leases",
+      "period_end": "2022-12-31",
+      "saved_id": 44,
+      "status": "рассчитан",
+      "value": "124477000000",
+      "explanation": "Чистый долг с арендой = 86 584,0 + 37 257,0 + 19 562,0 + 3 953,0 − 22 879,0 = 124 477,0 млн руб."
+    }
+  ],
+  "new_saved_calculation_rows": {
+    "requested_roots": 6,
+    "dependencies": 5,
+    "total": 11
+  },
+  "old_metric_values_preserved": true,
+  "old_meta_journals_preserved": true,
+  "prior_comparability_decision_preserved": true,
+  "cases": [
+    {
+      "ticker": "SGZH",
+      "report": "validation/sgzh-source-acceptance-20261206/sgzh/report/report.html",
+      "report_sha256": "43e2a3605987996ef12f356ad54707994318700fc1bb7efe6ceb0f02b1e167de",
+      "summary": {
+        "verified": 12
+      },
+      "source_count": 80,
+      "source_status_counts": {
+        "проверено_вручную": 22,
+        "проверено_авто": 36,
+        "не_проверено": 22
+      },
+      "extraction_gaps": 16,
+      "all_metric_values_unchanged": true,
+      "no_unchecked_input_in_default_12_metrics": true
+    },
+    {
+      "ticker": "MTSS",
+      "report": "validation/sgzh-source-acceptance-20261206/mtss/report/report.html",
+      "report_sha256": "5c809c0de9967d1adfee7f0489eb23b640805d0dcffee2c521e3cff292ddb783",
+      "summary": {
+        "verified": 12
+      },
+      "source_count": 80,
+      "source_status_counts": {
+        "проверено_вручную": 21,
+        "проверено_авто": 36,
+        "не_проверено": 23
+      },
+      "extraction_gaps": 16,
+      "all_metric_values_unchanged": true,
+      "no_unchecked_input_in_default_12_metrics": true
+    }
+  ],
+  "verification": {
+    "targeted_tests": 66,
+    "seconds": "40.64",
+    "log": "validation/sgzh-source-acceptance-20261206/targeted-tests.log",
+    "most_recent_full_regression": {
+      "passed": 1376,
+      "seconds": "367.98",
+      "log": "validation/revenue-comparability-20261206/full-tests-final.log",
+      "runtime_unchanged_since_run": true
+    },
+    "composition_equalities": 20,
+    "all_prior_162_database_hashes_unchanged": true,
+    "hash_manifest": "validation/sgzh-source-acceptance-20261206/databases_before.json",
+    "report_loading_revalidated_native_journal": true,
+    "all_previous_24_displayed_metric_values_unchanged": true
+  },
+  "original_main_unchanged": true,
+  "original_main_head": "c1846536ec8cc5f59dead31f28599c492dba417a",
+  "original_index_empty": true,
+  "financial_audit_complete": false,
+  "comparability_approved_globally": false,
+  "stage4_complete": false,
+  "messages_sent": 0,
+  "next_work": "Broader statement/note coverage and MVID general pipeline acceptance; history across publications and other layouts/OCR remain open."
+}
