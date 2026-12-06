@@ -136,7 +136,8 @@ def main(argv: list[str] | None = None, *, prepared_pdf: PDFText | None = None) 
     except Exception as error:
         report['error'] = f'{type(error).__name__}: {error}'
     if original_ocr is not None:
-        (args.output/'ocr_original_pages.json').write_text(json.dumps(original_ocr,ensure_ascii=False,indent=2)+'\n')
+        name='ocr_reviewed_pages.json' if original_ocr.get('processing',{}).get('visual_ocr_punctuation') else 'ocr_original_pages.json'
+        (args.output/name).write_text(json.dumps(original_ocr,ensure_ascii=False,indent=2)+'\n')
     (args.output/'extraction_check.json').write_text(json.dumps(report, ensure_ascii=False, default=str, indent=2)+'\n', encoding='utf-8')
     print(f"{args.ticker}: {'извлечение выполнено' if report['ok'] else 'требуется проверка'}; "
           f"строк: {len(report.get('facts', []))}; протокол сохранён", flush=True)

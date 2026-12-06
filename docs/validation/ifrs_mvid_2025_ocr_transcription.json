@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "scope": "one-off visual source transcription; not a company extraction profile",
+  "documents": [
+    {
+      "pdf_sha256": "2111cfe78d10e4d26fc123db2d333f91c3a542f2d5ff9146a23063b31e0f3833",
+      "visual_review_confirmed": true,
+      "reviewer": "Codex — визуальная проверка оригинала 06.12.2026",
+      "reason": "В оригинальном изображении физической страницы 9 убыток за 2025 год равен (63 638); OCR 400 dpi прочитал первую цифру как 5. Исправляется только один исходный токен OCR до нового обращения к модели. Финансовая приёмка этим не выполняется.",
+      "pages": {
+        "9": {
+          "original_text_sha256": "7d38215ed9530e2b9e73fe335cebd89a77296d97d0e4df073d1539a44f15b22e",
+          "bracket_lines": [],
+          "visual_transcriptions": [
+            {
+              "line": 21,
+              "original": "53 638",
+              "reviewed": "63 638",
+              "reviewed_image_sha256": "963eac3defc92ecbb1e0cfc40c467fb82155b6726451fd054bed7d0a8ec34643",
+              "reason": "Цифра 6 прочитана по оригиналу; сумма также видна в начале ОДДС на физической странице 11."
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

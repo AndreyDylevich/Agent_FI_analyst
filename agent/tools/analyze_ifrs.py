@@ -9,6 +9,7 @@ import hashlib
 import json
 import shutil
 import sqlite3
+from dataclasses import asdict
 from datetime import date
 from html import escape
 from pathlib import Path
@@ -16,6 +17,7 @@ from pathlib import Path
 from agent import config
 from agent.extract.llm import CA_PATH
 from agent.extract.pdf_text import read_pdf
+from agent.extract.ocr_transcript import apply_reviewed_ocr_punctuation
 from agent.metrics.engine import Period
 from agent.metrics.registry import REGISTRY
 from agent.report.full_report import DEFAULT_METRICS, build_report, write_report
@@ -51,6 +53,7 @@ def main(argv=None) -> int:
     parser.add_argument('--ocr', action=argparse.BooleanOptionalAction, default=True)
     parser.add_argument('--ocr-dpi',type=int,choices=[320,400],default=320)
     parser.add_argument('--max-ocr-pages',type=int,default=20)
+    parser.add_argument('--ocr-review',type=Path,help='Явный внешний журнал визуальной правки OCR; не финансовая приёмка')
     parser.add_argument('--certificate', type=Path, default=CA_PATH)
     parser.add_argument('--metric', choices=sorted(REGISTRY), action='append')
     parser.add_argument('--forms', choices=['balance', 'income_cash','ebitda_notes'], nargs='+',
@@ -90,6 +93,18 @@ def main(argv=None) -> int:
         shutil.copyfile(args.pdf, pdf_copy)
         # Один неизменяемый текст используется всеми этапами и итоговым отчётом.
         prepared_pdf=read_pdf(pdf_copy,use_ocr=args.ocr,max_ocr_pages=args.max_ocr_pages,ocr_dpi=args.ocr_dpi)
+        if args.ocr:
+            (args.output/'ocr_original_pages.json').write_text(json.dumps(asdict(prepared_pdf),ensure_ascii=False,indent=2)+'\n')
+        if args.ocr_review:
+            if not args.ocr:raise ValueError('Журнал OCR требует включённого распознавания')
+            review=json.loads(args.ocr_review.read_text())
+            if len(review.get('documents',[]))!=1 or review['documents'][0].get('pdf_sha256')!=digest:
+                raise ValueError('Нужен один явный журнал именно этого PDF')
+            prepared_pdf=apply_reviewed_ocr_punctuation(prepared_pdf,review)
+            if prepared_pdf.processing['visual_ocr_punctuation']['unavailable_pages']:
+                raise ValueError('Страницы визуальной правки OCR не прочитаны')
+            (args.output/'ocr_review.json').write_text(json.dumps(review,ensure_ascii=False,indent=2)+'\n')
+            (args.output/'ocr_reviewed_pages.json').write_text(json.dumps(asdict(prepared_pdf),ensure_ascii=False,indent=2)+'\n')
         if not args.from_db:
             balance = sorted(key for key, item in config.extraction_items().items()
                              if 'balance' in config.source_forms(item))

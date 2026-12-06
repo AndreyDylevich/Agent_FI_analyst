@@ -11,7 +11,7 @@ from agent.config import is_stock, opening_stock, source_forms
 from agent.metrics.data import UNIT_MULTIPLIERS, normalize_money
 from agent.metrics.engine import Period
 
-VERSION = 15
+VERSION = 16
 
 
 def _object(properties: dict) -> dict:
@@ -336,6 +336,25 @@ class Extraction:
     warnings: tuple[str, ...]
 
 
+def ocr_caption_is_cited(name: str, quote: str) -> bool:
+    """Только одна замена буквы в длинной подписи OCR; цифры, вставки и удаления запрещены."""
+    target=normalized_text(name).casefold();text=normalized_text(quote).casefold()
+    if len(re.findall(r'[a-zа-яё]',target))<12 or re.search(r'\d',target):return False
+    found=set()
+    for start in range(len(text)-len(target)+1):
+        end=start+len(target)
+        if start and text[start-1].isalnum() or end<len(text) and text[end].isalnum():continue
+        candidate=text[start:end]
+        different=[(a,b) for a,b in zip(target,candidate) if a!=b]
+        if len(different)!=1 or not all(a.isalpha() and b.isalpha() for a,b in different):continue
+        offset=next(i for i,(a,b) in enumerate(zip(target,candidate)) if a!=b)
+        first=offset;last=offset+1
+        while first and target[first-1].isalpha():first-=1
+        while last<len(target) and target[last].isalpha():last+=1
+        if last-first>=5:found.add(candidate)
+    return len(found)==1
+
+
 def parse_extraction(content: str, pages: tuple[Page, ...], *, ticker: str, period: Period,
                      entity_token: str, line_items: dict, unlabelled_sources: tuple[dict, ...] = ()) -> Extraction:
     """Проверяет структуру, источники и периоды. Совпадение цитаты не доказывает выбор колонки."""
@@ -440,7 +459,10 @@ def parse_extraction(content: str, pages: tuple[Page, ...], *, ticker: str, peri
                     continue
             if len(matches)==1:
                 raw = matches.pop()
-        if normalized_text(name).casefold() not in quote.casefold():
+        caption_exact=normalized_text(name).casefold() in quote.casefold()
+        caption_ocr=(not caption_exact and by_number[evidence.page].method=='ocr'
+                     and ocr_caption_is_cited(name,quote))
+        if not caption_exact and not caption_ocr:
             nearby=''
             if evidence.start_line is not None:
                 lines=by_number[evidence.page].text.splitlines()
@@ -555,7 +577,9 @@ def parse_extraction(content: str, pages: tuple[Page, ...], *, ticker: str, peri
     context={k:v for k,v in data.items() if k not in ('facts','warnings')}
     for key,value in contexts.items():
         context[key]={'page':value.page,'quote':value.quote,'start_line':value.start_line,'end_line':value.end_line}
-    return Extraction(context, tuple(facts), tuple(data['warnings']))
+    caption_notes=[f'{f.item_id}: подпись ответа и OCR различаются одной буквой; исходная цитата сохранена, требуется визуальная приёмка'
+                   for f in facts if normalized_text(f.original_name).casefold() not in normalized_text(f.evidence.quote).casefold()]
+    return Extraction(context, tuple(facts), (*data['warnings'],*caption_notes))
 
 
 def parse_compact_facts(content: str, pages: tuple[Page, ...], *, allow_partial: bool = False, allow_empty: bool = False, validate_facts=None,

@@ -45,6 +45,10 @@ on:
         type: choice
         options: ['320', '400']
         default: '320'
+      ocr_review_path:
+        description: Необязательный явный журнал визуальной правки OCR полного analysis
+        type: string
+        default: ''
 concurrency:
   group: ${{ inputs.prepare_text_only && 'ifrs-source-preparation' || 'gigachat-provider' }}
   cancel-in-progress: false
@@ -66,6 +70,7 @@ jobs:
       HISTORY_REFERENCE: ${{ inputs.reference_mode }}
       HISTORY_INVENTORY_RUN: ${{ inputs.inventory_run_id }}
       HISTORY_ANALYSIS_DPI: ${{ inputs.ocr_dpi || '320' }}
+      HISTORY_OCR_REVIEW: ${{ inputs.ocr_review_path }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -116,9 +121,11 @@ jobs:
             fi
             selected_year="$HISTORY_YEAR"
             if [ -n "$HISTORY_YEARS" ]; then selected_year="$HISTORY_YEARS"; fi
+            review_args=()
+            if [ -n "$HISTORY_OCR_REVIEW" ]; then review_args=(--ocr-review "$HISTORY_OCR_REVIEW"); fi
             python -m agent.tools.analyze_ifrs_archive --ticker "$HISTORY_TICKER" \
               --year "$selected_year" --ocr-dpi "$HISTORY_ANALYSIS_DPI" \
-              --output validation/history/analysis "${archive_args[@]}"
+              --output validation/history/analysis "${archive_args[@]}" "${review_args[@]}"
             exit $?
           fi
           if [ "$HISTORY_PROFILE" = cash_mapping ]; then
