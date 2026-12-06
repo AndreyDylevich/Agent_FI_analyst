@@ -23,7 +23,7 @@ on:
       forms_profile:
         description: Выбранные формы
         type: choice
-        options: [balance, income_cash, balance_financing, interest_notes, lease_notes, debt_notes, ebitda_notes, cash_inventory, cash_mapping, debt_rollforward_inventory, lease_rollforward_inventory]
+        options: [analysis, balance, income_cash, balance_financing, interest_notes, lease_notes, debt_notes, ebitda_notes, cash_inventory, cash_mapping, debt_rollforward_inventory, lease_rollforward_inventory]
         default: balance
       years:
         description: Необязательный явный список закреплённых лет через запятую
@@ -73,6 +73,7 @@ jobs:
           tests/test_ifrs_history_extraction.py tests/test_ifrs_history_batch.py
           tests/test_cash_inventory.py
           tests/test_cash_mapping.py tests/test_ifrs_debt_movement.py tests/test_ebitda_notes.py
+          tests/test_ifrs_archive_analysis.py
       - name: Проверить выбранные эталонные структуры
         if: inputs.reference_mode
         run: pytest -q tests/test_native_history_forms.py tests/test_history_financing.py tests/test_mvid_history_forms.py
@@ -102,6 +103,17 @@ jobs:
         run: |
           archive_args=()
           if [ -d validation/archive ]; then archive_args=(--archive validation/archive); fi
+          if [ "$HISTORY_PROFILE" = analysis ]; then
+            if [ "$HISTORY_PREPARE" = true ] || [ "$HISTORY_REFERENCE" = true ] || [ "$HISTORY_ALL_YEARS" = true ]; then
+              echo 'Полный общий анализ принимает один год без режимов эталона и подготовки'
+              exit 1
+            fi
+            selected_year="$HISTORY_YEAR"
+            if [ -n "$HISTORY_YEARS" ]; then selected_year="$HISTORY_YEARS"; fi
+            python -m agent.tools.analyze_ifrs_archive --ticker "$HISTORY_TICKER" \
+              --year "$selected_year" --output validation/history/analysis "${archive_args[@]}"
+            exit $?
+          fi
           if [ "$HISTORY_PROFILE" = cash_mapping ]; then
             if [ -z "$HISTORY_INVENTORY_RUN" ] || [ "$HISTORY_PREPARE" = true ] || [ "$HISTORY_REFERENCE" = true ] || [ "$HISTORY_ALL_YEARS" = true ]; then
               echo 'Сопоставление принимает один год и ID исходной описи без режимов эталона/подготовки'
