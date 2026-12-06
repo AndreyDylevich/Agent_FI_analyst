@@ -19,6 +19,7 @@ def main(argv=None):
     parser.add_argument('--year',required=True,type=int)
     parser.add_argument('--archive',type=Path,help='Без архива скачивается закреплённый официальный выпуск')
     parser.add_argument('--output',required=True,type=Path)
+    parser.add_argument('--ocr-dpi',type=int,choices=[320,400],default=320)
     args=parser.parse_args(argv)
     if args.output.exists() and (not args.output.is_dir() or any(args.output.iterdir())):
         parser.error('Нужен новый/пустой каталог вывода')
@@ -45,8 +46,9 @@ def _analyze(args,entry,pdf,parser):
         parser.error('Архивный PDF отсутствует, превышает лимит или отличается от закреплённой версии')
     # Обычный анализ сам проверяет контекст, URL, периоды и пустой каталог вывода.
     # Эталоны, схемы конкретного PDF и архивные ответы модели сюда не передаются.
+    options=['--ocr-dpi',str(args.ocr_dpi)] if args.ocr_dpi!=320 else []
     return analyze([str(pdf),'--ticker',args.ticker,'--year',str(args.year),
-                    '--source-url',entry['source_url'],'--output',str(args.output)])
+                    '--source-url',entry['source_url'],'--output',str(args.output),*options])
 
 
 if __name__=='__main__':raise SystemExit(main())

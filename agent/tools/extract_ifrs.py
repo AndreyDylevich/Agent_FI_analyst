@@ -1,6 +1,7 @@
 """Извлечение МСФО в явно указанную БД. Без Telegram, расписания и изменения watchlist."""
 
 import argparse
+import hashlib
 import json
 from contextlib import nullcontext
 from dataclasses import asdict
@@ -9,7 +10,7 @@ from pathlib import Path
 
 from agent import config, db
 from agent.extract.llm import CA_PATH, GigaChatProvider, ProviderError
-from agent.extract.pdf_text import HEADINGS, read_pdf
+from agent.extract.pdf_text import HEADINGS, PDFText, read_pdf
 from agent.extract.ocr_transcript import apply_reviewed_ocr_punctuation
 from agent.extract.pipeline import extract_pdf
 from agent.checks.reviewed_tables import CATALOG, compile_reviewed_tables
@@ -25,7 +26,7 @@ class CachedOnlyProvider:
         raise ProviderError('cached-only: нет подходящего проверяемого ответа; сетевой запрос к модели запрещён')
 
 
-def main(argv: list[str] | None = None) -> int:
+def main(argv: list[str] | None = None, *, prepared_pdf: PDFText | None = None) -> int:
     """Первый путь PDF → LLM → проверки → SQLite → только проверенные входы расчётов."""
     companies = {c['ticker']: c for c in config.load('watchlist')['companies']}
     items = config.line_items()
@@ -71,7 +72,15 @@ def main(argv: list[str] | None = None) -> int:
               'cached_only':args.cached_only,'extraction_mode':'reference' if reference_mode else 'general'}
     original_ocr = None
     try:
-        text = read_pdf(args.pdf, use_ocr=args.ocr, max_ocr_pages=args.max_ocr_pages,ocr_dpi=args.ocr_dpi)
+        if prepared_pdf is not None:
+            if (prepared_pdf.sha256!=hashlib.sha256(args.pdf.read_bytes()).hexdigest()
+                    or prepared_pdf.processing.get('ocr_requested')!=args.ocr
+                    or args.ocr and any(prepared_pdf.processing.get('ocr',{}).get(k)!=v
+                                       for k,v in (('dpi',args.ocr_dpi),('max_pages',args.max_ocr_pages)))):
+                raise ValueError('Подготовленный текст не соответствует PDF или параметрам OCR')
+            text=prepared_pdf
+        else:
+            text = read_pdf(args.pdf, use_ocr=args.ocr, max_ocr_pages=args.max_ocr_pages,ocr_dpi=args.ocr_dpi)
         if args.ocr:
             original_ocr = asdict(text)
             if reference_mode:

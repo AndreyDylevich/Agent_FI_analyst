@@ -40,6 +40,11 @@ on:
         description: Диагностика размеченных эталонов; для обычного извлечения оставьте выключенным
         type: boolean
         default: false
+      ocr_dpi:
+        description: Разрешение OCR полного конвейера analysis
+        type: choice
+        options: ['320', '400']
+        default: '320'
 concurrency:
   group: ${{ inputs.prepare_text_only && 'ifrs-source-preparation' || 'gigachat-provider' }}
   cancel-in-progress: false
@@ -60,6 +65,7 @@ jobs:
       HISTORY_PREPARE: ${{ inputs.prepare_text_only }}
       HISTORY_REFERENCE: ${{ inputs.reference_mode }}
       HISTORY_INVENTORY_RUN: ${{ inputs.inventory_run_id }}
+      HISTORY_ANALYSIS_DPI: ${{ inputs.ocr_dpi || '320' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -111,7 +117,8 @@ jobs:
             selected_year="$HISTORY_YEAR"
             if [ -n "$HISTORY_YEARS" ]; then selected_year="$HISTORY_YEARS"; fi
             python -m agent.tools.analyze_ifrs_archive --ticker "$HISTORY_TICKER" \
-              --year "$selected_year" --output validation/history/analysis "${archive_args[@]}"
+              --year "$selected_year" --ocr-dpi "$HISTORY_ANALYSIS_DPI" \
+              --output validation/history/analysis "${archive_args[@]}"
             exit $?
           fi
           if [ "$HISTORY_PROFILE" = cash_mapping ]; then

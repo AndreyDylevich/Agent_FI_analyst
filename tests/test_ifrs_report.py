@@ -162,7 +162,8 @@ def test_cli_continues_other_form_after_failure(source, tmp_path, monkeypatch):
     monkeypatch.setattr(config, 'load', lambda name: {'companies': [company]}
                         if name == 'watchlist' else original(name))
     called = []
-    def extract(argv):
+    def extract(argv,*,prepared_pdf=None):
+        assert prepared_pdf is pdf
         sections = argv[argv.index('--sections') + 1]
         called.append(sections)
         if sections == 'balance':
@@ -175,11 +176,16 @@ def test_cli_continues_other_form_after_failure(source, tmp_path, monkeypatch):
         target.close()
         return 0
     monkeypatch.setattr(tool, 'extract', extract)
-    monkeypatch.setattr(tool, 'read_pdf', lambda *args, **kwargs: pdf)
+    reads=[]
+    def read(*args,**kwargs):
+        reads.append(kwargs)
+        return pdf
+    monkeypatch.setattr(tool,'read_pdf',read)
     result = tool.main([str(input_pdf), '--ticker', 'TEST', '--year', '2026', '--period', 'H1',
                         '--source-url', 'https://example.test/source.pdf', '--output', str(output),
                         '--metric', 'fcf_simple', '--no-ocr'])
     assert result == 1 and called == ['balance', 'income', 'segments']
+    assert len(reads)==1
     assert json.loads((output / 'report.json').read_text())['metrics'][0]['state'] == 'preliminary'
     assert 'нет ответа по балансу' in (output / 'report.html').read_text()
     assert not json.loads((output / 'run.json').read_text())['ok']

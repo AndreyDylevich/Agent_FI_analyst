@@ -62,3 +62,10 @@ def test_official_download_still_requires_pinned_sha_before_analysis(tmp_path,mo
         assert not calls
     else:assert cli.main(args)==0 and len(calls)==1
     assert downloads==[(entry['source_url'],{'example.test'})]
+
+
+def test_archive_forwards_explicit_ocr_quality(tmp_path,monkeypatch):
+    _,_,_,args=setup(tmp_path,monkeypatch);calls=[]
+    monkeypatch.setattr(cli,'analyze',lambda values:calls.append(values) or 0)
+    assert cli.main([*args,'--ocr-dpi','400'])==0
+    assert calls[0][-2:]==['--ocr-dpi','400']

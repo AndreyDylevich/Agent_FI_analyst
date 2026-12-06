@@ -49,6 +49,8 @@ def main(argv=None) -> int:
     parser.add_argument('--reuse-from', type=Path, action='append')
     parser.add_argument('--cached-only', action='store_true')
     parser.add_argument('--ocr', action=argparse.BooleanOptionalAction, default=True)
+    parser.add_argument('--ocr-dpi',type=int,choices=[320,400],default=320)
+    parser.add_argument('--max-ocr-pages',type=int,default=20)
     parser.add_argument('--certificate', type=Path, default=CA_PATH)
     parser.add_argument('--metric', choices=sorted(REGISTRY), action='append')
     parser.add_argument('--forms', choices=['balance', 'income_cash','ebitda_notes'], nargs='+',
@@ -86,7 +88,8 @@ def main(argv=None) -> int:
         pdf_copy = args.output / 'pdf' / f'{digest}.pdf'
         pdf_copy.parent.mkdir()
         shutil.copyfile(args.pdf, pdf_copy)
-        prepared_pdf=None
+        # Один неизменяемый текст используется всеми этапами и итоговым отчётом.
+        prepared_pdf=read_pdf(pdf_copy,use_ocr=args.ocr,max_ocr_pages=args.max_ocr_pages,ocr_dpi=args.ocr_dpi)
         if not args.from_db:
             balance = sorted(key for key, item in config.extraction_items().items()
                              if 'balance' in config.source_forms(item))
@@ -97,7 +100,6 @@ def main(argv=None) -> int:
                 if name not in (args.forms or ['balance','income_cash','ebitda_notes']):
                     continue
                 if name=='ebitda_notes' and args.forms is None:
-                    prepared_pdf=read_pdf(pdf_copy,use_ocr=args.ocr)
                     if _ebitda_available(database,prepared_pdf,args.ticker,period):
                         summary['stages'].append({'name':name,'ok':True,'skipped':True,
                                                   'reason':'Входы EBITDA уже получены из исходных форм'})
@@ -111,6 +113,7 @@ def main(argv=None) -> int:
                            '--db', str(database), '--output', str(stage / 'extraction'),
                            '--certificate', str(args.certificate), '--sections', *sections,
                            '--ocr' if args.ocr else '--no-ocr']
+                command.extend(['--ocr-dpi',str(args.ocr_dpi),'--max-ocr-pages',str(args.max_ocr_pages)])
                 for item in items:
                     command.extend(['--item', item])
                 for root in args.reuse_from or []:
@@ -119,7 +122,7 @@ def main(argv=None) -> int:
                     command.append('--cached-only')
                 # Сбой одной формы не отменяет другую; оба протокола остаются доступны.
                 try:
-                    code = extract(command)
+                    code = extract(command,prepared_pdf=prepared_pdf)
                     protocol = json.loads((stage / 'extraction' / 'extraction_check.json').read_text())
                     summary['stages'].append({'name': name, 'ok': code == 0,
                                               'facts_count': len(protocol.get('facts', [])),
@@ -130,7 +133,7 @@ def main(argv=None) -> int:
                                               'error': f'{type(error).__name__}: {error}'})
         if not database.is_file():
             raise ValueError('Нет сохранённых извлечений для расчёта; подробности в run.json')
-        pdf = prepared_pdf or read_pdf(pdf_copy, use_ocr=args.ocr)
+        pdf = prepared_pdf
         conn = sqlite3.connect(f'{database.resolve().as_uri()}?mode=ro', uri=True)
         conn.row_factory = sqlite3.Row
         try:
