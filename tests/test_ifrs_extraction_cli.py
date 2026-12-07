@@ -57,3 +57,25 @@ def test_shared_prepared_text_is_bound_to_pdf_and_ocr_settings(tmp_path,monkeypa
  assert called==([pdf] if problem is None else [])
  protocol=json.loads((out/'extraction_check.json').read_text())
  assert ('intentional pipeline stop' if problem is None else 'Подготовленный текст не соответствует') in protocol['error']
+
+
+def test_failed_pipeline_summary_keeps_attempts_without_claiming_no_model_calls(monkeypatch,tmp_path):
+    pdf=PDFText('a'*64,(Page(1,'Original OCR transcript','ocr'),))
+    monkeypatch.setattr(tool,'read_pdf',lambda *a,**kw:pdf)
+    monkeypatch.setattr(tool.GigaChatProvider,'from_env',lambda *a,**kw:nullcontext(object()))
+    records=[{'batch':1,'attempt':1,'accepted':False,'model':'synthetic','tokens':100,
+              'error':'Подпись сокращена','rejected_observations':[{'item_id':'d_and_a'}]},
+             {'batch':2,'attempt':1,'accepted':True,'reused_from':'existing-response.json'}]
+    def fail(*a,**kw):
+        (kw['output']/'attempts.json').write_text(json.dumps(records))
+        raise ValueError('No accepted source facts')
+    monkeypatch.setattr(tool,'extract_pdf',fail)
+    out=tmp_path/'out';database=tmp_path/'case.db'
+    assert tool.main(['scan.pdf','--ticker','MVID','--source-url',
+        'https://www.mvideoeldorado.ru/fileadmin/user_upload/IFRS/IRFS_2026/pao-mvideo-msfo-6-mes-2026.pdf',
+        '--year','2026','--period','H1','--db',str(database),'--output',str(out),'--ocr'])==1
+    report=json.loads((out/'extraction_check.json').read_text())
+    assert not report['ok'] and report['batches']==records
+    assert report['provider_attempts_count']==1 and report['reused_attempts_count']==1
+    assert report['attempt_journal_preserved_on_error'] and report['rejected_observations']==[{'item_id':'d_and_a'}]
+    assert not database.exists() and not report['financial_audit_complete'] and not report.get('facts')

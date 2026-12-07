@@ -566,7 +566,9 @@ def extract_pdf(pdf: PDFText, provider: ExtractionProvider, *, ticker: str, enti
                 # Иная реальная единица соседней таблицы не меняет уже подтверждённый масштаб.
                 if scoped_notes:
                     parse_content,bindings=note_scope.bind_note_captions(parse_content,pdf,scoped_notes)
-                    if bindings:record.update(note_caption_binding_version=1,note_caption_bindings=bindings)
+                    if bindings:record.update(note_caption_binding_version=
+                        2 if any(b.get('kind')=='selected_row_caption_completion' for b in bindings) else 1,
+                        note_caption_bindings=bindings)
                 if verified_unit and any(response_data.get(key)!=value for key,value in verified_unit.items()):
                     raise ValueError('Повтор изменил подтверждённую единицу или её исходную цитату')
                 if is_compact_response and not reference_mode:

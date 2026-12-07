@@ -135,6 +135,20 @@ def main(argv: list[str] | None = None, *, prepared_pdf: PDFText | None = None) 
             conn.close()
     except Exception as error:
         report['error'] = f'{type(error).__name__}: {error}'
+        # Ошибка до возврата ExtractionRun не означает, что модель не вызывалась.
+        # Сохраняем журнал попыток в сводке, не превращая частичные ответы в факты/успех.
+        attempts_path=args.output/'attempts.json'
+        if attempts_path.is_file():
+            try:
+                if attempts_path.stat().st_size>2000000:raise ValueError('Журнал попыток превышает лимит')
+                attempts=json.loads(attempts_path.read_text())
+                if not isinstance(attempts,list) or not all(isinstance(row,dict) for row in attempts):
+                    raise ValueError('Некорректная структура журнала попыток')
+                report.update(batches=attempts,attempt_journal_preserved_on_error=True,
+                    provider_attempts_count=sum(not row.get('reused_from') for row in attempts) if not args.cached_only else 0,
+                    reused_attempts_count=sum(bool(row.get('reused_from')) for row in attempts),
+                    rejected_observations=[v for row in attempts for v in row.get('rejected_observations',[])])
+            except (OSError,ValueError):report['attempt_journal_unreadable']=True
     if original_ocr is not None:
         name='ocr_reviewed_pages.json' if original_ocr.get('processing',{}).get('visual_ocr_punctuation') else 'ocr_original_pages.json'
         (args.output/name).write_text(json.dumps(original_ocr,ensure_ascii=False,indent=2)+'\n')

@@ -213,15 +213,24 @@ def check_dated_column(fact, page: Page, spans: list[NoteSpan], pattern: str, *,
 
 
 def bind_note_captions(content: str, pdf: PDFText, spans: tuple[NoteSpan, ...]):
-    """Уточняет адрес/пробелы выбранной подписи, не выбирая и не меняя денежные значения."""
+    """Связывает подпись с выбранным рядом; суммы/годы не выбирает и не меняет."""
     import json
     data=json.loads(content);bindings=[];pages={p.number:p for p in pdf.pages}
     for row in data.get('facts',[]):
         proof=row.get('evidence',{});page=pages.get(proof.get('page'));name=row.get('original_name','')
         first,last=proof.get('start_line'),proof.get('end_line')
-        if not page or page.method!='native' or type(first) is not int or type(last) is not int:continue
+        if not page or type(first) is not int or type(last) is not int:continue
         regions=[s for s in spans if s.page==page.number and s.start_line<=first<=last<=s.end_line]
         if not regions or not name.strip() or re.search(r'\d',name):continue
+        from agent.extract.operating_notes import complete_depreciation_caption
+        completed=complete_depreciation_caption(row,page,regions,row.get('number_format',data.get('number_format','')))
+        if completed and completed!=name:
+            bindings.append({'item_id':row.get('item_id'),'period_end':row.get('period_end'),
+                'kind':'selected_row_caption_completion','model_original_name':name,'model_evidence':dict(proof),
+                'source_original_name':completed,'source_evidence':dict(proof)})
+            row['original_name']=completed
+            continue
+        if page.method!='native':continue
         # Допустимы только отличия пробелов, в том числе разрыв слова в native layout.
         caption=r'(?<!\w)'+r'\s*'.join(re.escape(c) for c in name if not c.isspace())+r'(?!\w)'
         raw=r'(?<![\w.,])'+r'\s+'.join(re.escape(w) for w in row.get('raw_value','').split())+r'(?![\w.,])'

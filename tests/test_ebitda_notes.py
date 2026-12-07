@@ -268,3 +268,36 @@ def test_ocr_geometric_sidecar_cannot_change_source_tokens(tmp_path):
         evidence=Citation(**row['evidence'],quote=''),number_format='space_grouped_decimal')
     with pytest.raises(ValueError,match='Геометрия OCR не соответствует'):
         verify(f,page,note_spans(pdf),config.line_items()['d_and_a'],version=5)
+
+
+@pytest.mark.parametrize('method',['native','ocr'])
+def test_model_short_name_is_completed_from_same_selected_full_row(tmp_path,method):
+    pdf,response=expense_inputs(method=method)
+    if method=='ocr':pdf=replace(pdf,pages=(replace(pdf.pages[0],layout_text=pdf.pages[0].text),))
+    for row in response['observations'].values():row['original_name']='Амортизация'
+    class Provider:
+        def extract(self,*a):return Completion(json.dumps(response,ensure_ascii=False),'synthetic',0)
+    run=extract_pdf(pdf,Provider(),ticker='TEST',entity_token='Тест',period=PERIOD,
+        line_items={'d_and_a':config.line_items()['d_and_a']},output=tmp_path/'out',
+        sections=('operating_expenses',),compact=True)
+    assert len(run.facts)==2 and all('прав пользования' in f.original_name for f in run.facts)
+    assert {(f.raw_value,f.normalized) for f in run.facts}=={('23 456',Decimal('23456000000')),('21 345',Decimal('21345000000'))}
+    bindings=[b for attempt in run.batches for b in attempt.get('note_caption_bindings',[])]
+    assert len(bindings)==2 and all(b['model_original_name']=='Амортизация' and b['source_evidence']==b['model_evidence'] for b in bindings)
+    assert all(a['note_caption_binding_version']==2 for a in run.batches)
+
+
+@pytest.mark.parametrize('problem',['component','year','header','subrow','neighbor'])
+def test_short_caption_completion_cannot_borrow_a_full_asset_header_or_another_row(problem):
+    from agent.extract.operating_notes import complete_depreciation_caption
+    pdf,response=expense_inputs(method='native');page=pdf.pages[0]
+    row=deepcopy(response['observations']['d_and_a__2026_06_30'])
+    row.update(item_id='d_and_a',column_header='2026',original_name='Амортизация')
+    lines=page.text.splitlines()
+    if problem=='component':lines[8]='Амортизация основных средств'
+    if problem=='year':row['raw_value']='21 345'
+    if problem=='header':lines[8]+=':'
+    if problem=='subrow':lines[9]=f'{"В том числе компонент":<72}{"23 456":>24}{"21 345":>24}'
+    if problem=='neighbor':row['evidence']['start_line']=10
+    page=replace(page,text='\n'.join(lines)+'\n')
+    assert complete_depreciation_caption(row,page,note_spans(replace(pdf,pages=(page,))),'space_grouped_decimal') is None

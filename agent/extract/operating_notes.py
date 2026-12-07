@@ -2,6 +2,7 @@
 
 import re
 from dataclasses import replace
+from types import SimpleNamespace
 
 from agent.extract.schemas import normalized_text,year_columns
 from agent.extract.table_cells import numeric_line, numeric_cells
@@ -17,6 +18,47 @@ def operating_columns(lines: list[str], first: int, before: int) -> tuple[int, l
             columns=[(int(m[0]),m.start()+m.end()) for m in re.finditer(r'20\d{2}',line)]
             if len({year for year,_ in columns})==len(columns):result=(index,columns)
     return result
+
+
+def complete_depreciation_caption(row: dict, page, spans, number_format: str) -> str | None:
+    """Дополняет сокращённую моделью подпись только словами того же выбранного ряда.
+
+    Суммы, годы и адреса не выбираются заново. Заголовок соседнего ряда/подытога не подходит.
+    """
+    name=normalized_text(row.get('original_name','')).casefold()
+    if row.get('item_id')!='d_and_a' or name not in ('амортизация','амортизационные расходы',
+            'износ и амортизация','depreciation and amortisation','depreciation and amortization'):return None
+    proof=row['evidence'];first,last=proof['start_line'],proof['end_line']
+    if last-first>2:return None
+    geometry=replace(page,text=page.layout_text) if page.method=='ocr' and page.layout_text else page
+    if page.method=='ocr' and not page.layout_text:return None
+    lines=page.text.splitlines();aligned=geometry.text.splitlines()
+    if [normalized_text(s) for s in lines]!=[normalized_text(s) for s in aligned]:return None
+    _,columns=operating_columns(aligned,min(s.start_line for s in spans),first)
+    if len(columns)!=2:return None
+    columns=[(str(year),center) for year,center in columns]
+    address=SimpleNamespace(start_line=first,end_line=last)
+    try:cells=numeric_cells(geometry,address,columns,number_format)
+    except ValueError:return None
+    if normalized_text(cells.get(row.get('column_header'),''))!=normalized_text(row.get('raw_value','')):return None
+    selected=[]
+    for n in range(first,last+1):
+        try:single=numeric_cells(geometry,SimpleNamespace(start_line=n,end_line=n),columns,number_format)
+        except ValueError:continue
+        if single==cells:selected.append(n)
+    if len(selected)!=1:return None
+    n=selected[0];left=max(0,(3*columns[0][1]-columns[1][1])//4)
+    caption=normalized_text(aligned[n-1][:left])
+    prefix=lambda s:bool(re.match(re.escape(name)+r'(?!\w)',s.casefold()))
+    if not prefix(caption):
+        preceding=normalized_text(' '.join(lines[first-1:n-1]))
+        if (not prefix(preceding) or preceding.endswith(':') or
+                caption and not caption[0].islower()):return None
+        caption=normalized_text(preceding+' '+caption)
+    full=(re.search(r'основн|property|\bppe\b',caption,re.I) and re.search(r'нематериаль|intangible',caption,re.I)
+          and re.search(r'прав[а-я]*\s+пользован|right.{0,8}of.{0,8}use|\brou\b',caption,re.I))
+    if not full or re.search(r'\d|в том числе|из них|сегмент|including|of which|segment',caption,re.I):return None
+    return caption
 
 
 def verify(fact,page,spans,item,*,version=4):
