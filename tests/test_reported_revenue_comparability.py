@@ -20,14 +20,14 @@ from tests.test_extraction_schema import payload
 from tests.test_ifrs_pipeline import make_run
 
 
-def setup(tmp_path,*,annual=True,separate_rows=False,statuses=('проверено_авто',)*2):
+def setup(tmp_path,*,annual=True,separate_rows=False,statuses=('проверено_авто',)*2,recognition='native'):
     period=Period(date(2026,1,1),date(2026,12,31) if annual else date(2026,6,30),'FY' if annual else 'H1')
     window='За год, закончившийся 31 декабря 2026 года.' if annual else 'За шесть месяцев, закончившихся 30 июня 2026 года.'
     lines=['ПАО Тест. Консолидированная финансовая отчетность по МСФО.',window+' В миллионах российских рублей.',
         'Консолидированный отчет о прибылях и убытках',f'{"":60}{"2026":>24}{"2025":>24}',f'{"Выручка":<60}{"120":>24}{"100":>24}']
     if separate_rows:lines.append(lines[-1])
     note='Примечания к консолидированной финансовой отчетности\n(в миллионах российских рублей)\n\n2. Принципы подготовки отчетности\nУчетная политика последовательна для представленных периодов.\n\n3. Приобретение бизнеса\nПериметр менялся: приобретенные компании включены с даты приобретения.\n\n4. Выручка\nВыручка от внешних покупателей признается по договорам.\n'
-    pdf=PDFText('e'*64,(Page(1,'\n'.join(lines)+'\n'),Page(2,note)))
+    pdf=PDFText('e'*64,(Page(1,'\n'.join(lines)+'\n',recognition),Page(2,note,recognition)))
     data=payload();data.update(period_start=str(period.start),period_end=str(period.end),period_type=period.kind,
         period_evidence={'page':1,'quote':window})
     rows=[]

@@ -122,6 +122,7 @@ def build_report(conn: Connection, pdf: PDFText, *, ticker: str, period: Period,
         if not linked:continue
         comparison_reviews.append({'review_key':row['key'],'reviewer':decision['reviewer'],'reason':decision['reason'],
             'decision':decision['decision'],'effective':row['key'] in effective,
+            'visual_review_confirmed':decision.get('visual_review_confirmed',False),
             'comparison_basis':decision.get('comparison_basis'),'limitations':decision.get('limitations',[]),
             'source_ids':linked,'evidence':journal['payload']['evidence']})
     metrics = []
@@ -241,8 +242,9 @@ def render_html(report: dict, *, pdf_href: str) -> str:
         label='Рост по представленным годовым данным' if review.get('comparison_basis')=='reported_annual_revenue' else 'Адресная проверка сопоставимости'
         limitations=' '.join(review.get('limitations',[]))
         state='Допуск действует' if review['effective'] else 'Расчёт этим решением не допущен'
+        visual=' OCR-раскрытия и порядок годовых колонок визуально проверены.' if review.get('visual_review_confirmed') else ''
         comparison_rows.append(f"<li><b>{e(label)}</b>. {e(state)}. {e(review['reviewer'])}: {e(review['reason'])} "
-                               f"{e(limitations)}. {links}</li>")
+                               f"{e(limitations)}.{visual} {links}</li>")
     comparison_html=('<h2>Основание сравнения выручки</h2><ul>'+''.join(comparison_rows)+'</ul>') if comparison_rows else ''
     gap_rows = []
     for row in report.get('extraction_gaps', []):

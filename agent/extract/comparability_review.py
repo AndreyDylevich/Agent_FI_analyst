@@ -2,11 +2,12 @@
 
 import hashlib
 import json
+import re
 from datetime import datetime, timezone
 
 from agent.extract.ocr_review import reference_sha256
 from agent.extract.restatements import original_status
-from agent.extract.schemas import _keys, citation
+from agent.extract.schemas import _keys, citation, normalized_text
 
 PREFIX='ifrs_comparability_review:'
 TOPICS={'accounting_policy','perimeter','definition','presentation','restatement','ifrs16','ifrs18','cash_flow'}
@@ -16,6 +17,53 @@ FIELDS=('id','company_id','item_id','value','value_norm','unit','currency','peri
 REPORTED_BASIS='reported_annual_revenue'
 REPORTED_METHOD='reported-annual-revenue-v1'
 REPORTED_NOTE='Рост по годовым колонкам выбранного отчёта включает отражённые в них изменения состава группы; органический рост требует отдельной проверки.'
+
+
+def _reviewed_ocr_pair(pdf,review,selected,evidence,snapshots):
+    """Визуальная приёмка OCR: точные страницы и порядок двух исходных денежных колонок.
+
+    Числа не извлекаются заново: проверяем выбранные ранее raw_value в их исходных слотах.
+    Сжатый OCR без явных разделителей колонок этим допуском не одобряется.
+    """
+    if review['visual_review_confirmed'] is not True:raise ValueError('OCR-сопоставимость требует явного просмотра оригинала')
+    pages={p.number:p for p in pdf.pages};pins=review['page_text_sha256']
+    _keys(pins,{pdf.sha256});hashes=pins[pdf.sha256]
+    if not isinstance(hashes,dict) or not hashes:raise ValueError('Нет закреплённых текстов просмотренных страниц')
+    for key,digest in hashes.items():
+        if (not isinstance(key,str) or not key.isdecimal() or str(int(key))!=key or int(key) not in pages
+                or pages[int(key)].method not in ('native','ocr')
+                or hashlib.sha256(pages[int(key)].text.encode()).hexdigest()!=digest):
+            raise ValueError('Текст или способ чтения просмотренной страницы изменился')
+    columns=review['annual_columns'];_keys(columns,{'pdf_sha256','header_evidence','years'})
+    if columns['pdf_sha256']!=pdf.sha256:raise ValueError('Годовые колонки относятся к другому PDF')
+    header=citation(columns['header_evidence'],pages,max_lines=4,max_chars=2000)
+    first=selected[0].evidence
+    if (header.page!=first.page or header.start_line is None or header.end_line>=first.start_line):
+        raise ValueError('Нужен отдельный заголовок годовых колонок перед той же строкой ОПУ')
+    years=columns['years']
+    found=[int(m[0]) for m in re.finditer(r'(?<!\d)20\d{2}(?!\d)',header.quote)]
+    remainder=re.sub(r'(?<!\d)20\d{2}(?!\d)','',header.quote)
+    remainder=re.sub(r'примечания|приме-|чания|прим\.?|notes?|года?|г\.?|years?', '', remainder,flags=re.I)
+    if (not isinstance(years,list) or len(years)!=2 or any(type(y) is not int for y in years)
+            or found!=years or set(years)!={f.end.year for f in selected}
+            or re.sub(r'[\s.,()/-]','',remainder)):
+        raise ValueError('Годы/порядок колонок не подтверждены явным заголовком')
+    required={f.evidence.page for f in selected}|{f.unit_evidence.page for f in selected}|{p['page'] for p in evidence}|{header.page}
+    if not required<={int(n) for n in hashes}:raise ValueError('Не закреплены все страницы строки, единицы и раскрытий')
+    if not any(pages[n].method=='ocr' for n in required):raise ValueError('Версия 3 предназначена для пар с OCR-источниками или OCR-раскрытиями')
+    for fact,source in zip(selected,snapshots):
+        if fact.from_ocr and (source['check_status']!='проверено_вручную' or not source.get('financial_source_review_ids')):
+            raise ValueError('OCR-суммы требуют отдельной финансовой приёмки до сопоставимости')
+    lines=pages[first.page].text.splitlines();rows=[]
+    notes_header=bool(re.search(r'примеч|приме-|чания|notes?',header.quote,re.I))
+    for n in range(first.start_line,first.end_line+1):
+        parts=re.split(r'[ \t]{2,}',lines[n-1].strip())
+        if len(parts) not in (3,4) or len(parts)==4 and (not notes_header or not re.fullmatch(r'\d{1,3}',parts[1])):continue
+        label=normalized_text(' '.join([*lines[first.start_line-1:n-1],parts[0]]))
+        if label.casefold()!=normalized_text(selected[0].original_name).casefold():continue
+        rows.append(dict(zip(years,map(normalized_text,parts[-2:]))))
+    if len(rows)!=1 or any(rows[0][f.end.year]!=normalized_text(f.raw_value) for f in selected):
+        raise ValueError('Выбранные OCR-числа не совпадают с двумя исходными годовыми колонками одной строки')
 
 
 def _reported_pair(conn,pdfs,review,snapshots,evidence):
@@ -45,6 +93,7 @@ def _reported_pair(conn,pdfs,review,snapshots,evidence):
                proof['start_line'] is not None and proof['start_line']<=first.start_line<=first.end_line<=proof['end_line']
                and all(str(f.end.year) in proof['quote'] for f in selected) for proof in evidence):
         raise ValueError('Определение опубликованной пары требует цитаты строки ОПУ вместе с обоими годами')
+    if review['version']==3:_reviewed_ocr_pair(pdf,review,selected,evidence,snapshots)
 
 
 def _source(conn,source_id):
@@ -76,9 +125,10 @@ def apply_comparability_review(conn,pdfs,review):
     fields={'version','ticker','reviewer','reason','decision','scope','segment_name','item_id',
                   'accounting_basis','perimeter_basis','methodology_version','source_context_reviewed',
                   'observations','evidence'}
-    if review.get('version')==2:fields.update(('comparison_basis','limitations'))
+    if review.get('version') in (2,3):fields.update(('comparison_basis','limitations'))
+    if review.get('version')==3:fields.update(('visual_review_confirmed','page_text_sha256','annual_columns'))
     _keys(review,fields)
-    if (type(review['version']) is not int or review['version'] not in (1,2)
+    if (type(review['version']) is not int or review['version'] not in (1,2,3)
             or review['source_context_reviewed'] is not True
             or review['decision'] not in ('approved','not_comparable','insufficient_data')
             or not all(isinstance(review[k],str) and review[k].strip() for k in ('ticker','reviewer','reason','item_id'))
@@ -129,7 +179,7 @@ def apply_comparability_review(conn,pdfs,review):
         raise ValueError('Не просмотрены раскрытия каждой выбранной версии PDF')
     if review['decision']=='approved' and any(not {'accounting_policy','perimeter','definition'} <= topics_by_pdf.get(s['sha256'],set()) for s in snapshots):
         raise ValueError('Нужны отдельные подтверждения политики, периметра и определения статьи')
-    if review['version']==2:
+    if review['version'] in (2,3):
         _reported_pair(conn,pdfs,review,snapshots,evidence)
     if review['decision']=='approved':
         from agent.checks.document import _verify_ocr_review
@@ -182,7 +232,7 @@ def comparability_for_sources(conn,source_ids):
         if valid and record['decision']=='approved':
             basis={k:review[k] for k in ('accounting_basis','perimeter_basis','methodology_version')}
             basis.update(comparison_evidence=PREFIX+digest,comparison_issue=None,comparability_review_ids=(PREFIX+digest,))
-            if review['version']==2:
+            if review['version'] in (2,3):
                 basis.update(comparison_basis=review['comparison_basis'],comparison_metric_ids=('revenue_yoy',),
                              comparison_notes=(REPORTED_NOTE,*review['limitations']))
         else:
