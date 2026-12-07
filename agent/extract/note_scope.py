@@ -7,8 +7,8 @@ from datetime import date
 from agent.extract.pdf_text import HEADINGS, PDFText, Page
 from agent.extract.schemas import check_year_column, year_columns, normalized_text
 
-VERSION = 4
-SUPPORTED_VERSIONS = (1, 2, 3, 4)
+VERSION = 5
+SUPPORTED_VERSIONS = (1, 2, 3, 4, 5)
 
 
 def feedback_summary(error: Exception) -> str:
@@ -56,6 +56,8 @@ def note_spans(pdf: PDFText, *, version: int = VERSION) -> tuple[NoteSpan, ...]:
     margin=min(margins,default=0)
     topics={k:p for k,p in HEADINGS.items() if k not in ('balance','income','cash_flow','equity')
             and (version>=4 or k!='operating_expenses')}
+    if version==4:
+        topics['operating_expenses']=r'себестоимость реализован|коммерческие и управленческие расходы|прочие операционные доходы|операционные расходы|cost of sales|selling and administrative|other operating income|operating expenses'
     if version>=3:topics['debt']='(?:'+topics['debt']+r'|облигаци|\bbonds\b)'
     for page in pdf.pages:
         prefix=header_end(page)
@@ -107,7 +109,7 @@ def verify_note_facts(facts, pdf: PDFText, spans: tuple[NoteSpan, ...], items: d
         if not matching:raise ValueError(f'{fact.item_id}: значение находится вне выбранного примечания')
         if version>=4:
             from agent.extract.operating_notes import verify
-            verify(fact,original[proof.page],matching,items[fact.item_id])
+            verify(fact,original[proof.page],matching,items[fact.item_id],version=version)
         unit=fact.unit_evidence
         allowed_unit=(unit.start_line is not None and unit.page==proof.page and
             (1<=unit.start_line<=unit.end_line<=header_end(original[unit.page]) or

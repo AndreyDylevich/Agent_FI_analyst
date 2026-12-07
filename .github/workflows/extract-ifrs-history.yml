@@ -177,6 +177,7 @@ jobs:
           fi
           ocr_pages=12
           if [ "$HISTORY_PROFILE" = income_cash ]; then ocr_pages=20; fi
+          if [ "$HISTORY_PROFILE" = ebitda_notes ]; then ocr_pages=200; fi
           ocr_args=(--ocr --max-ocr-pages "$ocr_pages")
           python -m agent.tools.extract_ifrs_history --ticker "$HISTORY_TICKER" --year "$HISTORY_YEAR" \
             --db validation/history/check.db --output validation/history/report \

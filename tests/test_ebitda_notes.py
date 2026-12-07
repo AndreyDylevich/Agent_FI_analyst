@@ -61,7 +61,7 @@ def test_general_notes_keep_full_depreciation_and_original_signed_expense(tmp_pa
     actual={(row.item_id,str(row.end)):(row.raw_value,row.normalized) for row in run.facts}
     assert actual['d_and_a','2026-06-30']==('(20)',Decimal('20000000'))
     assert actual['note_operating_impairment_net','2026-06-30']==('(5)',Decimal('-5000000'))
-    assert run.text_processing['note_scope_version']==4
+    assert run.text_processing['note_scope_version']==5
     from dataclasses import asdict
     verify_saved_note_run(json.loads(json.dumps(asdict(run),default=str)),pdf,config.line_items())
 
@@ -176,3 +176,95 @@ def test_stored_note_inputs_reach_readonly_report_with_signed_dependency(tmp_pat
     assert _ebitda_available(path,pdf,'TEST',PERIOD)
     assert before=='\n'.join(conn.iterdump())
     conn.close()
+
+
+def expense_inputs(*, method='ocr', problem=None):
+    """Незнакомый скан: полный итог в общих операционных расходах, с годами-суффиксами."""
+    lines=TEXT.splitlines()[:2]+['Примечания к консолидированной финансовой отчетности',
+        '(в миллионах российских рублей)','','17. КОММЕРЧЕСКИЕ, ОБЩЕХОЗЯЙСТВЕННЫЕ И АДМИНИСТРАТИВНЫЕ РАСХОДЫ',
+        'Расходы Группы за отчетный и сравнительный годы:',
+        f'{"":72}{"2026 год":>24}{"2025 год":>24}']
+    name='Амортизация основных средств, нематериальных активов и активов в форме прав пользования'
+    if problem=='generic':name='Амортизация'
+    if problem=='component':name='Амортизация основных средств и нематериальных активов'
+    if problem=='segment':lines[5]+=' СЕГМЕНТА А'
+    if problem=='cost':lines[5]='17. СЕБЕСТОИМОСТЬ РЕАЛИЗАЦИИ'
+    if problem=='discontinued':lines[6]+=' Прекращенная деятельность'
+    if problem=='subsection':lines.append('В том числе сегмент А:')
+    if problem=='malformed_year':lines[7]=lines[7].replace('2025','2028')
+    if problem=='unequal_spacing':lines[7]='2026 год 2025 год'
+    first=len(lines)+1
+    lines.extend([name,f'{"":72}{"23 456":>24}{"21 345":>24}'])
+    response={'number_format':'space_grouped_decimal','unit':'млн руб.',
+        'unit_evidence':{'page':1,'start_line':4,'end_line':4},'observations':{}}
+    for key,value in [('2026_06_30','23 456'),('2025_06_30','21 345')]:
+        response['observations']['d_and_a__'+key]={'original_name':name,'raw_value':value,
+            'evidence':{'page':1,'start_line':first,'end_line':first+1},'cash_flow_section':None}
+    if problem=='swapped_year':
+        response['observations']['d_and_a__2026_06_30']['raw_value']='21 345'
+        response['observations']['d_and_a__2025_06_30']['raw_value']='23 456'
+    return PDFText('d'*64,(Page(1,'\n'.join(lines)+'\n',method),)),response
+
+
+def expense_extract(tmp_path,*,method='ocr',problem=None):
+    pdf,response=expense_inputs(method=method,problem=problem)
+    class Provider:
+        def extract(self,system,text,schema):
+            data=deepcopy(response)
+            data['observations']={key:data['observations'][key] for key in schema['properties']['observations']['properties']}
+            return Completion(json.dumps(data,ensure_ascii=False),'synthetic',0)
+    run=extract_pdf(pdf,Provider(),ticker='TEST',entity_token='Тест',period=PERIOD,
+        line_items={'d_and_a':config.line_items()['d_and_a']},output=tmp_path/'out',
+        sections=('operating_expenses',),compact=True)
+    return pdf,run
+
+
+@pytest.mark.parametrize('method',['native','ocr'])
+def test_full_asset_list_in_general_operating_expenses_reaches_canonical_input(tmp_path,method):
+    from dataclasses import asdict
+    pdf,run=expense_extract(tmp_path,method=method)
+    assert {(str(f.end),f.normalized) for f in run.facts}=={
+        ('2026-06-30',Decimal('23456000000')),('2025-06-30',Decimal('21345000000'))}
+    assert all(f.statement=='notes' and f.from_ocr==(method=='ocr') for f in run.facts)
+    assert run.text_processing['note_scope_version']==5
+    verify_saved_note_run(json.loads(json.dumps(asdict(run),default=str)),pdf,config.line_items())
+
+
+@pytest.mark.parametrize('problem',['generic','component','segment','cost','discontinued','subsection',
+                                    'swapped_year','unequal_spacing'])
+def test_ocr_operating_expense_guard_rejects_partial_scope_and_ambiguous_columns(tmp_path,problem):
+    with pytest.raises(ValueError):expense_extract(tmp_path,problem=problem)
+
+
+def test_unreadable_comparative_header_never_assigns_its_value_to_expected_year(tmp_path):
+    _,run=expense_extract(tmp_path,problem='malformed_year')
+    assert {str(f.end) for f in run.facts}=={'2026-06-30'}
+
+
+def test_operating_scope_v4_replay_keeps_earlier_topics_and_native_only_rule():
+    from types import SimpleNamespace
+    from agent.extract.operating_notes import verify
+    from agent.extract.schemas import Citation
+    pdf,response=inputs()
+    pdf=replace(pdf,pages=(replace(pdf.pages[0],method='ocr'),))
+    row=response['observations']['d_and_a__2026_06_30']
+    f=SimpleNamespace(original_name=row['original_name'],raw_value=row['raw_value'],end=PERIOD.end,
+        evidence=Citation(**row['evidence'],quote=''),number_format='space_grouped_decimal')
+    spans=note_spans(pdf,version=4)
+    with pytest.raises(ValueError):verify(f,pdf.pages[0],spans,config.line_items()['d_and_a'],version=4)
+    expense_pdf,_=expense_inputs()
+    assert not any('operating_expenses' in s.topics for s in note_spans(expense_pdf,version=4))
+    assert any('operating_expenses' in s.topics for s in note_spans(expense_pdf,version=5))
+
+
+def test_ocr_geometric_sidecar_cannot_change_source_tokens(tmp_path):
+    from agent.extract.operating_notes import verify
+    from agent.extract.schemas import Citation
+    from types import SimpleNamespace
+    pdf,response=expense_inputs()
+    page=replace(pdf.pages[0],layout_text=pdf.pages[0].text.replace('23 456','99 999'))
+    row=response['observations']['d_and_a__2026_06_30']
+    f=SimpleNamespace(end=PERIOD.end,original_name=row['original_name'],raw_value=row['raw_value'],
+        evidence=Citation(**row['evidence'],quote=''),number_format='space_grouped_decimal')
+    with pytest.raises(ValueError,match='Геометрия OCR не соответствует'):
+        verify(f,page,note_spans(pdf),config.line_items()['d_and_a'],version=5)

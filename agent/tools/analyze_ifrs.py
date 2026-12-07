@@ -52,7 +52,8 @@ def main(argv=None) -> int:
     parser.add_argument('--cached-only', action='store_true')
     parser.add_argument('--ocr', action=argparse.BooleanOptionalAction, default=True)
     parser.add_argument('--ocr-dpi',type=int,choices=[320,400],default=320)
-    parser.add_argument('--max-ocr-pages',type=int,default=20)
+    parser.add_argument('--max-ocr-pages',type=int,default=200,
+                        help='Лимит OCR всего выпуска, включая примечания (по умолчанию до 200 страниц)')
     parser.add_argument('--ocr-review',type=Path,help='Явный внешний журнал визуальной правки OCR; не финансовая приёмка')
     parser.add_argument('--certificate', type=Path, default=CA_PATH)
     parser.add_argument('--metric', choices=sorted(REGISTRY), action='append')

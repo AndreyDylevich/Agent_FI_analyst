@@ -67,6 +67,8 @@ def main(argv=None):
         if args.item or args.sections!=['balance']:parser.error('Профиль форм нельзя смешивать с --item/--sections')
         args.item=list(FINANCING_ITEMS)
     elif args.forms_profile in ('interest_notes','lease_notes','debt_notes','ebitda_notes'):
+        if args.forms_profile=='ebitda_notes' and args.ocr and args.max_ocr_pages==12:
+            args.max_ocr_pages=200
         if args.item or args.sections!=['balance'] or args.reference_mode:
             parser.error('Общие примечания не смешиваются с item/sections/reference-mode')
         args.sections={'interest_notes':['interest'],'lease_notes':['leases'],'debt_notes':['debt'],

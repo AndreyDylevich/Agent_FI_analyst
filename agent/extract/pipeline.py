@@ -351,7 +351,9 @@ def extract_pdf(pdf: PDFText, provider: ExtractionProvider, *, ticker: str, enti
         scoped_notes=tuple(r for r in note_regions if r.page in target_set and
             any(set(item.get('source_topics',())).intersection(r.topics) for item in subset.values())) if form=='notes' and not reference_mode else ()
         scope_data=[asdict(r) for r in scoped_notes]
-        hashed_pages={'pages':[asdict(p) for p in pages],'note_scope_version':note_scope.VERSION,'source_note_regions':scope_data} if scoped_notes else [asdict(p) for p in pages]
+        # Отсутствующая OCR-геометрия не меняет прежние хеши native/старых OCR-страниц.
+        page_data=[{k:v for k,v in asdict(p).items() if k!='layout_text' or v is not None} for p in pages]
+        hashed_pages={'pages':page_data,'note_scope_version':note_scope.VERSION,'source_note_regions':scope_data} if scoped_notes else page_data
         page_hash=hashlib.sha256(json.dumps(hashed_pages,ensure_ascii=False,sort_keys=True).encode()).hexdigest()
         model_pages={p.number:p for p in note_scope.scoped_pages(target,scoped_notes)} if scoped_notes else {}
         request = {'ticker': ticker, 'expected_entity_token': entity_token, 'scope': 'group',

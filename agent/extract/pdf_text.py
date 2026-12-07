@@ -1,7 +1,10 @@
 """Текст страниц МСФО и выбор форм/примечаний; финансовые таблицы Python не разбирает."""
 
 import hashlib
+import csv
+import io
 import re
+from statistics import median
 import shutil
 import subprocess
 import tempfile
@@ -21,6 +24,7 @@ class Page:
     number: int
     text: str
     method: str = 'native'
+    layout_text: str | None = None
 
 
 @dataclass(frozen=True)
@@ -36,6 +40,39 @@ class OCRResult:
     text: str
     rotation: int = 0
     orientation_confidence: float | None = None
+    layout_text: str | None = None
+
+
+def ocr_layout(text: str, tsv: str) -> str | None:
+    """Восстанавливает только горизонтальные координаты тех же OCR-слов и строк.
+
+    Расхождение текстового и TSV-потоков запрещает геометрию, исходный текст сохраняется.
+    """
+    groups={}
+    try:
+        for word in csv.DictReader(io.StringIO(tsv),delimiter='\t'):
+            if word['level']!='5' or not word['text'].strip():continue
+            key=tuple(word[k] for k in ('page_num','block_num','par_num','line_num'))
+            left,width=int(word['left']),int(word['width'])
+            if left<0 or width<=0:return None
+            groups.setdefault(key,[]).append((left,width,word['text']))
+        words=list(groups.values())
+        source=[line for line in text.splitlines() if line.strip()]
+        normalize=lambda s:' '.join(s.split())
+        if not words or [normalize(line) for line in source]!=[normalize(' '.join(w[2] for w in row)) for row in words]:
+            return None
+        step=max(1,median(width/len(token) for row in words for _,width,token in row)/2)
+        aligned=[]
+        for row in words:
+            line=''
+            for left,_,token in row:
+                position=round(left/step)
+                if position>10000 or line and position<=len(line):return None
+                line=line.ljust(position)+token
+            aligned.append(line)
+        rows=iter(aligned)
+        return '\n'.join(next(rows) if line.strip() else '' for line in text.splitlines())+'\n'
+    except (ValueError,KeyError,TypeError):return None
 
 
 def ocr_orientation(text: str) -> tuple[int,float | None]:
@@ -72,10 +109,13 @@ def ocr_page(path: Path, number: int, *, dpi: int = 320) -> OCRResult:
                 with rotated.open('wb') as target:writer.write(target)
             subprocess.run(['pdftoppm','-f','1','-singlefile','-r',str(dpi),'-png',str(rotated),str(prefix)],
                            check=True,capture_output=True,timeout=45)
-        result = subprocess.run(['tesseract', str(prefix.with_suffix('.png')), 'stdout', '-l', 'rus+eng', '--psm', '6',
-                                 '-c', 'preserve_interword_spaces=1'],
+        output=Path(directory)/'recognized'
+        subprocess.run(['tesseract', str(prefix.with_suffix('.png')), str(output), '-l', 'rus+eng', '--psm', '6',
+                                 '-c', 'preserve_interword_spaces=1','txt','tsv'],
                                 check=True, capture_output=True, text=True, timeout=60)
-        return OCRResult(result.stdout,rotation,confidence)
+        text=output.with_suffix('.txt').read_text()
+        layout=ocr_layout(text,output.with_suffix('.tsv').read_text())
+        return OCRResult(text,rotation,confidence,layout)
 
 
 def read_pdf(path: Path, *, use_ocr: bool = False, max_ocr_pages: int = 20, ocr=ocr_page, ocr_dpi: int = 320) -> PDFText:
@@ -97,6 +137,7 @@ def read_pdf(path: Path, *, use_ocr: bool = False, max_ocr_pages: int = 20, ocr=
             raise ValueError('Поддерживается PDF от 1 до 200 страниц')
         for number, source in enumerate(reader.pages, 1):
             text = source.extract_text(extraction_mode='layout') or ''
+            layout=None
             method = 'native'
             if len(re.sub(r'\s', '', text)) < 30:
                 method = 'unreadable'
@@ -106,6 +147,7 @@ def read_pdf(path: Path, *, use_ocr: bool = False, max_ocr_pages: int = 20, ocr=
                         recognized = ocr(path, number,dpi=ocr_dpi) if ocr is ocr_page else ocr(path, number)
                         if isinstance(recognized,OCRResult):
                             text=recognized.text
+                            layout=recognized.layout_text
                             orientations[str(number)]={'rotation':recognized.rotation,
                                                        'confidence':recognized.orientation_confidence}
                         else:text=recognized
@@ -114,10 +156,11 @@ def read_pdf(path: Path, *, use_ocr: bool = False, max_ocr_pages: int = 20, ocr=
                         warnings.append(f'Страница {number}: OCR недоступен ({type(error).__name__})')
                 if method == 'unreadable':
                     warnings.append(f'Страница {number}: недостаточно читаемого текста; требуется OCR/ручная проверка')
-            pages.append(Page(number, text, method))
+            pages.append(Page(number, text, method, layout))
     processing={'pypdf':version('pypdf'),'native_mode':'layout','ocr_requested':use_ocr}
     if use_ocr:
-        processing['ocr']={'version':4,'dpi':ocr_dpi,'languages':'rus+eng','psm':6,'preserve_interword_spaces':True,
+        processing['ocr']={'version':5,'dpi':ocr_dpi,'languages':'rus+eng','psm':6,'preserve_interword_spaces':True,
+                           'column_geometry':'tesseract_tsv_exact_line_binding',
                            'orientation_detection':'tesseract_osd','min_orientation_confidence':5,
                            'page_orientations':orientations,
                            'max_pages':max_ocr_pages,'attempted_pages':used}
@@ -132,7 +175,7 @@ HEADINGS = {
     'debt': r'долговые обязательства|кредиты и займы|кредиты и прочие финансовые обязательства|заемные средства|loans and borrowings',
     'leases': r'активы в форме права пользования|обязательства по аренде|lease liabilities|leases',
     'interest': r'финансовые доходы и расходы|finance income and costs|finance costs|interest expense',
-    'operating_expenses': r'себестоимость реализован|коммерческие и управленческие расходы|прочие операционные доходы|операционные расходы|cost of sales|selling and administrative|other operating income|operating expenses',
+    'operating_expenses': r'себестоимость реализа|коммерческие.{0,50}административные расходы|коммерческие и управленческие расходы|прочие операционные доходы|операционные расходы|cost of sales|selling[, ]+(?:general and administrative|and administrative)|other operating income|operating expenses',
     'perimeter': r'выбытие компаний|приобретение компаний|объединени.{0,10}бизнес|disposal of subsidiar|business combinations|acquisitions',
     'segments': r'сегментная информация|информация по сегментам|операционные сегменты|segment information|operating segments',
     'basis': r'основа подготовки|основы подготовки|принципы подготовки|принцип.{0,20}учетной политик|положени.{0,20}учетной политик|международн.{0,60}стандарт|international financial reporting|basis of preparation|accounting policies',

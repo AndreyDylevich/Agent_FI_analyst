@@ -143,3 +143,31 @@ def test_standalone_bond_note_is_a_debt_topic_only_for_v3():
  pdf=PDFText('sha',(Page(1,'Примечания к отчетности\nВ миллионах рублей\n8. BONDS\nTotal bonds 100 90\n9. RELATED PARTIES'),))
  assert [s.note_number for s in note_spans(pdf) if 'debt' in s.topics]==[8]
  assert not any('debt' in s.topics for s in note_spans(pdf,version=2))
+
+
+def test_ocr_tsv_recovers_year_offsets_without_changing_tokens_or_line_numbers():
+    from agent.extract.pdf_text import ocr_layout
+    text='Примечания к отчетности\n\n2026 год 2025 год\nАмортизация 23 456 21 345\n'
+    fields='level\tpage_num\tblock_num\tpar_num\tline_num\tword_num\tleft\ttop\twidth\theight\tconf\ttext\n'
+    rows=[(1,10,100,'Примечания'),(1,130,10,'к'),(1,160,100,'отчетности'),
+          (2,500,40,'2026'),(2,550,30,'год'),(2,700,40,'2025'),(2,750,30,'год'),
+          (3,10,150,'Амортизация'),(3,500,20,'23'),(3,530,30,'456'),(3,700,20,'21'),(3,730,30,'345')]
+    tsv=fields+''.join(f'5\t1\t1\t1\t{line}\t1\t{left}\t0\t{width}\t20\t90\t{word}\n'
+                      for line,left,width,word in rows)
+    layout=ocr_layout(text,tsv)
+    assert layout is not None and len(layout.splitlines())==len(text.splitlines())
+    assert [' '.join(x.split()) for x in layout.splitlines()]==[' '.join(x.split()) for x in text.splitlines()]
+    assert layout.splitlines()[2].index('2026')==layout.splitlines()[3].index('23')
+    assert layout.splitlines()[2].index('2025')==layout.splitlines()[3].index('21')
+    assert ocr_layout(text.replace('456','457'),tsv) is None
+    assert ocr_layout(text,tsv.replace('\t700\t','\t-1\t')) is None
+    assert ocr_layout(text,'invalid') is None
+
+
+def test_read_pdf_retains_tsv_geometry_separately_from_source_text(tmp_path):
+    from agent.extract.pdf_text import OCRResult
+    text='Примечания к отчетности 2026 год 2025 год\n'
+    layout='Примечания к отчетности          2026 год          2025 год\n'
+    result=read_pdf(blank_pdf(tmp_path,1),use_ocr=True,ocr=lambda *a:OCRResult(text,0,None,layout))
+    assert result.pages[0].text==text and result.pages[0].layout_text==layout
+    assert result.processing['ocr']['version']==5
