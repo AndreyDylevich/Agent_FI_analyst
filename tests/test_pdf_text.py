@@ -171,3 +171,41 @@ def test_read_pdf_retains_tsv_geometry_separately_from_source_text(tmp_path):
     result=read_pdf(blank_pdf(tmp_path,1),use_ocr=True,ocr=lambda *a:OCRResult(text,0,None,layout))
     assert result.pages[0].text==text and result.pages[0].layout_text==layout
     assert result.processing['ocr']['version']==5
+
+
+def test_ocr_note_numbers_do_not_follow_numbered_prose_into_late_notes():
+    from agent.extract.note_scope import note_spans
+    prefix='ПАО ТЕСТ\nПримечания к отчетности\nВ миллионах рублей\n'
+    text=prefix+'3. УЧЕТНАЯ ПОЛИТИКА\n6. подвержена риску изменения доходов,\n191. была отражена в расходах.\n'
+    late=prefix+'23. ОПЕРАЦИОННЫЕ РАСХОДЫ\nРасходы за два года\n'
+    def geometry(s):
+        return '\n'.join((' '*40 if line.startswith(('6.','191.')) else ' '*30)+line for line in s.splitlines())+'\n'
+    pdf=PDFText('sha',(Page(1,text,'ocr',geometry(text)),Page(2,late,'ocr',geometry(late))))
+    spans=note_spans(pdf)
+    assert [(s.note_number,s.page) for s in spans]==[(3,1),(23,2)]
+    assert any('operating_expenses' in s.topics for s in spans if s.page==2)
+    assert any(s.note_number==191 for s in note_spans(pdf,version=5))
+
+
+def test_ocr_heading_margin_is_relative_to_each_page_scale():
+    from agent.extract.note_scope import note_spans
+    prefix='ПАО ТЕСТ\nПримечания к отчетности\nВ миллионах рублей\n'
+    pages=[]
+    for number,margin in ((1,12),(2,40)):
+        text=prefix+f'{number}. ОПЕРАЦИОННЫЕ РАСХОДЫ\nТаблица\n'
+        pages.append(Page(number,text,'ocr','\n'.join(' '*margin+line for line in text.splitlines())+'\n'))
+    assert {s.note_number for s in note_spans(PDFText('sha',tuple(pages)))}=={1,2}
+
+
+def test_ocr_without_geometry_requires_unambiguous_heading_case():
+    from agent.extract.note_scope import note_spans
+    prefix='Примечания к отчетности\nВ миллионах рублей\n'
+    pdf=PDFText('sha',(Page(1,prefix+'3. УЧЕТНАЯ ПОЛИТИКА\n191. обычное предложение.\n23. ОПЕРАЦИОННЫЕ РАСХОДЫ\nТаблица','ocr'),))
+    assert [s.note_number for s in note_spans(pdf)]==[3,23]
+
+
+def test_nonoperating_note_does_not_inherit_the_operating_substring():
+    from agent.extract.note_scope import note_spans
+    pdf=PDFText('sha',(Page(1,'Примечания к отчетности\nВ миллионах рублей\n26. ПРОЧИЕ НЕОПЕРАЦИОННЫЕ РАСХОДЫ\nРасходы'),))
+    assert all('operating_expenses' not in s.topics for s in note_spans(pdf))
+    assert any('operating_expenses' in s.topics for s in note_spans(pdf,version=5))

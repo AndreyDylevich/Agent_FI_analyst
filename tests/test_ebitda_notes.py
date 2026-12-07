@@ -61,7 +61,7 @@ def test_general_notes_keep_full_depreciation_and_original_signed_expense(tmp_pa
     actual={(row.item_id,str(row.end)):(row.raw_value,row.normalized) for row in run.facts}
     assert actual['d_and_a','2026-06-30']==('(20)',Decimal('20000000'))
     assert actual['note_operating_impairment_net','2026-06-30']==('(5)',Decimal('-5000000'))
-    assert run.text_processing['note_scope_version']==5
+    assert run.text_processing['note_scope_version']==6
     from dataclasses import asdict
     verify_saved_note_run(json.loads(json.dumps(asdict(run),default=str)),pdf,config.line_items())
 
@@ -226,7 +226,7 @@ def test_full_asset_list_in_general_operating_expenses_reaches_canonical_input(t
     assert {(str(f.end),f.normalized) for f in run.facts}=={
         ('2026-06-30',Decimal('23456000000')),('2025-06-30',Decimal('21345000000'))}
     assert all(f.statement=='notes' and f.from_ocr==(method=='ocr') for f in run.facts)
-    assert run.text_processing['note_scope_version']==5
+    assert run.text_processing['note_scope_version']==6
     verify_saved_note_run(json.loads(json.dumps(asdict(run),default=str)),pdf,config.line_items())
 
 

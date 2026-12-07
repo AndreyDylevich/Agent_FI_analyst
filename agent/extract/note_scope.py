@@ -7,8 +7,8 @@ from datetime import date
 from agent.extract.pdf_text import HEADINGS, PDFText, Page
 from agent.extract.schemas import check_year_column, year_columns, normalized_text
 
-VERSION = 5
-SUPPORTED_VERSIONS = (1, 2, 3, 4, 5)
+VERSION = 6
+SUPPORTED_VERSIONS = (1, 2, 3, 4, 5, 6)
 
 
 def feedback_summary(error: Exception) -> str:
@@ -46,12 +46,31 @@ def header_end(page: Page) -> int:
     return end
 
 
+def ocr_note_heading(page: Page, line_number: int, title: str) -> bool:
+    """OCR удаляет отступы: пункт прозы нельзя принимать за номер примечания.
+
+    Координаты сравниваются с колонтитулом той же страницы, а не с другим масштабом PDF.
+    Без геометрии принимается только явный заголовок в верхнем регистре.
+    """
+    letters=re.search(r'[A-Za-zА-Яа-яЁё]',title)
+    if not letters or not letters[0].isupper() or re.search(r'[.;:,]\s*$',title):return False
+    if page.layout_text is None:return title.isupper()
+    lines=page.text.splitlines();layout=page.layout_text.splitlines()
+    if [normalized_text(s) for s in lines]!=[normalized_text(s) for s in layout]:return False
+    header=[s for s in layout[:header_end(page)] if s.strip()]
+    if not header:return False
+    anchor=min(len(s)-len(s.lstrip()) for s in header)
+    indent=len(layout[line_number-1])-len(layout[line_number-1].lstrip())
+    return indent<=anchor+2
+
+
 def note_spans(pdf: PDFText, *, version: int = VERSION) -> tuple[NoteSpan, ...]:
     """Продолжение переносится только между последовательными читаемыми страницами notes."""
     if type(version) is not int or version not in SUPPORTED_VERSIONS:raise ValueError('Неизвестная версия границ примечаний')
     result=[];active=None;previous=None
     title_pattern=r'\s*(\d{1,3})[.)]\s+([^\d].{3,180})\s*'
     margins=[len(line)-len(line.lstrip()) for p in pdf.pages if p.method!='unreadable' and header_end(p)
+             and not (version>=6 and p.method=='ocr')
              for line in p.text.splitlines()[header_end(p):] if re.fullmatch(title_pattern,line)]
     margin=min(margins,default=0)
     topics={k:p for k,p in HEADINGS.items() if k not in ('balance','income','cash_flow','equity')
@@ -71,7 +90,9 @@ def note_spans(pdf: PDFText, *, version: int = VERSION) -> tuple[NoteSpan, ...]:
         for n,line in enumerate(lines,1):
             title=re.fullmatch(title_pattern,line)
             if not title or n<=prefix:continue
-            if version>=2 and len(line)-len(line.lstrip())>margin:continue
+            if version>=6 and page.method=='ocr':
+                if not ocr_note_heading(page,n,title[2]):continue
+            elif version>=2 and len(line)-len(line.lstrip())>margin:continue
             number=int(title[1])
             if active and number<active[0]:continue  # Вложенный нумерованный список не начинает новое примечание.
             if re.search(r'\s{2,}\(?[\d,.]+\)?\s+\(?[\d,.]+\)?\s*$',title[2]):continue
@@ -82,6 +103,8 @@ def note_spans(pdf: PDFText, *, version: int = VERSION) -> tuple[NoteSpan, ...]:
                 else:break
             name=' '.join(parts);normalized=' '.join(name.lower().replace('ё','е').split())
             found=tuple(k for k,pattern in topics.items() if re.search(pattern,normalized))
+            if version>=6 and re.search(r'\bнеоперацион|\bnon[- ]operating',normalized):
+                found=tuple(k for k in found if k!='operating_expenses')
             active=(active if active and number==active[0] and not found and re.search(r'продолж|continued',normalized)
                     else (number,name,found))
             start=n
