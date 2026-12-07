@@ -335,7 +335,7 @@ def test_general_notes_hide_neighbor_and_reject_wrong_scope_unit_or_year(tmp_pat
   line_items={'note_interest_borrowings':config.line_items()['note_interest_borrowings']},output=tmp_path,sections=('interest',))
  assert len(provider.calls)==2 and len(run.facts)==1 and run.facts[0].normalized==100000000
  assert run.batches[0]['accepted'] is False and run.batches[1]['accepted'] is True
- assert run.batches[1]['note_scope_version']==4
+ assert run.batches[1]['note_scope_version']==5
  assert '999' not in provider.calls[0]['pages'][-1]['text']
  assert 'previous_facts' not in provider.calls[1]
  assert pdf.pages==before and '999' in pdf.pages[-1].text
