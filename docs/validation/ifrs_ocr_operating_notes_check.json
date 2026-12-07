@@ -1,0 +1,387 @@
+{
+  "date": "2026-12-07",
+  "ticker": "MVID",
+  "period": "FY2025",
+  "source_pdf_sha256": "2111cfe78d10e4d26fc123db2d333f91c3a542f2d5ff9146a23063b31e0f3833",
+  "source_url": "https://www.mvideoeldorado.ru/fileadmin/user_upload/konsolidirovannaya-otchyotnost-pao-mvideo-za-2025-goddlya-publikacii.pdf",
+  "fresh_run": {
+    "id": 47848879366,
+    "conclusion": "failure",
+    "html_url": "https://github.com/AndreyDylevich/Agent_FI_analyst/actions/runs/47848879366",
+    "head_sha": "4734f3c17b9b02e3dd805bfc39fb2c8dab107b43"
+  },
+  "fresh_run_conclusion_explanation": "The model returned both correct numbers and row addresses, but shortened the caption to Амортизация. Initial v6 validation rejected the generic label; the unmodified first response was subsequently accepted by cached-only binding v2 to the full caption of the same selected row. No second API call or number/date/address correction.",
+  "extraction_mode": "general",
+  "company_or_pdf_extraction_profiles_added": false,
+  "independent_reference_supplied_to_model": false,
+  "prompt_version": 51,
+  "schema_version": 16,
+  "note_scope_version": 6,
+  "ocr_version": 5,
+  "ocr": {
+    "dpi": 400,
+    "max_pages": 200,
+    "physical_pages": 68,
+    "read_ocr_pages": 68,
+    "column_geometry": "Tesseract TSV aligned to exactly the same OCR words and line sequence; mismatches rejected",
+    "original_page54_text_unchanged_after_tsv_addition": true,
+    "primary_forms_reextracted": false
+  },
+  "fresh_provider_attempts": 4,
+  "fresh_provider_tokens": 8031,
+  "shared_prepared_text_replay": {
+    "ok": true,
+    "provider_requests": 0,
+    "facts_count": 2,
+    "statuses_all_unchecked": true,
+    "model_numbers_years_addresses_unchanged": true,
+    "original_model_responses_bytewise_unchanged": {
+      "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/mvid-operating-notes-20261207/fresh/reports/MVID_2025/extraction/batch_1_attempt_1.json": "b3cc5d941aeecbde5b688982689b5bcd0496589d46b1699bcd3dd5e645a40d46",
+      "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/mvid-operating-notes-20261207/fresh/reports/MVID_2025/extraction/batch_2_attempt_1.json": "05d647222c248a298ee87a106cc4315566517d1cb209bbe6c2016524f366a83e",
+      "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/mvid-operating-notes-20261207/fresh/reports/MVID_2025/extraction/batch_3_attempt_1.json": "5c9d90e27c87dcc12d45aeafbdc957087738aed4d2cda02f680e8d137c87c3e7",
+      "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/mvid-operating-notes-20261207/fresh/reports/MVID_2025/extraction/batch_2_attempt_2.json": "ad2736b8ebf34d0e0c0c51345a8563813a77fa453842595432d83e66bbc24b58"
+    },
+    "caption_completion_from_same_selected_source_row": true,
+    "caption_binding_version": 2,
+    "prepared_text_reads": 1,
+    "extractor_repeat_ocr_calls": 0,
+    "initial_failed_note_response_revalidated": true
+  },
+  "final_wrapper_commit": "233a888c39f6c215e3fd382ccc25e306daa9679a",
+  "final_code_commit": "c47b44da3d156334424428ce6943650300ef4986",
+  "runtime_test_workflow_files_match_feature_commit": true,
+  "caption_binding_version": 2,
+  "scope_limitation": "Full asset list in a functional expense table is a canonical unchecked candidate, not automatic evidence of complete consolidated depreciation; independent scope review remains necessary.",
+  "independent_reference": {
+    "source_pdf_sha256": "2111cfe78d10e4d26fc123db2d333f91c3a542f2d5ff9146a23063b31e0f3833",
+    "reviewer": "Codex",
+    "image": "validation/mvid-general-analysis-20261206/note-search/p-54.png",
+    "physical_page": 54,
+    "printed_page": 52,
+    "unit": "млн руб.",
+    "operating_depreciation": {
+      "2025": "23046",
+      "2024": "25729"
+    },
+    "impairment": "Not approved; other operating expenses are not impairment evidence",
+    "supplied_to_model": false,
+    "original_name": "Амортизация основных средств, нематериальных активов, инвестиционной недвижимости и активов в форме права пользования",
+    "periods": {
+      "2025": [
+        "2025-01-01",
+        "2025-12-31"
+      ],
+      "2024": [
+        "2024-01-01",
+        "2024-12-31"
+      ]
+    },
+    "source_unit_text": "в миллионах российских рублей"
+  },
+  "source_review": {
+    "imported": {
+      "company_id": 1,
+      "document_id": 1,
+      "inserted": 2,
+      "conflicts": [],
+      "run_sha256": "58b64f95821f6d048d5d3902455280e2a5ddc1631d07a35847f054a101ad5b00"
+    },
+    "review": {
+      "review_sha256": "28393d543afa0766c05cb50b37ac09ed981bcf4df94bf57d266005c714db6792",
+      "review": {
+        "version": 5,
+        "ticker": "MVID",
+        "reviewer": "Codex — визуальная проверка оригинала 07.12.2026",
+        "reason": "Подтверждены две суммы полной явно перечисленной амортизации в операционных расходах примечания 23. Все 20 строк расходов независимо суммированы и согласованы с первичным ОПУ за каждый год. Корректировка ОДДС не подменяет источник; отсутствие обесценения не одобряется.",
+        "pdf_sha256": "2111cfe78d10e4d26fc123db2d333f91c3a542f2d5ff9146a23063b31e0f3833",
+        "reference_sha256": "7ed3f5c1fdeaf4983f07e8edc02295c78db8276c6d5fbcfaefc33b4cf84f29c8",
+        "reviewed_pages": [
+          1,
+          3,
+          9,
+          54,
+          55,
+          56
+        ],
+        "visual_review_confirmed": true,
+        "standard": "IFRS",
+        "scope": "group",
+        "selected_observations": [
+          {
+            "item_id": "d_and_a",
+            "statement": "notes",
+            "start": "2025-01-01",
+            "end": "2025-12-31"
+          },
+          {
+            "item_id": "d_and_a",
+            "statement": "notes",
+            "start": "2024-01-01",
+            "end": "2024-12-31"
+          }
+        ]
+      },
+      "reference": {
+        "pdf_sha256": "2111cfe78d10e4d26fc123db2d333f91c3a542f2d5ff9146a23063b31e0f3833",
+        "source_url": "https://www.mvideoeldorado.ru/fileadmin/user_upload/konsolidirovannaya-otchyotnost-pao-mvideo-za-2025-goddlya-publikacii.pdf",
+        "unit": "млн руб.",
+        "rows": [
+          {
+            "item_id": "d_and_a",
+            "statement": "notes",
+            "start": "2025-01-01",
+            "end": "2025-12-31",
+            "value": "23046",
+            "normalized_value": "23046000000",
+            "status": "не_проверено",
+            "cash_flow_section": null,
+            "original_name": "Амортизация основных средств, нематериальных активов, инвестиционной недвижимости и активов в форме права пользования",
+            "raw_value": "23 046",
+            "column_header": "2025",
+            "evidence": {
+              "page": 54,
+              "start_line": 29,
+              "end_line": 30
+            },
+            "unit_evidence": {
+              "page": 54,
+              "start_line": 4,
+              "end_line": 4
+            }
+          },
+          {
+            "item_id": "d_and_a",
+            "statement": "notes",
+            "start": "2024-01-01",
+            "end": "2024-12-31",
+            "value": "25729",
+            "normalized_value": "25729000000",
+            "status": "не_проверено",
+            "cash_flow_section": null,
+            "original_name": "Амортизация основных средств, нематериальных активов, инвестиционной недвижимости и активов в форме права пользования",
+            "raw_value": "25 729",
+            "column_header": "2024",
+            "evidence": {
+              "page": 54,
+              "start_line": 29,
+              "end_line": 30
+            },
+            "unit_evidence": {
+              "page": 54,
+              "start_line": 4,
+              "end_line": 4
+            }
+          }
+        ]
+      },
+      "changes": [
+        {
+          "source_id": 69,
+          "item_id": "d_and_a",
+          "statement": "notes",
+          "period_start": "2025-01-01",
+          "period_end": "2025-12-31",
+          "value": "23046",
+          "value_norm": "23046000000",
+          "unit": "млн руб.",
+          "page": 54,
+          "extraction_sha256": "58b64f95821f6d048d5d3902455280e2a5ddc1631d07a35847f054a101ad5b00",
+          "status_before": "не_проверено",
+          "status_after": "проверено_вручную"
+        },
+        {
+          "source_id": 70,
+          "item_id": "d_and_a",
+          "statement": "notes",
+          "period_start": "2024-01-01",
+          "period_end": "2024-12-31",
+          "value": "25729",
+          "value_norm": "25729000000",
+          "unit": "млн руб.",
+          "page": 54,
+          "extraction_sha256": "58b64f95821f6d048d5d3902455280e2a5ddc1631d07a35847f054a101ad5b00",
+          "status_before": "не_проверено",
+          "status_after": "проверено_вручную"
+        }
+      ],
+      "document_id": 1,
+      "company_id": 1,
+      "period_start": "2025-01-01",
+      "period_end": "2025-12-31",
+      "period_type": "FY",
+      "reviewed_at_utc": "2026-12-07T15:24:40.702519+00:00",
+      "source_numbers_modified": false,
+      "comparability_approved": false,
+      "financial_audit_complete": false,
+      "source_recognition": "ocr",
+      "structure_basis": null,
+      "source_review_mode": "general",
+      "limitation": "Подтверждена точность выбранных исходных OCR-значений. Полнота сверок, экономический смысл и сопоставимость этим решением не одобрены."
+    },
+    "repeat_no_changes": true
+  },
+  "composition_review": {
+    "checked_by": "Codex, source images reviewed",
+    "supplied_to_model": false,
+    "checks": [
+      {
+        "year": "2025",
+        "sg_and_a_components_mln_rub": [
+          26097,
+          23046,
+          3394,
+          2811,
+          2912,
+          2355,
+          2281,
+          1992,
+          1488,
+          1418,
+          417,
+          371,
+          350,
+          331,
+          326,
+          249,
+          137,
+          62,
+          43,
+          2174
+        ],
+        "sum_mln_rub": "72254",
+        "primary_income_expense_mln_rub": "72254",
+        "physical_pages": [
+          54,
+          9
+        ],
+        "ok": true
+      },
+      {
+        "year": "2024",
+        "sg_and_a_components_mln_rub": [
+          28088,
+          25729,
+          4732,
+          2853,
+          3000,
+          2948,
+          2387,
+          2346,
+          1662,
+          1717,
+          612,
+          510,
+          1063,
+          336,
+          303,
+          287,
+          138,
+          161,
+          169,
+          1389
+        ],
+        "sum_mln_rub": "80430",
+        "primary_income_expense_mln_rub": "80430",
+        "physical_pages": [
+          54,
+          9
+        ],
+        "ok": true
+      }
+    ],
+    "limitations": [
+      "Амортизация взята из полной явной строки операционных расходов, а не из корректировки ОДДС.",
+      "Отдельные амортизационные движения ОС/НМА/прав пользования не заявлены как полный состав амортизации; остаточная разница не присвоена инвестиционной недвижимости.",
+      "Отсутствие обесценения всего набора внеоборотных активов и обоих лет не подтверждено."
+    ]
+  },
+  "sources": {
+    "before": 68,
+    "after": 70,
+    "new_manually_accepted": 2,
+    "statuses": {
+      "не_проверено": 5,
+      "проверено_вручную": 65
+    },
+    "all_previous_rows_numbers_units_dates_statuses_addresses_provenance_preserved": true,
+    "new_source_numbers_not_modified": true,
+    "no_sql_numeric_repair": true
+  },
+  "report": {
+    "html_path": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/mvid-operating-notes-20261207/report/report.html",
+    "summary": {
+      "verified": 8,
+      "insufficient": 4
+    },
+    "all_previous_metric_values_and_states_unchanged": true,
+    "remaining_ebitda_blocker": "impairment_noncurrent: omission is not proof of zero/absence",
+    "json_sha256": "1fa68565f6a85b459a659689371cb251171424bc817dc7483f1521d8cce484b3",
+    "html_sha256": "07f1194fe4bb8e76925f649edbe4e957d18111c013774b59bacd66388786fef0"
+  },
+  "preservation": {
+    "all_preexisting_databases_bytewise_unchanged": 168,
+    "all_old_meta_entries_preserved": true,
+    "new_meta_entries": 2,
+    "all_metric_values_and_inputs_preserved": true,
+    "main_and_index_unchanged": true,
+    "review_repeat_import_and_report_readonly": true
+  },
+  "native_baseline": [
+    {
+      "ticker": "MTSS",
+      "summary": {
+        "verified": 12
+      },
+      "all_values_and_states_unchanged": true,
+      "readonly_database_unchanged": true
+    },
+    {
+      "ticker": "SGZH",
+      "summary": {
+        "verified": 12
+      },
+      "all_values_and_states_unchanged": true,
+      "readonly_database_unchanged": true
+    }
+  ],
+  "tests": {
+    "full_passed": 1454,
+    "full_seconds": "378.95",
+    "guard_targeted_passed": 95,
+    "guard_targeted_seconds": "15.35",
+    "shared_text_targeted_passed": 71,
+    "shared_text_targeted_seconds": "15.24",
+    "final_targeted_passed": 113,
+    "final_targeted_seconds": "17.26"
+  },
+  "scope5_failure": {
+    "run_id": 47841713688,
+    "provider_requests": 0,
+    "physical_ocr_pages": 68,
+    "artifact_id": 16071327749,
+    "snapshot_sha256": "3bd5b349b60d2156f9b968a158fd746df9760ccef853373020695d4b4a605330",
+    "reason": "Numbered prose/amounts were treated as note headings, preventing all model batches; v6 uses per-page heading geometry/case. Original OCR source preserved."
+  },
+  "scope6_offline_contract": {
+    "diagnostic_only": true,
+    "gigachat_called": false,
+    "financial_values_imported": false,
+    "facts_validated": 2,
+    "batches": 3,
+    "note_scope_version": 6
+  },
+  "initial_attempt": {
+    "run_id": 47841438913,
+    "model_called": false,
+    "reason": "Preflight assertions still expected note scope v4; updated to v5 and dispatched new commit, not re-run of old code."
+  },
+  "open_work": [
+    "Явное доказательство обесценения или его отсутствия по всему определению и обоим годам; прочие операционные расходы не подменяют эту статью.",
+    "Адресная сопоставимость опубликованного роста выручки OCR-выпуска.",
+    "Пять прежних неподтверждённых наблюдений, прочие формы/примечания и история между выпусками."
+  ],
+  "stage4_complete": false,
+  "financial_audit_complete": false,
+  "comparability_approved": false,
+  "messages_sent": false
+}
