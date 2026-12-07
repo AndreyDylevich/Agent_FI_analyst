@@ -56,7 +56,7 @@ def test_archive_uses_exact_pinned_pdf_without_network(monkeypatch,tmp_path,inta
     monkeypatch.setattr(tool,'download_pdf',no_network)
     monkeypatch.setattr(tool,'read_pdf',lambda *args,**kwargs:PDFText(sha,(Page(1,
         'ПАО СЕГЕЖА. Консолидированная финансовая отчетность по МСФО за 2025 год. В миллионах российских рублей'),)))
-    def extracted(args):
+    def extracted(args,*,prepared_pdf):
         folder=tmp_path/'out/extraction';folder.mkdir();(folder/'extraction_check.json').write_text(json.dumps({'facts':balance_facts(),'statuses':[]}));return 0
     monkeypatch.setattr(tool,'extract_main',extracted)
     assert tool.main(command(tmp_path)+['--archive',str(archive)])==(0 if intact else 1)
@@ -74,7 +74,7 @@ def test_year_confirmed_before_model_and_success_is_not_history_acceptance(monke
     monkeypatch.setattr(tool,'download_pdf',lambda *args:SimpleNamespace(sha256=entry['pdf_sha256'],path='source.pdf'))
     monkeypatch.setattr(tool,'read_pdf',lambda *args,**kwargs:PDFText(entry['pdf_sha256'],(Page(1,text),)))
     calls=[]
-    def extract(args):
+    def extract(args,*,prepared_pdf):
         calls.append(args);folder=tmp_path/'out/extraction';folder.mkdir()
         (folder/'extraction_check.json').write_text(json.dumps({'facts':balance_facts() if complete else balance_facts()[:1],'statuses':['проверено_авто']}))
         return 0
@@ -109,7 +109,7 @@ def test_income_cash_profile_requires_core_figures_for_both_full_years(monkeypat
  monkeypatch.setattr(tool,'download_pdf',lambda *a:SimpleNamespace(sha256=entry['pdf_sha256'],path='source.pdf'))
  monkeypatch.setattr(tool,'read_pdf',lambda *a,**kw:PDFText(entry['pdf_sha256'],(Page(1,text),)))
  calls=[]
- def extract(args):
+ def extract(args,*,prepared_pdf):
   calls.append(args);folder=tmp_path/'out/extraction';folder.mkdir()
   facts=[{'item_id':item,'start':f'{y}-01-01','end':f'{y}-12-31'} for item in tool.CORE_FLOW_ITEMS for y in (2026 if not complete else 2025,2024)]
   (folder/'extraction_check.json').write_text(json.dumps({'facts':facts,'statuses':[]}));return 0
@@ -130,7 +130,7 @@ def test_notes_profile_uses_common_items_and_reports_absence(monkeypatch,tmp_pat
  monkeypatch.setattr(tool,'download_pdf',lambda *a:SimpleNamespace(sha256=entry['pdf_sha256'],path='source.pdf'))
  monkeypatch.setattr(tool,'read_pdf',lambda *a,**kw:PDFText(entry['pdf_sha256'],(Page(1,text),)))
  calls=[]
- def extract(args):
+ def extract(args,*,prepared_pdf):
   calls.append(args);folder=tmp_path/'out/extraction';folder.mkdir()
   (folder/'extraction_check.json').write_text(json.dumps({'facts':[{'item_id':'note_interest_borrowings'}],
     'statuses':['не_проверено'],'missing_observations':[{'item_id':'note_capitalized_interest_expense'}],
@@ -151,3 +151,24 @@ def test_notes_profile_uses_common_items_and_reports_absence(monkeypatch,tmp_pat
 def test_note_profile_rejects_mixed_reference_or_custom_selection(tmp_path,extra,profile):
  with pytest.raises(SystemExit):tool.main(command(tmp_path)+['--forms-profile',profile]+extra)
  assert not (tmp_path/'out').exists()
+
+
+@pytest.mark.parametrize('ocr',[True,False])
+def test_general_history_shares_the_prepared_late_note_without_second_ocr(monkeypatch,tmp_path,ocr):
+    entry=next(r for r in json.loads(tool.MANIFEST.read_text())['documents'] if r['ticker']=='SGZH' and r['expected_year']==2025)
+    text='ПАО СЕГЕЖА ГРУПП. Консолидированная финансовая отчетность по МСФО за 2025 год. В миллионах российских рублей'
+    pdf=PDFText(entry['pdf_sha256'],(Page(1,text),Page(54,'Позднее примечание об операционных расходах','ocr' if ocr else 'native')))
+    reads=[];seen=[]
+    monkeypatch.setattr(tool,'download_pdf',lambda *a:SimpleNamespace(sha256=entry['pdf_sha256'],path='source.pdf'))
+    def read(*a,**kw):reads.append(kw);return pdf
+    monkeypatch.setattr(tool,'read_pdf',read)
+    def extract(args,*,prepared_pdf):
+        seen.append(prepared_pdf)
+        folder=tmp_path/'out/extraction';folder.mkdir()
+        (folder/'extraction_check.json').write_text(json.dumps({'facts':[],'statuses':[]}))
+        return 0
+    monkeypatch.setattr(tool,'extract_main',extract)
+    assert tool.main(command(tmp_path)+['--forms-profile','ebitda_notes','--ocr' if ocr else '--no-ocr'])==0
+    assert len(reads)==1 and seen==[pdf] and seen[0] is pdf
+    assert reads[0]['use_ocr'] is ocr
+    if ocr:assert reads[0]['max_ocr_pages']==200

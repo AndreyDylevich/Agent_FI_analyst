@@ -150,7 +150,9 @@ def main(argv=None):
         command.extend(['--ocr' if args.ocr else '--no-ocr','--max-ocr-pages',str(args.max_ocr_pages),'--ocr-dpi',str(args.ocr_dpi)])
         for path in args.reuse_from or []:command.extend(['--reuse-from',str(path)])
         if args.cached_only:command.append('--cached-only')
-        code=extract_main(command)
+        # Общий путь использует тот же текст, по которому уже подтверждён контекст выпуска.
+        # Это особенно важно для полного OCR: повторное распознавание не требуется.
+        code=extract_main(command,prepared_pdf=pdf) if not args.reference_mode else extract_main(command)
         extraction=json.loads((args.output/'extraction/extraction_check.json').read_text())
         mandatory_balance=default_balance
         missing_balance=[]
