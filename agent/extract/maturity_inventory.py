@@ -14,7 +14,7 @@ from agent.extract.schemas import _keys,_object,_unique_object,citation,normaliz
 from agent.extract.table_cells import source_caption
 from agent.metrics.data import UNIT_MULTIPLIERS
 
-VERSION=1
+VERSION=2
 MISSING=('', '-', '—', '–')
 ANCHOR=r'график\s+погашени|таблиц[^\n]{0,70}срок[^\n]{0,25}погашени|maturity\s+(?:schedule|table)'
 ROW_ROLES=('payment_bucket','contractual_total','interest_adjustment','other_adjustment','carrying_amount','instrument','all_instruments_total')
@@ -35,6 +35,12 @@ instrument и один финальный all_instruments_total; никаких 
 original_name заголовка копируй целиком по вертикали внутри своей колонки. Переносы/дефисы
 сохраняй по источнику. Дата as_of и ориентация уже определены Python; не меняй их.
 Опись не является движением долга и не разрешает импорт/финансовый допуск.'''
+SYSTEM+='''
+columns содержит ТОЛЬКО денежные колонки. Левый столбец названий/лет — ось строк,
+не денежная колонка. source_columns задаёт исходный порядок денежных заголовков;
+source_rows — полные исходные подписи и диапазоны строк. Выбирай их без сокращений.
+Подсказки не содержат денежных значений: все values скопируй из text самостоятельно.
+Для instruments_in_columns все колонки имеют role=instrument; срок указан в rows.'''
 
 
 def _money(token):
@@ -236,12 +242,48 @@ def validate_inventory(content,pdf,region):
         'measurement_limitation':'Договорные платежи/проценты и балансовая стоимость раздельны; опись не создаёт движение остатка или канонический долг.'}
 
 
+def source_hints(pdf,region):
+    """Только подписи/адреса денежной сетки; суммы в подсказки не передаются."""
+    page=next(p for p in pdf.pages if p.number==region.page);lines=page.text.splitlines();rows,bounds=_grid(page,region)
+    gap=min(p[1][1][1] for _,p in rows)-max(p[1][0][2] for _,p in rows)
+    grid_left=max(0,min(p[1][0][1] for _,p in rows)-gap)
+    dates=[n for n in range(region.anchor_line+1,region.header_end+1) if _date_line(lines[n-1])]
+    first_date=min(dates)
+    def band(first,last):
+        return [n for n in range(first,last+1) if not _date_line(lines[n-1]) and any(m.start()>=grid_left for m in re.finditer(r'[A-Za-zА-Яа-яЁё]+',lines[n-1]))]
+    header=band(first_date+1,region.header_end) or band(region.anchor_line+1,first_date-1)
+    if not header:raise ValueError('Нет устойчивого денежного заголовка')
+    for i in range(region.columns-1):
+        left=max(p[1][i][2] for _,p in rows);right=min(p[1][i+1][1] for _,p in rows)
+        valid=[x for x in range(left+1,right) if all(x>=len(lines[n-1]) or not lines[n-1][x-1].strip() and not lines[n-1][x].strip() for n in header)]
+        if not valid:raise ValueError('Нельзя однозначно отделить денежные заголовки')
+        bounds[i+1]=min(valid,key=lambda x:abs(x-bounds[i+1]))
+    proof={'page':region.page,'start_line':min(header),'end_line':max(header)}
+    columns=[{'column':i+1,'original_name':normalized_text('\n'.join(lines[n-1][bounds[i]:bounds[i+1]] for n in header)),
+        'role':'instrument' if region.orientation=='instruments_in_columns' else 'duration_bucket' if i<region.columns-2 else 'contractual_total' if i==region.columns-2 else 'carrying_amount',
+        'evidence':proof} for i in range(region.columns)]
+    row_hints=[];previous=region.start_line-1
+    for n,(prefix,_) in rows:
+        labels=[k for k in range(previous+1,n) if lines[k-1].strip()]
+        first=min(labels) if labels else n
+        row_hints.append({'original_name':normalized_text('\n'.join([*(lines[k-1] for k in labels),prefix])),
+            'evidence':{'page':region.page,'start_line':first,'end_line':n}})
+        previous=n
+    return columns,row_hints
+
+
 def _contract(pdf,region):
     page=next(p for p in pdf.pages if p.number==region.page)
     visible=set(range(1,note_scope.header_end(page)+1))|set(range(region.anchor_line,region.header_end+1))|{region.date_line}|set(range(region.start_line,region.end_line+1))
     for a,z in region.qualifiers:visible.update(range(a,z+1))
-    request={'region':asdict(region),'text':'\n'.join(f'L{n:03d}|{line}' for n,line in enumerate(page.text.splitlines(),1) if n in visible)}
-    schema=inventory_schema(region);digest=hashlib.sha256(json.dumps({'version':VERSION,'note_scope_version':note_scope.VERSION,'system':SYSTEM,'request':request,'schema':schema},ensure_ascii=False,sort_keys=True).encode()).hexdigest()
+    columns,rows=source_hints(pdf,region)
+    request={'region':asdict(region),'row_label_is_not_a_money_column':True,'source_columns':columns,'source_rows':rows,
+        'text':'\n'.join(f'L{n:03d}|{line}' for n,line in enumerate(page.text.splitlines(),1) if n in visible)}
+    schema=inventory_schema(region)
+    props=schema['properties']['columns']['items']['properties'];props['original_name']['enum']=[c['original_name'] for c in columns];props['evidence']['enum']=[columns[0]['evidence']]
+    props['role']['enum']=list(dict.fromkeys(c['role'] for c in columns))
+    props=schema['properties']['rows']['items']['properties'];props['original_name']['enum']=list(dict.fromkeys(r['original_name'] for r in rows));props['evidence']['enum']=[r['evidence'] for r in rows]
+    digest=hashlib.sha256(json.dumps({'version':VERSION,'note_scope_version':note_scope.VERSION,'system':SYSTEM,'request':request,'schema':schema},ensure_ascii=False,sort_keys=True).encode()).hexdigest()
     return request,schema,digest
 
 
@@ -314,7 +356,7 @@ def run_maturity_inventory(pdf,provider,*,ticker,entity_token,period,output,reus
 def verify_saved_report(folder,pdf,*,ticker,entity_token,period):
     """Проверяет исходные ответы, договор запроса, границы и все сохранённые результаты без API."""
     report=json.loads((folder/'maturity_inventory_check.json').read_text());regions,issues=find_regions(pdf,period)
-    if (report.get('version')!=VERSION or report.get('note_scope_version')!=note_scope.VERSION or not report.get('ok') or report.get('pdf_sha256')!=pdf.sha256
+    if (report.get('version')!=VERSION or report.get('note_scope_version')!=note_scope.VERSION or report.get('pdf_sha256')!=pdf.sha256
         or report.get('ticker')!=ticker or report.get('period')!={'start':str(period.start),'end':str(period.end),'kind':period.kind} or report.get('extraction_mode')!='general'
         or any(report.get(k) is not False for k in ('absence_of_disclosure_proven','canonical_values_promoted','financial_audit_complete','comparability_approved'))):raise ValueError('Журнал описи не подтверждён или пытается повысить статусы')
     if issues or report['issues'] or len(regions)!=len(report['tables']):raise ValueError('Границы/полнота описи изменились')
@@ -331,5 +373,7 @@ def verify_saved_report(folder,pdf,*,ticker,entity_token,period):
         if json.loads(json.dumps(checked,default=str))!=table:raise ValueError('Сохранённая матрица/сверка изменились')
     if report['detection_status']!=('found' if regions else 'not_found_in_selected_notes'):raise ValueError('Сохранённый итог поиска изменился')
     summary=dict(Counter(c['status'] for t in report['tables'] for c in t['checks']))
+    # Подлинность отрицательного результата проверяется без превращения его в успех.
+    if report.get('ok') is not (not any(c['status']=='расхождение' for t in report['tables'] for c in t['checks'])):raise ValueError('Сохранённый статус описи изменился')
     if report['arithmetic_summary']!=summary or report['all_checks_passed']!=(bool(regions) and all(c['status']=='пройдено' for t in report['tables'] for c in t['checks'])):raise ValueError('Сохранённый итог арифметики изменился')
     return report

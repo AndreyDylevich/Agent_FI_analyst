@@ -128,3 +128,26 @@ def test_not_found_is_not_proof_of_absence_and_never_calls_provider(tmp_path):
     pdf,data=fixture();pdf=replace(pdf,pages=(pdf.pages[0],replace(pdf.pages[1],text=pdf.pages[1].text.replace('график погашения','движение остатка'))))
     provider=Replay(data);report=run_maturity_inventory(pdf,provider,ticker='TEST',entity_token='Тест',period=PERIOD,output=tmp_path)
     assert report['ok'] and report['detection_status']=='not_found_in_selected_notes' and not report['absence_of_disclosure_proven'] and provider.calls==0
+
+
+def test_negative_source_audit_is_reloadable_without_turning_discrepancy_into_success(tmp_path):
+    pdf,data=fixture();pdf=replace(pdf,pages=(pdf.pages[0],replace(pdf.pages[1],text=pdf.pages[1].text.replace(line('Итого долговые обязательства','180','360'),line('Итого долговые обязательства','181','360')))))
+    data['rows'][-1]['values'][0]='181';provider=Replay(data);options={'ticker':'TEST','entity_token':'Тест','period':PERIOD}
+    report=run_maturity_inventory(pdf,provider,output=tmp_path,**options)
+    assert provider.calls==2 and not report['ok'] and report['arithmetic_summary']['расхождение']==1
+    assert not verify_saved_report(tmp_path,pdf,**options)['ok']
+    report['ok']=True;(tmp_path/'maturity_inventory_check.json').write_text(json.dumps(report,default=str))
+    with pytest.raises(ValueError,match='статус'):verify_saved_report(tmp_path,pdf,**options)
+
+
+@pytest.mark.parametrize('orientation',['columns','rows'])
+def test_source_hints_scope_labels_and_addresses_without_financial_values(orientation):
+    from agent.extract.maturity_inventory import _contract
+    pdf,data=fixture(orientation);region=find_regions(pdf,PERIOD)[0][0];request,schema,_=_contract(pdf,region)
+    assert request['row_label_is_not_a_money_column'] is True
+    assert len(request['source_columns'])==len(data['columns'])
+    assert [r['original_name'] for r in request['source_rows']]==[r['original_name'] for r in data['rows']]
+    assert all(set(r)=={'original_name','evidence'} for r in request['source_rows'])
+    hints=json.dumps({'columns':request['source_columns'],'rows':request['source_rows']})
+    assert '"100"' not in hints and '"200"' not in hints and 'values' not in hints
+    if orientation=='columns':assert schema['properties']['columns']['items']['properties']['role']['enum']==['instrument']
