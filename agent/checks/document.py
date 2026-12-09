@@ -89,6 +89,8 @@ def load_document(conn: sqlite3.Connection, pdf: PDFText, ticker: str) -> tuple[
         key = f"ifrs_extraction:{document['id']}:{location['extraction_sha256']}"
         if key not in contexts:
             contexts[key] = json.loads(conn.execute('SELECT value FROM meta WHERE key=?', (key,)).fetchone()['value'])
+            from agent.extract.primary_definitions import verify_saved_primary_run
+            verify_saved_primary_run(contexts[key],pdf)
             if contexts[key].get('text_processing',{}).get('note_scope_version') is not None:
                 from agent.extract.note_scope import verify_saved_note_run
                 verify_saved_note_run(contexts[key],pdf,items)

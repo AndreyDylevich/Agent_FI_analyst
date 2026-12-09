@@ -60,6 +60,8 @@ def _revalidate_general_fact(pdf: PDFText, run: dict, fact: dict, context: dict,
                                   'column_header','statement','cash_flow_section','period_type')}
     row.update(period_start=fact['start'],period_end=fact['end'],
                evidence=_address(fact['evidence']),unit_evidence=_address(fact['unit_evidence']))
+    from agent.extract.primary_definitions import verify_saved_primary_run
+    verify_saved_primary_run(run,pdf)
     parse_extraction(json.dumps({**payload,'facts':[row],'warnings':[]},ensure_ascii=False),pdf.pages,
         ticker=ticker,period=period,entity_token=context['entity_name'],line_items=config.line_items())
 
