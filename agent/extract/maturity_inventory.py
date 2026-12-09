@@ -3,6 +3,7 @@ import hashlib
 import json
 import re
 from collections import Counter
+from copy import deepcopy
 from dataclasses import asdict,dataclass
 from pathlib import Path
 
@@ -14,7 +15,7 @@ from agent.extract.schemas import _keys,_object,_unique_object,citation,normaliz
 from agent.extract.table_cells import source_caption
 from agent.metrics.data import UNIT_MULTIPLIERS
 
-VERSION=2
+VERSION=3
 MISSING=('', '-', '—', '–')
 ANCHOR=r'график\s+погашени|таблиц[^\n]{0,70}срок[^\n]{0,25}погашени|maturity\s+(?:schedule|table)'
 ROW_ROLES=('payment_bucket','contractual_total','interest_adjustment','other_adjustment','carrying_amount','instrument','all_instruments_total')
@@ -134,9 +135,9 @@ def _grid(page,region):
 def inventory_schema(region):
     address=_object({'page':{'type':'integer','enum':[region.page]},'start_line':{'type':'integer','minimum':1,'maximum':region.end_line},'end_line':{'type':'integer','minimum':1,'maximum':region.end_line}})
     return _object({'number_format':{'type':'string','enum':['space_grouped_decimal','comma_grouped_dot_decimal']},
-        'unit':{'type':'string','enum':list(UNIT_MULTIPLIERS)},'unit_evidence':address,
-        'columns':{'type':'array','minItems':region.columns,'maxItems':region.columns,'items':_object({'role':{'type':'string','enum':list(COLUMN_ROLES)},'original_name':{'type':'string'},'evidence':address})},
-        'rows':{'type':'array','minItems':2,'maxItems':100,'items':_object({'role':{'type':'string','enum':list(ROW_ROLES)},'original_name':{'type':'string'},'evidence':address,
+        'unit':{'type':'string','enum':list(UNIT_MULTIPLIERS)},'unit_evidence':deepcopy(address),
+        'columns':{'type':'array','minItems':region.columns,'maxItems':region.columns,'items':_object({'role':{'type':'string','enum':list(COLUMN_ROLES)},'original_name':{'type':'string'},'evidence':deepcopy(address)})},
+        'rows':{'type':'array','minItems':2,'maxItems':100,'items':_object({'role':{'type':'string','enum':list(ROW_ROLES)},'original_name':{'type':'string'},'evidence':deepcopy(address),
             'values':{'type':'array','minItems':region.columns,'maxItems':region.columns,'items':{'type':['string','null']}}})}})
 
 
@@ -280,9 +281,12 @@ def _contract(pdf,region):
     request={'region':asdict(region),'row_label_is_not_a_money_column':True,'source_columns':columns,'source_rows':rows,
         'text':'\n'.join(f'L{n:03d}|{line}' for n,line in enumerate(page.text.splitlines(),1) if n in visible)}
     schema=inventory_schema(region)
+    schema['properties']['unit_evidence']['properties']['start_line']['maximum']=note_scope.header_end(page)
+    schema['properties']['unit_evidence']['properties']['end_line']['maximum']=note_scope.header_end(page)
     props=schema['properties']['columns']['items']['properties'];props['original_name']['enum']=[c['original_name'] for c in columns];props['evidence']['enum']=[columns[0]['evidence']]
     props['role']['enum']=list(dict.fromkeys(c['role'] for c in columns))
     props=schema['properties']['rows']['items']['properties'];props['original_name']['enum']=list(dict.fromkeys(r['original_name'] for r in rows));props['evidence']['enum']=[r['evidence'] for r in rows]
+    props['role']['enum']=['payment_bucket','contractual_total','interest_adjustment','other_adjustment','carrying_amount'] if region.orientation=='instruments_in_columns' else ['instrument','all_instruments_total']
     digest=hashlib.sha256(json.dumps({'version':VERSION,'note_scope_version':note_scope.VERSION,'system':SYSTEM,'request':request,'schema':schema},ensure_ascii=False,sort_keys=True).encode()).hexdigest()
     return request,schema,digest
 

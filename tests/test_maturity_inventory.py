@@ -151,3 +151,17 @@ def test_source_hints_scope_labels_and_addresses_without_financial_values(orient
     hints=json.dumps({'columns':request['source_columns'],'rows':request['source_rows']})
     assert '"100"' not in hints and '"200"' not in hints and 'values' not in hints
     if orientation=='columns':assert schema['properties']['columns']['items']['properties']['role']['enum']==['instrument']
+
+
+@pytest.mark.parametrize('orientation',['columns','rows'])
+def test_contract_address_objects_are_independent_and_keep_their_own_bounds(orientation):
+    from agent.extract.maturity_inventory import _contract
+    pdf,data=fixture(orientation);region=find_regions(pdf,PERIOD)[0][0];request,schema,_=_contract(pdf,region)
+    props=schema['properties'];unit=props['unit_evidence'];columns=props['columns']['items']['properties']['evidence'];rows=props['rows']['items']['properties']['evidence']
+    assert len({id(unit),id(columns),id(rows)})==3
+    assert 'enum' not in unit and unit['properties']['end_line']['maximum']==5
+    assert columns['enum']==[request['source_columns'][0]['evidence']]
+    assert rows['enum']==[r['evidence'] for r in request['source_rows']]
+    assert columns['enum']!=rows['enum']
+    if orientation=='columns':assert 'all_instruments_total' not in props['rows']['items']['properties']['role']['enum']
+    else:assert props['rows']['items']['properties']['role']['enum']==['instrument','all_instruments_total']
