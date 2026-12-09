@@ -1,0 +1,217 @@
+{
+  "date": "2026-12-09",
+  "rollforward_mapping_version": 1,
+  "rollforward_inventory_validation_version": 2,
+  "legacy_note_scope_version": 3,
+  "fresh_default_note_scope_version_unchanged": 6,
+  "canonical_prompt_version_unchanged": 52,
+  "canonical_schema_version_unchanged": 16,
+  "extraction_mode": "general",
+  "company_or_pdf_profiles_added": false,
+  "generation_publication": {
+    "branch": "codex/general-rollforward-mapping-20261209",
+    "commit": "f87ddfec3d9e53c22d1d14c224b3a70b30ec59a4",
+    "local_commit": "f87ddfec3d9e53c22d1d14c224b3a70b30ec59a4",
+    "git_tree_sha": "90c62475c3e4d528a143d735afe6ff8c26cceb52",
+    "tree_verified": true,
+    "original_main_unchanged": true
+  },
+  "independent_reference": {
+    "pdf_sha256": "5fdc407326433bea53855e1aeaaf6e569e483bfac65cf93903a5901e930dbf90",
+    "original_pages_visually_reviewed": [
+      45,
+      56
+    ],
+    "source_reference_sha256": "774abd4886246858dfaa8bfce2a018b05d9b69b19826f206811a8d387d919396",
+    "classification_not_started": true,
+    "supplied_to_model": false,
+    "financial_scope_reviewed": false,
+    "results": {
+      "debt": {
+        "rows": 7,
+        "candidate_facts": 13,
+        "missing": 1,
+        "expected_by_line": {
+          "10": "rf_debt_opening",
+          "11": "rf_debt_proceeds",
+          "12": "rf_debt_repayments",
+          "14": "rf_debt_fair_value",
+          "15": "rf_debt_business_combination",
+          "16": "rf_debt_fx",
+          "17": "rf_debt_closing"
+        }
+      },
+      "leases": {
+        "rows": 8,
+        "candidate_facts": 14,
+        "missing": 2,
+        "expected_by_line": {
+          "20": "rf_lease_opening",
+          "21": "rf_lease_payments",
+          "23": "rf_lease_contracts_combined",
+          "24": "rf_lease_interest",
+          "25": "rf_lease_business_combination",
+          "26": "rf_lease_consolidation",
+          "27": "rf_lease_fx",
+          "28": "rf_lease_closing"
+        }
+      }
+    }
+  },
+  "independent_reference_sha256": "d3685aa56437a3430769e4afc91949eeffae202c91fe1aac587860d3c3ceabf1",
+  "source_review": {
+    "cases": [
+      {
+        "topic": "debt",
+        "run": {
+          "id": 48397731570,
+          "head_sha": "f87ddfec3d9e53c22d1d14c224b3a70b30ec59a4",
+          "status": "completed",
+          "conclusion": "success",
+          "html_url": "https://github.com/AndreyDylevich/Agent_FI_analyst/actions/runs/48397731570",
+          "display_title": "История SGZH / debt_rollforward_mapping"
+        },
+        "rows": 7,
+        "candidate_facts": 13,
+        "missing": 1,
+        "relation_counts": {
+          "exact": 7
+        },
+        "mapping_matches_frozen_independent_reference": true,
+        "provider_requests": 1,
+        "tokens": 2214,
+        "source_model_calls": 0,
+        "source_raw_responses_bytewise_unchanged": true,
+        "mapping_raw_responses_sha256_verified": true,
+        "cached_replay_model_calls": 0,
+        "proposals_signs_dates_values_and_states_unchanged_on_replay": true,
+        "report_path": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/rollforward-mapping-20261209/fresh-v1-debt/rollforward_mapping/mapping/rollforward_mapping_check.json",
+        "report_sha256": "306ea1aec4bc6331f6a97eb203c312c5107f836958f3532e29de949dbb21bb15",
+        "source_report_sha256": "04c739e796505fd097cf1c6a2e0ffce156271569444b8c1ed9344f33f1aa33b7"
+      },
+      {
+        "topic": "leases",
+        "run": {
+          "id": 48397735034,
+          "head_sha": "f87ddfec3d9e53c22d1d14c224b3a70b30ec59a4",
+          "status": "completed",
+          "conclusion": "success",
+          "html_url": "https://github.com/AndreyDylevich/Agent_FI_analyst/actions/runs/48397735034",
+          "display_title": "История SGZH / lease_rollforward_mapping"
+        },
+        "rows": 8,
+        "candidate_facts": 14,
+        "missing": 2,
+        "relation_counts": {
+          "exact": 8
+        },
+        "mapping_matches_frozen_independent_reference": true,
+        "provider_requests": 1,
+        "tokens": 2440,
+        "source_model_calls": 0,
+        "source_raw_responses_bytewise_unchanged": true,
+        "mapping_raw_responses_sha256_verified": true,
+        "cached_replay_model_calls": 0,
+        "proposals_signs_dates_values_and_states_unchanged_on_replay": true,
+        "report_path": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/rollforward-mapping-20261209/fresh-v1-leases/rollforward_mapping/mapping/rollforward_mapping_check.json",
+        "report_sha256": "f1fdec4fa6906f566a3e9477e11c99bea54ee315df00194b320709db8c4fc3ad",
+        "source_report_sha256": "4d358233895b8271d49d287fc45ce02c257939a1620515c3d86dad2fbc36b589"
+      }
+    ],
+    "rows": 15,
+    "numeric_values": 27,
+    "missing_values": 3,
+    "source_annual_bridge_summary": {
+      "недостаточно_данных": 3,
+      "пройдено": 1
+    },
+    "all_candidates_unchecked": true,
+    "independent_reference_supplied_to_model": false,
+    "financial_scope_reviewed": false,
+    "financial_audit_complete": false,
+    "canonical_values_promoted": false,
+    "cached_replay_model_calls": 0
+  },
+  "source_raw_responses": "Original December 4 inventory replies revalidated from identical bytes by current validator with pinned historical note-scope contract. No source-extraction model call, no numeric/address/sign repair.",
+  "legacy_compatibility": "Saved supported note-scope version is used only for cached-only revalidation and saved-report verification. Fresh inventory generation remains on current scope; cross-version cache upgrade is rejected.",
+  "model_contract": "Only source captions with numeric substrings redacted, roles, sign categories, preceding headings, table topic/title and generic canonical definitions. Response permits only item_id/relation/reason for every existing monetary row; amounts, dates, units and extra rows rejected.",
+  "dictionary": {
+    "new_generic_items": 21,
+    "debt_items": 9,
+    "lease_items": 12,
+    "rollforward_only": true,
+    "excluded_from_direct_extraction_and_cash_mapping": true,
+    "source_sign": "natural",
+    "no_company_or_pdf_dictionary": true
+  },
+  "semantics": {
+    "opening_closing_dates_from_verified_source": true,
+    "missing_not_zero": true,
+    "signed_values_preserved": true,
+    "components_not_aggregated": true,
+    "duplicates_block_all_contending_candidates": true,
+    "combined_contract_changes_not_single_addition_disposal_or_modification": true,
+    "accrued_interest_not_paid_interest": true,
+    "consolidation_not_business_combination": true,
+    "lease_movement_payment_not_automatically_principal_or_total_cfs": true,
+    "source_year_arithmetic_not_financial_scope_approval": true
+  },
+  "fresh_classification_calls": 2,
+  "fresh_classification_tokens": 4654,
+  "source_reextraction_calls": 0,
+  "cached_replay_model_calls": 0,
+  "candidate_financial_status": "не_проверено",
+  "financial_scope_reviewed": false,
+  "canonical_values_promoted": false,
+  "financial_gate": "No importer or financial approval added. Every candidate requires separate source-scope/composition/definition review, complete selected inputs and suitable financial checks before use in a canonical calculation.",
+  "native_baseline": [
+    {
+      "ticker": "MTSS",
+      "summary": {
+        "verified": 12
+      },
+      "all_values_and_states_unchanged": true,
+      "readonly_database_unchanged": true
+    },
+    {
+      "ticker": "SGZH",
+      "summary": {
+        "verified": 12
+      },
+      "all_values_and_states_unchanged": true,
+      "readonly_database_unchanged": true
+    }
+  ],
+  "preservation": {
+    "all_preexisting_databases_bytewise_unchanged": 172,
+    "databases_created": 0,
+    "main_and_index_unchanged": true,
+    "direct_extraction_dictionary_unchanged": true,
+    "direct_extraction_dictionary_sha256": "29b8d33300907719dad4053479bb48be88ae2e7b0b643493af3a375353fbd547",
+    "canonical_sources_created": 0,
+    "financial_statuses_promoted": 0
+  },
+  "tests": {
+    "full_passed": 1583,
+    "full_seconds": "445.19",
+    "targeted_passed": 198,
+    "targeted_seconds": "34.34"
+  },
+  "report": {
+    "html_path": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/rollforward-mapping-20261209/report/report.html",
+    "html_sha256": "6d4d20a332bdfd7a463a14e22be9b39550fc6807bc49776d995a0a30fba12984"
+  },
+  "limitations": [
+    "Only verified native rollforward inventories, two tables from one SGZH FY2022 PDF; this is not acceptance of all layouts or all company notes.",
+    "Three original missing cells leave three annual bridges insufficient. Neither source gaps nor financial statuses are repaired.",
+    "Full financial admission, canonical import, additional unfamiliar PDFs/layouts, OCR rollforwards and 3–5-year history remain open."
+  ],
+  "open_work": [
+    "Отдельный финансовый допуск состава и определения типизированных движений, затем контролируемый импорт без повышения статусов по одной арифметике.",
+    "Дополнительные незнакомые PDF/макеты, OCR, история 3–5 лет и итоговая матрица этапа 4."
+  ],
+  "stage4_complete": false,
+  "financial_audit_complete": false,
+  "comparability_approved": false,
+  "messages_sent": false
+}
