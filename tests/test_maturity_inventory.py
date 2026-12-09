@@ -165,3 +165,43 @@ def test_contract_address_objects_are_independent_and_keep_their_own_bounds(orie
     assert columns['enum']!=rows['enum']
     if orientation=='columns':assert 'all_instruments_total' not in props['rows']['items']['properties']['role']['enum']
     else:assert props['rows']['items']['properties']['role']['enum']==['instrument','all_instruments_total']
+
+
+def grouped_fixture():
+    pdf,data=fixture();page=pdf.pages[1];text=page.text
+    for row in data['rows']:
+        original=list(row['values'])
+        grouped=[]
+        for value in original:
+            negative=value.startswith('(');digits=value.strip('()')
+            grouped.append(('(' if negative else '')+digits+' 000'+(')' if negative else ''))
+        text=text.replace(line(row['original_name'],*original),line(row['original_name'],*grouped));row['values']=grouped
+    pdf=replace(pdf,pages=(pdf.pages[0],replace(page,text=text)));data['number_format']='comma_grouped_dot_decimal'
+    return pdf,data
+
+
+def test_source_format_binding_only_changes_metadata_and_retains_all_raw_tokens():
+    pdf,data=grouped_fixture();before=deepcopy(data);result=checked(pdf,data)
+    assert result['number_format']=='space_grouped_decimal' and result['model_number_format']=='comma_grouped_dot_decimal'
+    assert result['source_bindings'][0]['kind']=='source_number_format' and not result['source_bindings'][0]['monetary_tokens_changed']
+    assert data==before and all(c['status']=='пройдено' for c in result['checks'])
+    assert [r['values_raw'] for r in result['rows']]==[r['values'] for r in data['rows']]
+
+
+def test_source_format_binding_cannot_repair_rewritten_grouping_or_numbers():
+    pdf,data=grouped_fixture();data['rows'][0]['values'][0]='100,000'
+    with pytest.raises(ValueError,match='точный токен'):checked(pdf,data)
+
+
+def test_ambiguous_plain_integers_do_not_infer_a_different_format():
+    pdf,data=fixture();data['number_format']='comma_grouped_dot_decimal';result=checked(pdf,data)
+    assert result['number_format']=='comma_grouped_dot_decimal' and 'model_number_format' not in result
+    assert not result['source_bindings']
+
+
+def test_unknown_saved_number_format_binding_version_is_rejected(tmp_path):
+    pdf,data=grouped_fixture();options={'ticker':'TEST','entity_token':'Тест','period':PERIOD}
+    report=run_maturity_inventory(pdf,Replay(data),output=tmp_path,**options)
+    assert report['ok'] and verify_saved_report(tmp_path,pdf,**options)['source_number_format_binding_version']==1
+    report['source_number_format_binding_version']=2;(tmp_path/'maturity_inventory_check.json').write_text(json.dumps(report,default=str))
+    with pytest.raises(ValueError,match='версия'):verify_saved_report(tmp_path,pdf,**options)

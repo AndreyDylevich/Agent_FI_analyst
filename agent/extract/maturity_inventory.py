@@ -5,17 +5,16 @@ import re
 from collections import Counter
 from copy import deepcopy
 from dataclasses import asdict,dataclass
-from pathlib import Path
 
 from agent.checks.validate import reconcile
 from agent.extract import note_scope
 from agent.extract.llm import ProviderError,IncompleteResponse
 from agent.extract.pdf_text import PDFText
 from agent.extract.schemas import _keys,_object,_unique_object,citation,normalized_text,parse_amount,source_context
-from agent.extract.table_cells import source_caption
 from agent.metrics.data import UNIT_MULTIPLIERS
 
 VERSION=3
+NUMBER_FORMAT_BINDING_VERSION=1
 MISSING=('', '-', '—', '–')
 ANCHOR=r'график\s+погашени|таблиц[^\n]{0,70}срок[^\n]{0,25}погашени|maturity\s+(?:schedule|table)'
 ROW_ROLES=('payment_bucket','contractual_total','interest_adjustment','other_adjustment','carrying_amount','instrument','all_instruments_total')
@@ -145,6 +144,18 @@ def validate_inventory(content,pdf,region):
     data=json.loads(content,object_pairs_hook=_unique_object);_keys(data,{'number_format','unit','unit_evidence','columns','rows'})
     if data['number_format'] not in ('space_grouped_decimal','comma_grouped_dot_decimal') or data['unit'] not in UNIT_MULTIPLIERS:raise ValueError('Неизвестный формат/масштаб')
     pages={p.number:p for p in pdf.pages};page=pages[region.page];lines=page.text.splitlines();source_rows,bounds=_grid(page,region)
+    number_format=data['number_format'];format_binding=None
+    source_tokens=[normalized_text(c[0]) for _,(_,cells) in source_rows for c in cells if c[0] not in MISSING]
+    # Только однозначные пробелы тысяч. Цифры/знаки/ячейки ответа не меняются:
+    # далее каждый raw-токен всё равно обязан буквально совпасть со своей ячейкой.
+    if number_format=='comma_grouped_dot_decimal' and any(re.search(r'\d \d{3}(?!\d)',s) for s in source_tokens):
+        try:
+            for token in source_tokens:parse_amount(token,'space_grouped_decimal')
+        except ValueError:pass
+        else:
+            number_format='space_grouped_decimal'
+            format_binding={'kind':'source_number_format','version':NUMBER_FORMAT_BINDING_VERSION,'model_number_format':data['number_format'],
+                'source_number_format':number_format,'monetary_tokens_changed':False}
     unit=citation(data['unit_evidence'],pages)
     if unit.page!=region.page or unit.start_line is None or unit.end_line>note_scope.header_end(page):raise ValueError('Единица нужна из заголовка той же страницы')
     pattern={'руб.':r'рубл|rubl|roubl','тыс. руб.':r'тыс|thousand','млн руб.':r'миллион|млн|million'}[data['unit']]
@@ -180,7 +191,7 @@ def validate_inventory(content,pdf,region):
         if set(roles)!={'instrument'} or len({_label(c['original_name']) for c in columns})!=len(columns):raise ValueError('Нужны разные инструменты по колонкам')
     elif roles.count('contractual_total')!=1 or roles.count('carrying_amount')!=1 or any(r not in ('duration_bucket','contractual_total','carrying_amount') for r in roles) or roles[-2:]!=['contractual_total','carrying_amount']:
         raise ValueError('Нужны сроки, договорный итог и отдельная балансовая стоимость')
-    occupied=set();previous=region.start_line-1;result=[];bindings=[]
+    occupied=set();previous=region.start_line-1;result=[];bindings=[format_binding] if format_binding else []
     for row in rows:
         _keys(row,{'role','original_name','evidence','values'});proof=citation(row['evidence'],pages);name=row['original_name'];role=row['role']
         if proof.page!=region.page or proof.start_line is None or not previous<proof.start_line<=proof.end_line<=region.end_line or proof.start_line<region.start_line:raise ValueError('Нарушен порядок/диапазон строк')
@@ -210,7 +221,7 @@ def validate_inventory(content,pdf,region):
                 amounts.append(None);raw_values.append(None)
             else:
                 if not isinstance(raw,str) or normalized_text(raw)!=normalized_text(cell):raise ValueError(f'L{n}/C{i+1}: скопируй точный токен выбранной ячейки, не соседнюю сумму')
-                amount=parse_amount(raw,data['number_format'])*UNIT_MULTIPLIERS[data['unit']]
+                amount=parse_amount(raw,number_format)*UNIT_MULTIPLIERS[data['unit']]
                 if role in ('interest_adjustment','other_adjustment') and amount>0:raise ValueError('Вычет должен сохранять исходный отрицательный знак')
                 amounts.append(amount);raw_values.append(raw)
         result.append({**row,'source_quote':proof.quote,'values_raw':raw_values,'values_normalized':amounts})
@@ -235,7 +246,7 @@ def validate_inventory(content,pdf,region):
         if [r['role'] for r in result].count('all_instruments_total')!=1 or result[-1]['role']!='all_instruments_total':raise ValueError('Нужен один финальный итог без вложенных подытогов')
         for n,row in enumerate(result):check(f'contractual_row_{n}',row['values_normalized'][:-2],row['values_normalized'][-2])
         for i in range(region.columns):check(f'instruments_column_{i}',[r['values_normalized'][i] for r in result[:-1]],result[-1]['values_normalized'][i])
-    return {'region':asdict(region),'number_format':data['number_format'],'unit':data['unit'],'unit_evidence':data['unit_evidence'],
+    return {'region':asdict(region),'number_format':number_format,**({'model_number_format':data['number_format']} if format_binding else {}),'unit':data['unit'],'unit_evidence':data['unit_evidence'],
         'columns':checked_columns,'rows':result,'checks':checks,'source_bindings':bindings,'source_coverage_verified':True,
         'date_evidence':asdict(citation({'page':region.page,'start_line':region.date_line,'end_line':region.date_line},pages)),
         'basis_evidence':asdict(citation({'page':region.page,'start_line':region.anchor_line,'end_line':region.header_end},pages)),
@@ -344,6 +355,7 @@ def run_maturity_inventory(pdf,provider,*,ticker,entity_token,period,output,reus
         if accepted is None:issues.append(f'{region.key}: после повтора исходная опись не прошла проверку')
         else:tables.append(accepted)
     report={'version':VERSION,'note_scope_version':note_scope.VERSION,'pdf_sha256':pdf.sha256,'ticker':ticker,'period':expected_period,'extraction_mode':'general','cached_only':cached_only,
+        'source_number_format_binding_version':NUMBER_FORMAT_BINDING_VERSION,
         'ok':not issues and len(tables)==len(regions) and not any(c['status']=='расхождение' for t in tables for c in t['checks']),
         'context':context,'tables':tables,'issues':issues,'batches':batches,'detection_status':'found' if regions else 'not_found_in_selected_notes',
         'absence_of_disclosure_proven':False,'canonical_values_promoted':False,'financial_audit_complete':False,'comparability_approved':False,'messages_sent':0,
@@ -360,6 +372,9 @@ def run_maturity_inventory(pdf,provider,*,ticker,entity_token,period,output,reus
 def verify_saved_report(folder,pdf,*,ticker,entity_token,period):
     """Проверяет исходные ответы, договор запроса, границы и все сохранённые результаты без API."""
     report=json.loads((folder/'maturity_inventory_check.json').read_text());regions,issues=find_regions(pdf,period)
+    binding_version=report.get('source_number_format_binding_version',0)
+    if type(binding_version) is not int or binding_version not in (0,NUMBER_FORMAT_BINDING_VERSION):raise ValueError('Неизвестная версия привязки числового формата')
+    if any(b.get('kind')=='source_number_format' for t in report.get('tables',[]) for b in t.get('source_bindings',[])) and binding_version!=NUMBER_FORMAT_BINDING_VERSION:raise ValueError('Привязка формата не подтверждена версией журнала')
     if (report.get('version')!=VERSION or report.get('note_scope_version')!=note_scope.VERSION or report.get('pdf_sha256')!=pdf.sha256
         or report.get('ticker')!=ticker or report.get('period')!={'start':str(period.start),'end':str(period.end),'kind':period.kind} or report.get('extraction_mode')!='general'
         or any(report.get(k) is not False for k in ('absence_of_disclosure_proven','canonical_values_promoted','financial_audit_complete','comparability_approved'))):raise ValueError('Журнал описи не подтверждён или пытается повысить статусы')
