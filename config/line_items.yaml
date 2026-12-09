@@ -5412,3 +5412,391 @@ items:
       ru: [Прибыль до налогообложения, Убыток до налога на прибыль]
       en: [Profit before tax, Loss before income tax]
     rsbu_codes: []
+
+  # Общие статьи типизации проверенных движений; не цели прямого извлечения.
+  - id: rf_debt_opening
+    statement: notes
+    name: Остаток раскрытого агрегата заимствований на начало периода
+    sign: natural
+    rollforward_only: true
+    rollforward_match:
+      topic: debt
+      roles:
+      - opening
+      source_sign: positive
+    notes: Типизация исходной строки полной сверки, без расчёта или агрегации. Нужен
+      отдельный финансовый допуск состава и определения. Платёж аренды не объявляется
+      автоматически основной суммой или полным платёжом ОДДС; совмещённые изменения
+      не подменяют отдельный компонент.
+    ifrs_synonyms:
+      ru: []
+      en: []
+    rsbu_codes: []
+    value_kind: stock
+    date_role: period_opening
+  - id: rf_debt_closing
+    statement: notes
+    name: Остаток раскрытого агрегата заимствований на конец периода
+    sign: natural
+    rollforward_only: true
+    rollforward_match:
+      topic: debt
+      roles:
+      - closing
+      source_sign: positive
+    notes: Типизация исходной строки полной сверки, без расчёта или агрегации. Нужен
+      отдельный финансовый допуск состава и определения. Платёж аренды не объявляется
+      автоматически основной суммой или полным платёжом ОДДС; совмещённые изменения
+      не подменяют отдельный компонент.
+    ifrs_synonyms:
+      ru: []
+      en: []
+    rsbu_codes: []
+    value_kind: stock
+    date_role: period_closing
+  - id: rf_debt_proceeds
+    statement: notes
+    name: Получение кредитов и займов в движении заимствований
+    sign: natural
+    rollforward_only: true
+    rollforward_match:
+      topic: debt
+      roles:
+      - movement
+      source_sign: positive
+    notes: Типизация исходной строки полной сверки, без расчёта или агрегации. Нужен
+      отдельный финансовый допуск состава и определения. Платёж аренды не объявляется
+      автоматически основной суммой или полным платёжом ОДДС; совмещённые изменения
+      не подменяют отдельный компонент.
+    ifrs_synonyms:
+      ru: []
+      en: []
+    rsbu_codes: []
+  - id: rf_debt_repayments
+    statement: notes
+    name: Погашение кредитов и займов в движении заимствований
+    sign: natural
+    rollforward_only: true
+    rollforward_match:
+      topic: debt
+      roles:
+      - movement
+      source_sign: negative
+    notes: Типизация исходной строки полной сверки, без расчёта или агрегации. Нужен
+      отдельный финансовый допуск состава и определения. Платёж аренды не объявляется
+      автоматически основной суммой или полным платёжом ОДДС; совмещённые изменения
+      не подменяют отдельный компонент.
+    ifrs_synonyms:
+      ru: []
+      en: []
+    rsbu_codes: []
+  - id: rf_debt_fair_value
+    statement: notes
+    name: Корректировка обязательств по заимствованиям до справедливой стоимости
+    sign: natural
+    rollforward_only: true
+    rollforward_match:
+      topic: debt
+      roles:
+      - movement
+      source_sign: any
+    notes: Типизация исходной строки полной сверки, без расчёта или агрегации. Нужен
+      отдельный финансовый допуск состава и определения. Платёж аренды не объявляется
+      автоматически основной суммой или полным платёжом ОДДС; совмещённые изменения
+      не подменяют отдельный компонент.
+    ifrs_synonyms:
+      ru: []
+      en: []
+    rsbu_codes: []
+  - id: rf_debt_business_combination
+    statement: notes
+    name: Поступление заимствований при объединении бизнеса
+    sign: natural
+    rollforward_only: true
+    rollforward_match:
+      topic: debt
+      roles:
+      - movement
+      source_sign: any
+    notes: Типизация исходной строки полной сверки, без расчёта или агрегации. Нужен
+      отдельный финансовый допуск состава и определения. Платёж аренды не объявляется
+      автоматически основной суммой или полным платёжом ОДДС; совмещённые изменения
+      не подменяют отдельный компонент.
+    ifrs_synonyms:
+      ru: []
+      en: []
+    rsbu_codes: []
+  - id: rf_debt_deconsolidation
+    statement: notes
+    name: Выбытие заимствований при деконсолидации
+    sign: natural
+    rollforward_only: true
+    rollforward_match:
+      topic: debt
+      roles:
+      - movement
+      source_sign: any
+    notes: Типизация исходной строки полной сверки, без расчёта или агрегации. Нужен
+      отдельный финансовый допуск состава и определения. Платёж аренды не объявляется
+      автоматически основной суммой или полным платёжом ОДДС; совмещённые изменения
+      не подменяют отдельный компонент.
+    ifrs_synonyms:
+      ru: []
+      en: []
+    rsbu_codes: []
+  - id: rf_debt_fx
+    statement: notes
+    name: Курсовые изменения обязательств по заимствованиям
+    sign: natural
+    rollforward_only: true
+    rollforward_match:
+      topic: debt
+      roles:
+      - movement
+      source_sign: any
+    notes: Типизация исходной строки полной сверки, без расчёта или агрегации. Нужен
+      отдельный финансовый допуск состава и определения. Платёж аренды не объявляется
+      автоматически основной суммой или полным платёжом ОДДС; совмещённые изменения
+      не подменяют отдельный компонент.
+    ifrs_synonyms:
+      ru: []
+      en: []
+    rsbu_codes: []
+  - id: rf_debt_other
+    statement: notes
+    name: Отдельно раскрытые прочие изменения заимствований
+    sign: natural
+    rollforward_only: true
+    rollforward_match:
+      topic: debt
+      roles:
+      - movement
+      source_sign: any
+    notes: Типизация исходной строки полной сверки, без расчёта или агрегации. Нужен
+      отдельный финансовый допуск состава и определения. Платёж аренды не объявляется
+      автоматически основной суммой или полным платёжом ОДДС; совмещённые изменения
+      не подменяют отдельный компонент.
+    ifrs_synonyms:
+      ru: []
+      en: []
+    rsbu_codes: []
+  - id: rf_lease_opening
+    statement: notes
+    name: Обязательства по аренде на начало периода
+    sign: natural
+    rollforward_only: true
+    rollforward_match:
+      topic: leases
+      roles:
+      - opening
+      source_sign: positive
+    notes: Типизация исходной строки полной сверки, без расчёта или агрегации. Нужен
+      отдельный финансовый допуск состава и определения. Платёж аренды не объявляется
+      автоматически основной суммой или полным платёжом ОДДС; совмещённые изменения
+      не подменяют отдельный компонент.
+    ifrs_synonyms:
+      ru: []
+      en: []
+    rsbu_codes: []
+    value_kind: stock
+    date_role: period_opening
+  - id: rf_lease_closing
+    statement: notes
+    name: Обязательства по аренде на конец периода
+    sign: natural
+    rollforward_only: true
+    rollforward_match:
+      topic: leases
+      roles:
+      - closing
+      source_sign: positive
+    notes: Типизация исходной строки полной сверки, без расчёта или агрегации. Нужен
+      отдельный финансовый допуск состава и определения. Платёж аренды не объявляется
+      автоматически основной суммой или полным платёжом ОДДС; совмещённые изменения
+      не подменяют отдельный компонент.
+    ifrs_synonyms:
+      ru: []
+      en: []
+    rsbu_codes: []
+    value_kind: stock
+    date_role: period_closing
+  - id: rf_lease_payments
+    statement: notes
+    name: Платежи по обязательствам по аренде в движении остатка
+    sign: natural
+    rollforward_only: true
+    rollforward_match:
+      topic: leases
+      roles:
+      - movement
+      source_sign: negative
+    notes: Типизация исходной строки полной сверки, без расчёта или агрегации. Нужен
+      отдельный финансовый допуск состава и определения. Платёж аренды не объявляется
+      автоматически основной суммой или полным платёжом ОДДС; совмещённые изменения
+      не подменяют отдельный компонент.
+    ifrs_synonyms:
+      ru: []
+      en: []
+    rsbu_codes: []
+  - id: rf_lease_contracts_combined
+    statement: notes
+    name: Объединённое изменение от заключения, выбытия и модификации договоров аренды
+    sign: natural
+    rollforward_only: true
+    rollforward_match:
+      topic: leases
+      roles:
+      - movement
+      source_sign: any
+    notes: Типизация исходной строки полной сверки, без расчёта или агрегации. Нужен
+      отдельный финансовый допуск состава и определения. Платёж аренды не объявляется
+      автоматически основной суммой или полным платёжом ОДДС; совмещённые изменения
+      не подменяют отдельный компонент.
+    ifrs_synonyms:
+      ru: []
+      en: []
+    rsbu_codes: []
+  - id: rf_lease_additions
+    statement: notes
+    name: Отдельное увеличение обязательств от новых договоров аренды
+    sign: natural
+    rollforward_only: true
+    rollforward_match:
+      topic: leases
+      roles:
+      - movement
+      source_sign: positive
+    notes: Типизация исходной строки полной сверки, без расчёта или агрегации. Нужен
+      отдельный финансовый допуск состава и определения. Платёж аренды не объявляется
+      автоматически основной суммой или полным платёжом ОДДС; совмещённые изменения
+      не подменяют отдельный компонент.
+    ifrs_synonyms:
+      ru: []
+      en: []
+    rsbu_codes: []
+  - id: rf_lease_disposals
+    statement: notes
+    name: Отдельное выбытие обязательств по договорам аренды
+    sign: natural
+    rollforward_only: true
+    rollforward_match:
+      topic: leases
+      roles:
+      - movement
+      source_sign: negative
+    notes: Типизация исходной строки полной сверки, без расчёта или агрегации. Нужен
+      отдельный финансовый допуск состава и определения. Платёж аренды не объявляется
+      автоматически основной суммой или полным платёжом ОДДС; совмещённые изменения
+      не подменяют отдельный компонент.
+    ifrs_synonyms:
+      ru: []
+      en: []
+    rsbu_codes: []
+  - id: rf_lease_modifications
+    statement: notes
+    name: Отдельная модификация обязательств по договорам аренды
+    sign: natural
+    rollforward_only: true
+    rollforward_match:
+      topic: leases
+      roles:
+      - movement
+      source_sign: any
+    notes: Типизация исходной строки полной сверки, без расчёта или агрегации. Нужен
+      отдельный финансовый допуск состава и определения. Платёж аренды не объявляется
+      автоматически основной суммой или полным платёжом ОДДС; совмещённые изменения
+      не подменяют отдельный компонент.
+    ifrs_synonyms:
+      ru: []
+      en: []
+    rsbu_codes: []
+  - id: rf_lease_interest
+    statement: notes
+    name: Начисленные проценты в движении обязательств по аренде
+    sign: natural
+    rollforward_only: true
+    rollforward_match:
+      topic: leases
+      roles:
+      - movement
+      source_sign: positive
+    notes: Типизация исходной строки полной сверки, без расчёта или агрегации. Нужен
+      отдельный финансовый допуск состава и определения. Платёж аренды не объявляется
+      автоматически основной суммой или полным платёжом ОДДС; совмещённые изменения
+      не подменяют отдельный компонент.
+    ifrs_synonyms:
+      ru: []
+      en: []
+    rsbu_codes: []
+  - id: rf_lease_business_combination
+    statement: notes
+    name: Поступление обязательств по аренде при объединении бизнеса
+    sign: natural
+    rollforward_only: true
+    rollforward_match:
+      topic: leases
+      roles:
+      - movement
+      source_sign: any
+    notes: Типизация исходной строки полной сверки, без расчёта или агрегации. Нужен
+      отдельный финансовый допуск состава и определения. Платёж аренды не объявляется
+      автоматически основной суммой или полным платёжом ОДДС; совмещённые изменения
+      не подменяют отдельный компонент.
+    ifrs_synonyms:
+      ru: []
+      en: []
+    rsbu_codes: []
+  - id: rf_lease_consolidation
+    statement: notes
+    name: Изменение обязательств по аренде при консолидации группы
+    sign: natural
+    rollforward_only: true
+    rollforward_match:
+      topic: leases
+      roles:
+      - movement
+      source_sign: any
+    notes: Типизация исходной строки полной сверки, без расчёта или агрегации. Нужен
+      отдельный финансовый допуск состава и определения. Платёж аренды не объявляется
+      автоматически основной суммой или полным платёжом ОДДС; совмещённые изменения
+      не подменяют отдельный компонент.
+    ifrs_synonyms:
+      ru: []
+      en: []
+    rsbu_codes: []
+  - id: rf_lease_fx
+    statement: notes
+    name: Курсовые изменения обязательств по аренде
+    sign: natural
+    rollforward_only: true
+    rollforward_match:
+      topic: leases
+      roles:
+      - movement
+      source_sign: any
+    notes: Типизация исходной строки полной сверки, без расчёта или агрегации. Нужен
+      отдельный финансовый допуск состава и определения. Платёж аренды не объявляется
+      автоматически основной суммой или полным платёжом ОДДС; совмещённые изменения
+      не подменяют отдельный компонент.
+    ifrs_synonyms:
+      ru: []
+      en: []
+    rsbu_codes: []
+  - id: rf_lease_other
+    statement: notes
+    name: Отдельно раскрытые прочие изменения обязательств по аренде
+    sign: natural
+    rollforward_only: true
+    rollforward_match:
+      topic: leases
+      roles:
+      - movement
+      source_sign: any
+    notes: Типизация исходной строки полной сверки, без расчёта или агрегации. Нужен
+      отдельный финансовый допуск состава и определения. Платёж аренды не объявляется
+      автоматически основной суммой или полным платёжом ОДДС; совмещённые изменения
+      не подменяют отдельный компонент.
+    ifrs_synonyms:
+      ru: []
+      en: []
+    rsbu_codes: []

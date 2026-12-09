@@ -23,13 +23,13 @@ on:
       forms_profile:
         description: Выбранные формы
         type: choice
-        options: [analysis, balance, income_cash, balance_financing, interest_notes, lease_notes, debt_notes, ebitda_notes, cash_inventory, cash_mapping, debt_rollforward_inventory, lease_rollforward_inventory, maturity_inventory]
+        options: [analysis, balance, income_cash, balance_financing, interest_notes, lease_notes, debt_notes, ebitda_notes, cash_inventory, cash_mapping, debt_rollforward_inventory, lease_rollforward_inventory, maturity_inventory, debt_rollforward_mapping, lease_rollforward_mapping]
         default: balance
       years:
         description: Необязательный явный список закреплённых лет через запятую
         default: ''
       inventory_run_id:
-        description: Для cash_mapping — запуск с исходной описью cash_inventory
+        description: Для сопоставления — запуск с исходной описью cash_inventory или rollforward_inventory
         required: false
         default: ''
       prepare_text_only:
@@ -84,7 +84,7 @@ jobs:
           tests/test_ifrs_history_extraction.py tests/test_ifrs_history_batch.py
           tests/test_cash_inventory.py
           tests/test_cash_mapping.py tests/test_ifrs_debt_movement.py tests/test_ebitda_notes.py
-          tests/test_maturity_inventory.py
+          tests/test_maturity_inventory.py tests/test_rollforward_mapping.py
           tests/test_ifrs_archive_analysis.py
           tests/test_general_ocr_source_review.py tests/test_ocr_caption.py
           tests/test_analysis_ocr_review.py
@@ -92,18 +92,18 @@ jobs:
         if: inputs.reference_mode
         run: pytest -q tests/test_native_history_forms.py tests/test_history_financing.py tests/test_mvid_history_forms.py
       - name: Установить OCR для сканов
-        if: inputs.forms_profile != 'cash_inventory' && inputs.forms_profile != 'cash_mapping' && inputs.forms_profile != 'debt_rollforward_inventory' && inputs.forms_profile != 'lease_rollforward_inventory' && inputs.forms_profile != 'maturity_inventory'
+        if: inputs.forms_profile != 'cash_inventory' && inputs.forms_profile != 'cash_mapping' && inputs.forms_profile != 'debt_rollforward_inventory' && inputs.forms_profile != 'lease_rollforward_inventory' && inputs.forms_profile != 'maturity_inventory' && inputs.forms_profile != 'debt_rollforward_mapping' && inputs.forms_profile != 'lease_rollforward_mapping'
         run: sudo apt-get update -qq && sudo apt-get install -y poppler-utils tesseract-ocr tesseract-ocr-rus tesseract-ocr-eng
       - name: Получить ранее скачанный архив
-        if: inputs.archive_run_id != '' && inputs.forms_profile != 'cash_mapping'
+        if: inputs.archive_run_id != '' && inputs.forms_profile != 'cash_mapping' && inputs.forms_profile != 'debt_rollforward_mapping' && inputs.forms_profile != 'lease_rollforward_mapping'
         uses: actions/download-artifact@v4
         with:
           name: ifrs-history-download
           path: validation/archive
           github-token: ${{ github.token }}
           run-id: ${{ inputs.archive_run_id }}
-      - name: Получить исходную опись ОДДС
-        if: inputs.forms_profile == 'cash_mapping' && inputs.inventory_run_id != ''
+      - name: Получить исходную опись
+        if: (inputs.forms_profile == 'cash_mapping' || inputs.forms_profile == 'debt_rollforward_mapping' || inputs.forms_profile == 'lease_rollforward_mapping') && inputs.inventory_run_id != ''
         uses: actions/download-artifact@v4
         with:
           name: ifrs-history-extraction
@@ -129,6 +129,21 @@ jobs:
             python -m agent.tools.analyze_ifrs_archive --ticker "$HISTORY_TICKER" \
               --year "$selected_year" --ocr-dpi "$HISTORY_ANALYSIS_DPI" \
               --output validation/history/analysis "${archive_args[@]}" "${review_args[@]}"
+            exit $?
+          fi
+          if [ "$HISTORY_PROFILE" = debt_rollforward_mapping ] || [ "$HISTORY_PROFILE" = lease_rollforward_mapping ]; then
+            if [ -z "$HISTORY_INVENTORY_RUN" ] || [ "$HISTORY_PREPARE" = true ] || [ "$HISTORY_REFERENCE" = true ] || [ "$HISTORY_ALL_YEARS" = true ]; then
+              echo 'Типизация движения принимает один год и ID исходной описи без режимов эталона/подготовки'
+              exit 1
+            fi
+            selected_year="$HISTORY_YEAR"
+            if [ -n "$HISTORY_YEARS" ]; then selected_year="$HISTORY_YEARS"; fi
+            topic=debt
+            if [ "$HISTORY_PROFILE" = lease_rollforward_mapping ]; then topic=leases; fi
+            python -m agent.tools.map_ifrs_rollforward --ticker "$HISTORY_TICKER" \
+              --year "$selected_year" --topic "$topic" \
+              --inventory validation/source-inventory/rollforward_inventory/inventory \
+              --archive validation/source-inventory/rollforward_inventory --output validation/history/rollforward_mapping
             exit $?
           fi
           if [ "$HISTORY_PROFILE" = cash_mapping ]; then

@@ -60,11 +60,11 @@ class RollforwardRegion:
     def key(self):return f'{self.topic}-note-{self.note_number}-p{self.page}-l{self.start_line}-{self.end_line}'
 
 
-def find_regions(pdf:PDFText,topic:str,period:Period):
+def find_regions(pdf:PDFText,topic:str,period:Period,*,note_scope_version:int=note_scope.VERSION):
     if topic not in TOPICS:raise ValueError('Неизвестная тема движения остатков')
     if period.kind!='FY':raise ValueError('Опись v1 требует годовой период')
     years={period.end.year,period.end.year-1};regions=[];issues=[]
-    for span in note_scope.note_spans(pdf):
+    for span in note_scope.note_spans(pdf,version=note_scope_version):
         if topic not in span.topics:continue
         page=next(p for p in pdf.pages if p.number==span.page)
         if page.method!='native':issues.append(f'p{page.number}: требуется нативная таблица');continue
@@ -208,10 +208,10 @@ def validate_inventory(content,pdf,region,*,ticker,entity_token,period,context):
         **({'source_bindings':bindings} if bindings else {})}
 
 
-def _contract(pdf,region,period):
+def _contract(pdf,region,period,*,note_scope_version=note_scope.VERSION):
     page=next(p for p in pdf.pages if p.number==region.page);years=[str(period.end.year),str(period.end.year-1)]
     visible=set(range(1,note_scope.header_end(page)+1))|{region.year_line}|set(range(region.start_line,region.end_line+1))
-    request={'topic':region.topic,'note_scope_version':note_scope.VERSION,'region':asdict(region),'column_years':years,
+    request={'topic':region.topic,'note_scope_version':note_scope_version,'region':asdict(region),'column_years':years,
         'text':'\n'.join(f'L{n:03d}|{line}' for n,line in enumerate(page.text.splitlines(),1) if n in visible)}
     schema=inventory_schema(region,years)
     digest=hashlib.sha256(json.dumps({'system':SYSTEM,'request':request,'schema':schema},ensure_ascii=False,sort_keys=True).encode()).hexdigest()
@@ -223,15 +223,18 @@ def run_rollforward_inventory(pdf,provider,*,ticker,entity_token,period,topic,ou
     output.mkdir(parents=True,exist_ok=True)
     context=source_context(pdf.pages,ticker=ticker,period=period,entity_token=entity_token,line_items={})
     if not context:raise ValueError('Контекст компании/IFRS/группы/RUB/периода не подтверждён')
-    regions,issues=find_regions(pdf,topic,period);tables=[];batches=[]
+    tables=[];batches=[]
     (output/'pages.json').write_text(json.dumps(asdict(pdf),ensure_ascii=False,indent=2)+'\n')
     expected_period={'start':str(period.start),'end':str(period.end),'kind':period.kind}
     old=json.loads((reuse_from/'rollforward_inventory_check.json').read_text()) if reuse_from else None
-    if old and (old.get('version') not in SUPPORTED_VERSIONS or old.get('note_scope_version')!=note_scope.VERSION or old.get('pdf_sha256')!=pdf.sha256 or old.get('period')!=expected_period
+    scope_version=old.get('note_scope_version') if old and cached_only else note_scope.VERSION
+    if type(scope_version) is not int or scope_version not in note_scope.SUPPORTED_VERSIONS:raise ValueError('Неизвестная версия границ исходной описи')
+    if old and (old.get('version') not in SUPPORTED_VERSIONS or old.get('note_scope_version')!=scope_version or old.get('pdf_sha256')!=pdf.sha256 or old.get('period')!=expected_period
         or old.get('ticker')!=ticker or old.get('topic')!=topic or old.get('extraction_mode')!='general'):
         raise ValueError('Кэш относится к другой версии/PDF/компании/периоду/теме')
+    regions,issues=find_regions(pdf,topic,period,note_scope_version=scope_version)
     for region in regions:
-        request,schema,digest=_contract(pdf,region,period);accepted=None;disputed=None;feedback=''
+        request,schema,digest=_contract(pdf,region,period,note_scope_version=scope_version);accepted=None;disputed=None;feedback=''
         candidates=([b for b in old['batches'] if b.get('file') and b['table']==region.key and b['contract_sha256']==digest] if old else [])
         candidates=sorted(candidates,key=lambda b:not b.get('accepted',False))
         for attempt in (1,2):
@@ -266,7 +269,7 @@ def run_rollforward_inventory(pdf,provider,*,ticker,entity_token,period,topic,ou
             accepted=disputed;next(b for b in batches if b['table']==region.key and b['attempt']==1).update(accepted=True,retained_with_discrepancy=True)
         if accepted is None:issues.append(f'{region.key}: после повтора исходная опись не прошла проверку')
         else:tables.append(accepted)
-    report={'version':VERSION,'note_scope_version':note_scope.VERSION,'ok':not issues and len(tables)==len(regions) and not any(c['status']=='расхождение' for t in tables for c in t['checks']),
+    report={'version':VERSION,'note_scope_version':scope_version,'ok':not issues and len(tables)==len(regions) and not any(c['status']=='расхождение' for t in tables for c in t['checks']),
         'ticker':ticker,'topic':topic,'pdf_sha256':pdf.sha256,'period':expected_period,'extraction_mode':'general','cached_only':cached_only,
         'context':context,'tables':tables,'issues':issues,'batches':batches,'detection_status':'found' if regions else 'not_found_in_selected_notes',
         'all_years_reconciled':bool(tables) and all(c['status']=='пройдено' for t in tables for c in t['checks']),
@@ -284,7 +287,8 @@ def verify_saved_report(folder,pdf,*,ticker,entity_token,period,topic):
     """Повторная проверка исходных ответов и сохранённых таблиц перед дальнейшим использованием."""
     report=json.loads((folder/'rollforward_inventory_check.json').read_text())
     expected_period={'start':str(period.start),'end':str(period.end),'kind':period.kind}
-    if (report.get('version') not in SUPPORTED_VERSIONS or report.get('note_scope_version')!=note_scope.VERSION or not report.get('ok') or report.get('pdf_sha256')!=pdf.sha256
+    scope_version=report.get('note_scope_version')
+    if (report.get('version') not in SUPPORTED_VERSIONS or type(scope_version) is not int or scope_version not in note_scope.SUPPORTED_VERSIONS or not report.get('ok') or report.get('pdf_sha256')!=pdf.sha256
         or report.get('period')!=expected_period or report.get('ticker')!=ticker or report.get('topic')!=topic
         or report.get('extraction_mode')!='general'):
         raise ValueError('Журнал описи не подтверждён для этой версии/PDF/компании/периода/темы')
@@ -299,10 +303,10 @@ def verify_saved_report(folder,pdf,*,ticker,entity_token,period,topic):
         if hashlib.sha256(path.read_bytes()).hexdigest()!=batch['response_sha256']:raise ValueError('Контрольная сумма ответа описи изменилась')
     context=source_context(pdf.pages,ticker=ticker,period=period,entity_token=entity_token,line_items={})
     if not context or context!=report['context']:raise ValueError('Контекст сохранённой описи изменился')
-    regions,issues=find_regions(pdf,topic,period)
+    regions,issues=find_regions(pdf,topic,period,note_scope_version=scope_version)
     if issues or len(regions)!=len(report['tables']) or len([b for b in report['batches'] if b.get('accepted')])!=len(regions):raise ValueError('Границы/полнота сохранённой описи изменились')
     for region,table in zip(regions,report['tables'],strict=True):
-        _,_,digest=_contract(pdf,region,period)
+        _,_,digest=_contract(pdf,region,period,note_scope_version=scope_version)
         batches=[b for b in report['batches'] if b['table']==region.key and b.get('accepted') and b['contract_sha256']==digest]
         if len(batches)!=1:raise ValueError('Нет единственного принятого ответа исходной таблицы')
         batch=batches[0];path=(folder/batch['file']).resolve()
