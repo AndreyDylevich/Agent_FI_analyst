@@ -1,0 +1,534 @@
+{
+  "date": "2026-12-09",
+  "maturity_inventory_version": 3,
+  "note_scope_version": 6,
+  "canonical_prompt_version_unchanged": 52,
+  "canonical_schema_version_unchanged": 16,
+  "extraction_mode": "general",
+  "company_or_pdf_profiles_added": false,
+  "independent_reference_supplied_to_model": false,
+  "reviewer": "Codex — original pages MTSS 66 and SGZH 51 visually inspected before model requests; 82-cell QA reference frozen separately.",
+  "generation_commit": "853cc36574d8d3eafc120fbb0e6c80719b213dd4",
+  "generation_publication": {
+    "branch": "codex/general-maturity-v3-20261209",
+    "commit": "853cc36574d8d3eafc120fbb0e6c80719b213dd4",
+    "local_commit": "853cc36574d8d3eafc120fbb0e6c80719b213dd4",
+    "git_tree_sha": "505f38ef24f2c1c07a9161d0287a3262dba7b2b6",
+    "tree_verified": true,
+    "original_main_unchanged": true
+  },
+  "source_reference": {
+    "review_date": "2026-12-09",
+    "reviewer": "Codex — original PDF pages visually inspected before any model request",
+    "supplied_to_model": false,
+    "unit": "млн руб.",
+    "mtss": {
+      "page": 66,
+      "as_of": "2022-12-31",
+      "column_names": [
+        "Облигации",
+        "Банковские кредиты и прочие займы"
+      ],
+      "rows": [
+        {
+          "line": 40,
+          "role": "payment_bucket",
+          "values": [
+            "63963",
+            "90636"
+          ]
+        },
+        {
+          "line": 41,
+          "role": "payment_bucket",
+          "values": [
+            "67213",
+            "76944"
+          ]
+        },
+        {
+          "line": 42,
+          "role": "payment_bucket",
+          "values": [
+            "41246",
+            "150222"
+          ]
+        },
+        {
+          "line": 43,
+          "role": "payment_bucket",
+          "values": [
+            "38415",
+            "15242"
+          ]
+        },
+        {
+          "line": 44,
+          "role": "payment_bucket",
+          "values": [
+            "22477",
+            null
+          ]
+        },
+        {
+          "line": 46,
+          "role": "contractual_total",
+          "values": [
+            "233314",
+            "333044"
+          ]
+        },
+        {
+          "line": 49,
+          "role": "other_adjustment",
+          "values": [
+            "-321",
+            null
+          ]
+        },
+        {
+          "line": 50,
+          "role": "interest_adjustment",
+          "values": [
+            "-37064",
+            "-41762"
+          ]
+        },
+        {
+          "line": 51,
+          "role": "other_adjustment",
+          "values": [
+            null,
+            "-459"
+          ]
+        },
+        {
+          "line": 52,
+          "role": "other_adjustment",
+          "values": [
+            null,
+            "-612"
+          ]
+        },
+        {
+          "line": 54,
+          "role": "carrying_amount",
+          "values": [
+            "195929",
+            "290211"
+          ]
+        }
+      ]
+    },
+    "sgzh": {
+      "page": 51,
+      "column_names": [
+        "0 – 30 дней",
+        "31 – 365 дней",
+        "От 1 до 5 лет",
+        "Более 5 лет",
+        "Итого, включая выплаты по финансовым расходам",
+        "Балансо-вая стоимость"
+      ],
+      "snapshots": [
+        {
+          "as_of": "2022-12-31",
+          "rows": [
+            {
+              "line": 20,
+              "role": "instrument",
+              "values": [
+                "11710",
+                "32518",
+                "104590",
+                "978",
+                "149796",
+                "123841"
+              ]
+            },
+            {
+              "line": 22,
+              "role": "instrument",
+              "values": [
+                "13770",
+                "7340",
+                null,
+                null,
+                "21110",
+                "21110"
+              ]
+            },
+            {
+              "line": 23,
+              "role": "instrument",
+              "values": [
+                "216",
+                "3837",
+                "10961",
+                "62106",
+                "77120",
+                "23515"
+              ]
+            },
+            {
+              "line": 25,
+              "role": "instrument",
+              "values": [
+                null,
+                null,
+                "1583",
+                null,
+                "1583",
+                "1430"
+              ]
+            },
+            {
+              "line": 26,
+              "role": "all_instruments_total",
+              "values": [
+                "25696",
+                "43695",
+                "117134",
+                "63084",
+                "249609",
+                "169896"
+              ]
+            }
+          ]
+        },
+        {
+          "as_of": "2021-12-31",
+          "rows": [
+            {
+              "line": 28,
+              "role": "instrument",
+              "values": [
+                "1091",
+                "24665",
+                "54432",
+                "7400",
+                "87588",
+                "73770"
+              ]
+            },
+            {
+              "line": 30,
+              "role": "instrument",
+              "values": [
+                "4739",
+                "12040",
+                null,
+                null,
+                "16779",
+                "16779"
+              ]
+            },
+            {
+              "line": 31,
+              "role": "instrument",
+              "values": [
+                "225",
+                "3961",
+                "11583",
+                "56550",
+                "72319",
+                "25174"
+              ]
+            },
+            {
+              "line": 33,
+              "role": "instrument",
+              "values": [
+                null,
+                null,
+                null,
+                "3472",
+                "3472",
+                "3472"
+              ]
+            },
+            {
+              "line": 34,
+              "role": "all_instruments_total",
+              "values": [
+                "6054",
+                "40666",
+                "66015",
+                "67422",
+                "180158",
+                "119195"
+              ]
+            }
+          ]
+        }
+      ],
+      "qualifier": "Loan maturity schedule excludes reclassification to current liabilities due to covenant issue; no automatic equivalence with current/noncurrent balance classes."
+    },
+    "expected_positions": 82,
+    "expected_numeric_values": 68,
+    "expected_missing_cells": 14,
+    "canonical_sources_created": 0,
+    "missing_not_assumed_zero": true
+  },
+  "source_review": {
+    "cases": [
+      {
+        "ticker": "MTSS",
+        "run": {
+          "id": 48388051903,
+          "head_sha": "853cc36574d8d3eafc120fbb0e6c80719b213dd4",
+          "status": "completed",
+          "conclusion": "success",
+          "html_url": "https://github.com/AndreyDylevich/Agent_FI_analyst/actions/runs/48388051903",
+          "display_title": "История MTSS / maturity_inventory"
+        },
+        "pdf_sha256": "ae2da2e15ca9706cc9888b17403bd2337c80b152078fa74b17b600757edb3251",
+        "tables": 1,
+        "source_rows": 11,
+        "arithmetic_summary": {
+          "пройдено": 1,
+          "недостаточно_данных": 3
+        },
+        "source_coverage_verified": true,
+        "provider_requests": 1,
+        "tokens": 1524,
+        "cached_replay_model_calls": 0,
+        "cached_replay_financial_cells_and_checks_identical": true,
+        "fresh_report_sha256": "3e326dc53a7a4bd62686e6444f704b78a1c0d1cf4e0c3485df541fe8fdcda0bf",
+        "revalidated_report_sha256": "1973ec0e2034fa67fd2ada8a287fe32ee1f8cdacc618afba1aaf7b3f0bd7a63d",
+        "format_bindings": [],
+        "source_url": "https://static.mts.ru/mts_rf/contents/10677/mts_ifrs_cons_fs_21_22_rus.pdf"
+      },
+      {
+        "ticker": "SGZH",
+        "run": {
+          "id": 48388056514,
+          "head_sha": "853cc36574d8d3eafc120fbb0e6c80719b213dd4",
+          "status": "completed",
+          "conclusion": "failure",
+          "html_url": "https://github.com/AndreyDylevich/Agent_FI_analyst/actions/runs/48388056514",
+          "display_title": "История SGZH / maturity_inventory"
+        },
+        "pdf_sha256": "5fdc407326433bea53855e1aeaaf6e569e483bfac65cf93903a5901e930dbf90",
+        "tables": 2,
+        "source_rows": 10,
+        "arithmetic_summary": {
+          "пройдено": 9,
+          "недостаточно_данных": 12,
+          "расхождение": 1
+        },
+        "source_coverage_verified": true,
+        "provider_requests": 3,
+        "tokens": 5662,
+        "cached_replay_model_calls": 0,
+        "cached_replay_financial_cells_and_checks_identical": true,
+        "fresh_report_sha256": "53ae4b3063bb0eebb8add5e5e9d89ee4e97ca17a70946840e3a8637967692136",
+        "revalidated_report_sha256": "7f7bd15f1465a6168d4ae44513e49d315190de54c22478b7a9281682007919c0",
+        "format_bindings": [
+          {
+            "kind": "source_number_format",
+            "version": 1,
+            "model_number_format": "comma_grouped_dot_decimal",
+            "source_number_format": "space_grouped_decimal",
+            "monetary_tokens_changed": false
+          }
+        ],
+        "source_url": "https://segezha-group.com/upload/iblock/91d/0r3xa6k330atuj72rx7prs6hbixb65st.pdf"
+      }
+    ],
+    "positions": 82,
+    "numeric_values": 68,
+    "missing_cells": 14,
+    "arithmetic_summary": {
+      "пройдено": 10,
+      "недостаточно_данных": 15,
+      "расхождение": 1
+    },
+    "source_discrepancy": {
+      "as_of": "2021-12-31",
+      "delta_rub": "-1000000",
+      "tolerance_rub": "0",
+      "printed_total_mln_rub": "180158",
+      "sum_printed_buckets_mln_rub": "180157",
+      "source_modified": false
+    },
+    "independent_reference_supplied_to_model": false,
+    "canonical_sources_created": 0,
+    "financial_statuses_changed": false,
+    "model_calls_on_replay": 0,
+    "html": "validation/maturity-inventory-20261209/report/report.html"
+  },
+  "source_address_hints": "Version 2 derives full literal row/column captions and addresses from the native grid. Left label axis is excluded from money columns. No monetary values are supplied in hints or enum labels; dates/horizon labels remain literal source metadata.",
+  "schema_address_objects_independent": true,
+  "schema_roles_constrained_by_orientation": true,
+  "source_number_format_binding_version": 1,
+  "format_binding_only_after_literal_source_cell_match": true,
+  "source_bindings": "Only exact source missing markers may resolve to null; amounts, signs, years and source tokens are never repaired. Hyphenated caption words are compared literally after whitespace/dehyphenation, original text and responses preserved.",
+  "semantics": {
+    "contractual_payments_and_carrying_values_separate": true,
+    "interest_adjustments_separate_from_fees_modification_subsidy": true,
+    "interest_inferred_from_contractual_minus_carrying_difference": false,
+    "bank_deposits_trade_payables_not_promoted_to_corporate_debt": true,
+    "stock_rollforward_not_created_from_future_payments": true,
+    "as_of_snapshots_separate": true,
+    "printed_source_qualifiers_preserved": true,
+    "unlabelled_totals_not_given_invented_caption": true,
+    "missing_not_assumed_zero": true
+  },
+  "source_arithmetic_discrepancy": {
+    "as_of": "2021-12-31",
+    "delta_rub": "-1000000",
+    "tolerance_rub": "0",
+    "printed_total_mln_rub": "180158",
+    "sum_printed_buckets_mln_rub": "180157",
+    "source_modified": false
+  },
+  "source_arithmetic_limitation": "Strict zero-tolerance sum of published SGZH 2021 total buckets is 1 million RUB below the published contractual total. This records the printed arithmetic; cause/rounding not established and no number/status is repaired.",
+  "fresh_calls": 4,
+  "fresh_tokens": 7186,
+  "cached_replay_model_calls": 0,
+  "raw_financial_cells_and_checks_unchanged_on_replay": true,
+  "initial_rejected_runs": [
+    {
+      "ticker": "MTSS",
+      "run": {
+        "id": 48383806687,
+        "head_sha": "3f920de62f3a7a1e786c056310d0b1844c748a5d",
+        "status": "completed",
+        "conclusion": "failure",
+        "html_url": "https://github.com/AndreyDylevich/Agent_FI_analyst/actions/runs/48383806687",
+        "display_title": "История MTSS / maturity_inventory"
+      },
+      "version": 1,
+      "tables_accepted": 0,
+      "attempts": 2,
+      "tokens": 5094,
+      "errors": [
+        "Заголовок взят вне своего диапазона",
+        "Колонка 2: подпись не совпадает с исходным вертикальным заголовком"
+      ],
+      "responses_bytewise_preserved": true
+    },
+    {
+      "ticker": "SGZH",
+      "run": {
+        "id": 48383812281,
+        "head_sha": "3f920de62f3a7a1e786c056310d0b1844c748a5d",
+        "status": "completed",
+        "conclusion": "failure",
+        "html_url": "https://github.com/AndreyDylevich/Agent_FI_analyst/actions/runs/48383812281",
+        "display_title": "История SGZH / maturity_inventory"
+      },
+      "version": 1,
+      "tables_accepted": 0,
+      "attempts": 4,
+      "tokens": 7778,
+      "errors": [
+        "Колонка 1: подпись не совпадает с исходным вертикальным заголовком",
+        "Заголовок взят вне своего диапазона",
+        "Заголовок взят вне своего диапазона",
+        "Колонка 1: подпись не совпадает с исходным вертикальным заголовком"
+      ],
+      "responses_bytewise_preserved": true
+    },
+    {
+      "ticker": "MTSS",
+      "run": {
+        "id": 48385930255,
+        "head_sha": "079b4a0f6dc4d02555700c3a36a8d29620272a11",
+        "status": "completed",
+        "conclusion": "failure",
+        "html_url": "https://github.com/AndreyDylevich/Agent_FI_analyst/actions/runs/48385930255",
+        "display_title": "История MTSS / maturity_inventory"
+      },
+      "version": 2,
+      "tables_accepted": 0,
+      "attempts": 2,
+      "tokens": 4066,
+      "errors": [
+        "Единица нужна из заголовка той же страницы",
+        "Единица нужна из заголовка той же страницы"
+      ],
+      "responses_bytewise_preserved": true
+    },
+    {
+      "ticker": "SGZH",
+      "run": {
+        "id": 48385934101,
+        "head_sha": "079b4a0f6dc4d02555700c3a36a8d29620272a11",
+        "status": "completed",
+        "conclusion": "failure",
+        "html_url": "https://github.com/AndreyDylevich/Agent_FI_analyst/actions/runs/48385934101",
+        "display_title": "История SGZH / maturity_inventory"
+      },
+      "version": 2,
+      "tables_accepted": 0,
+      "attempts": 4,
+      "tokens": 8418,
+      "errors": [
+        "Единица нужна из заголовка той же страницы",
+        "Единица нужна из заголовка той же страницы",
+        "Единица нужна из заголовка той же страницы",
+        "Единица нужна из заголовка той же страницы"
+      ],
+      "responses_bytewise_preserved": true
+    }
+  ],
+  "native_baseline": [
+    {
+      "ticker": "MTSS",
+      "summary": {
+        "verified": 12
+      },
+      "all_values_and_states_unchanged": true,
+      "readonly_database_unchanged": true
+    },
+    {
+      "ticker": "SGZH",
+      "summary": {
+        "verified": 12
+      },
+      "all_values_and_states_unchanged": true,
+      "readonly_database_unchanged": true
+    }
+  ],
+  "preservation": {
+    "all_preexisting_databases_bytewise_unchanged": 172,
+    "databases_created": 0,
+    "canonical_sources_created": 0,
+    "statuses_promoted": 0,
+    "journals_calculations_dependencies_changed": 0,
+    "main_and_index_unchanged": true
+  },
+  "tests": {
+    "full_passed": 1555,
+    "full_seconds": "410.18",
+    "targeted_passed": 114,
+    "targeted_seconds": "15.13"
+  },
+  "report": {
+    "html_path": "validation/maturity-inventory-20261209/report/report.html",
+    "html_sha256": "b00cdd7725a83b73fef3c2f6a628f13d8c5861fdfae69e8964dd4b1088d345e5"
+  },
+  "limitations": [
+    "Only detected flat native matrices on one page, 2–12 monetary columns and explicit calendar-year-end snapshots of the current/previous year. OCR/other layouts/overlapping headers/nested subtotals are not accepted.",
+    "Role interpretation and completeness of all notes in a PDF need separate review. Detection not_found is not proof of no disclosure.",
+    "Source inventory/arithmetic do not grant canonical financial approval, debt/lease rollforward typing or comparison approval; stage 4 remains open."
+  ],
+  "open_work": [
+    "Типизация подтверждённого движения долга/аренды и отдельный финансовый допуск.",
+    "Дополнительные незнакомые PDF/макеты, OCR-графики, полный охват истории 3–5 лет и итоговая матрица этапа 4."
+  ],
+  "stage4_complete": false,
+  "financial_audit_complete": false,
+  "comparability_approved": false,
+  "messages_sent": false,
+  "final_code_publication": {
+    "branch": "codex/general-maturity-format-binding-20261209",
+    "commit": "af359c6d04990421f7cabc1763843e43da81077f",
+    "local_commit": "af359c6d04990421f7cabc1763843e43da81077f",
+    "git_tree_sha": "c7c1e972dbd94777113fa57370d2b56abe211295",
+    "tree_verified": true,
+    "original_main_unchanged": true
+  }
+}
