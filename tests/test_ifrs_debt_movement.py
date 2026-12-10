@@ -301,3 +301,30 @@ def test_general_rollforward_never_borrows_years_from_an_earlier_table(header):
  changed=replace(pdf,pages=(pdf.pages[0],replace(pdf.pages[1],text='\n'.join(lines))))
  regions,issues=find_regions(changed,'debt',options['period'])
  assert not regions and issues
+
+
+@pytest.mark.parametrize('marker',['','-','—','–'])
+def test_general_rollforward_blank_source_marker_is_only_missing_not_a_financial_repair(marker):
+ from agent.extract.rollforward_inventory import validate_inventory
+ pdf,region,data,options=generic_rollforward(missing=True)
+ lines=pdf.pages[1].text.splitlines();lines[7]=lines[7].replace('-', ' ')
+ pdf=replace(pdf,pages=(pdf.pages[0],replace(pdf.pages[1],text='\n'.join(lines))))
+ data['rows'][3]['values']['2022']=marker
+ original=json.loads(json.dumps(data))
+ checked=validate_inventory(json.dumps(data),pdf,region,**options)
+ assert data==original
+ assert checked['rows'][3]['values']['2022']==marker
+ observation=checked['rows'][3]['observations'][0]
+ assert observation['missing'] and observation['normalized'] is None and observation['raw_value'] is None
+ assert checked['year_summary'][0]['status']=='недостаточно_данных'
+ assert checked['source_bindings']==[{'kind':'source_blank_marker','row':8,'year':'2022','model_marker':marker,'source_marker':'','normalized_missing':True}]
+
+
+@pytest.mark.parametrize('value',['0','(0)','1','(1)'])
+def test_general_rollforward_blank_source_never_accepts_a_numeric_value(value):
+ from agent.extract.rollforward_inventory import validate_inventory
+ pdf,region,data,options=generic_rollforward(missing=True)
+ lines=pdf.pages[1].text.splitlines();lines[7]=lines[7].replace('-', ' ')
+ pdf=replace(pdf,pages=(pdf.pages[0],replace(pdf.pages[1],text='\n'.join(lines))))
+ data['rows'][3]['values']['2022']=value
+ with pytest.raises(ValueError,match='не нуля'):validate_inventory(json.dumps(data),pdf,region,**options)

@@ -152,8 +152,11 @@ def validate_inventory(content,pdf,region,*,ticker,entity_token,period,context):
             raw=row['values'][year];cell=cells[year];window=period if year==years[0] else period.shift_years(-1)
             if cell in ('','-','—','–'):
                 if raw is not None:
-                    if cell not in ('-','—','–') or raw not in ('-','—','–'):raise ValueError(f'L{key}/{year}: прочерк/пустота требуют пропуска, не нуля')
-                    bindings.append({'kind':'source_missing_marker','row':key,'year':year,'model_marker':raw,'source_marker':cell,'normalized_missing':True})
+                    if raw not in ('','-','—','–'):raise ValueError(f'L{key}/{year}: прочерк/пустота требуют пропуска, не нуля')
+                    # Лексический маркер не становится числом: источник и ответ остаются
+                    # буквальными, наблюдение — None даже при пустоте вместо прочерка.
+                    bindings.append({'kind':'source_blank_marker' if cell=='' else 'source_missing_marker',
+                        'row':key,'year':year,'model_marker':raw,'source_marker':cell,'normalized_missing':True})
                 values[year]=None;source_raw=None
             else:
                 if not isinstance(raw,str) or parse_amount(raw,data['number_format'])!=parse_amount(cell,data['number_format']):
