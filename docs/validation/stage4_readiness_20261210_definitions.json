@@ -1,0 +1,143 @@
+{
+  "checked_date_moscow": "2026-12-10",
+  "stage": 4,
+  "stage4_complete": false,
+  "estimated_completion_percent_range": [
+    70,
+    80
+  ],
+  "assessment_type": "Инженерная оценка по критериям, без измеренных весов. Не доля тестов, строк, обработанных PDF или исходных чисел.",
+  "assessment_basis": "Действующие требования этапа 4 и позднее уточнение пользователя об одном общем алгоритме. Профильные эталоны подтверждают отдельные источники, но не закрывают общий путь незнакомых PDF.",
+  "not_derived_from_test_count": true,
+  "not_derived_from_cash_mapping_percentage": true,
+  "missing_source_values_are_not_automatically_unfinished_software": true,
+  "profiled_success_is_not_general_acceptance": true,
+  "criteria_groups": [
+    {
+      "id": "general_forms",
+      "status": "частично",
+      "evidence": [
+        "ifrs_general_income_cash_units_check.json",
+        "ifrs_general_sgzh_income_cash_check.json",
+        "ifrs_general_cash_inventory_check.json"
+      ],
+      "done": "Общий путь баланса и выбранных ОПУ/ОДДС проверен на МТС/Сегеже FY2022 без индивидуальной схемы; полная опись трёх разделов ОДДС сохраняется. Общая типизация ОДДС расширена до 19 определений, 47 точных числовых кандидатов проверены свежими ответами. Общие определения первичных строк и отдельные native/OCR-приёмки дополнительно проверены; это не подтверждает полный охват незнакомых документов.",
+      "remaining": "Подтвердить полный общий охват основных форм и корректную обработку разных макетов/OCR на дополнительных незнакомых PDF."
+    },
+    {
+      "id": "notes",
+      "status": "частично",
+      "evidence": [
+        "ifrs_mts_source_links_fresh_check.json",
+        "ifrs_segments_fresh_check.json",
+        "ifrs_general_interest_notes_check.json",
+        "ifrs_general_lease_notes_check.json",
+        "ifrs_general_debt_notes_check.json",
+        "ifrs_general_rollforward_inventory_check.json",
+        "ifrs_general_maturity_inventory_check.json",
+        "ifrs_general_rollforward_mapping_check.json",
+        "ifrs_general_rollforward_import_review_check.json",
+        "ifrs_general_rollforward_holdout_check.json",
+        "ifrs_general_rollforward_definitions_check.json"
+      ],
+      "done": "Общая опись сроков по инструментам проверена на двух PDF; договорные платежи, проценты и балансовая стоимость различаются. Типизация/переносимый импорт движений и отдельный допуск определений приняты на SGZH FY2022. Дополнительные SGZH FY2025 долг/FY2024 аренда: 27 чисел/5 пропусков проверены, 23 точных наблюдения приняты в новой копии БД; четыре числовые позиции без определения сохранены в описи. Исходная арифметика 1/3, полная финансовая приёмка новых четырёх годовых мостов недостаточна. Новая версия типизации добавляет четыре общих определения без изменения прежних. Четыре новых числовых наблюдения приняты; арендный финансовый мост 2023 прошёл, три остальных недостаточны. В новом долговом прогоне два прочих движения оставлены без точного выбора; полный набор меток не совпал с эталоном.",
+      "remaining": "Устойчивость общего выбора, включая прочие движения; буквальные начальные даты, горизонтальные и OCR-макеты, другие эмитенты. Прежние PDF используются для проверки расширения определений, а не для заявления нового независимого охвата."
+    },
+    {
+      "id": "checks",
+      "status": "в_основном_готово",
+      "evidence": [
+        "ifrs_cross_form_coverage_check.json",
+        "ifrs_source_position_coverage_check.json",
+        "ifrs_general_cash_inventory_check.json"
+      ],
+      "done": "Тождества, межформенные связи, источник/знак/масштаб/колонка, исходные расхождения и неполные составы различаются. Для полной сверки движения проверяются не только арифметика, но и допуск всех финансовых входов. Успех исходной арифметики не превращает неизвестный тип в проверенный.",
+      "remaining": "Свести итоговую матрицу общего охвата; существующие профильные проверки не считать доказательством универсальности."
+    },
+    {
+      "id": "provenance_and_safety",
+      "status": "в_основном_готово",
+      "evidence": [
+        "ifrs_general_cash_import_check.json",
+        "ifrs_general_cash_financial_review_check.json",
+        "ifrs_general_rollforward_import_review_check.json",
+        "ifrs_general_rollforward_holdout_check.json",
+        "ifrs_general_rollforward_definitions_check.json"
+      ],
+      "done": "SQLite/Decimal/цитаты/оригинальные ответы/история/совместный журнал/отдельный допуск/идемпотентность и откат проверены. Сквозной переносимый импорт движений, явный допуск состава/определений, блокировка SQL-статуса без решения и точное воспроизведение из кэша проверены на дополнительных источниках. Версии словаря/контракта 1 и 2 разделены; старые импорты и допуски воспроизводятся по версии журнала, кэш не обновляется молча.",
+      "remaining": "Подтвердить эти свойства для расширенного общего состава форм и примечаний."
+    },
+    {
+      "id": "history",
+      "status": "частично",
+      "evidence": [
+        "ifrs_history_balance_acceptance_check.json",
+        "ifrs_native_history_forms_fresh_check.json",
+        "ifrs_mvid_annual_forms_fresh_check.json"
+      ],
+      "done": "Архив и выбранная история балансов/потоков приняты; два годовых окна рассчитываются отдельно.",
+      "remaining": "Довести общий путь всех требуемых форм/примечаний за 3–5 лет; выбранные суммы не объявлять полной историей."
+    },
+    {
+      "id": "comparability",
+      "status": "частично",
+      "evidence": [
+        "ifrs_annual_comparability_guard_check.json",
+        "ifrs_annual_preparation_basis_check.json",
+        "ifrs_comparability_guard_reload_check.json"
+      ],
+      "done": "Политика, база, периметр и IFRS16/18 учитываются; неизвестная сопоставимость блокирует рост и после открытия базы. Для новых выпусков отдельно сохранена специальная основа с исключёнными раскрытиями; допуск чисел не стал одобрением сопоставимости.",
+      "remaining": "Завершить содержательный анализ исторических окон и последовательные решения с доказательствами. Допустима обоснованная недостаточность, положительные решения не форсируются."
+    }
+  ],
+  "next_priorities": [
+    "Устойчивость классификации полностью раскрытой строки прочих движений без принудительного exact и без подмены неизвестных строк.",
+    "Буквальные начальные даты, горизонтальные и OCR-макеты; другие эмитенты и полный исторический охват 3–5 лет.",
+    "Итоговый адресный охват форм/примечаний и содержательные решения о сопоставимости."
+  ],
+  "messages_sent": 0,
+  "zero_candidate_coverage_audit_supported": true,
+  "previous_assessment": "docs/validation/stage4_readiness_20261210.json",
+  "estimated_completion_percent": 75,
+  "latest_case_protocol": "docs/validation/ifrs_general_rollforward_definitions_check.json",
+  "financial_audit_complete": false,
+  "source_missingness_not_filled_with_zero": true,
+  "current_increment": "Определения движений v2 проверены на прежних двух PDF: четыре ранее нетипизированных числовых наблюдения приняты отдельно. В новом прогоне выбрано 25 из 27 чисел: два прочих движения модель оставила component. Старые приёмки v1 не переписаны. Пять пропусков сохранены; финансовые мосты 1 пройден / 3 недостаточны.",
+  "latest_local_tests": {
+    "full_passed": 1650,
+    "full_seconds": "516.54",
+    "targeted_passed": 87,
+    "targeted_seconds": "93.26"
+  },
+  "financial_bridge_gaps_are_not_automatically_software_bugs": true,
+  "source_numbers_modified": false,
+  "source_statuses_explicitly_reviewed_in_new_database": 25,
+  "new_source_observations_per_validation_database": 25,
+  "evidence_sha256": {
+    "docs/validation/ifrs_general_income_cash_units_check.json": "087c689df2660ed5eaaad1ba6c9f055e0f76327d4d616dab4b058fc6e921c702",
+    "docs/validation/ifrs_general_sgzh_income_cash_check.json": "45dfd605e2c0432315c26a1cfbec2a9b4a42ce838cd8af3b9b57bc7d8defdaae",
+    "docs/validation/ifrs_general_cash_inventory_check.json": "504b11a852ca9c9ac4ac19e036ecd12a13a0b3f409112d25e62531232d029443",
+    "docs/validation/ifrs_mts_source_links_fresh_check.json": "de69b05acc3fdd5af69804ff4ba030226e4526c66344da11dfe387242525f3dd",
+    "docs/validation/ifrs_segments_fresh_check.json": "ce930fe883207a8b90363b636dbb7e6411df3a019498d5e9c27698e5cabe57c7",
+    "docs/validation/ifrs_general_interest_notes_check.json": "c769093f69bd873a062f4cb56b551bf6a4eededfdc273c89da0403ec1ef08259",
+    "docs/validation/ifrs_general_lease_notes_check.json": "41a463f1fa5aa461991402758726b5fea0fe5c98fd5f028c18952660520a301a",
+    "docs/validation/ifrs_general_debt_notes_check.json": "9d9843d624497d341086f9c0d029d9075eee0a497c129b6e35faac91b0900b88",
+    "docs/validation/ifrs_general_rollforward_inventory_check.json": "42b6a3911a1eae522f4a101880d84c90f27bbf43049216f8ec2d4074d03e7287",
+    "docs/validation/ifrs_general_maturity_inventory_check.json": "ba5d509e69e7cc82384e0e463fa0bc7efa917c934888f5e5454ffdc26a1c6852",
+    "docs/validation/ifrs_general_rollforward_mapping_check.json": "771486ba84d73d05d7068eecbd10463ed434ae053da660f6cf0b253b41f85685",
+    "docs/validation/ifrs_general_rollforward_import_review_check.json": "2e2d465bd9ee9ddcfbdc821e72870e7e7568aa245b563c861b42adfd82824c7b",
+    "docs/validation/ifrs_general_rollforward_holdout_check.json": "120a3bbbd3a08e22604c3eb46c54941b4a8d79588cfc8b2715a304eaa944dec8",
+    "docs/validation/ifrs_general_rollforward_definitions_check.json": "875e1a7497c2b32ff7955ec5eb66bb8ab6bd0532dc09ebe2ff7323e0218d172e",
+    "docs/validation/ifrs_cross_form_coverage_check.json": "5bd2ade4431ce28635887f1459f0818ea4bdb98a5e8bb0755cea5ca67f6aee81",
+    "docs/validation/ifrs_source_position_coverage_check.json": "b9682b9d21d732f35c9b6799b598d97d47b74df13c372bc981f2e336b88ff2be",
+    "docs/validation/ifrs_general_cash_import_check.json": "7b48723fd79f1a03fddc4a62170314968ce175b9f952f5ba4c10be63563daa8b",
+    "docs/validation/ifrs_general_cash_financial_review_check.json": "cb622963fab4495bbe9683cf5f4f76d77a210ddbd363c0028d14abe2f1dac468",
+    "docs/validation/ifrs_history_balance_acceptance_check.json": "07e90ba8aa31f34877a4ab0343bf115970568b0af7b52728e34c631623e4cd88",
+    "docs/validation/ifrs_native_history_forms_fresh_check.json": "f1df4bbd6dc90da9c78a4242251fc5e44450641c89ac356938fbd3f2e68daa2b",
+    "docs/validation/ifrs_mvid_annual_forms_fresh_check.json": "92cf1927c3ed70877b0edaf38d2d44ed7d37314e851032fdd73292c13fbe6c22",
+    "docs/validation/ifrs_annual_comparability_guard_check.json": "55b7fc3cd0a8a105180fc4510cca5d131845056ed58bf6a9992a0e2ff99e347d",
+    "docs/validation/ifrs_annual_preparation_basis_check.json": "bd30bcfcab68014e15a6e0f15065932d43f2343438d2ddf652162a70e8f90eda",
+    "docs/validation/ifrs_comparability_guard_reload_check.json": "0866b46b05062461fa182efd9482e97230d3d738d67e6375ea84f670e98e358a"
+  },
+  "preexisting_source_values_modified": false
+}
