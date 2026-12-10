@@ -1,0 +1,1665 @@
+{
+  "date": "2026-12-10",
+  "import_version": 1,
+  "protocol_kind": "rollforward_inventory_mapping",
+  "financial_source_review_version": 6,
+  "code_publication": {
+    "branch": "codex/general-rollforward-import-review-v2-20261210",
+    "commit": "ccdb8d675a47217156d97ff2f7dfc98929bea818",
+    "local_commit": "ccdb8d675a47217156d97ff2f7dfc98929bea818",
+    "git_tree_sha": "a747de78fa7790ae469b6fcdd77ac921618f93af",
+    "tree_verified": true,
+    "original_main_unchanged": true
+  },
+  "extraction_mode": "general",
+  "company_or_pdf_runtime_profiles_added": false,
+  "review_preparation": {
+    "pdf_sha256": "5fdc407326433bea53855e1aeaaf6e569e483bfac65cf93903a5901e930dbf90",
+    "pdf_path": "validation/sgzh-source-acceptance-20261206/sgzh/report/pdf/5fdc407326433bea53855e1aeaaf6e569e483bfac65cf93903a5901e930dbf90.pdf",
+    "model_calls": 0,
+    "reviewed_pages": [
+      1,
+      2,
+      5,
+      44,
+      45,
+      54,
+      55,
+      56
+    ],
+    "independent_reference_sha256": "d0472e506a1a1ba49fc0171f8c977fac7529633af2e59ff2c75ee9e66a6308f5",
+    "independent_numeric_reference_sha256": "774abd4886246858dfaa8bfce2a018b05d9b69b19826f206811a8d387d919396",
+    "source_paths": {
+      "debt": "validation/rollforward-mapping-20261209/fresh-v1-debt/rollforward_mapping",
+      "leases": "validation/rollforward-mapping-20261209/fresh-v1-leases/rollforward_mapping"
+    },
+    "rows": 27,
+    "missing": 3,
+    "review_decision_supplied_to_model": false
+  },
+  "case_acceptance": {
+    "ticker": "SGZH",
+    "imported_rows": 27,
+    "explicitly_reviewed_rows": 27,
+    "source_missing_positions_preserved": 3,
+    "annual_bridge_summary": {
+      "недостаточно_данных": 3,
+      "пройдено": 1
+    },
+    "model_requests": 0,
+    "raw_database_sha256": "369eb6ef3bcdc0816b30cbd688a7f0dee830fcc1804743107827477c54bb02f1",
+    "reviewed_database_sha256": "966a00d449268a16bc564a42070c5d1c8fc142171ace8f5c9db1efb5f5105deb",
+    "all_original_source_fields_except_explicit_status_identical": true,
+    "raw_database_bytewise_unchanged_by_review": true,
+    "idempotent_import_bytewise_unchanged": true,
+    "idempotent_review_bytewise_unchanged": true,
+    "metric_values_created": 0,
+    "canonical_aliases_to_cash_flow_or_total_debt": false,
+    "comparability_approved": false,
+    "financial_audit_complete": false,
+    "stage4_complete": false
+  },
+  "independent_reference": {
+    "pdf_sha256": "5fdc407326433bea53855e1aeaaf6e569e483bfac65cf93903a5901e930dbf90",
+    "source_url": "https://segezha-group.com/upload/iblock/91d/0r3xa6k330atuj72rx7prs6hbixb65st.pdf",
+    "unit": "млн руб.",
+    "rows": [
+      {
+        "item_id": "rf_debt_opening",
+        "statement": "notes",
+        "start": null,
+        "end": "2021-12-31",
+        "value": "73770",
+        "normalized_value": "73770000000",
+        "status": "не_проверено",
+        "cash_flow_section": null,
+        "original_name": "Обязательство на начало года",
+        "raw_value": "73 770",
+        "column_header": "2022",
+        "evidence": {
+          "page": 45,
+          "start_line": 10,
+          "end_line": 10
+        },
+        "unit_evidence": {
+          "page": 45,
+          "start_line": 4,
+          "end_line": 4
+        }
+      },
+      {
+        "item_id": "rf_debt_opening",
+        "statement": "notes",
+        "start": null,
+        "end": "2020-12-31",
+        "value": "53252",
+        "normalized_value": "53252000000",
+        "status": "не_проверено",
+        "cash_flow_section": null,
+        "original_name": "Обязательство на начало года",
+        "raw_value": "53 252",
+        "column_header": "2021",
+        "evidence": {
+          "page": 45,
+          "start_line": 10,
+          "end_line": 10
+        },
+        "unit_evidence": {
+          "page": 45,
+          "start_line": 4,
+          "end_line": 4
+        }
+      },
+      {
+        "item_id": "rf_debt_proceeds",
+        "statement": "notes",
+        "start": "2022-01-01",
+        "end": "2022-12-31",
+        "value": "101102",
+        "normalized_value": "101102000000",
+        "status": "не_проверено",
+        "cash_flow_section": null,
+        "original_name": "Получение займов и кредитов",
+        "raw_value": "101 102",
+        "column_header": "2022",
+        "evidence": {
+          "page": 45,
+          "start_line": 11,
+          "end_line": 11
+        },
+        "unit_evidence": {
+          "page": 45,
+          "start_line": 4,
+          "end_line": 4
+        }
+      },
+      {
+        "item_id": "rf_debt_proceeds",
+        "statement": "notes",
+        "start": "2021-01-01",
+        "end": "2021-12-31",
+        "value": "41242",
+        "normalized_value": "41242000000",
+        "status": "не_проверено",
+        "cash_flow_section": null,
+        "original_name": "Получение займов и кредитов",
+        "raw_value": "41 242",
+        "column_header": "2021",
+        "evidence": {
+          "page": 45,
+          "start_line": 11,
+          "end_line": 11
+        },
+        "unit_evidence": {
+          "page": 45,
+          "start_line": 4,
+          "end_line": 4
+        }
+      },
+      {
+        "item_id": "rf_debt_repayments",
+        "statement": "notes",
+        "start": "2022-01-01",
+        "end": "2022-12-31",
+        "value": "-44472",
+        "normalized_value": "-44472000000",
+        "status": "не_проверено",
+        "cash_flow_section": null,
+        "original_name": "Погашение займов и кредитов",
+        "raw_value": "(44 472)",
+        "column_header": "2022",
+        "evidence": {
+          "page": 45,
+          "start_line": 12,
+          "end_line": 12
+        },
+        "unit_evidence": {
+          "page": 45,
+          "start_line": 4,
+          "end_line": 4
+        }
+      },
+      {
+        "item_id": "rf_debt_repayments",
+        "statement": "notes",
+        "start": "2021-01-01",
+        "end": "2021-12-31",
+        "value": "-22637",
+        "normalized_value": "-22637000000",
+        "status": "не_проверено",
+        "cash_flow_section": null,
+        "original_name": "Погашение займов и кредитов",
+        "raw_value": "(22 637)",
+        "column_header": "2021",
+        "evidence": {
+          "page": 45,
+          "start_line": 12,
+          "end_line": 12
+        },
+        "unit_evidence": {
+          "page": 45,
+          "start_line": 4,
+          "end_line": 4
+        }
+      },
+      {
+        "item_id": "rf_debt_fair_value",
+        "statement": "notes",
+        "start": "2022-01-01",
+        "end": "2022-12-31",
+        "value": "-212",
+        "normalized_value": "-212000000",
+        "status": "не_проверено",
+        "cash_flow_section": null,
+        "original_name": "Корректировки до справедливой стоимости",
+        "raw_value": "(212)",
+        "column_header": "2022",
+        "evidence": {
+          "page": 45,
+          "start_line": 14,
+          "end_line": 14
+        },
+        "unit_evidence": {
+          "page": 45,
+          "start_line": 4,
+          "end_line": 4
+        }
+      },
+      {
+        "item_id": "rf_debt_fair_value",
+        "statement": "notes",
+        "start": "2021-01-01",
+        "end": "2021-12-31",
+        "value": "-36",
+        "normalized_value": "-36000000",
+        "status": "не_проверено",
+        "cash_flow_section": null,
+        "original_name": "Корректировки до справедливой стоимости",
+        "raw_value": "(36)",
+        "column_header": "2021",
+        "evidence": {
+          "page": 45,
+          "start_line": 14,
+          "end_line": 14
+        },
+        "unit_evidence": {
+          "page": 45,
+          "start_line": 4,
+          "end_line": 4
+        }
+      },
+      {
+        "item_id": "rf_debt_business_combination",
+        "statement": "notes",
+        "start": "2021-01-01",
+        "end": "2021-12-31",
+        "value": "4352",
+        "normalized_value": "4352000000",
+        "status": "не_проверено",
+        "cash_flow_section": null,
+        "original_name": "Поступление при объединении бизнеса (Примечание 5)",
+        "raw_value": "4 352",
+        "column_header": "2021",
+        "evidence": {
+          "page": 45,
+          "start_line": 15,
+          "end_line": 15
+        },
+        "unit_evidence": {
+          "page": 45,
+          "start_line": 4,
+          "end_line": 4
+        }
+      },
+      {
+        "item_id": "rf_debt_fx",
+        "statement": "notes",
+        "start": "2022-01-01",
+        "end": "2022-12-31",
+        "value": "-6347",
+        "normalized_value": "-6347000000",
+        "status": "не_проверено",
+        "cash_flow_section": null,
+        "original_name": "Курсовые разницы*",
+        "raw_value": "(6 347)",
+        "column_header": "2022",
+        "evidence": {
+          "page": 45,
+          "start_line": 16,
+          "end_line": 16
+        },
+        "unit_evidence": {
+          "page": 45,
+          "start_line": 4,
+          "end_line": 4
+        }
+      },
+      {
+        "item_id": "rf_debt_fx",
+        "statement": "notes",
+        "start": "2021-01-01",
+        "end": "2021-12-31",
+        "value": "-2403",
+        "normalized_value": "-2403000000",
+        "status": "не_проверено",
+        "cash_flow_section": null,
+        "original_name": "Курсовые разницы*",
+        "raw_value": "(2 403)",
+        "column_header": "2021",
+        "evidence": {
+          "page": 45,
+          "start_line": 16,
+          "end_line": 16
+        },
+        "unit_evidence": {
+          "page": 45,
+          "start_line": 4,
+          "end_line": 4
+        }
+      },
+      {
+        "item_id": "rf_debt_closing",
+        "statement": "notes",
+        "start": null,
+        "end": "2022-12-31",
+        "value": "123841",
+        "normalized_value": "123841000000",
+        "status": "не_проверено",
+        "cash_flow_section": null,
+        "original_name": "Обязательство на конец года",
+        "raw_value": "123 841",
+        "column_header": "2022",
+        "evidence": {
+          "page": 45,
+          "start_line": 17,
+          "end_line": 17
+        },
+        "unit_evidence": {
+          "page": 45,
+          "start_line": 4,
+          "end_line": 4
+        }
+      },
+      {
+        "item_id": "rf_debt_closing",
+        "statement": "notes",
+        "start": null,
+        "end": "2021-12-31",
+        "value": "73770",
+        "normalized_value": "73770000000",
+        "status": "не_проверено",
+        "cash_flow_section": null,
+        "original_name": "Обязательство на конец года",
+        "raw_value": "73 770",
+        "column_header": "2021",
+        "evidence": {
+          "page": 45,
+          "start_line": 17,
+          "end_line": 17
+        },
+        "unit_evidence": {
+          "page": 45,
+          "start_line": 4,
+          "end_line": 4
+        }
+      },
+      {
+        "item_id": "rf_lease_opening",
+        "statement": "notes",
+        "start": null,
+        "end": "2021-12-31",
+        "value": "25174",
+        "normalized_value": "25174000000",
+        "status": "не_проверено",
+        "cash_flow_section": null,
+        "original_name": "Обязательство на начало года",
+        "raw_value": "25 174",
+        "column_header": "2022",
+        "evidence": {
+          "page": 56,
+          "start_line": 20,
+          "end_line": 20
+        },
+        "unit_evidence": {
+          "page": 56,
+          "start_line": 4,
+          "end_line": 4
+        }
+      },
+      {
+        "item_id": "rf_lease_opening",
+        "statement": "notes",
+        "start": null,
+        "end": "2020-12-31",
+        "value": "10954",
+        "normalized_value": "10954000000",
+        "status": "не_проверено",
+        "cash_flow_section": null,
+        "original_name": "Обязательство на начало года",
+        "raw_value": "10 954",
+        "column_header": "2021",
+        "evidence": {
+          "page": 56,
+          "start_line": 20,
+          "end_line": 20
+        },
+        "unit_evidence": {
+          "page": 56,
+          "start_line": 4,
+          "end_line": 4
+        }
+      },
+      {
+        "item_id": "rf_lease_payments",
+        "statement": "notes",
+        "start": "2022-01-01",
+        "end": "2022-12-31",
+        "value": "-4143",
+        "normalized_value": "-4143000000",
+        "status": "не_проверено",
+        "cash_flow_section": null,
+        "original_name": "Платежи по обязательствам по аренде",
+        "raw_value": "(4 143)",
+        "column_header": "2022",
+        "evidence": {
+          "page": 56,
+          "start_line": 21,
+          "end_line": 21
+        },
+        "unit_evidence": {
+          "page": 56,
+          "start_line": 4,
+          "end_line": 4
+        }
+      },
+      {
+        "item_id": "rf_lease_payments",
+        "statement": "notes",
+        "start": "2021-01-01",
+        "end": "2021-12-31",
+        "value": "-1710",
+        "normalized_value": "-1710000000",
+        "status": "не_проверено",
+        "cash_flow_section": null,
+        "original_name": "Платежи по обязательствам по аренде",
+        "raw_value": "(1 710)",
+        "column_header": "2021",
+        "evidence": {
+          "page": 56,
+          "start_line": 21,
+          "end_line": 21
+        },
+        "unit_evidence": {
+          "page": 56,
+          "start_line": 4,
+          "end_line": 4
+        }
+      },
+      {
+        "item_id": "rf_lease_contracts_combined",
+        "statement": "notes",
+        "start": "2022-01-01",
+        "end": "2022-12-31",
+        "value": "228",
+        "normalized_value": "228000000",
+        "status": "не_проверено",
+        "cash_flow_section": null,
+        "original_name": "Заключение/(выбытие) и модификация договоров аренды",
+        "raw_value": "228",
+        "column_header": "2022",
+        "evidence": {
+          "page": 56,
+          "start_line": 23,
+          "end_line": 23
+        },
+        "unit_evidence": {
+          "page": 56,
+          "start_line": 4,
+          "end_line": 4
+        }
+      },
+      {
+        "item_id": "rf_lease_contracts_combined",
+        "statement": "notes",
+        "start": "2021-01-01",
+        "end": "2021-12-31",
+        "value": "2043",
+        "normalized_value": "2043000000",
+        "status": "не_проверено",
+        "cash_flow_section": null,
+        "original_name": "Заключение/(выбытие) и модификация договоров аренды",
+        "raw_value": "2 043",
+        "column_header": "2021",
+        "evidence": {
+          "page": 56,
+          "start_line": 23,
+          "end_line": 23
+        },
+        "unit_evidence": {
+          "page": 56,
+          "start_line": 4,
+          "end_line": 4
+        }
+      },
+      {
+        "item_id": "rf_lease_interest",
+        "statement": "notes",
+        "start": "2022-01-01",
+        "end": "2022-12-31",
+        "value": "2273",
+        "normalized_value": "2273000000",
+        "status": "не_проверено",
+        "cash_flow_section": null,
+        "original_name": "Процентные расходы",
+        "raw_value": "2 273",
+        "column_header": "2022",
+        "evidence": {
+          "page": 56,
+          "start_line": 24,
+          "end_line": 24
+        },
+        "unit_evidence": {
+          "page": 56,
+          "start_line": 4,
+          "end_line": 4
+        }
+      },
+      {
+        "item_id": "rf_lease_interest",
+        "statement": "notes",
+        "start": "2021-01-01",
+        "end": "2021-12-31",
+        "value": "1146",
+        "normalized_value": "1146000000",
+        "status": "не_проверено",
+        "cash_flow_section": null,
+        "original_name": "Процентные расходы",
+        "raw_value": "1 146",
+        "column_header": "2021",
+        "evidence": {
+          "page": 56,
+          "start_line": 24,
+          "end_line": 24
+        },
+        "unit_evidence": {
+          "page": 56,
+          "start_line": 4,
+          "end_line": 4
+        }
+      },
+      {
+        "item_id": "rf_lease_business_combination",
+        "statement": "notes",
+        "start": "2021-01-01",
+        "end": "2021-12-31",
+        "value": "12841",
+        "normalized_value": "12841000000",
+        "status": "не_проверено",
+        "cash_flow_section": null,
+        "original_name": "Поступление при объединении бизнеса (Примечание 5)",
+        "raw_value": "12 841",
+        "column_header": "2021",
+        "evidence": {
+          "page": 56,
+          "start_line": 25,
+          "end_line": 25
+        },
+        "unit_evidence": {
+          "page": 56,
+          "start_line": 4,
+          "end_line": 4
+        }
+      },
+      {
+        "item_id": "rf_lease_consolidation",
+        "statement": "notes",
+        "start": "2022-01-01",
+        "end": "2022-12-31",
+        "value": "59",
+        "normalized_value": "59000000",
+        "status": "не_проверено",
+        "cash_flow_section": null,
+        "original_name": "Консолидация обязательств Группы «Сегежа Запад»",
+        "raw_value": "59",
+        "column_header": "2022",
+        "evidence": {
+          "page": 56,
+          "start_line": 26,
+          "end_line": 26
+        },
+        "unit_evidence": {
+          "page": 56,
+          "start_line": 4,
+          "end_line": 4
+        }
+      },
+      {
+        "item_id": "rf_lease_fx",
+        "statement": "notes",
+        "start": "2022-01-01",
+        "end": "2022-12-31",
+        "value": "-76",
+        "normalized_value": "-76000000",
+        "status": "не_проверено",
+        "cash_flow_section": null,
+        "original_name": "Курсовые разницы*",
+        "raw_value": "(76)",
+        "column_header": "2022",
+        "evidence": {
+          "page": 56,
+          "start_line": 27,
+          "end_line": 27
+        },
+        "unit_evidence": {
+          "page": 56,
+          "start_line": 4,
+          "end_line": 4
+        }
+      },
+      {
+        "item_id": "rf_lease_fx",
+        "statement": "notes",
+        "start": "2021-01-01",
+        "end": "2021-12-31",
+        "value": "-100",
+        "normalized_value": "-100000000",
+        "status": "не_проверено",
+        "cash_flow_section": null,
+        "original_name": "Курсовые разницы*",
+        "raw_value": "(100)",
+        "column_header": "2021",
+        "evidence": {
+          "page": 56,
+          "start_line": 27,
+          "end_line": 27
+        },
+        "unit_evidence": {
+          "page": 56,
+          "start_line": 4,
+          "end_line": 4
+        }
+      },
+      {
+        "item_id": "rf_lease_closing",
+        "statement": "notes",
+        "start": null,
+        "end": "2022-12-31",
+        "value": "23515",
+        "normalized_value": "23515000000",
+        "status": "не_проверено",
+        "cash_flow_section": null,
+        "original_name": "Обязательство на конец года",
+        "raw_value": "23 515",
+        "column_header": "2022",
+        "evidence": {
+          "page": 56,
+          "start_line": 28,
+          "end_line": 28
+        },
+        "unit_evidence": {
+          "page": 56,
+          "start_line": 4,
+          "end_line": 4
+        }
+      },
+      {
+        "item_id": "rf_lease_closing",
+        "statement": "notes",
+        "start": null,
+        "end": "2021-12-31",
+        "value": "25174",
+        "normalized_value": "25174000000",
+        "status": "не_проверено",
+        "cash_flow_section": null,
+        "original_name": "Обязательство на конец года",
+        "raw_value": "25 174",
+        "column_header": "2021",
+        "evidence": {
+          "page": 56,
+          "start_line": 28,
+          "end_line": 28
+        },
+        "unit_evidence": {
+          "page": 56,
+          "start_line": 4,
+          "end_line": 4
+        }
+      }
+    ]
+  },
+  "explicit_review_decision": {
+    "version": 6,
+    "ticker": "SGZH",
+    "reviewer": "Codex — визуальный просмотр оригинала и отдельная проверка определений",
+    "reason": "Ограниченный допуск точности и определений 27 исходных наблюдений в раскрытых агрегатах движения. Не одобряет общую полноту, денежные алиасы, общий долг и сопоставимость.",
+    "pdf_sha256": "5fdc407326433bea53855e1aeaaf6e569e483bfac65cf93903a5901e930dbf90",
+    "reference_sha256": "d0472e506a1a1ba49fc0171f8c977fac7529633af2e59ff2c75ee9e66a6308f5",
+    "reviewed_pages": [
+      1,
+      2,
+      5,
+      44,
+      45,
+      54,
+      55,
+      56
+    ],
+    "source_context_reviewed": true,
+    "standard": "IFRS",
+    "scope": "group",
+    "selected_observations": [
+      {
+        "item_id": "rf_debt_opening",
+        "statement": "notes",
+        "start": null,
+        "end": "2021-12-31"
+      },
+      {
+        "item_id": "rf_debt_opening",
+        "statement": "notes",
+        "start": null,
+        "end": "2020-12-31"
+      },
+      {
+        "item_id": "rf_debt_proceeds",
+        "statement": "notes",
+        "start": "2022-01-01",
+        "end": "2022-12-31"
+      },
+      {
+        "item_id": "rf_debt_proceeds",
+        "statement": "notes",
+        "start": "2021-01-01",
+        "end": "2021-12-31"
+      },
+      {
+        "item_id": "rf_debt_repayments",
+        "statement": "notes",
+        "start": "2022-01-01",
+        "end": "2022-12-31"
+      },
+      {
+        "item_id": "rf_debt_repayments",
+        "statement": "notes",
+        "start": "2021-01-01",
+        "end": "2021-12-31"
+      },
+      {
+        "item_id": "rf_debt_fair_value",
+        "statement": "notes",
+        "start": "2022-01-01",
+        "end": "2022-12-31"
+      },
+      {
+        "item_id": "rf_debt_fair_value",
+        "statement": "notes",
+        "start": "2021-01-01",
+        "end": "2021-12-31"
+      },
+      {
+        "item_id": "rf_debt_business_combination",
+        "statement": "notes",
+        "start": "2021-01-01",
+        "end": "2021-12-31"
+      },
+      {
+        "item_id": "rf_debt_fx",
+        "statement": "notes",
+        "start": "2022-01-01",
+        "end": "2022-12-31"
+      },
+      {
+        "item_id": "rf_debt_fx",
+        "statement": "notes",
+        "start": "2021-01-01",
+        "end": "2021-12-31"
+      },
+      {
+        "item_id": "rf_debt_closing",
+        "statement": "notes",
+        "start": null,
+        "end": "2022-12-31"
+      },
+      {
+        "item_id": "rf_debt_closing",
+        "statement": "notes",
+        "start": null,
+        "end": "2021-12-31"
+      },
+      {
+        "item_id": "rf_lease_opening",
+        "statement": "notes",
+        "start": null,
+        "end": "2021-12-31"
+      },
+      {
+        "item_id": "rf_lease_opening",
+        "statement": "notes",
+        "start": null,
+        "end": "2020-12-31"
+      },
+      {
+        "item_id": "rf_lease_payments",
+        "statement": "notes",
+        "start": "2022-01-01",
+        "end": "2022-12-31"
+      },
+      {
+        "item_id": "rf_lease_payments",
+        "statement": "notes",
+        "start": "2021-01-01",
+        "end": "2021-12-31"
+      },
+      {
+        "item_id": "rf_lease_contracts_combined",
+        "statement": "notes",
+        "start": "2022-01-01",
+        "end": "2022-12-31"
+      },
+      {
+        "item_id": "rf_lease_contracts_combined",
+        "statement": "notes",
+        "start": "2021-01-01",
+        "end": "2021-12-31"
+      },
+      {
+        "item_id": "rf_lease_interest",
+        "statement": "notes",
+        "start": "2022-01-01",
+        "end": "2022-12-31"
+      },
+      {
+        "item_id": "rf_lease_interest",
+        "statement": "notes",
+        "start": "2021-01-01",
+        "end": "2021-12-31"
+      },
+      {
+        "item_id": "rf_lease_business_combination",
+        "statement": "notes",
+        "start": "2021-01-01",
+        "end": "2021-12-31"
+      },
+      {
+        "item_id": "rf_lease_consolidation",
+        "statement": "notes",
+        "start": "2022-01-01",
+        "end": "2022-12-31"
+      },
+      {
+        "item_id": "rf_lease_fx",
+        "statement": "notes",
+        "start": "2022-01-01",
+        "end": "2022-12-31"
+      },
+      {
+        "item_id": "rf_lease_fx",
+        "statement": "notes",
+        "start": "2021-01-01",
+        "end": "2021-12-31"
+      },
+      {
+        "item_id": "rf_lease_closing",
+        "statement": "notes",
+        "start": null,
+        "end": "2022-12-31"
+      },
+      {
+        "item_id": "rf_lease_closing",
+        "statement": "notes",
+        "start": null,
+        "end": "2021-12-31"
+      }
+    ],
+    "rollforward_scopes": [
+      {
+        "import_fingerprint": "6bb7d6ba413958aa11adf0b5e411082d28e1ce2d37dc0756798d9e6f8e7f0d74",
+        "table": "debt-note-21-p45-l10-17",
+        "aggregate_scope": "disclosed_borrowings",
+        "usage": "source_rollforward_only",
+        "composition_reason": "Примечание 21 раскрывает вместе обеспеченные и необеспеченные банковские кредиты, прочие займы, краткосрочную часть и долгосрочные облигации. Движение относится к этому агрегату, аренда в другом примечании.",
+        "definitions": [
+          {
+            "source_row_id": "p45_l10",
+            "item_id": "rf_debt_opening",
+            "reason": "Начальный остаток того же раскрытого агрегата кредитов, займов и облигаций; дата до начала потока."
+          },
+          {
+            "source_row_id": "p45_l11",
+            "item_id": "rf_debt_proceeds",
+            "reason": "Самостоятельный ряд получения внутри раскрытого агрегата; не приравнивается всему привлечению ОДДС."
+          },
+          {
+            "source_row_id": "p45_l12",
+            "item_id": "rf_debt_repayments",
+            "reason": "Самостоятельный подписанный ряд погашения того же агрегата; без положительного модуля и алиаса ОДДС."
+          },
+          {
+            "source_row_id": "p45_l14",
+            "item_id": "rf_debt_fair_value",
+            "reason": "Отдельная неденежная корректировка до справедливой стоимости; не начисленные или уплаченные проценты."
+          },
+          {
+            "source_row_id": "p45_l15",
+            "item_id": "rf_debt_business_combination",
+            "reason": "Поступление обязательств при объединении бизнеса; не денежное получение кредита."
+          },
+          {
+            "source_row_id": "p45_l16",
+            "item_id": "rf_debt_fx",
+            "reason": "Курсовые изменения включают пересчёт в валюту представления по исходной сноске; не денежный поток."
+          },
+          {
+            "source_row_id": "p45_l17",
+            "item_id": "rf_debt_closing",
+            "reason": "Конечный остаток того же раскрытого агрегата; не отдельные банковские кредиты и не долг с арендой."
+          }
+        ],
+        "evidence": [
+          {
+            "page": 44,
+            "start_line": 15,
+            "end_line": 27,
+            "quote": "21.  КРЕДИТЫ И ЗАЙМЫ\n\n     Все кредиты и займы относятся к финансовым инструментам, первоначально отражаемым\n     по справедливой стоимости за вычетом прямых затрат по сделке. Впоследствии все кредиты\n     и займы отражаются по амортизированной стоимости с использованием метода эффективной\n     процентной ставки. Метод эффективной процентной ставки используется для расчета\n     амортизированной стоимости финансового обязательства и распределения процентных\n     расходов в течение соответствующего периода. Эффективная процентная ставка                       – это ставка\n     дисконтирования ожидаемых будущих денежных платежей (включая все полученные или\n     сделанные платежи по долговому инструменту, являющиеся неотъемлемой частью\n     эффективной процентной ставки, затраты по оформлению сделки и прочие премии или\n     дисконты) на ожидаемый срок финансового обязательства или (если применимо) на более\n     короткий срок до балансовой стоимости финансового обязательства."
+          },
+          {
+            "page": 44,
+            "start_line": 29,
+            "end_line": 63,
+            "quote": "     Кредиты и займы по состоянию на 31 декабря 2022 и 2021 годов представлены следующим\n     образом:\n\n                                                           31 декабря 2022 года          31 декабря 2021 года\n                                                          Эффектив-                     Эффектив-\n                                                              ная                           ная\n                                                         процентная     Балансовая     процентная     Балансовая\n                                               Валюта       ставка       стоимость        ставка       стоимость\n     Краткосрочные кредиты и займы\n     Обеспеченные залогом\n     Краткосрочные кредиты банков                RUB         9.35%             1 152       9.18%             4 307\n     Краткосрочные кредиты банков                EUR         4.78%                 14      2.45%                25\n     Прочие                                                                      210                           292\n                                                                               1 376                         4 624\n     Без обеспечения\n     Краткосрочные кредиты банков                RUB        10.50%            14 285       9.67%             7 132\n     Краткосрочные кредиты банков                EUR         3.91%             2 903       1.27%             9 652\n     Краткосрочные кредиты банков                CNY         3.50%               495                              -\n                                                                             17 683                        16 784\n     Краткосрочная часть\n       долгосрочных облигаций                    RUB         9.05%           18 198                               -\n\n     Долгосрочные кредиты и займы\n     Обеспеченные залогом                        RUB         9.14%             2 131                              -\n     Без обеспечения\n     Долгосрочные кредиты банков                 RUB        10.34%            25 622       9.16%             5 154\n     Долгосрочные кредиты банков                 EUR         0.55%               128       3.22%            17 188\n     Прочие                                                  3.19%                 97                          112\n                                                                             25 847                        22 454\n     Биржевые долгосрочные\n       облигации\n     Долгосрочные облигации                      RUB        10.62%            53 659       9.34%            29 908\n     Долгосрочные облигации                      CNY         4.15%             4 947                              -\n                                                                             58 606                        29 908\n     Итого кредиты и займы                                                  123 841                        73 770"
+          },
+          {
+            "page": 45,
+            "start_line": 6,
+            "end_line": 19,
+            "quote": "     Движение по кредитам и займам за период включают как изменения, обусловленные\n     денежными потоками, так и неденежные изменения:\n\n                                                                                  2022                 2021\n     Обязательство на начало года                                                    73 770               53 252\n     Получение займов и кредитов                                                     101 102               41 242\n     Погашение займов и кредитов                                                     (44 472)             (22 637)\n     Неденежные изменения, в том числе:\n         Корректировки до справедливой стоимости                                        (212)                 (36)\n         Поступление при объединении бизнеса (Примечание 5)                                 -               4 352\n         Курсовые разницы*                                                            (6 347)              (2 403)\n     Обязательство на конец года                                                    123 841               73 770\n\n     *  Курсовые разницы включают в себя разницы при пересчете в валюту представления"
+          }
+        ],
+        "limitations": [
+          "Только выбранные исходные строки этого выпуска; нет допуска полноты всех примечаний, сопоставимости или долгового/денежного алиаса.",
+          "Пропуски не нули; полный мост не получает финансового успеха без всех выбранных входов. Платёж аренды не объявлен principal-only или всем платежом ОДДС."
+        ]
+      },
+      {
+        "import_fingerprint": "30d99f02052ab96c66bed03137cf158463d4b4d76882cf65599100bd8eb082e7",
+        "table": "leases-note-29-p56-l20-28",
+        "aggregate_scope": "lease_liabilities",
+        "usage": "source_rollforward_only",
+        "composition_reason": "Примечание 29 отдельно раскрывает обязательства по аренде. Движение не относится к активам ROU или недисконтированным будущим платежам; проценты увеличивают обязательство, платежи уменьшают по исходной политике.",
+        "definitions": [
+          {
+            "source_row_id": "p56_l20",
+            "item_id": "rf_lease_opening",
+            "reason": "Остаток обязательств по аренде на предшествующую дату; не активы права пользования."
+          },
+          {
+            "source_row_id": "p56_l21",
+            "item_id": "rf_lease_payments",
+            "reason": "Платежи как уменьшение обязательства в этой сверке. Не предоставлен допуск как principal-only или total CFS payment."
+          },
+          {
+            "source_row_id": "p56_l23",
+            "item_id": "rf_lease_contracts_combined",
+            "reason": "Совмещённые заключение, выбытие и модификация; не один компонент и не денежная сумма новых договоров."
+          },
+          {
+            "source_row_id": "p56_l24",
+            "item_id": "rf_lease_interest",
+            "reason": "Начисленный процентный расход внутри неденежного блока, не процентный платёж."
+          },
+          {
+            "source_row_id": "p56_l25",
+            "item_id": "rf_lease_business_combination",
+            "reason": "Поступление обязательств по аренде при объединении бизнеса; не покупка активов ROU и не денежный поток."
+          },
+          {
+            "source_row_id": "p56_l26",
+            "item_id": "rf_lease_consolidation",
+            "reason": "Отдельный исходный ряд консолидации обязательств группы; не подмена бизнес-комбинацией."
+          },
+          {
+            "source_row_id": "p56_l27",
+            "item_id": "rf_lease_fx",
+            "reason": "Курсовые изменения арендного обязательства включают пересчёт в валюту представления по сноске."
+          },
+          {
+            "source_row_id": "p56_l28",
+            "item_id": "rf_lease_closing",
+            "reason": "Конечное обязательство по аренде, отдельно от договорных недисконтированных будущих платежей."
+          }
+        ],
+        "evidence": [
+          {
+            "page": 54,
+            "start_line": 6,
+            "end_line": 8,
+            "quote": "29.  АКТИВЫ В ФОРМЕ ПРАВА ПОЛЬЗОВАНИЯ И ОБЯЗАТЕЛЬСТВО ПО АРЕНДЕ\n\n     Группа как арендатор"
+          },
+          {
+            "page": 55,
+            "start_line": 10,
+            "end_line": 15,
+            "quote": "      После первоначального признания обязательство по аренде увеличивается на сумму\n      приращения процентов и уменьшается на сумму арендных платежей. Дополнительно\n      балансовая стоимость обязательства по аренде переоценивается для отражения\n      модификации договоров аренды, изменения условий договоров аренды, для отражения\n      пересмотренных по существу фиксированных арендных платежей или изменения опциона\n      на покупку базового актива."
+          },
+          {
+            "page": 56,
+            "start_line": 16,
+            "end_line": 30,
+            "quote": "     Изменения обязательства в результате финансовой деятельности включают как изменения,\n     обусловленные денежными потоками, так и неденежные изменения:\n\n                                                                                     2022                 2021\n      Обязательство на начало года                                                      25 174               10 954\n      Платежи по обязательствам по аренде                                               (4 143)               (1 710)\n      Неденежные изменения, в том числе:\n         Заключение/(выбытие) и модификация договоров аренды                                228                2 043\n         Процентные расходы                                                               2 273                1 146\n         Поступление при объединении бизнеса (Примечание 5)                                    -              12 841\n         Консолидация обязательств Группы «Сегежа Запад»                                     59                     -\n         Курсовые разницы*                                                                  (76)                (100)\n      Обязательство на конец года                                                       23 515               25 174\n\n     *  Курсовые разницы включают в себя разницы при пересчете в валюту представления"
+          },
+          {
+            "page": 56,
+            "start_line": 33,
+            "end_line": 53,
+            "quote": "     По состоянию на 31 декабря 2022 и 2021 годов обязательство по аренде представлено\n     следующим образом:\n\n                                                                                 31 декабря           31 декабря\n                                                                                  2022 года            2021 года\n      Арендные платежи, причитающиеся по обязательствам\n       по аренде:\n         менее 1 года                                                                     4 053                4 186\n         от 1 года до 5 лет                                                             10 961                11 583\n         более 5 лет                                                                    62 106                56 550\n      Итого арендные платежи                                                            77 120               72 319\n      За вычетом эффекта дисконтирования                                               (53 605)              (47 145)\n      Дисконтированная стоимость чистых арендных платежей,\n       в том числе:\n         менее 1 года                                                                     3 953                3 903\n         от 1 года до 5 лет                                                               8 717                9 002\n         более 5 лет                                                                    10 845                12 269\n      Итого обязательство по аренде в        консолидированном отчете\n       о финансовом положении Группы                                                    23 515               25 174\n         Долгосрочное                                                                   19 562                21 271\n         Краткосрочное                                                                    3 953                3 903"
+          }
+        ],
+        "limitations": [
+          "Только выбранные исходные строки этого выпуска; нет допуска полноты всех примечаний, сопоставимости или долгового/денежного алиаса.",
+          "Пропуски не нули; полный мост не получает финансового успеха без всех выбранных входов. Платёж аренды не объявлен principal-only или всем платежом ОДДС."
+        ]
+      }
+    ]
+  },
+  "financial_scope_basis": [
+    {
+      "import_fingerprint": "6bb7d6ba413958aa11adf0b5e411082d28e1ce2d37dc0756798d9e6f8e7f0d74",
+      "table": "debt-note-21-p45-l10-17",
+      "aggregate_scope": "disclosed_borrowings",
+      "usage": "source_rollforward_only",
+      "selected_facts_sha256": "66ce1449dc60c8f3b4d80e7a407e0b7cf9dcbe5cb4851be0d1538d1954f55d65",
+      "definitions": [
+        {
+          "source_row_id": "p45_l10",
+          "item_id": "rf_debt_opening",
+          "reason": "Начальный остаток того же раскрытого агрегата кредитов, займов и облигаций; дата до начала потока."
+        },
+        {
+          "source_row_id": "p45_l11",
+          "item_id": "rf_debt_proceeds",
+          "reason": "Самостоятельный ряд получения внутри раскрытого агрегата; не приравнивается всему привлечению ОДДС."
+        },
+        {
+          "source_row_id": "p45_l12",
+          "item_id": "rf_debt_repayments",
+          "reason": "Самостоятельный подписанный ряд погашения того же агрегата; без положительного модуля и алиаса ОДДС."
+        },
+        {
+          "source_row_id": "p45_l14",
+          "item_id": "rf_debt_fair_value",
+          "reason": "Отдельная неденежная корректировка до справедливой стоимости; не начисленные или уплаченные проценты."
+        },
+        {
+          "source_row_id": "p45_l15",
+          "item_id": "rf_debt_business_combination",
+          "reason": "Поступление обязательств при объединении бизнеса; не денежное получение кредита."
+        },
+        {
+          "source_row_id": "p45_l16",
+          "item_id": "rf_debt_fx",
+          "reason": "Курсовые изменения включают пересчёт в валюту представления по исходной сноске; не денежный поток."
+        },
+        {
+          "source_row_id": "p45_l17",
+          "item_id": "rf_debt_closing",
+          "reason": "Конечный остаток того же раскрытого агрегата; не отдельные банковские кредиты и не долг с арендой."
+        }
+      ],
+      "evidence_sha256": "f51e22a5d1c2190624831e6b4bc2a6b4322f751047d8ee860e40620d2860865e",
+      "limitations": [
+        "Только выбранные исходные строки этого выпуска; нет допуска полноты всех примечаний, сопоставимости или долгового/денежного алиаса.",
+        "Пропуски не нули; полный мост не получает финансового успеха без всех выбранных входов. Платёж аренды не объявлен principal-only или всем платежом ОДДС."
+      ]
+    },
+    {
+      "import_fingerprint": "30d99f02052ab96c66bed03137cf158463d4b4d76882cf65599100bd8eb082e7",
+      "table": "leases-note-29-p56-l20-28",
+      "aggregate_scope": "lease_liabilities",
+      "usage": "source_rollforward_only",
+      "selected_facts_sha256": "f2f9937edfe625ce5ece556e95f0459c0e706ee9bc28d26be34334a35a111bb5",
+      "definitions": [
+        {
+          "source_row_id": "p56_l20",
+          "item_id": "rf_lease_opening",
+          "reason": "Остаток обязательств по аренде на предшествующую дату; не активы права пользования."
+        },
+        {
+          "source_row_id": "p56_l21",
+          "item_id": "rf_lease_payments",
+          "reason": "Платежи как уменьшение обязательства в этой сверке. Не предоставлен допуск как principal-only или total CFS payment."
+        },
+        {
+          "source_row_id": "p56_l23",
+          "item_id": "rf_lease_contracts_combined",
+          "reason": "Совмещённые заключение, выбытие и модификация; не один компонент и не денежная сумма новых договоров."
+        },
+        {
+          "source_row_id": "p56_l24",
+          "item_id": "rf_lease_interest",
+          "reason": "Начисленный процентный расход внутри неденежного блока, не процентный платёж."
+        },
+        {
+          "source_row_id": "p56_l25",
+          "item_id": "rf_lease_business_combination",
+          "reason": "Поступление обязательств по аренде при объединении бизнеса; не покупка активов ROU и не денежный поток."
+        },
+        {
+          "source_row_id": "p56_l26",
+          "item_id": "rf_lease_consolidation",
+          "reason": "Отдельный исходный ряд консолидации обязательств группы; не подмена бизнес-комбинацией."
+        },
+        {
+          "source_row_id": "p56_l27",
+          "item_id": "rf_lease_fx",
+          "reason": "Курсовые изменения арендного обязательства включают пересчёт в валюту представления по сноске."
+        },
+        {
+          "source_row_id": "p56_l28",
+          "item_id": "rf_lease_closing",
+          "reason": "Конечное обязательство по аренде, отдельно от договорных недисконтированных будущих платежей."
+        }
+      ],
+      "evidence_sha256": "cdbef3f28da344f02f3f7f217fc7a5bceb2a1386c714b8d494d2be8bbc5eca98",
+      "limitations": [
+        "Только выбранные исходные строки этого выпуска; нет допуска полноты всех примечаний, сопоставимости или долгового/денежного алиаса.",
+        "Пропуски не нули; полный мост не получает финансового успеха без всех выбранных входов. Платёж аренды не объявлен principal-only или всем платежом ОДДС."
+      ]
+    }
+  ],
+  "financial_rollforward_audit": {
+    "version": 1,
+    "ticker": "SGZH",
+    "pdf_sha256": "5fdc407326433bea53855e1aeaaf6e569e483bfac65cf93903a5901e930dbf90",
+    "checks": [
+      {
+        "table": "debt-note-21-p45-l10-17",
+        "topic": "debt",
+        "year": "2022",
+        "status": "недостаточно_данных",
+        "source_arithmetic_status": "недостаточно_данных",
+        "source_checks": [
+          {
+            "row": 17,
+            "year": "2022",
+            "role": "closing",
+            "children": [
+              10,
+              11,
+              12,
+              14,
+              15,
+              16
+            ],
+            "name": "debt-note-21-p45-l10-17@L17/2022",
+            "status": "недостаточно_данных",
+            "delta": null,
+            "tolerance": "0",
+            "missing": [
+              "15"
+            ],
+            "reasons": []
+          }
+        ],
+        "source_missing_rows": [
+          "p45_l15"
+        ],
+        "financially_unapproved_rows": [],
+        "inputs": [
+          {
+            "source_id": 1,
+            "item_id": "rf_debt_opening",
+            "value_norm": "73770000000",
+            "start": null,
+            "end": "2021-12-31",
+            "source_row_id": "p45_l10",
+            "financial_review_issue": null
+          },
+          {
+            "source_id": 3,
+            "item_id": "rf_debt_proceeds",
+            "value_norm": "101102000000",
+            "start": "2022-01-01",
+            "end": "2022-12-31",
+            "source_row_id": "p45_l11",
+            "financial_review_issue": null
+          },
+          {
+            "source_id": 5,
+            "item_id": "rf_debt_repayments",
+            "value_norm": "-44472000000",
+            "start": "2022-01-01",
+            "end": "2022-12-31",
+            "source_row_id": "p45_l12",
+            "financial_review_issue": null
+          },
+          {
+            "source_id": 7,
+            "item_id": "rf_debt_fair_value",
+            "value_norm": "-212000000",
+            "start": "2022-01-01",
+            "end": "2022-12-31",
+            "source_row_id": "p45_l14",
+            "financial_review_issue": null
+          },
+          {
+            "source_id": 10,
+            "item_id": "rf_debt_fx",
+            "value_norm": "-6347000000",
+            "start": "2022-01-01",
+            "end": "2022-12-31",
+            "source_row_id": "p45_l16",
+            "financial_review_issue": null
+          },
+          {
+            "source_id": 12,
+            "item_id": "rf_debt_closing",
+            "value_norm": "123841000000",
+            "start": null,
+            "end": "2022-12-31",
+            "source_row_id": "p45_l17",
+            "financial_review_issue": null
+          }
+        ],
+        "aggregate_usage": "source_rollforward_only",
+        "aliases_to_cash_flow_or_total_debt": false
+      },
+      {
+        "table": "debt-note-21-p45-l10-17",
+        "topic": "debt",
+        "year": "2021",
+        "status": "пройдено",
+        "source_arithmetic_status": "пройдено",
+        "source_checks": [
+          {
+            "row": 17,
+            "year": "2021",
+            "role": "closing",
+            "children": [
+              10,
+              11,
+              12,
+              14,
+              15,
+              16
+            ],
+            "name": "debt-note-21-p45-l10-17@L17/2021",
+            "status": "пройдено",
+            "delta": "0",
+            "tolerance": "0",
+            "missing": [],
+            "reasons": []
+          }
+        ],
+        "source_missing_rows": [],
+        "financially_unapproved_rows": [],
+        "inputs": [
+          {
+            "source_id": 2,
+            "item_id": "rf_debt_opening",
+            "value_norm": "53252000000",
+            "start": null,
+            "end": "2020-12-31",
+            "source_row_id": "p45_l10",
+            "financial_review_issue": null
+          },
+          {
+            "source_id": 4,
+            "item_id": "rf_debt_proceeds",
+            "value_norm": "41242000000",
+            "start": "2021-01-01",
+            "end": "2021-12-31",
+            "source_row_id": "p45_l11",
+            "financial_review_issue": null
+          },
+          {
+            "source_id": 6,
+            "item_id": "rf_debt_repayments",
+            "value_norm": "-22637000000",
+            "start": "2021-01-01",
+            "end": "2021-12-31",
+            "source_row_id": "p45_l12",
+            "financial_review_issue": null
+          },
+          {
+            "source_id": 8,
+            "item_id": "rf_debt_fair_value",
+            "value_norm": "-36000000",
+            "start": "2021-01-01",
+            "end": "2021-12-31",
+            "source_row_id": "p45_l14",
+            "financial_review_issue": null
+          },
+          {
+            "source_id": 9,
+            "item_id": "rf_debt_business_combination",
+            "value_norm": "4352000000",
+            "start": "2021-01-01",
+            "end": "2021-12-31",
+            "source_row_id": "p45_l15",
+            "financial_review_issue": null
+          },
+          {
+            "source_id": 11,
+            "item_id": "rf_debt_fx",
+            "value_norm": "-2403000000",
+            "start": "2021-01-01",
+            "end": "2021-12-31",
+            "source_row_id": "p45_l16",
+            "financial_review_issue": null
+          },
+          {
+            "source_id": 13,
+            "item_id": "rf_debt_closing",
+            "value_norm": "73770000000",
+            "start": null,
+            "end": "2021-12-31",
+            "source_row_id": "p45_l17",
+            "financial_review_issue": null
+          }
+        ],
+        "aggregate_usage": "source_rollforward_only",
+        "aliases_to_cash_flow_or_total_debt": false
+      },
+      {
+        "table": "leases-note-29-p56-l20-28",
+        "topic": "leases",
+        "year": "2022",
+        "status": "недостаточно_данных",
+        "source_arithmetic_status": "недостаточно_данных",
+        "source_checks": [
+          {
+            "row": 28,
+            "year": "2022",
+            "role": "closing",
+            "children": [
+              20,
+              21,
+              23,
+              24,
+              25,
+              26,
+              27
+            ],
+            "name": "leases-note-29-p56-l20-28@L28/2022",
+            "status": "недостаточно_данных",
+            "delta": null,
+            "tolerance": "0",
+            "missing": [
+              "25"
+            ],
+            "reasons": []
+          }
+        ],
+        "source_missing_rows": [
+          "p56_l25"
+        ],
+        "financially_unapproved_rows": [],
+        "inputs": [
+          {
+            "source_id": 14,
+            "item_id": "rf_lease_opening",
+            "value_norm": "25174000000",
+            "start": null,
+            "end": "2021-12-31",
+            "source_row_id": "p56_l20",
+            "financial_review_issue": null
+          },
+          {
+            "source_id": 16,
+            "item_id": "rf_lease_payments",
+            "value_norm": "-4143000000",
+            "start": "2022-01-01",
+            "end": "2022-12-31",
+            "source_row_id": "p56_l21",
+            "financial_review_issue": null
+          },
+          {
+            "source_id": 18,
+            "item_id": "rf_lease_contracts_combined",
+            "value_norm": "228000000",
+            "start": "2022-01-01",
+            "end": "2022-12-31",
+            "source_row_id": "p56_l23",
+            "financial_review_issue": null
+          },
+          {
+            "source_id": 20,
+            "item_id": "rf_lease_interest",
+            "value_norm": "2273000000",
+            "start": "2022-01-01",
+            "end": "2022-12-31",
+            "source_row_id": "p56_l24",
+            "financial_review_issue": null
+          },
+          {
+            "source_id": 23,
+            "item_id": "rf_lease_consolidation",
+            "value_norm": "59000000",
+            "start": "2022-01-01",
+            "end": "2022-12-31",
+            "source_row_id": "p56_l26",
+            "financial_review_issue": null
+          },
+          {
+            "source_id": 24,
+            "item_id": "rf_lease_fx",
+            "value_norm": "-76000000",
+            "start": "2022-01-01",
+            "end": "2022-12-31",
+            "source_row_id": "p56_l27",
+            "financial_review_issue": null
+          },
+          {
+            "source_id": 26,
+            "item_id": "rf_lease_closing",
+            "value_norm": "23515000000",
+            "start": null,
+            "end": "2022-12-31",
+            "source_row_id": "p56_l28",
+            "financial_review_issue": null
+          }
+        ],
+        "aggregate_usage": "source_rollforward_only",
+        "aliases_to_cash_flow_or_total_debt": false
+      },
+      {
+        "table": "leases-note-29-p56-l20-28",
+        "topic": "leases",
+        "year": "2021",
+        "status": "недостаточно_данных",
+        "source_arithmetic_status": "недостаточно_данных",
+        "source_checks": [
+          {
+            "row": 28,
+            "year": "2021",
+            "role": "closing",
+            "children": [
+              20,
+              21,
+              23,
+              24,
+              25,
+              26,
+              27
+            ],
+            "name": "leases-note-29-p56-l20-28@L28/2021",
+            "status": "недостаточно_данных",
+            "delta": null,
+            "tolerance": "0",
+            "missing": [
+              "26"
+            ],
+            "reasons": []
+          }
+        ],
+        "source_missing_rows": [
+          "p56_l26"
+        ],
+        "financially_unapproved_rows": [],
+        "inputs": [
+          {
+            "source_id": 15,
+            "item_id": "rf_lease_opening",
+            "value_norm": "10954000000",
+            "start": null,
+            "end": "2020-12-31",
+            "source_row_id": "p56_l20",
+            "financial_review_issue": null
+          },
+          {
+            "source_id": 17,
+            "item_id": "rf_lease_payments",
+            "value_norm": "-1710000000",
+            "start": "2021-01-01",
+            "end": "2021-12-31",
+            "source_row_id": "p56_l21",
+            "financial_review_issue": null
+          },
+          {
+            "source_id": 19,
+            "item_id": "rf_lease_contracts_combined",
+            "value_norm": "2043000000",
+            "start": "2021-01-01",
+            "end": "2021-12-31",
+            "source_row_id": "p56_l23",
+            "financial_review_issue": null
+          },
+          {
+            "source_id": 21,
+            "item_id": "rf_lease_interest",
+            "value_norm": "1146000000",
+            "start": "2021-01-01",
+            "end": "2021-12-31",
+            "source_row_id": "p56_l24",
+            "financial_review_issue": null
+          },
+          {
+            "source_id": 22,
+            "item_id": "rf_lease_business_combination",
+            "value_norm": "12841000000",
+            "start": "2021-01-01",
+            "end": "2021-12-31",
+            "source_row_id": "p56_l25",
+            "financial_review_issue": null
+          },
+          {
+            "source_id": 25,
+            "item_id": "rf_lease_fx",
+            "value_norm": "-100000000",
+            "start": "2021-01-01",
+            "end": "2021-12-31",
+            "source_row_id": "p56_l27",
+            "financial_review_issue": null
+          },
+          {
+            "source_id": 27,
+            "item_id": "rf_lease_closing",
+            "value_norm": "25174000000",
+            "start": null,
+            "end": "2021-12-31",
+            "source_row_id": "p56_l28",
+            "financial_review_issue": null
+          }
+        ],
+        "aggregate_usage": "source_rollforward_only",
+        "aliases_to_cash_flow_or_total_debt": false
+      }
+    ],
+    "summary": {
+      "недостаточно_данных": 3,
+      "пройдено": 1
+    },
+    "source_numbers_modified": false,
+    "statuses_promoted_automatically": false,
+    "comparability_approved": false,
+    "financial_audit_complete": false,
+    "stage4_complete": false
+  },
+  "review_method": "Codex explicitly reviewed original pages for context, composition, literal monetary rows and qualifiers; independent source values and labels are separate from model replies. The selected-scope decision v6 is stored with exact source facts; it is not an extraction/runtime PDF profile.",
+  "import_contract": {
+    "initial_status": "не_проверено",
+    "both_model_stages_saved_in_sqlite": true,
+    "all_raw_responses_sha256_verified": true,
+    "replay_original_pdf_before_write": true,
+    "no_api_or_source_reextraction": true,
+    "atomic_savepoint_and_rollback": true,
+    "idempotent_receipt_and_source_ids": true,
+    "signed_values_and_original_dates_preserved": true,
+    "components_not_aggregated": true,
+    "source_missing_not_zero": true
+  },
+  "financial_gate": {
+    "explicit_selected_scope_review_required": true,
+    "plain_native_v4_review_rejects_rollforward_only": true,
+    "arithmetic_does_not_promote_source_status": true,
+    "sql_manual_status_without_scope_decision_blocked": true,
+    "scope_definition_decision_revalidated_on_document_reload": true,
+    "metric_source_issue_blocks_unreviewed_definition": true,
+    "complete_annual_bridge_requires_all_inputs_and_reviews": true,
+    "scopes_bound_to_import_fingerprints_and_source_rows": true,
+    "source_usage": "source_rollforward_only",
+    "total_debt_or_cash_flow_aliases_granted": false
+  },
+  "financial_scope_reviewed_for_selected_27_observations": true,
+  "source_status_after_explicit_review": "проверено_вручную",
+  "source_numbers_modified": false,
+  "original_unchecked_database_unchanged_by_review": true,
+  "comparability_approved": false,
+  "model_requests": 0,
+  "metric_values_created": 0,
+  "financial_audit_complete": false,
+  "stage4_complete": false,
+  "preservation": {
+    "preexisting_databases_bytewise_unchanged": 172,
+    "new_validation_databases": [
+      "validation/rollforward-import-20261210/imported.db",
+      "validation/rollforward-import-20261210/reviewed.db"
+    ],
+    "source_model_responses_sha256_verified": [
+      {
+        "topic": "debt",
+        "stage": "mapping",
+        "response_sha256": "42da45aad0c966e028ac56abfb40e0aab97636354e1ce21e262107295e496b5c"
+      },
+      {
+        "topic": "debt",
+        "stage": "source_revalidation",
+        "response_sha256": "f40986152f5d433f074d607525f8b1624ec2c15cadd618eb3a83b2313420f282"
+      },
+      {
+        "topic": "leases",
+        "stage": "mapping",
+        "response_sha256": "447906eff122d5043d02b1d093efe0f756082e2eb030f1667efcababfd16a906"
+      },
+      {
+        "topic": "leases",
+        "stage": "source_revalidation",
+        "response_sha256": "6f4a3292cc060bfc0fc733b0bb2366b11df5d18d0a0ae7697f60702af9c5df50"
+      }
+    ],
+    "root_main_and_index_unchanged": true,
+    "sqlite_schema_version_unchanged": 3,
+    "canonical_prompt_version_unchanged": 52,
+    "canonical_schema_version_unchanged": 16,
+    "company_or_pdf_runtime_profiles_added": false,
+    "model_requests": 0
+  },
+  "native_baseline": [
+    {
+      "ticker": "MTSS",
+      "summary": {
+        "verified": 12
+      },
+      "all_values_and_states_unchanged": true,
+      "readonly_database_unchanged": true
+    },
+    {
+      "ticker": "SGZH",
+      "summary": {
+        "verified": 12
+      },
+      "all_values_and_states_unchanged": true,
+      "readonly_database_unchanged": true
+    }
+  ],
+  "actual_selector_check": {
+    "cases": [
+      {
+        "database": "imported",
+        "rows": 27,
+        "financial_definition_blocked": true,
+        "readonly_database_unchanged": true
+      },
+      {
+        "database": "reviewed",
+        "rows": 27,
+        "financial_definition_blocked": false,
+        "readonly_database_unchanged": true
+      }
+    ],
+    "signed_values_and_dates_identical": true,
+    "model_requests": 0
+  },
+  "tests": {
+    "full_passed": 1616,
+    "full_seconds": "492.35",
+    "targeted_passed": 183,
+    "targeted_seconds": "208.91"
+  },
+  "report": {
+    "html_path": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/rollforward-import-20261210/report/report.html",
+    "html_sha256": "4a02b3b6aabd34bfdfd342c406a30d954afdfe7b2de742f418061035e272ec44"
+  },
+  "limitations": [
+    "Only 27 selected original source observations and their definitions in two disclosed aggregates from one native PDF accepted; complete company notes or all layouts are not approved.",
+    "Borrowings aggregate includes disclosed bonds/other loans; it is not a standalone bank-loan balance, total debt including leases, or a cash-flow alias.",
+    "Lease liability payments are accepted only as a movement in the source bridge, without principal-only or total CFS approval. Accrued interest, combined contract changes and consolidation retain separate definitions.",
+    "Three original missing cells leave three complete annual bridges insufficient. No missing value, artificial zero or component sum was created.",
+    "Source-scope decisions and complete annual bridge audits do not approve 3–5-year comparability or the entire financial audit."
+  ],
+  "open_work": [
+    "Проверить этот общий путь на дополнительных незнакомых PDF и макетах, включая отсутствующие/частичные определения и конфликты.",
+    "Расширить OCR-движения и охват истории 3–5 лет; обновить итоговую матрицу приёмки этапа 4."
+  ],
+  "messages_sent": false
+}
