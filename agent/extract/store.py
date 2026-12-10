@@ -14,7 +14,8 @@ from agent.metrics.engine import Period
 def store_extraction(conn: sqlite3.Connection, run: ExtractionRun, *, ticker: str, name: str,
                      source_url: str, period: Period, local_path: str,
                      scope: str = 'group', segment_name: str | None = None,
-                     cash_mapping_provenance: dict | None = None) -> dict:
+                     cash_mapping_provenance: dict | None = None,
+                     rollforward_mapping_provenance: dict | None = None) -> dict:
     """Транзакция у вызывающего. Разные ответы не перезаписывают историю и не создают рестейтмент."""
     if len(run.facts) != len(run.statuses):
         raise ValueError('Количество исходных значений и статусов проверки различается')
@@ -22,6 +23,8 @@ def store_extraction(conn: sqlite3.Connection, run: ExtractionRun, *, ticker: st
             or scope == 'segment' and (not isinstance(segment_name,str) or not segment_name.strip())):
         raise ValueError('Групповой итог и именованный сегмент требуют отдельного охвата')
     origin = {}
+    if cash_mapping_provenance is not None and rollforward_mapping_provenance is not None:
+        raise ValueError("Нельзя смешивать два типа происхождения")
     if cash_mapping_provenance is not None:
         from agent.extract.cash_import import KIND, VERSION as IMPORT_VERSION, import_fingerprint, verify_envelope
         report, _, _, _ = verify_envelope(cash_mapping_provenance)
@@ -36,6 +39,20 @@ def store_extraction(conn: sqlite3.Connection, run: ExtractionRun, *, ticker: st
         origin = {'protocol_kind': KIND, 'cash_mapping_import_version': IMPORT_VERSION,
                   'cash_mapping_import_fingerprint': import_fingerprint(cash_mapping_provenance),
                   'cash_mapping_provenance': cash_mapping_provenance}
+    if rollforward_mapping_provenance is not None:
+        from agent.extract.rollforward_import import KIND, VERSION as IMPORT_VERSION, import_fingerprint, verify_envelope
+        report, _, _, _ = verify_envelope(rollforward_mapping_provenance)
+        if (scope != 'group' or segment_name is not None or any(s != 'не_проверено' for s in run.statuses)
+                or run.checks or run.pdf_sha256 != rollforward_mapping_provenance['pdf_sha256']
+                or rollforward_mapping_provenance['ticker'] != ticker
+                or rollforward_mapping_provenance['source_url'] != source_url
+                or rollforward_mapping_provenance['period'] != {'start': str(period.start), 'end': str(period.end), 'kind': period.kind}
+                or json.dumps([asdict(f) for f in run.facts], sort_keys=True, default=str) !=
+                   json.dumps([c['fact'] for c in report['candidate_facts']], sort_keys=True, default=str)):
+            raise ValueError('Импорт движения не соответствует фактам или пытается повысить статусы')
+        origin = {'protocol_kind': KIND, 'rollforward_mapping_import_version': IMPORT_VERSION,
+                  'rollforward_mapping_import_fingerprint': import_fingerprint(rollforward_mapping_provenance),
+                  'rollforward_mapping_provenance': rollforward_mapping_provenance}
     conn.execute('INSERT OR IGNORE INTO companies (ticker,name) VALUES (?,?)', (ticker, name))
     company_id = conn.execute('SELECT id FROM companies WHERE ticker=?', (ticker,)).fetchone()['id']
     row = conn.execute('SELECT * FROM documents WHERE url=? AND sha256=?', (source_url, run.pdf_sha256)).fetchone()

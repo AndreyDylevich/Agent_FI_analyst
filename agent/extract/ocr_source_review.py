@@ -36,7 +36,7 @@ def _general_reference(reference: dict) -> None:
 
 
 def _revalidate_general_fact(pdf: PDFText, run: dict, fact: dict, context: dict,
-                            period: Period, ticker: str, expected: dict, recognition: str) -> None:
+                            period: Period, ticker: str, expected: dict, recognition: str, line_items=None) -> None:
     """Повторяет общий валидатор колонки/знака/единицы/периода по оригинальному PDF."""
     if run['pdf_sha256']!=pdf.sha256:
         raise ValueError('Исходный протокол относится к другой версии PDF')
@@ -63,14 +63,14 @@ def _revalidate_general_fact(pdf: PDFText, run: dict, fact: dict, context: dict,
     from agent.extract.primary_definitions import verify_saved_primary_run
     verify_saved_primary_run(run,pdf)
     parse_extraction(json.dumps({**payload,'facts':[row],'warnings':[]},ensure_ascii=False),pdf.pages,
-        ticker=ticker,period=period,entity_token=context['entity_name'],line_items=config.line_items())
+        ticker=ticker,period=period,entity_token=context['entity_name'],line_items=config.line_items() if line_items is None else line_items)
 
 
 def _apply_source_review(conn, pdf, reference, review, *, recognition, version, meta_prefix):
     """Только явное решение после просмотра PDF; арифметика не запускает эту процедуру."""
     confirmation='visual_review_confirmed' if recognition=='ocr' else 'source_context_reviewed'
     _keys(review, {'version','ticker','reviewer','reason','pdf_sha256','reference_sha256',
-                   'reviewed_pages',confirmation,'standard','scope','selected_observations'})
+                   'reviewed_pages',confirmation,'standard','scope','selected_observations'} | ({'rollforward_scopes'} if version==6 else set()))
     if (type(review['version']) is not int or review['version'] != version
             or review[confirmation] is not True or review['standard'] != 'IFRS'
             or review['scope'] != 'group'
@@ -92,7 +92,7 @@ def _apply_source_review(conn, pdf, reference, review, *, recognition, version, 
         raise ValueError('Нет единственного выпуска IFRS этой компании')
     document = documents[0]
     period = Period(date.fromisoformat(document['period_start']),date.fromisoformat(document['period_end']),document['period_type'])
-    general=version in (4,5)
+    general=version in (4,5,6)
     structure=None
     if general:
         _general_reference(reference)
@@ -114,12 +114,18 @@ def _apply_source_review(conn, pdf, reference, review, *, recognition, version, 
         raise ValueError('Повтор выбранного наблюдения')
     if any(k not in reference_rows or reference_rows[k]['status'] != 'не_проверено' for k in keys):
         raise ValueError('Приёмка точности допускается только для выбранных непроверенных исходных значений')
+    rollforward_basis=None; items=config.line_items()
+    if any(items.get(key[0],{}).get('rollforward_only') for key in keys):
+        if version!=6:raise ValueError('Движение требует отдельного финансового допуска состава агрегата и определения версии 6')
+    if version==6:
+        from agent.extract.rollforward_review import validate_scope_review
+        rollforward_basis=validate_scope_review(conn,pdf,reference,review,document['id'])
     digest = reference_sha256(review); meta_key = f'{meta_prefix}:{digest}'
     saved = conn.execute('SELECT value FROM meta WHERE key=?',(meta_key,)).fetchone()
     prior = json.loads(saved['value']) if saved else None
     known_ids = {c['source_id'] for c in prior['changes']} if prior else set()
     changes, required_pages = [], set()
-    items = config.line_items(); verified_imports = set()
+    verified_imports = set(); verification_cache={}
     for key in keys:
         expected = reference_rows[key];item,form,start,end = key
         expected_pages=[expected['evidence']['page']] if general else expected['pages']
@@ -128,7 +134,7 @@ def _apply_source_review(conn, pdf, reference, review, *, recognition, version, 
                                   'AND period_start IS ? AND period_end=?',(document['id'],item,start,end)).fetchall()
         for row in candidates:
             location = json.loads(row['location'])
-            original_status(conn,row)
+            original_status(conn,row,verification_cache=verification_cache)
             saved_run = conn.execute('SELECT value FROM meta WHERE key=?',
                 (f"ifrs_extraction:{document['id']}:{location['extraction_sha256']}",)).fetchone()
             run = json.loads(saved_run['value']);index = location['fact_index']
@@ -136,9 +142,8 @@ def _apply_source_review(conn, pdf, reference, review, *, recognition, version, 
                 from agent.extract.note_scope import verify_saved_note_run
                 verify_saved_note_run(run,pdf,items);verified_imports.add(location['extraction_sha256'])
             if run.get('protocol_kind') and location['extraction_sha256'] not in verified_imports:
-                from agent.extract.cash_import import KIND,verify_saved_run
-                if run['protocol_kind']!=KIND:raise ValueError('Неизвестный тип исходного протокола')
-                verify_saved_run(run,pdf);verified_imports.add(location['extraction_sha256'])
+                from agent.extract.import_protocols import verify_saved_import
+                verify_saved_import(run,pdf);verified_imports.add(location['extraction_sha256'])
             if type(index) is not int or index<0:
                 raise ValueError('Некорректный адрес исходного наблюдения')
             fact = run['facts'][index]
@@ -180,7 +185,7 @@ def _apply_source_review(conn, pdf, reference, review, *, recognition, version, 
                 if any(context.get(k)!=v for k,v in expected_context.items()):
                     raise ValueError('Метаданные исходного протокола не соответствуют выпуску')
                 if general:
-                    _revalidate_general_fact(pdf,run,fact,context,period,review['ticker'],expected,recognition)
+                    _revalidate_general_fact(pdf,run,fact,context,period,review['ticker'],expected,recognition,line_items=items)
                 for field in ('identity_evidence','standard_evidence','scope_evidence','currency_evidence','period_evidence'):
                     proof=context[field]
                     address=({k:proof[k] for k in ('page','start_line','end_line')} if proof.get('start_line') is not None
@@ -199,7 +204,8 @@ def _apply_source_review(conn, pdf, reference, review, *, recognition, version, 
         raise ValueError('Не подтверждён просмотр всех страниц чисел, единиц и контекста')
     if prior:
         if (prior['review'] != review or prior['reference'] != reference
-                or known_ids != {c['source_id'] for c in changes} or prior['changes'] != changes):
+                or known_ids != {c['source_id'] for c in changes} or prior['changes'] != changes
+                or (version==6 and prior.get('rollforward_scope_basis')!=rollforward_basis)):
             raise ValueError('Состав или исходные значения изменились после приёмки')
         return prior
     result={'review_sha256':digest,'review':review,'reference':reference,'changes':changes,
@@ -209,8 +215,10 @@ def _apply_source_review(conn, pdf, reference, review, *, recognition, version, 
             'comparability_approved':False,'financial_audit_complete':False,
             **({'source_recognition':recognition} if recognition=='native' or general else {}),
             'structure_basis':structure.basis if structure else None,
+            **({'rollforward_scope_basis':rollforward_basis} if version==6 else {}),
             **({'source_review_mode':'general'} if general else {}),
-            'limitation':f'Подтверждена точность выбранных исходных {"OCR" if recognition=="ocr" else "native"}-значений. Полнота сверок, экономический смысл и сопоставимость этим решением не одобрены.'}
+            'limitation':('Подтверждены только выбранные определения и точность исходных строк в ограниченном составе агрегата движения. Полнота всех примечаний, денежные/долговые алиасы и сопоставимость не одобрены.' if version==6 else
+                f'Подтверждена точность выбранных исходных {"OCR" if recognition=="ocr" else "native"}-значений. Полнота сверок, экономический смысл и сопоставимость этим решением не одобрены.')}
     for change in changes:
         conn.execute("UPDATE source_values SET check_status='проверено_вручную' WHERE id=?",(change['source_id'],))
     conn.execute('INSERT INTO meta(key,value) VALUES (?,?)',(meta_key,json.dumps(result,ensure_ascii=False,sort_keys=True)))
@@ -226,8 +234,8 @@ def apply_ocr_source_review(conn,pdf,reference,review):
 
 
 def apply_native_source_review(conn,pdf,reference,review):
-    """v3 — просмотренные таблицы; v4 — общий валидатор без каталога разметки PDF."""
+    """v3 — таблицы; v4 — общий валидатор; v6 — отдельный допуск определений движения."""
     version=review.get('version')
-    if type(version) is not int or version not in (3,4):
+    if type(version) is not int or version not in (3,4,6):
         raise ValueError('Неизвестная версия приёмки native-источников')
     return _apply_source_review(conn,pdf,reference,review,recognition='native',version=version,meta_prefix='ifrs_source_review')

@@ -10,7 +10,7 @@ from agent import config
 from agent.extract.schemas import citation, date_is_cited, _keys
 
 
-def original_status(conn,row):
+def original_status(conn,row,*,verification_cache=None):
     """Возвращает статус проверок исходного извлечения, не повышая OCR/ошибочные тождества."""
     location=json.loads(row['location'])
     digest=location['extraction_sha256'];index=location['fact_index']
@@ -23,9 +23,11 @@ def original_status(conn,row):
     if type(index) is not int or not 0<=index<len(run['facts']):
         raise ValueError('Некорректный адрес исходного факта')
     if run.get('protocol_kind'):
-        from agent.extract.cash_import import KIND,verify_saved_run
-        if run['protocol_kind']!=KIND:raise ValueError('Неизвестный тип исходного протокола')
-        verify_saved_run(run)
+        from agent.extract.import_protocols import verify_saved_import
+        cache_key=(row['document_id'],digest)
+        if verification_cache is None or cache_key not in verification_cache:
+            verify_saved_import(run)
+            if verification_cache is not None:verification_cache[cache_key]=True
     fact=run['facts'][index]
     if row['scope'] != run.get('data_scope','group') or row['segment_name'] != run.get('segment_name'):
         raise ValueError('Охват/сегмент в БД не совпадает с исходным протоколом')

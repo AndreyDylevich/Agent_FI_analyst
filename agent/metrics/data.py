@@ -127,6 +127,7 @@ def load_facts(
     from agent.extract.comparability_review import comparability_for_sources
     comparison=comparability_for_sources(conn,[row['id'] for row in rows]) if standard=='IFRS' else {}
     result = []
+    review_cache={'definitions':line_items}
     for row in rows:
         if row["item_id"] not in line_items:
             continue  # операционные/натуральные показатели подключаются отдельно, на этапе 5
@@ -143,15 +144,19 @@ def load_facts(
             raise ValueError(f"source_values.id={row['id']}: остаток/поток не соответствует периоду")
         if start is not None:
             Period(start, end, row["period_type"])
+        review_issue=None
+        if item.get('rollforward_only'):
+            from agent.extract.rollforward_review import source_review_issue
+            review_issue=source_review_issue(conn,row,cache=review_cache)
         result.append(Fact(
             source_id=row["id"], company_id=row["company_id"], item_id=row["item_id"], value=normalized,
             start=start, end=end, period_type=row["period_type"], standard=standard, scope=scope,
             segment_name=segment_name, currency=row["currency"], check_status=row["check_status"],
             cash_flow_section=section,
             document_id=row['document_id'],
-            source_issue=('Отрицательное обесценение требует подтверждения направления расхода/восстановления; '
+            source_issue=(review_issue or ('Отрицательное обесценение требует подтверждения направления расхода/восстановления; '
                           'расчёт по модулю недопустим'
-                          if row['item_id']=='impairment_noncurrent' and Decimal(row['value']) < 0 else None),
+                          if row['item_id']=='impairment_noncurrent' and Decimal(row['value']) < 0 else None)),
             **comparison.get(row['id'],{}),
         ))
     return result

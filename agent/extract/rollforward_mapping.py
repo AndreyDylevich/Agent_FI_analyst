@@ -184,19 +184,25 @@ def run_mapping(source_folder,provider,*,pdf,ticker,entity_token,period,topic,ou
 
 def verify_saved_mapping(folder,source_folder,*,pdf,ticker,entity_token,period,topic):
     inventory=rollforward_inventory.verify_saved_report(source_folder,pdf,ticker=ticker,entity_token=entity_token,period=period,topic=topic)
-    report=json.loads((folder/'rollforward_mapping_check.json').read_text());items=mapping_items(topic)
+    report=json.loads((folder/'rollforward_mapping_check.json').read_text())
+    responses={record['file']:_cached(folder,record) for record in report['batches'] if record.get('file')}
+    return verify_mapping_payload(report,responses,inventory,pdf=pdf,ticker=ticker,entity_token=entity_token,period=period,topic=topic)
+
+
+def verify_mapping_payload(report,responses,inventory,*,pdf,ticker,entity_token,period,topic):
+    items=mapping_items(topic)
     if (report.get('version')!=VERSION or report.get('extraction_mode')!='general' or not report.get('ok') or report.get('issues') or report.get('ticker')!=ticker or report.get('topic')!=topic or report.get('period')!=inventory['period'] or report.get('pdf_sha256')!=pdf.sha256
         or report.get('source_fingerprint')!=digest(source_snapshot(inventory)) or digest(report.get('source_inventory'))!=digest(source_snapshot(inventory)) or report.get('dictionary_fingerprint')!=digest(items)
         or any(report.get(k) is not False for k in ('financial_audit_complete','financial_scope_reviewed','canonical_values_promoted')) or report.get('messages_sent')!=0):raise ValueError('Журнал типизации/источник/словарь не подтверждены или пытаются повысить статусы')
     if report['source_inventory_batches']!=inventory['batches']:raise ValueError('Связь исходных ответов изменена')
     selections={}
     for record in report['batches']:
-        if record.get('file'):_cached(folder,record)
+        if record.get('file'):rollforward_inventory.response_content(responses,record)
         elif record.get('accepted') or not record.get('error'):raise ValueError('Нет ответа/ошибки исходной попытки')
     for t in inventory['tables']:
         key=table_key(t);_,_,contract=_contract(inventory,t,items);accepted=[r for r in report['batches'] if r['table']==key and r.get('accepted') and r['contract_sha256']==contract]
         if len(accepted)!=1:raise ValueError('Нет единственного исходного ответа таблицы')
-        selections[key]=validate_mapping(_cached(folder,accepted[0]),t,items)
+        selections[key]=validate_mapping(rollforward_inventory.response_content(responses,accepted[0]),t,items)
     if len([r for r in report['batches'] if r.get('accepted')])!=len(inventory['tables']) or selections!=report['selections']:raise ValueError('Состав выбранных строк изменился')
     proposal=build_proposals(inventory,selections,pdf=pdf,period=period,entity_token=entity_token,items=items)
     for k,v in proposal.items():

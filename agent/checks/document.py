@@ -51,11 +51,11 @@ def _verify_ocr_review(conn: sqlite3.Connection, pdf: PDFText, source_id: int, v
         review = json.loads(saved['value'])
         if not any(change['source_id'] == source_id for change in review['changes']):
             continue
-        prefix='ifrs_source_review' if review['review'].get('version') in (3,4) else 'ifrs_ocr_review'
+        prefix='ifrs_source_review' if review['review'].get('version') in (3,4,6) else 'ifrs_ocr_review'
         if saved['key'] != f"{prefix}:{reference_sha256(review['review'])}":
             raise ValueError('Контрольная сумма решения о приёмке OCR не соответствует журналу')
         # Ключ уже существует: процедура только проверяет решение и возвращает его без записи.
-        procedure=apply_native_source_review if review['review'].get('version') in (3,4) else apply_ocr_source_review if review['review'].get('version') in (2,5) else apply_ocr_balance_review
+        procedure=apply_native_source_review if review['review'].get('version') in (3,4,6) else apply_ocr_source_review if review['review'].get('version') in (2,5) else apply_ocr_balance_review
         procedure(conn, pdf, review['reference'], review['review'])
         if verified_ids is not None:
             verified_ids.update(change['source_id'] for change in review['changes'])
@@ -75,6 +75,7 @@ def load_document(conn: sqlite3.Connection, pdf: PDFText, ticker: str) -> tuple[
     if not rows:
         raise ValueError('В выбранном документе нет актуальных извлечённых значений')
     contexts, result, verified_ocr_ids = {}, [], set()
+    verification_cache = {}
     items = config.line_items()
     for row in rows:
         if (row['company_id'] != document['company_id'] or row['standard'] != 'IFRS' or row['scope'] != 'group'
@@ -83,7 +84,7 @@ def load_document(conn: sqlite3.Connection, pdf: PDFText, ticker: str) -> tuple[
         location = json.loads(row['location'])
         if type(location['fact_index']) is not int or location['fact_index'] < 0:
             raise ValueError('Некорректный адрес факта в исходном протоколе')
-        status_at_extraction = original_status(conn, row)
+        status_at_extraction = original_status(conn, row,verification_cache=verification_cache)
         if row['check_status']=='проверено_авто' and status_at_extraction!='проверено_авто':
             raise ValueError('Автоматический статус не подтверждён исходным протоколом')
         key = f"ifrs_extraction:{document['id']}:{location['extraction_sha256']}"
@@ -95,9 +96,8 @@ def load_document(conn: sqlite3.Connection, pdf: PDFText, ticker: str) -> tuple[
                 from agent.extract.note_scope import verify_saved_note_run
                 verify_saved_note_run(contexts[key],pdf,items)
             if contexts[key].get('protocol_kind'):
-                from agent.extract.cash_import import KIND,verify_saved_run
-                if contexts[key]['protocol_kind']!=KIND:raise ValueError('Неизвестный тип исходного протокола')
-                verify_saved_run(contexts[key],pdf)
+                from agent.extract.import_protocols import verify_saved_import
+                verify_saved_import(contexts[key],pdf)
         run = contexts[key]
         fact = _fact(run['facts'][location['fact_index']])
         if (run['pdf_sha256'] != pdf.sha256 or not run['contexts'] or fact.item_id not in items

@@ -283,9 +283,27 @@ def run_rollforward_inventory(pdf,provider,*,ticker,entity_token,period,topic,ou
     return report
 
 
+def response_content(responses,record):
+    """Исходные байты ответа проверяются и в файлах, и в переносимом журнале SQLite."""
+    content=responses[record['file']]
+    if not isinstance(content,str) or len(content.encode())>2_000_000:raise ValueError('Недопустимый размер ответа описи')
+    if hashlib.sha256(content.encode()).hexdigest()!=record['response_sha256']:raise ValueError('Контрольная сумма ответа описи изменилась')
+    return content
+
+
 def verify_saved_report(folder,pdf,*,ticker,entity_token,period,topic):
-    """Повторная проверка исходных ответов и сохранённых таблиц перед дальнейшим использованием."""
     report=json.loads((folder/'rollforward_inventory_check.json').read_text())
+    responses={}
+    for batch in report['batches']:
+        if not batch.get('file'):continue
+        path=(folder/batch['file']).resolve()
+        if not path.is_relative_to(folder.resolve()) or path.stat().st_size>2_000_000:raise ValueError('Недопустимый путь/размер ответа описи')
+        responses[batch['file']]=path.read_text()
+    return verify_inventory_payload(report,responses,pdf,ticker=ticker,entity_token=entity_token,period=period,topic=topic)
+
+
+def verify_inventory_payload(report,responses,pdf,*,ticker,entity_token,period,topic):
+    """Повторная проверка исходных ответов и сохранённых таблиц перед дальнейшим использованием."""
     expected_period={'start':str(period.start),'end':str(period.end),'kind':period.kind}
     scope_version=report.get('note_scope_version')
     if (report.get('version') not in SUPPORTED_VERSIONS or type(scope_version) is not int or scope_version not in note_scope.SUPPORTED_VERSIONS or not report.get('ok') or report.get('pdf_sha256')!=pdf.sha256
@@ -298,9 +316,7 @@ def verify_saved_report(folder,pdf,*,ticker,entity_token,period,topic):
         if not batch.get('file'):
             if batch.get('accepted') or not batch.get('error'):raise ValueError('У ответа нет исходного файла/ошибки провайдера')
             continue
-        path=(folder/batch['file']).resolve()
-        if not path.is_relative_to(folder.resolve()) or path.stat().st_size>2_000_000:raise ValueError('Недопустимый путь/размер ответа описи')
-        if hashlib.sha256(path.read_bytes()).hexdigest()!=batch['response_sha256']:raise ValueError('Контрольная сумма ответа описи изменилась')
+        response_content(responses,batch)
     context=source_context(pdf.pages,ticker=ticker,period=period,entity_token=entity_token,line_items={})
     if not context or context!=report['context']:raise ValueError('Контекст сохранённой описи изменился')
     regions,issues=find_regions(pdf,topic,period,note_scope_version=scope_version)
@@ -309,10 +325,7 @@ def verify_saved_report(folder,pdf,*,ticker,entity_token,period,topic):
         _,_,digest=_contract(pdf,region,period,note_scope_version=scope_version)
         batches=[b for b in report['batches'] if b['table']==region.key and b.get('accepted') and b['contract_sha256']==digest]
         if len(batches)!=1:raise ValueError('Нет единственного принятого ответа исходной таблицы')
-        batch=batches[0];path=(folder/batch['file']).resolve()
-        if not path.is_relative_to(folder.resolve()) or path.stat().st_size>2_000_000:raise ValueError('Недопустимый путь/размер ответа описи')
-        content=path.read_text()
-        if hashlib.sha256(content.encode()).hexdigest()!=batch['response_sha256']:raise ValueError('Контрольная сумма ответа описи изменилась')
+        batch=batches[0];content=response_content(responses,batch)
         actual=validate_inventory(content,pdf,region,ticker=ticker,entity_token=entity_token,period=period,context=context)
         if json.loads(json.dumps(actual,default=str))!=table:raise ValueError('Сохранённые строки/числа/даты/проверки описи изменились')
     expected_status='found' if regions else 'not_found_in_selected_notes'
