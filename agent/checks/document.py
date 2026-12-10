@@ -100,9 +100,10 @@ def load_document(conn: sqlite3.Connection, pdf: PDFText, ticker: str) -> tuple[
                 verify_saved_import(contexts[key],pdf)
         run = contexts[key]
         fact = _fact(run['facts'][location['fact_index']])
+        from agent.extract.import_protocols import stored_period_type
         if (run['pdf_sha256'] != pdf.sha256 or not run['contexts'] or fact.item_id not in items
                 or fact.original_name != row['original_name'] or fact.cash_flow_section != row['cash_flow_section']
-                or fact.period_type != row['period_type'] or asdict(fact.evidence) != {
+                or stored_period_type(run['facts'][location['fact_index']],run,location) != row['period_type'] or asdict(fact.evidence) != {
                     key: location[key] for key in ('page', 'quote', 'start_line', 'end_line')}
                 or asdict(fact.unit_evidence) != location['unit_evidence']
                 or fact.raw_value != location['raw_value'] or fact.number_format != location['number_format']

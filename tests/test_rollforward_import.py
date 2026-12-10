@@ -59,11 +59,11 @@ def decision(pdf,bundle):
     report=json.loads(bundle['mapping_report_json']);table=report['source_inventory']['tables'][0]
     amounts={('rf_debt_opening','2022'):('100','100000000'),('rf_debt_opening','2021'):('90','90000000'),
         ('rf_debt_proceeds','2022'):('20','20000000'),('rf_debt_proceeds','2021'):('19','19000000'),
-        ('rf_debt_fx','2021'):('-2','-2000000'),('rf_debt_closing','2022'):('119','119000000'),('rf_debt_closing','2021'):('107','107000000')}
+        ('rf_debt_fx','2022'):('-1','-1000000'),('rf_debt_fx','2021'):('-2','-2000000'),('rf_debt_closing','2022'):('119','119000000'),('rf_debt_closing','2021'):('107','107000000')}
     rows=[]
     for c in report['candidate_facts']:
         fact=c['fact'];row={k:fact[k] for k in ('item_id','statement','cash_flow_section','original_name','raw_value','column_header','start','end')}
-        value,normalized=amounts[c['item_id'],c['year']]
+        value,normalized=amounts[c['item_id'].replace('_opening_at_period_start','_opening'),c['year']]
         row.update(value=value,normalized_value=normalized,status='не_проверено',evidence={k:fact['evidence'][k] for k in ('page','start_line','end_line')},
             unit_evidence={k:fact['unit_evidence'][k] for k in ('page','start_line','end_line')});rows.append(row)
     reference={'pdf_sha256':pdf.sha256,'source_url':bundle['source_url'],'unit':'млн руб.','rows':rows}
@@ -71,13 +71,51 @@ def decision(pdf,bundle):
     scope={'import_fingerprint':imported.import_fingerprint(bundle),'table':mapping.table_key(table),'aggregate_scope':'disclosed_borrowings',
         'composition_reason':'Только раскрытый агрегат примечания, без подмены общим долгом и ОДДС','usage':'source_rollforward_only',
         'limitations':['Нет допуска сопоставимости/полноты всех примечаний; пропуски не нули'],
-        'evidence':[evidence(3,3),evidence(4,9)],
+        'evidence':[evidence(3,3),evidence(table['region']['year_line'],table['region']['end_line'])],
         'definitions':[{'source_row_id':link['source_row_id'],'item_id':link['item_id'],'reason':'Полная исходная подпись и отдельное определение'} for link in report['row_links']]}
     review={'version':6,'ticker':'TEST','reviewer':'Независимый синтетический тест','reason':'Только выбранные определения и точность исходных значений',
         'pdf_sha256':pdf.sha256,'reference_sha256':reference_sha256(reference),'reviewed_pages':[1,2],
         'source_context_reviewed':True,'standard':'IFRS','scope':'group','selected_observations':[{k:r[k] for k in ('item_id','statement','start','end')} for r in rows],
         'rollforward_scopes':[scope]}
     return reference,review
+
+
+@pytest.mark.parametrize('tamper',[None,'sql_kind','binding','date'])
+def test_literal_stock_keeps_journal_at_date_and_sql_reporting_context_without_date_shift(tmp_path,tamper):
+    from tests.test_ifrs_debt_movement import literal_rollforward
+    from agent.extract import rollforward_inventory as inventory
+    pdf,_,data,options=literal_rollforward();kwargs={k:v for k,v in options.items() if k!='context'};kwargs['topic']='debt'
+    class Source:
+        def extract(self,*args):return Completion(json.dumps(data),'synthetic-source',1)
+    root=tmp_path/'literal';inventory.run_rollforward_inventory(pdf,Source(),output=root/'source_revalidation',**kwargs)
+    table=inventory.verify_saved_report(root/'source_revalidation',pdf,**kwargs)['tables'][0]
+    ids=iter(('rf_debt_opening_at_period_start','rf_debt_proceeds','rf_debt_fx','rf_debt_closing'))
+    choices={k:{'item_id':next(ids),'relation':'exact','reason':'Точная подпись'} for k in mapping.money_rows(table)}
+    class Classifier:
+        def extract(self,*args):return Completion(json.dumps({'selections':choices}),'synthetic-mapping',1)
+    mapping.run_mapping(root/'source_revalidation',Classifier(),pdf=pdf,output=root/'mapping',**kwargs)
+    bundle=imported.load_bundle(root,source_url='https://example.test/annual.pdf',**kwargs);conn=db.init_db(tmp_path/'literal.db')
+    with conn:receipt=save(conn,pdf,bundle)
+    rows=conn.execute("SELECT * FROM source_values WHERE item_id='rf_debt_opening_at_period_start' ORDER BY id").fetchall()
+    assert len(rows)==2 and all(r['period_type']=='FY' and r['period_end'].endswith('-01-01') for r in rows)
+    for r in rows:
+        loc=json.loads(r['location']);assert loc['stock_period_binding']=={'version':1,'source_period_type':'AT_DATE','stored_period_type':'FY','literal_stock_date':r['period_end']}
+        assert original_status(conn,r)=='не_проверено'
+    loaded=load_document(conn,pdf,'TEST')[1]
+    assert all(entry[0].period_type=='AT_DATE' for entry in loaded if entry[0].item_id=='rf_debt_opening_at_period_start')
+    reference,review=decision(pdf,bundle)
+    with conn:apply_native_source_review(conn,pdf,reference,review)
+    assert audit_rollforwards(conn,pdf,'TEST')['summary']=={'пройдено':2}
+    snapshot=dump(conn)
+    with conn:assert save(conn,pdf,bundle)['repeated']
+    assert dump(conn)==snapshot
+    if tamper:
+        row=rows[0];loc=json.loads(row['location'])
+        if tamper=='sql_kind':conn.execute("UPDATE source_values SET period_type='Q1' WHERE id=?",(row['id'],))
+        elif tamper=='binding':loc.pop('stock_period_binding');conn.execute('UPDATE source_values SET location=? WHERE id=?',(json.dumps(loc),row['id']))
+        else:conn.execute("UPDATE source_values SET period_end='2021-12-31' WHERE id=?",(row['id'],))
+        with pytest.raises(ValueError):load_document(conn,pdf,'TEST')
+    conn.close()
 
 
 def test_portable_import_and_idempotency_keep_raw_signed_stock_flow_and_unchecked_status(source,tmp_path):

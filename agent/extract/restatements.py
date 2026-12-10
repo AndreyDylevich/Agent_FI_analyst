@@ -29,11 +29,12 @@ def original_status(conn,row,*,verification_cache=None):
             verify_saved_import(run)
             if verification_cache is not None:verification_cache[cache_key]=True
     fact=run['facts'][index]
+    from agent.extract.import_protocols import stored_period_type
     if row['scope'] != run.get('data_scope','group') or row['segment_name'] != run.get('segment_name'):
         raise ValueError('Охват/сегмент в БД не совпадает с исходным протоколом')
     if (fact['item_id']!=row['item_id'] or fact['normalized']!=row['value_norm']
             or fact['unit']!=row['unit'] or fact['end']!=row['period_end'] or fact['start']!=row['period_start']
-            or Decimal(fact['value'])!=Decimal(row['value'])):
+            or Decimal(fact['value'])!=Decimal(row['value']) or stored_period_type(fact,run,location)!=row['period_type']):
         raise ValueError('Значение в БД не совпадает с исходным протоколом')
     status=run['statuses'][index]
     if fact['from_ocr'] and status=='проверено_авто':raise ValueError('OCR не может быть одобрен арифметикой')

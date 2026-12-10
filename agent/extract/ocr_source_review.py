@@ -147,6 +147,7 @@ def _apply_source_review(conn, pdf, reference, review, *, recognition, version, 
             if type(index) is not int or index<0:
                 raise ValueError('Некорректный адрес исходного наблюдения')
             fact = run['facts'][index]
+            from agent.extract.import_protocols import stored_period_type
             if fact['statement'] != form:
                 continue
             if (row['company_id'] != document['company_id'] or row['standard'] != 'IFRS'
@@ -162,7 +163,7 @@ def _apply_source_review(conn, pdf, reference, review, *, recognition, version, 
                     or fact['number_format'] != location['number_format']
                     or fact['column_header'] != location['column_header']
                     or fact['unit_evidence'] != location['unit_evidence']
-                    or fact['period_type'] != row['period_type']
+                    or stored_period_type(fact,run,location) != row['period_type']
                     or parse_amount(fact['raw_value'],fact['number_format']) != Decimal(expected['value'])
                     or fact['cash_flow_section'] != expected['cash_flow_section']
                     or fact['cash_flow_section'] != row['cash_flow_section']

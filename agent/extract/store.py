@@ -77,6 +77,9 @@ def store_extraction(conn: sqlite3.Connection, run: ExtractionRun, *, ticker: st
         return {'company_id': company_id, 'document_id': document_id, 'inserted': 0, 'conflicts': [], 'run_sha256': digest}
     conflicts = []
     for index, (fact, check_status) in enumerate(zip(run.facts, run.statuses)):
+        from agent.extract.import_protocols import stock_period_binding
+        binding=stock_period_binding(asdict(fact),payload)
+        stored_kind=binding['stored_period_type'] if binding else fact.period_type
         previous = conn.execute("SELECT * FROM source_values_current WHERE company_id=? AND item_id=? "
                                 "AND standard='IFRS' AND scope=? AND segment_name IS ? AND currency='RUB' "
                                 'AND period_start IS ? AND period_end=? AND cash_flow_section IS ?',
@@ -95,12 +98,13 @@ def store_extraction(conn: sqlite3.Connection, run: ExtractionRun, *, ticker: st
                                'model_raw_value':fact.model_raw_value,
                                'model_observation_key':fact.model_observation_key,
                                'text_method': 'ocr' if fact.from_ocr else 'native',
-                               'extraction_sha256': digest, 'fact_index': index}, ensure_ascii=False)
+                               'extraction_sha256': digest, 'fact_index': index,
+                               **({'stock_period_binding':binding} if binding else {})}, ensure_ascii=False)
         conn.execute('INSERT INTO source_values (company_id,item_id,original_name,value,unit,value_norm,currency,'
                      'period_start,period_end,period_type,standard,scope,document_id,source,location,extracted_by,'
                      'check_status,cash_flow_section,segment_name) VALUES (?,?,?,?,?,?,\'RUB\',?,?,?,?,?,?,?,?,?,?,?,?)',
                      (company_id, fact.item_id, fact.original_name, str(fact.value), fact.unit, str(fact.normalized),
-                      str(fact.start) if fact.start else None, str(fact.end), fact.period_type, 'IFRS', scope, document_id,
+                      str(fact.start) if fact.start else None, str(fact.end), stored_kind, 'IFRS', scope, document_id,
                       'ir_page', location, 'gigachat', check_status, fact.cash_flow_section, segment_name))
     conn.execute('INSERT INTO meta (key,value) VALUES (?,?)', (key, serialized))
     conn.execute("UPDATE documents SET status='extracted' WHERE id=?", (document_id,))
