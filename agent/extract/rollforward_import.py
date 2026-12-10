@@ -41,7 +41,7 @@ def load_bundle(folder:Path,*,ticker,period,entity_token,source_url,topic):
     bundle={'version':VERSION,'kind':KIND,'ticker':ticker,'topic':topic,
         'period':{'start':str(period.start),'end':str(period.end),'kind':period.kind},
         'pdf_sha256':report['pdf_sha256'],'entity_token':entity_token,'source_url':source_url,
-        'dictionary':mapping.mapping_items(topic),'mapping_system':mapping.SYSTEM,
+        'dictionary':mapping.mapping_items(topic,report['version']),'mapping_system':mapping.system_prompt(report['version']),
         'mapping_report_json':mapping_text,'mapping_report_sha256':_hash(mapping_text),
         'inventory_report_json':inventory_text,'inventory_report_sha256':_hash(inventory_text),
         'source_records':_records(folder/'source_revalidation',inventory['batches']),
@@ -55,7 +55,7 @@ def verify_envelope(bundle):
     for stage in ('mapping','inventory'):
         if _hash(bundle[f'{stage}_report_json'])!=bundle[f'{stage}_report_sha256']:raise ValueError('Контрольная сумма исходного журнала изменилась')
     report,inventory=_load(bundle['mapping_report_json']),_load(bundle['inventory_report_json'])
-    if (type(report['version']) is not int or report['version']!=mapping.VERSION or inventory['version']!=inventory_module.VERSION
+    if (type(report['version']) is not int or report['version'] not in mapping.SUPPORTED_VERSIONS or inventory['version']!=inventory_module.VERSION
             or type(inventory['note_scope_version']) is not int
             or inventory['note_scope_version'] not in inventory_module.note_scope.SUPPORTED_VERSIONS):raise ValueError('Неподдерживаемая версия описи/типизации/границ')
     for data in (report,inventory):
@@ -66,17 +66,17 @@ def verify_envelope(bundle):
     if (not _equal(report['source_inventory'],mapping.source_snapshot(inventory))
         or report['source_fingerprint']!=digest(mapping.source_snapshot(inventory))
         or not _equal(report['source_inventory_batches'],inventory['batches'])):raise ValueError('Опись и типизация не принадлежат одной цепочке')
-    items=mapping.mapping_items(bundle['topic'])
-    if not _equal(bundle['dictionary'],items) or report['dictionary_fingerprint']!=digest(items) or bundle['mapping_system']!=mapping.SYSTEM:raise ValueError('Определение словаря/контракта изменилось')
+    items=mapping.mapping_items(bundle['topic'],report['version'])
+    if not _equal(bundle['dictionary'],items) or report['dictionary_fingerprint']!=digest(items) or bundle['mapping_system']!=mapping.system_prompt(report['version']):raise ValueError('Определение словаря/контракта изменилось')
     tables={mapping.table_key(t):t for t in inventory['tables']}
     if not tables or len(tables)!=len(inventory['tables']):raise ValueError('Нужны различные непустые таблицы движений')
     sources=_accepted(bundle['source_records'],inventory['batches'],tables)
     mappings=_accepted(bundle['mapping_records'],report['batches'],tables)
     selections={}
     for key,table in tables.items():
-        _,_,contract=mapping._contract(inventory,table,items)
+        _,_,contract=mapping._contract(inventory,table,items,version=report['version'])
         if mappings[key]['metadata']['contract_sha256']!=contract:raise ValueError('Контракт типизации изменился')
-        selections[key]=mapping.validate_mapping(mappings[key]['content'],table,items)
+        selections[key]=mapping.validate_mapping(mappings[key]['content'],table,items,version=report['version'])
     if not _equal(selections,report['selections']):raise ValueError('Выбор определения отличается от ответа модели')
     candidates=report['candidate_facts']
     if not candidates or len(candidates)>1000:raise ValueError('Нет точных числовых кандидатов или превышен лимит')

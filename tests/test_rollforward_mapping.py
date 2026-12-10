@@ -196,7 +196,8 @@ def test_legacy_inventory_keeps_pinned_note_scope_contract_and_current_validatio
 def test_new_dictionary_does_not_change_direct_extraction_or_cash_mapping():
     from agent.extract.cash_mapping import mapping_items as cash_items
     items = mapping.mapping_items('debt') | mapping.mapping_items('leases')
-    assert len(items) == 21
+    assert len(items) == 25
+    assert len(mapping.mapping_items('debt',1) | mapping.mapping_items('leases',1)) == 21
     assert not set(items) & set(config.extraction_items())
     assert not set(items) & set(cash_items())
     assert all(i['sign'] == 'natural' and not i.get('ifrs_synonyms', {}).get('ru') for i in items.values())
@@ -237,6 +238,67 @@ def test_cli_revalidates_manifest_pdf_and_source_before_cached_mapping(tmp_path,
     if not bad_pdf:
         assert len(report['candidate_facts']) == 7 and all(b['tokens'] == 0 for b in report['batches'])
         assert mapping.verify_saved_mapping(output/'mapping', output/'source_revalidation', pdf=pdf, **kwargs)['ok']
+
+
+@pytest.mark.parametrize('topic,caption,item', [
+    ('debt','Эффект дополнительной эмиссии акций и реструктуризации кредитного портфеля','rf_debt_equity_restructuring_combined'),
+    ('debt','Effect of equity issuance and debt restructuring','rf_debt_equity_restructuring_combined'),
+    ('debt','Реклассификация начисленных процентов в сумму основного долга','rf_debt_interest_reclassification'),
+    ('debt','Reclassification of accrued interest to principal','rf_debt_interest_reclassification'),
+    ('debt','Выбытие дочерних предприятий','rf_debt_subsidiary_disposals'),
+    ('leases','Выбытие дочерних обществ','rf_lease_subsidiary_disposals'),
+    ('leases','Disposal of subsidiaries','rf_lease_subsidiary_disposals'),
+])
+def test_v2_definitions_keep_combined_reclassification_and_perimeter_distinct(topic,caption,item):
+    row={'role':'movement','source_caption':caption,'evidence':{'page':2,'start_line':5},'values_normalized':{'2022':-10,'2021':20}}
+    before=deepcopy(row);content=json.dumps({'selections':{'p2_l5':{'item_id':item,'relation':'exact','reason':'Действие и предмет исходной подписи'}}})
+    assert mapping.validate_mapping(content,{'rows':[row]},mapping.mapping_items(topic))['p2_l5']['item_id']==item
+    assert row==before and item not in mapping.mapping_items(topic,1)
+    with pytest.raises(ValueError):mapping.validate_mapping(content,{'rows':[row]},mapping.mapping_items(topic,1),version=1)
+
+
+@pytest.mark.parametrize('topic,caption,item', [
+    ('debt','Эмиссия акций','rf_debt_equity_restructuring_combined'),
+    ('debt','Реструктуризация долга','rf_debt_equity_restructuring_combined'),
+    ('debt','Реклассификация основного долга','rf_debt_interest_reclassification'),
+    ('debt','Реклассификация начисленных процентов в долгосрочные обязательства','rf_debt_interest_reclassification'),
+    ('debt','Капитализация процентов в стоимость актива','rf_debt_interest_reclassification'),
+    ('debt','Реклассификация процентов в основной долг','rf_debt_interest_reclassification'),
+    ('debt','Выбытие оборудования','rf_debt_subsidiary_disposals'),
+    ('leases','Приобретение дочерней компании','rf_lease_subsidiary_disposals'),
+    ('leases','Выбытие договоров аренды','rf_lease_subsidiary_disposals'),
+    ('leases','Выбытие дочерних предприятий','rf_lease_disposals'),
+    ('leases','Выбытие и модификация договоров дочерних предприятий','rf_lease_contracts_combined'),
+    ('leases','Реклассификация начисленных процентов в основной долг','rf_lease_interest'),
+])
+def test_v2_rejects_nearest_subject_or_partial_effect_as_exact(topic,caption,item):
+    row={'role':'movement','source_caption':caption,'evidence':{'page':2,'start_line':5},'values_normalized':{'2022':-10 if item=='rf_lease_disposals' else 10}}
+    content=json.dumps({'selections':{'p2_l5':{'item_id':item,'relation':'exact','reason':'Недостаточное определение'}}})
+    with pytest.raises(ValueError):mapping.validate_mapping(content,{'rows':[row]},mapping.mapping_items(topic))
+
+
+def test_legacy_mapping_replay_preserves_pinned_contract_and_cannot_upgrade_labels(tmp_path):
+    pdf,_,selections,folder,kwargs=build(tmp_path)
+    class Provider:
+        def extract(self,system,*args):
+            assert system==mapping.LEGACY_SYSTEM
+            return Completion(json.dumps({'selections':next(iter(selections.values()))}),'legacy-test',1)
+    old=tmp_path/'legacy';original=mapping.run_mapping(folder,Provider(),pdf=pdf,output=old,mapping_version=1,**kwargs)
+    assert original['version']==1
+    replay=mapping.run_mapping(folder,NoAPI(),pdf=pdf,output=tmp_path/'replayed',reuse_from=old,cached_only=True,**kwargs)
+    assert replay['version']==1 and replay['selections']==original['selections']
+    assert replay['batches'][0]['contract_sha256']==original['batches'][0]['contract_sha256']
+    assert replay['batches'][0]['tokens']==0
+    assert mapping.verify_saved_mapping(tmp_path/'replayed',folder,pdf=pdf,**kwargs)['ok']
+    with pytest.raises(ValueError):mapping.run_mapping(folder,NoAPI(),pdf=pdf,output=tmp_path/'upgrade',reuse_from=old,cached_only=True,mapping_version=2,**kwargs)
+    path=old/'rollforward_mapping_check.json';data=json.loads(path.read_text());data['version']=2;path.write_text(json.dumps(data))
+    with pytest.raises(ValueError):mapping.verify_saved_mapping(old,folder,pdf=pdf,**kwargs)
+
+
+@pytest.mark.parametrize('version',[0,3,True,'2',None])
+def test_unknown_or_noninteger_mapping_version_is_rejected(version):
+    with pytest.raises(ValueError):mapping.mapping_items('debt',version)
+    with pytest.raises(ValueError):mapping.system_prompt(version)
 
 
 real_load = config.load

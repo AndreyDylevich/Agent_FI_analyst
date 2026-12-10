@@ -32,6 +32,29 @@ def save(conn,pdf,bundle):return imported.store_rollforward_mapping(conn,pdf,bun
 def dump(conn):return '\n'.join(conn.iterdump())
 
 
+def test_legacy_bundle_keeps_original_dictionary_system_and_review_after_v2(tmp_path):
+    pdf,_,selections,folder,kwargs=build(tmp_path)
+    class Provider:
+        def extract(self,*args):return Completion(json.dumps({'selections':next(iter(selections.values()))}),'legacy-test',1)
+    root=tmp_path/'legacy';mapping.run_mapping(folder,Provider(),pdf=pdf,output=root/'mapping',mapping_version=1,**kwargs)
+    shutil.copytree(folder,root/'source_revalidation')
+    bundle=imported.load_bundle(root,source_url='https://example.test/annual.pdf',**kwargs)
+    assert json.loads(bundle['mapping_report_json'])['version']==1
+    assert bundle['mapping_system']==mapping.LEGACY_SYSTEM and len(bundle['dictionary'])==9
+    conn=db.init_db(tmp_path/'legacy.db')
+    with conn:receipt=save(conn,pdf,bundle)
+    reference,review=decision(pdf,bundle)
+    with conn:apply_native_source_review(conn,pdf,reference,review)
+    facts=load_facts(conn,company_id=receipt['company_id'],standard='IFRS',scope='group',segment_name=None,line_items=config.line_items())
+    assert len(facts)==7 and all(f.source_issue is None for f in facts)
+    before=dump(conn)
+    with conn:assert save(conn,pdf,bundle)['repeated']
+    assert dump(conn)==before
+    changed=deepcopy(bundle);changed['dictionary']=mapping.mapping_items('debt',2)
+    with pytest.raises(ValueError):imported.verify_envelope(changed)
+    conn.close()
+
+
 def decision(pdf,bundle):
     report=json.loads(bundle['mapping_report_json']);table=report['source_inventory']['tables'][0]
     amounts={('rf_debt_opening','2022'):('100','100000000'),('rf_debt_opening','2021'):('90','90000000'),
