@@ -1,0 +1,828 @@
+{
+  "date": "2026-12-10",
+  "scope": "Two source documents not previously accepted by this rollforward path, from the same issuer. No claim of unseen-company or all-layout acceptance.",
+  "extraction_mode": "general",
+  "inventory_version": 2,
+  "mapping_version": 1,
+  "financial_source_review_version": 6,
+  "code_publication": {
+    "branch": "codex/rollforward-source-blank-binding-20261210",
+    "commit": "b217416cc652b9e92d77fc31c7615f579f083b77",
+    "local_commit": "b217416cc652b9e92d77fc31c7615f579f083b77",
+    "git_tree_sha": "fa0d7aa279b3ea02f478fb32776a1fe9b1e41eb6",
+    "tree_verified": true,
+    "original_main_unchanged": true
+  },
+  "source_generation_checkout": {
+    "checkout": "/var/folders/sj/hkyz0nc14212ykrd8y353lrw0000gn/T/fi-ocr-operating-notes-s8z204la",
+    "branch": "codex/general-rollforward-import-review-acceptance-20261210",
+    "commit": "ac4e1d8231ae6bcb0d338f22da03e50daffb8efc"
+  },
+  "frozen_independent_reference": {
+    "date": "2026-12-10",
+    "reviewer": "Codex — original PDF pages visually inspected before calls",
+    "supplied_to_model": false,
+    "unit": "млн руб.",
+    "source_cases": [
+      {
+        "key": "debt",
+        "ticker": "SGZH",
+        "year": 2025,
+        "page": 34,
+        "pdf_path": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/rollforward-holdout-20261210/source-debt.pdf",
+        "pdf_sha256": "dfee1f58da6d1fe1468d0537aa7dbf0e52a4effceda76d69bb39d90050454664",
+        "source_url": "https://segezha-group.com/upload/iblock/bf4/90wf8fn2epd62xlhk7jw34xf7ydm3eo5.pdf"
+      },
+      {
+        "key": "leases",
+        "ticker": "SGZH",
+        "year": 2024,
+        "page": 42,
+        "pdf_path": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/rollforward-holdout-20261210/source-leases.pdf",
+        "pdf_sha256": "89a72bb9435f8cb1f288dc56568e1c5d724da23b9a1624c5ea2f79797cb520e6",
+        "source_url": "https://segezha-group.com/upload/iblock/38d/6yw7bqqt7e2b5jwtp6wh2b3tlnm629ej.pdf"
+      }
+    ],
+    "expected": {
+      "debt": [
+        {
+          "start_line": 11,
+          "end_line": 11,
+          "role": "opening",
+          "caption": "Обязательство на начало года",
+          "values_million_rub": [
+            "152421",
+            "133229"
+          ],
+          "expected_item_id": "rf_debt_opening",
+          "expected_relation": "exact"
+        },
+        {
+          "start_line": 12,
+          "end_line": 12,
+          "role": "movement",
+          "caption": "Получение займов и кредитов",
+          "values_million_rub": [
+            "87277",
+            "58896"
+          ],
+          "expected_item_id": "rf_debt_proceeds",
+          "expected_relation": "exact"
+        },
+        {
+          "start_line": 13,
+          "end_line": 13,
+          "role": "movement",
+          "caption": "Погашение займов и кредитов",
+          "values_million_rub": [
+            "-109583",
+            "-46676"
+          ],
+          "expected_item_id": "rf_debt_repayments",
+          "expected_relation": "exact"
+        },
+        {
+          "start_line": 14,
+          "end_line": 14,
+          "role": "heading",
+          "caption": "Неденежные изменения, в том числе:",
+          "values_million_rub": [
+            null,
+            null
+          ],
+          "expected_item_id": null,
+          "expected_relation": null
+        },
+        {
+          "start_line": 15,
+          "end_line": 16,
+          "role": "movement",
+          "caption": "Эффект дополнительной эмиссии акций и реструктуризации кредитного портфеля",
+          "values_million_rub": [
+            "-60607",
+            null
+          ],
+          "expected_item_id": null,
+          "expected_relation": "unmapped"
+        },
+        {
+          "start_line": 17,
+          "end_line": 17,
+          "role": "movement",
+          "caption": "Реклассификация начисленных процентов в сумму основного долга",
+          "values_million_rub": [
+            "3469",
+            "6358"
+          ],
+          "expected_item_id": null,
+          "expected_relation": "unmapped"
+        },
+        {
+          "start_line": 18,
+          "end_line": 18,
+          "role": "movement",
+          "caption": "Выбытие дочерних предприятий",
+          "values_million_rub": [
+            null,
+            null
+          ],
+          "expected_item_id": null,
+          "expected_relation": "unmapped"
+        },
+        {
+          "start_line": 19,
+          "end_line": 19,
+          "role": "movement",
+          "caption": "Курсовые разницы",
+          "values_million_rub": [
+            "-1450",
+            "624"
+          ],
+          "expected_item_id": "rf_debt_fx",
+          "expected_relation": "exact"
+        },
+        {
+          "start_line": 20,
+          "end_line": 20,
+          "role": "movement",
+          "caption": "Прочие движения",
+          "values_million_rub": [
+            "-1479",
+            "-10"
+          ],
+          "expected_item_id": "rf_debt_other",
+          "expected_relation": "exact"
+        },
+        {
+          "start_line": 21,
+          "end_line": 21,
+          "role": "closing",
+          "caption": "Обязательство на конец года",
+          "values_million_rub": [
+            "70048",
+            "152421"
+          ],
+          "expected_item_id": "rf_debt_closing",
+          "expected_relation": "exact"
+        }
+      ],
+      "leases": [
+        {
+          "start_line": 11,
+          "end_line": 11,
+          "role": "opening",
+          "caption": "Обязательство на начало года",
+          "values_million_rub": [
+            "17938",
+            "23515"
+          ],
+          "expected_item_id": "rf_lease_opening",
+          "expected_relation": "exact"
+        },
+        {
+          "start_line": 12,
+          "end_line": 12,
+          "role": "movement",
+          "caption": "Платежи по обязательствам по аренде",
+          "values_million_rub": [
+            "-3508",
+            "-3791"
+          ],
+          "expected_item_id": "rf_lease_payments",
+          "expected_relation": "exact"
+        },
+        {
+          "start_line": 13,
+          "end_line": 13,
+          "role": "heading",
+          "caption": "Неденежные изменения, в том числе:",
+          "values_million_rub": [
+            null,
+            null
+          ],
+          "expected_item_id": null,
+          "expected_relation": null
+        },
+        {
+          "start_line": 14,
+          "end_line": 14,
+          "role": "movement",
+          "caption": "Заключение/(выбытие) и модификация договоров аренды",
+          "values_million_rub": [
+            "-3653",
+            "-3494"
+          ],
+          "expected_item_id": "rf_lease_contracts_combined",
+          "expected_relation": "exact"
+        },
+        {
+          "start_line": 15,
+          "end_line": 15,
+          "role": "movement",
+          "caption": "Процентные расходы",
+          "values_million_rub": [
+            "2556",
+            "2352"
+          ],
+          "expected_item_id": "rf_lease_interest",
+          "expected_relation": "exact"
+        },
+        {
+          "start_line": 16,
+          "end_line": 16,
+          "role": "movement",
+          "caption": "Выбытие дочерних предприятий",
+          "values_million_rub": [
+            null,
+            "-874"
+          ],
+          "expected_item_id": null,
+          "expected_relation": "unmapped"
+        },
+        {
+          "start_line": 17,
+          "end_line": 17,
+          "role": "movement",
+          "caption": "Курсовые разницы*",
+          "values_million_rub": [
+            null,
+            "230"
+          ],
+          "expected_item_id": "rf_lease_fx",
+          "expected_relation": "exact"
+        },
+        {
+          "start_line": 18,
+          "end_line": 18,
+          "role": "closing",
+          "caption": "Обязательство на конец года",
+          "values_million_rub": [
+            "13333",
+            "17938"
+          ],
+          "expected_item_id": "rf_lease_closing",
+          "expected_relation": "exact"
+        }
+      ]
+    },
+    "limitations": [
+      "Only disclosed aggregates; no cash-flow/total-debt aliases or comparability approval.",
+      "New restructuring, interest reclassification and subsidiary-disposal rows have no exact item in the unchanged v1 dictionary. They remain unmapped; no closest item or zero.",
+      "Special-purpose source basis must be considered separately from exact transcription and source definitions."
+    ]
+  },
+  "frozen_reference_sha256": "4cd81b08f0e7421de94143ba91191069443374e579a42d84de04771280278070",
+  "independent_reference_supplied_to_model": false,
+  "original_source_runs": [
+    {
+      "stage": "inventory",
+      "topic": "debt",
+      "run": {
+        "id": 48593325215,
+        "head_sha": "ac4e1d8231ae6bcb0d338f22da03e50daffb8efc",
+        "status": "completed",
+        "conclusion": "failure",
+        "html_url": "https://github.com/AndreyDylevich/Agent_FI_analyst/actions/runs/48593325215",
+        "display_title": "История SGZH / debt_rollforward_inventory"
+      },
+      "logical_model_calls": 2,
+      "tokens": 3848,
+      "original_ok": false
+    },
+    {
+      "stage": "inventory",
+      "topic": "leases",
+      "run": {
+        "id": 48593331347,
+        "head_sha": "ac4e1d8231ae6bcb0d338f22da03e50daffb8efc",
+        "status": "completed",
+        "conclusion": "success",
+        "html_url": "https://github.com/AndreyDylevich/Agent_FI_analyst/actions/runs/48593331347",
+        "display_title": "История SGZH / lease_rollforward_inventory"
+      },
+      "logical_model_calls": 1,
+      "tokens": 2002,
+      "original_ok": true
+    },
+    {
+      "stage": "mapping",
+      "topic": "debt",
+      "run": {
+        "id": 48595613222,
+        "head_sha": "b217416cc652b9e92d77fc31c7615f579f083b77",
+        "status": "completed",
+        "conclusion": "success",
+        "html_url": "https://github.com/AndreyDylevich/Agent_FI_analyst/actions/runs/48595613222",
+        "display_title": "История SGZH / debt_rollforward_mapping"
+      },
+      "logical_model_calls": 2,
+      "tokens": 4965,
+      "original_ok": true
+    },
+    {
+      "stage": "mapping",
+      "topic": "leases",
+      "run": {
+        "id": 48599215920,
+        "head_sha": "b217416cc652b9e92d77fc31c7615f579f083b77",
+        "status": "completed",
+        "conclusion": "success",
+        "html_url": "https://github.com/AndreyDylevich/Agent_FI_analyst/actions/runs/48599215920",
+        "display_title": "История SGZH / lease_rollforward_mapping"
+      },
+      "logical_model_calls": 1,
+      "tokens": 2610,
+      "original_ok": true
+    }
+  ],
+  "source_reviews": [
+    {
+      "topic": "debt",
+      "year": 2025,
+      "money_rows": 9,
+      "numeric_values": 15,
+      "missing_values": 3,
+      "year_summary": [
+        {
+          "year": "2025",
+          "status": "недостаточно_данных"
+        },
+        {
+          "year": "2024",
+          "status": "недостаточно_данных"
+        }
+      ],
+      "full_source_matrix_matches_frozen_reference": true,
+      "raw_replies_sha256_verified": true,
+      "cached_replay_model_calls": 0,
+      "batches": [
+        {
+          "table": "debt-note-21-p34-l11-21",
+          "attempt": 1,
+          "contract_sha256": "5d887b25eb8527eb3683d917ea5739d0222af852df65b4277bc97ab8ac509e0f",
+          "accepted": true,
+          "tokens": 0,
+          "model": "GigaChat-2-Max:2.0.30.01",
+          "reused_from": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/rollforward-holdout-20261210/fresh-inventory-debt/rollforward_inventory/inventory/debt-note-21-p34-l11-21-attempt-1.json",
+          "original_tokens": 2336,
+          "file": "debt-note-21-p34-l11-21-attempt-1.json",
+          "response_sha256": "ac8574c34e76e66d956104d51f872badc89877cf3c8255e658b92658bf2afe1d"
+        }
+      ],
+      "calls": 1,
+      "tokens": 0
+    },
+    {
+      "topic": "leases",
+      "year": 2024,
+      "money_rows": 7,
+      "numeric_values": 12,
+      "missing_values": 2,
+      "year_summary": [
+        {
+          "year": "2024",
+          "status": "недостаточно_данных"
+        },
+        {
+          "year": "2023",
+          "status": "пройдено"
+        }
+      ],
+      "full_source_matrix_matches_frozen_reference": true,
+      "raw_replies_sha256_verified": true,
+      "cached_replay_model_calls": 0,
+      "batches": [
+        {
+          "table": "leases-note-29-p42-l11-18",
+          "attempt": 1,
+          "contract_sha256": "a924dba082d95d7175b1aded0e8bb2ebf61c935f629f7bd276bd618d898e0348",
+          "accepted": true,
+          "tokens": 2002,
+          "model": "GigaChat-2-Max:2.0.30.01",
+          "file": "leases-note-29-p42-l11-18-attempt-1.json",
+          "response_sha256": "420d51cd11014948c368f569ec0128929461edffc29b10f7a0a033d1c4a4be5e"
+        }
+      ],
+      "calls": 1,
+      "tokens": 2002
+    }
+  ],
+  "mapping_reviews": [
+    {
+      "topic": "debt",
+      "rows": 9,
+      "candidates": 12,
+      "relations": {
+        "exact": 6,
+        "unmapped": 2,
+        "component": 1
+      },
+      "mapping_missing_values": 0,
+      "all_selections_match_frozen_reference": false,
+      "exact_mappings_match_frozen_reference": true,
+      "classification_financial_boundary_accepted": true,
+      "reviewed_deviations": [
+        {
+          "source_row_id": "p34_l18",
+          "expected_item_id": null,
+          "expected_relation": "unmapped",
+          "actual_item_id": "rf_debt_deconsolidation",
+          "actual_relation": "component",
+          "financially_approved": false,
+          "review": "Only an unconfirmed partial hypothesis linking subsidiary disposal to deconsolidation. Both source cells are missing; no canonical amount or financial definition is approved. Frozen reference and raw reply remain unchanged."
+        }
+      ],
+      "raw_responses_sha256_verified": true,
+      "replay_model_calls": 0,
+      "calls": 2,
+      "tokens": 4965
+    },
+    {
+      "topic": "leases",
+      "rows": 7,
+      "candidates": 11,
+      "relations": {
+        "exact": 6,
+        "component": 1
+      },
+      "mapping_missing_values": 1,
+      "all_selections_match_frozen_reference": false,
+      "exact_mappings_match_frozen_reference": true,
+      "classification_financial_boundary_accepted": true,
+      "reviewed_deviations": [
+        {
+          "source_row_id": "p42_l16",
+          "expected_item_id": null,
+          "expected_relation": "unmapped",
+          "actual_item_id": "rf_lease_disposals",
+          "actual_relation": "component",
+          "financially_approved": false,
+          "definition_hypothesis_rejected": true,
+          "review": "Rejected definition hypothesis: subsidiary disposal is not disposal/termination of individual lease contracts. This component creates no fact, and the known source amount is not financially admitted. Frozen reference and raw reply remain unchanged."
+        }
+      ],
+      "raw_responses_sha256_verified": true,
+      "replay_model_calls": 0,
+      "calls": 1,
+      "tokens": 2610
+    }
+  ],
+  "blank_binding": {
+    "kind": "source_blank_marker",
+    "source_cell": "",
+    "model_marker": "-",
+    "normalized_observation": null,
+    "original_response_bytes_preserved": true,
+    "original_inventory_run_remains_failure": true,
+    "accepted_only_after_cached_revalidation": true,
+    "extra_source_model_calls_for_recovery": 0,
+    "numeric_values_including_zero_in_blank_cell_rejected": true,
+    "amounts_signs_dates_units_and_source_addresses_repaired": false
+  },
+  "classification_limitation": "Debt subsidiary-disposal row is an unconfirmed deconsolidation component hypothesis rather than the frozen unmapped label, with both cells missing. Lease subsidiary disposal was proposed as a contract-disposal component; the independent reviewer rejects that definition. Neither hypothesis creates a fact or receives financial approval. Model wording in the interest-reclassification reason does not negate the inventory movement role. Exact selected mappings match the reference; the full raw label set is not claimed identical.",
+  "holdout_acceptance": {
+    "cases": [
+      {
+        "topic": "debt",
+        "year": 2025,
+        "pdf_sha256": "dfee1f58da6d1fe1468d0537aa7dbf0e52a4effceda76d69bb39d90050454664"
+      },
+      {
+        "topic": "leases",
+        "year": 2024,
+        "pdf_sha256": "89a72bb9435f8cb1f288dc56568e1c5d724da23b9a1624c5ea2f79797cb520e6"
+      }
+    ],
+    "source_money_rows": 16,
+    "source_positions": 32,
+    "source_numeric_values": 27,
+    "source_missing_values": 5,
+    "source_numeric_without_canonical_definition": 4,
+    "canonical_candidates_and_reviewed_observations": 23,
+    "source_arithmetic_summary": {
+      "пройдено": 1,
+      "недостаточно_данных": 3
+    },
+    "financial_bridge_summary": {
+      "недостаточно_данных": 4
+    },
+    "original_unchecked_database_sha256": "94f06886bb81812d4626da2da0aaef805067453f1da47877fb4722bb5b35e195",
+    "reviewed_database_sha256": "96a8c83b66552e9dd92e2df3877727a785f665a78a8c56bbdf779f3d678aa55b",
+    "all_original_source_fields_except_explicit_status_identical": true,
+    "idempotent_import_bytewise_unchanged": true,
+    "idempotent_review_bytewise_unchanged": true,
+    "special_purpose_basis_stored_for_both_documents": true,
+    "document_policy_records": [
+      {
+        "meta_key": "ifrs_document_policy:1:06f542fb5354491bfef2ba4df11be08bedbf1a1c326e097abba9e5a7acd4f6a1",
+        "policy": {
+          "version": 1,
+          "pdf_sha256": "dfee1f58da6d1fe1468d0537aa7dbf0e52a4effceda76d69bb39d90050454664",
+          "ticker": "SGZH",
+          "period_start": "2025-01-01",
+          "period_end": "2025-12-31",
+          "period_type": "FY",
+          "review_scope": [
+            "financial_reporting_basis",
+            "lease_payment_caption"
+          ],
+          "profile_sha256": "eff7329a73497af3f0ad08f4fe8363e53fd61ed1b8987d75b8878551da3c2af2",
+          "reviewer": "Codex — просмотр оригинала 10.12.2026",
+          "reason": "Ограниченный обзор заявленной специальной основы и собственного названия платежа аренды; нет вывода об отсутствии всех изменений политик/периметра или о сопоставимости.",
+          "evidence": {
+            "title": {
+              "topic": "accounting_basis",
+              "page": 1,
+              "quote": "специального назначения и аудиторское",
+              "start_line": 8,
+              "end_line": 8,
+              "text_method": "native"
+            },
+            "basis": {
+              "topic": "accounting_basis",
+              "page": 11,
+              "quote": "     Настоящая консолидированная финансовая отчетность специального назначения составлена\n     руководством Группы на основе консолидированной финансовой отчетности за                      год,\n     закончившийся 31 декабря 202         5 года, подготовленной Группой в соответствии\n     с требованиями Международных стандартов финансовой отчетности (далее – «МСФО»),\n     с исключением сведений, раскрытие которых способно нанести ущерб Группе, акционерам и\n     (или) ее контрагентам. Консолидированная финансовая отчетность специального назначения\n     не является и не заменяет консолидированную финансовую отчетность, подготовленную\n     в соответствии с требованиями МСФО, поскольку не содержит всю информацию, раскрытие\n     которой обязательно в соответствии с этими требованиями.",
+              "start_line": 48,
+              "end_line": 56,
+              "text_method": "native"
+            },
+            "lease": {
+              "topic": "ifrs16",
+              "page": 41,
+              "quote": "     Платежи по обязательствам по аренде                                              (3 290)             (3 508)",
+              "start_line": 22,
+              "end_line": 22,
+              "text_method": "native"
+            }
+          },
+          "financial_reporting_basis": {
+            "kind": "special_purpose_ifrs_based",
+            "evidence_ids": [
+              "title",
+              "basis"
+            ]
+          },
+          "policy_changes": [],
+          "perimeter_events": [],
+          "comparative_presentation": [],
+          "ifrs16": {
+            "lease_payment_definition": "lease_payment_unspecified",
+            "evidence_ids": [
+              "lease"
+            ]
+          },
+          "ifrs18": {
+            "adoption": "not_disclosed_in_reviewed_notes",
+            "evidence_ids": [],
+            "transition_bridge_reviewed": false
+          },
+          "cash_flow_classifications": [],
+          "source_numbers_modified": false,
+          "source_financial_statuses_modified": false,
+          "comparability_approved": false,
+          "limitation": "Просмотренные раскрытия подтверждают только явно описанные свойства конкретного выпуска. Не подтверждают постоянный периметр всех сравнительных периодов, полноту финансовых проверок или автоматическую сопоставимость.",
+          "document_id": 1
+        },
+        "policy_sha256": "06f542fb5354491bfef2ba4df11be08bedbf1a1c326e097abba9e5a7acd4f6a1",
+        "source_numbers_modified": false,
+        "source_financial_statuses_modified": false,
+        "comparability_approved": false
+      },
+      {
+        "meta_key": "ifrs_document_policy:2:ab28ce59d92f7ae372104ab6e11b159e7ea71e43c146d88ad51a26f26b360b33",
+        "policy": {
+          "version": 1,
+          "pdf_sha256": "89a72bb9435f8cb1f288dc56568e1c5d724da23b9a1624c5ea2f79797cb520e6",
+          "ticker": "SGZH",
+          "period_start": "2024-01-01",
+          "period_end": "2024-12-31",
+          "period_type": "FY",
+          "review_scope": [
+            "financial_reporting_basis",
+            "lease_payment_caption"
+          ],
+          "profile_sha256": "1be02c83089c42dc25c8b339442450cf773f24e6369e657b37f0fb0181312bf0",
+          "reviewer": "Codex — просмотр оригинала 10.12.2026",
+          "reason": "Ограниченный обзор заявленной специальной основы и собственного названия платежа аренды; нет вывода об отсутствии всех изменений политик/периметра или о сопоставимости.",
+          "evidence": {
+            "title": {
+              "topic": "accounting_basis",
+              "page": 1,
+              "quote": "специального назначения и аудиторское",
+              "start_line": 8,
+              "end_line": 8,
+              "text_method": "native"
+            },
+            "basis": {
+              "topic": "accounting_basis",
+              "page": 12,
+              "quote": "     Настоящая консолидированная финансовая отчетность специального назначения составлена\n     руководством Группы на основе консолидированной финансовой отчетности за                      год,\n     закончившийся 31 декабря 202         4 года, подготовленной Группой в соответствии\n     с требованиями Международных стандартов финансовой отчетности (далее – «МСФО»),\n     с исключением сведений, раскрытие которых способно нанести ущерб Группе, акционерам и\n     (или) ее контрагентам. Консолидированная финансовая отчетность специального назначения\n     не является и не заменяет консолидированную финансовую отчетность, подготовленную\n     в соответствии с требованиями МСФО, поскольку не содержит всю информацию, раскрытие\n     которой обязательно в соответствии с этими требованиями.",
+              "start_line": 48,
+              "end_line": 56,
+              "text_method": "native"
+            },
+            "lease": {
+              "topic": "ifrs16",
+              "page": 42,
+              "quote": "     Платежи по обязательствам по аренде                                             (3 508)             (3 791)",
+              "start_line": 12,
+              "end_line": 12,
+              "text_method": "native"
+            }
+          },
+          "financial_reporting_basis": {
+            "kind": "special_purpose_ifrs_based",
+            "evidence_ids": [
+              "title",
+              "basis"
+            ]
+          },
+          "policy_changes": [],
+          "perimeter_events": [],
+          "comparative_presentation": [],
+          "ifrs16": {
+            "lease_payment_definition": "lease_payment_unspecified",
+            "evidence_ids": [
+              "lease"
+            ]
+          },
+          "ifrs18": {
+            "adoption": "not_disclosed_in_reviewed_notes",
+            "evidence_ids": [],
+            "transition_bridge_reviewed": false
+          },
+          "cash_flow_classifications": [],
+          "source_numbers_modified": false,
+          "source_financial_statuses_modified": false,
+          "comparability_approved": false,
+          "limitation": "Просмотренные раскрытия подтверждают только явно описанные свойства конкретного выпуска. Не подтверждают постоянный периметр всех сравнительных периодов, полноту финансовых проверок или автоматическую сопоставимость.",
+          "document_id": 2
+        },
+        "policy_sha256": "ab28ce59d92f7ae372104ab6e11b159e7ea71e43c146d88ad51a26f26b360b33",
+        "source_numbers_modified": false,
+        "source_financial_statuses_modified": false,
+        "comparability_approved": false
+      }
+    ],
+    "numbers_modified": false,
+    "comparability_approved": false,
+    "canonical_total_debt_or_cash_flow_aliases": false,
+    "metric_values_created": 0,
+    "model_calls_in_import_or_review": 0,
+    "financial_audit_complete": false,
+    "stage4_complete": false
+  },
+  "special_purpose_basis_and_excluded_disclosures_preserved": true,
+  "comparability_approved": false,
+  "financial_audit_complete": false,
+  "stage4_complete": false,
+  "initial_network_failure": {
+    "run": {
+      "id": 48596245496,
+      "head_sha": "b217416cc652b9e92d77fc31c7615f579f083b77",
+      "status": "completed",
+      "conclusion": "failure",
+      "html_url": "https://github.com/AndreyDylevich/Agent_FI_analyst/actions/runs/48596245496",
+      "display_title": "История SGZH / lease_rollforward_mapping"
+    },
+    "attempts": [
+      {
+        "table": "leases-note-29-p42-l11-18",
+        "attempt": 1,
+        "contract_sha256": "884f31ab0c3e42ffb99596208536237d282a671822a7523ff16ef9e9420311a5",
+        "accepted": false,
+        "error": "Извлечение GigaChat: ConnectTimeout"
+      },
+      {
+        "table": "leases-note-29-p42-l11-18",
+        "attempt": 2,
+        "contract_sha256": "884f31ab0c3e42ffb99596208536237d282a671822a7523ff16ef9e9420311a5",
+        "accepted": false,
+        "error": "Извлечение GigaChat: ConnectTimeout"
+      }
+    ],
+    "response_received": false,
+    "original_report_sha256": "c9d78f601e3d10e66649b65afd89bca9c58544a693778d46821b8730336cb34b"
+  },
+  "total_fresh_logical_provider_attempts": 8,
+  "provider_attempts_in_network_failure": 2,
+  "total_fresh_reported_tokens": 13425,
+  "replay_model_calls": 0,
+  "model_calls_in_import_or_financial_review": 0,
+  "structural_survey": {
+    "documents": 13,
+    "native_only": true,
+    "does_not_confirm_absence_of_disclosure": true,
+    "known_unaccepted_layouts": [
+      "MVID FY2023/2024 lease table uses literal January 1 opening dates; dates are not silently changed to December 31.",
+      "SGZH FY2021 uses transposed movements/instruments; flat two-year row inventory does not accept that layout.",
+      "OCR rollforwards and undetected tables need separate source review."
+    ]
+  },
+  "preservation": {
+    "all_preexisting_databases_bytewise_unchanged": 174,
+    "new_validation_databases": [
+      "validation/rollforward-holdout-20261210/imported.db",
+      "validation/rollforward-holdout-20261210/reviewed.db"
+    ],
+    "root_main_and_index_unchanged": true,
+    "original_source_and_mapping_response_sha256_verified": [
+      {
+        "stage": "inventory",
+        "topic": "debt",
+        "sha256": "ac8574c34e76e66d956104d51f872badc89877cf3c8255e658b92658bf2afe1d",
+        "accepted_in_original_run": false
+      },
+      {
+        "stage": "inventory",
+        "topic": "debt",
+        "sha256": "ac8574c34e76e66d956104d51f872badc89877cf3c8255e658b92658bf2afe1d",
+        "accepted_in_original_run": false
+      },
+      {
+        "stage": "inventory",
+        "topic": "leases",
+        "sha256": "420d51cd11014948c368f569ec0128929461edffc29b10f7a0a033d1c4a4be5e",
+        "accepted_in_original_run": true
+      },
+      {
+        "stage": "mapping",
+        "topic": "debt",
+        "sha256": "61fd1251a32a954902e4bfeb5f2cae3d21e4d3a0e496c6fb259b6ad367204e01",
+        "accepted_in_original_run": false
+      },
+      {
+        "stage": "mapping",
+        "topic": "debt",
+        "sha256": "dc03c16e5448fd08c2ff6db96e2a890bded4b7eed173074ffd9713c6ab5fb799",
+        "accepted_in_original_run": true
+      },
+      {
+        "stage": "mapping",
+        "topic": "leases",
+        "sha256": "160211357a11709128615c69fcf90a577525f236f76fe84ba02b299a6fa44b84",
+        "accepted_in_original_run": true
+      }
+    ],
+    "all_runtime_files_match_tested_checkout": 343,
+    "canonical_prompt_version_unchanged": 52,
+    "canonical_schema_version_unchanged": 16,
+    "sqlite_schema_version_unchanged": 3,
+    "generic_dictionary_unchanged": true,
+    "company_or_pdf_extraction_profiles_added": false
+  },
+  "native_baseline": [
+    {
+      "ticker": "MTSS",
+      "summary": {
+        "verified": 12
+      },
+      "all_values_and_states_unchanged": true,
+      "readonly_database_unchanged": true
+    },
+    {
+      "ticker": "SGZH",
+      "summary": {
+        "verified": 12
+      },
+      "all_values_and_states_unchanged": true,
+      "readonly_database_unchanged": true
+    }
+  ],
+  "tests": {
+    "full_passed": 1624,
+    "full_seconds": "484.16",
+    "targeted_passed": 108,
+    "targeted_seconds": "85.15"
+  },
+  "report": {
+    "html_path": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/rollforward-holdout-20261210/report/report.html",
+    "html_sha256": "bee802f08501990fc8e33501bb6179769016d63d7840b481d60d2c571d49b905"
+  },
+  "open_work": [
+    "Версионированное расширение определений реструктуризации/переклассификации процентов/выбытия предприятий без подмены прочими или выбытием договоров аренды.",
+    "Буквальные начальные даты, горизонтальные движения и OCR; новые эмитенты/макеты и полный охват истории 3–5 лет.",
+    "Итоговый адресный охват всех требуемых форм/примечаний и содержательные решения по сопоставимости."
+  ],
+  "source_numbers_modified": false,
+  "company_or_pdf_extraction_profiles_added": false,
+  "messages_sent": false,
+  "actual_selector_check": {
+    "cases": [
+      {
+        "database": "imported",
+        "rows": 23,
+        "financial_definition_blocked": true,
+        "readonly_database_unchanged": true
+      },
+      {
+        "database": "reviewed",
+        "rows": 23,
+        "financial_definition_blocked": false,
+        "readonly_database_unchanged": true
+      }
+    ],
+    "signed_values_and_dates_identical": true,
+    "model_requests": 0
+  }
+}
