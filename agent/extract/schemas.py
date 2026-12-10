@@ -536,9 +536,17 @@ def parse_extraction(content: str, pages: tuple[Page, ...], *, ticker: str, peri
             raise ValueError('Остаток/поток не соответствует периоду статьи')
         if item.get('date_role'):
             windows = (period, period.shift_years(-1))
-            allowed_dates = {w.start - timedelta(days=1) if opening_stock(item) else w.end for w in windows}
+            literal_start=item.get('date_role')=='literal_period_start'
+            allowed_dates = {w.start if literal_start else w.start - timedelta(days=1) if opening_stock(item) else w.end for w in windows}
             if end not in allowed_dates:
                 raise ValueError('Дата остатка не соответствует началу/концу отчётного окна')
+            if literal_start:
+                from agent.extract.table_dates import rollforward_boundary
+                boundary=rollforward_boundary(name)
+                if (not item.get('rollforward_only') or row['statement']!='notes' or start is not None
+                    or row['period_type']!='AT_DATE' or not boundary or boundary[:2]!=(1,1) or boundary[2] not in (None,end.year)):
+                    raise ValueError('Буквальный остаток на начало требует исходной даты 1 января и отдельной статьи движения')
+                check_year_column(evidence,by_number[evidence.page],raw,number_pattern,column_year)
         if start:
             Period(start, end, row['period_type'])
             kind = row['period_type']
@@ -548,7 +556,8 @@ def parse_extraction(content: str, pages: tuple[Page, ...], *, ticker: str, peri
             kind = row['period_type']
             if kind == 'AT_DATE':
                 kind = {(3,31):'Q1',(6,30):'H1',(9,30):'9M',(12,31):'FY'}.get((end.month,end.day))
-            Period(date(end.year, 1, 1), end, kind)
+            if item.get('date_role')=='literal_period_start':kind='AT_DATE'
+            else:Period(date(end.year, 1, 1), end, kind)
         allowed = {item['statement'], 'notes', *source_forms(item)}
         if item_id == 'd_and_a':
             allowed.add('cash_flow')

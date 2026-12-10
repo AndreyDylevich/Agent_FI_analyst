@@ -5868,3 +5868,69 @@ items:
       и определения; нет алиасов к ОДДС, арендному платежу и общему долгу.
     ifrs_synonyms: {ru: [], en: []}
     rsbu_codes: []
+  - id: rf_debt_opening_at_period_start
+    statement: notes
+    name: Буквальный остаток заимствований на 1 января
+    sign: natural
+    value_kind: stock
+    date_role: literal_period_start
+    rollforward_only: true
+    rollforward_since: 3
+    rollforward_match:
+      topic: debt
+      roles: [opening]
+      source_sign: positive
+    notes: Буквальная дата 1 января года денежной колонки. Не переносится на 31 декабря
+      предыдущего года и не становится алиасом общего долга. Нужен отдельный допуск
+      состава раскрытого агрегата и определения.
+    ifrs_synonyms: {ru: [], en: []}
+    rsbu_codes: []
+  - id: rf_lease_opening_at_period_start
+    statement: notes
+    name: Буквальный остаток обязательств по аренде на 1 января
+    sign: natural
+    value_kind: stock
+    date_role: literal_period_start
+    rollforward_only: true
+    rollforward_since: 3
+    rollforward_match:
+      topic: leases
+      roles: [opening]
+      source_sign: positive
+    notes: Буквальная дата 1 января года денежной колонки. Не переносится на 31 декабря
+      предыдущего года. Не платёж и не актив ROU; нужен отдельный допуск состава и
+      определения, нет алиасов к ОДДС и общему долгу.
+    ifrs_synonyms: {ru: [], en: []}
+    rsbu_codes: []
+  - id: rf_lease_termination_option_reassessment
+    statement: notes
+    name: Пересмотр опционов на досрочное расторжение аренды
+    sign: natural
+    rollforward_only: true
+    rollforward_since: 3
+    rollforward_match:
+      topic: leases
+      roles: [movement]
+      source_sign: any
+    notes: Только отдельно раскрытое изменение обязательства при пересмотре опционов
+      на досрочное расторжение договоров аренды. Не фактическое выбытие договора, не
+      обычная модификация и не платёж. Нужен отдельный финансовый допуск; нет алиасов
+      к ОДДС и общему долгу.
+    ifrs_synonyms: {ru: [], en: []}
+    rsbu_codes: []
+  - id: rf_lease_sale_leaseback_recognition
+    statement: notes
+    name: Отдельное признание обязательств по обратной аренде
+    sign: natural
+    rollforward_only: true
+    rollforward_since: 3
+    rollforward_match:
+      topic: leases
+      roles: [movement]
+      source_sign: positive
+    notes: Только отдельно раскрытая строка признания обязательств по обратной аренде
+      в сверке аренды. Не включает обычные новые договоры, выручку от продажи актива
+      или денежный поток. Нужен отдельный финансовый допуск определения и состава;
+      нет алиасов к ОДДС, доходу и общему долгу.
+    ifrs_synonyms: {ru: [], en: []}
+    rsbu_codes: []

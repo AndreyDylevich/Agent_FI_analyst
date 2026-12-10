@@ -177,14 +177,14 @@ def test_retry_preserves_provider_failure_and_partial_response(tmp_path, failure
 def test_legacy_inventory_keeps_pinned_note_scope_contract_and_current_validation(tmp_path):
     pdf, _, _, folder, kwargs = build(tmp_path)
     report_path = folder/'rollforward_inventory_check.json'; report = json.loads(report_path.read_text())
-    regions, issues = source.find_regions(pdf, 'debt', kwargs['period'], note_scope_version=3)
+    regions, issues = source.find_regions(pdf, 'debt', kwargs['period'], note_scope_version=3,version=1)
     assert not issues and len(regions) == 1
-    _, _, contract = source._contract(pdf, regions[0], kwargs['period'], note_scope_version=3)
+    _, _, contract = source._contract(pdf, regions[0], kwargs['period'], note_scope_version=3,version=1)
     report.update(version=1, note_scope_version=3); report['batches'][0]['contract_sha256'] = contract
     report_path.write_text(json.dumps(report))
     assert source.verify_saved_report(folder, pdf, **kwargs)['note_scope_version'] == 3
     replay = source.run_rollforward_inventory(pdf, NoAPI(), output=tmp_path/'replay', reuse_from=folder, cached_only=True, **kwargs)
-    assert replay['ok'] and replay['version'] == source.VERSION and replay['note_scope_version'] == 3
+    assert replay['ok'] and replay['version'] == 1 and replay['note_scope_version'] == 3
     assert replay['batches'][0]['tokens'] == 0
     assert source.verify_saved_report(tmp_path/'replay', pdf, **kwargs)['ok']
     # Старый договор нельзя незаметно перенести на новую версию границ.
@@ -196,7 +196,8 @@ def test_legacy_inventory_keeps_pinned_note_scope_contract_and_current_validatio
 def test_new_dictionary_does_not_change_direct_extraction_or_cash_mapping():
     from agent.extract.cash_mapping import mapping_items as cash_items
     items = mapping.mapping_items('debt') | mapping.mapping_items('leases')
-    assert len(items) == 25
+    assert len(items) == 29
+    assert len(mapping.mapping_items('debt',2) | mapping.mapping_items('leases',2)) == 25
     assert len(mapping.mapping_items('debt',1) | mapping.mapping_items('leases',1)) == 21
     assert not set(items) & set(config.extraction_items())
     assert not set(items) & set(cash_items())
@@ -295,10 +296,25 @@ def test_legacy_mapping_replay_preserves_pinned_contract_and_cannot_upgrade_labe
     with pytest.raises(ValueError):mapping.verify_saved_mapping(old,folder,pdf=pdf,**kwargs)
 
 
-@pytest.mark.parametrize('version',[0,3,True,'2',None])
+@pytest.mark.parametrize('version',[0,4,True,'2',None])
 def test_unknown_or_noninteger_mapping_version_is_rejected(version):
     with pytest.raises(ValueError):mapping.mapping_items('debt',version)
     with pytest.raises(ValueError):mapping.system_prompt(version)
+
+
+@pytest.mark.parametrize('caption,item,accepted',[
+    ('Пересмотр опционов на досрочное расторжение договоров аренды','rf_lease_termination_option_reassessment',True),
+    ('Модификация договоров аренды','rf_lease_termination_option_reassessment',False),
+    ('Выбытие договоров аренды','rf_lease_termination_option_reassessment',False),
+    ('Признание договоров обратной аренды','rf_lease_sale_leaseback_recognition',True),
+    ('Заключение новых договоров аренды','rf_lease_sale_leaseback_recognition',False),
+])
+def test_v3_option_reassessment_and_leaseback_are_separate_definitions(caption,item,accepted):
+    row={'role':'movement','source_caption':caption,'evidence':{'page':2,'start_line':5},'values_normalized':{'2022':10}}
+    content=json.dumps({'selections':{'p2_l5':{'item_id':item,'relation':'exact','reason':'Определение исходного изменения'}}})
+    if accepted:assert mapping.validate_mapping(content,{'rows':[row]},mapping.mapping_items('leases'))
+    else:
+        with pytest.raises(ValueError):mapping.validate_mapping(content,{'rows':[row]},mapping.mapping_items('leases'))
 
 
 real_load = config.load

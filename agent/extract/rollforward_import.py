@@ -55,7 +55,8 @@ def verify_envelope(bundle):
     for stage in ('mapping','inventory'):
         if _hash(bundle[f'{stage}_report_json'])!=bundle[f'{stage}_report_sha256']:raise ValueError('Контрольная сумма исходного журнала изменилась')
     report,inventory=_load(bundle['mapping_report_json']),_load(bundle['inventory_report_json'])
-    if (type(report['version']) is not int or report['version'] not in mapping.SUPPORTED_VERSIONS or inventory['version']!=inventory_module.VERSION
+    if (type(report['version']) is not int or report['version'] not in mapping.SUPPORTED_VERSIONS
+            or type(inventory['version']) is not int or inventory['version'] not in inventory_module.SUPPORTED_VERSIONS
             or type(inventory['note_scope_version']) is not int
             or inventory['note_scope_version'] not in inventory_module.note_scope.SUPPORTED_VERSIONS):raise ValueError('Неподдерживаемая версия описи/типизации/границ')
     for data in (report,inventory):
@@ -97,7 +98,7 @@ def verify_envelope(bundle):
             or fact['number_format']!=table['number_format'] or fact['unit']!=table['unit']
             or Decimal(fact['normalized'])!=Decimal(fact['value'])*{'руб.':1,'тыс. руб.':1000,'млн руб.':1000000}[table['unit']]
             or (fact['start'],fact['end'])!=(observation['start'],observation['end']) or fact['column_header']!=year
-            or fact['period_type']!=bundle['period']['kind']
+            or fact['period_type']!=('AT_DATE' if items[candidate['item_id']].get('date_role')=='literal_period_start' else bundle['period']['kind'])
             or fact['statement']!='notes' or fact['cash_flow_section'] is not None or fact['from_ocr']
             or fact['original_name']!=row['source_caption']
             or not _equal(fact['evidence'],{**row['evidence'],'quote':row['source_quote']})

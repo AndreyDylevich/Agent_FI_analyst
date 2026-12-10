@@ -16,6 +16,15 @@ _DAY_MONTH=re.compile(r'(\d{1,2})\s+('+_MONTH+r')',re.I)
 _YEAR_LINE=re.compile(r'\s*(?:20\d{2}(?:\s*г(?:ода|од|\.)?)?\s*){2,4}\s*',re.I)
 
 
+def rollforward_boundary(text, *, prefix=False):
+    """Буквальные день/месяц остатка; год может задаваться денежной колонкой."""
+    pattern=r'\s*(?:на|at|as at)\s+(?P<d>0?1|31)\s+(?P<m>января|декабря|january|december)(?:\s+(?P<y>20\d{2})(?:\s*г(?:ода|од|\.)?)?)?'
+    match=re.match(pattern+r'(?=\s|$)',text,re.I) if prefix else re.fullmatch(pattern+r'\s*',text,re.I)
+    if not match:return None
+    result=(_MONTHS[match['m'].lower()],int(match['d']),int(match['y']) if match['y'] else None)
+    return result if result[:2] in ((1,1),(12,31)) else None
+
+
 def dated_columns(lines: list[str], first: int, before: int, *, allow_single: bool = False):
     """Только даты/центры заголовков. Денежные значения не выбираются и не вычисляются."""
     for index in range(before-2,first-2,-1):

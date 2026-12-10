@@ -328,3 +328,58 @@ def test_general_rollforward_blank_source_never_accepts_a_numeric_value(value):
  pdf=replace(pdf,pages=(pdf.pages[0],replace(pdf.pages[1],text='\n'.join(lines))))
  data['rows'][3]['values']['2022']=value
  with pytest.raises(ValueError,match='не нуля'):validate_inventory(json.dumps(data),pdf,region,**options)
+
+
+def literal_rollforward():
+ from agent.extract.rollforward_inventory import find_regions
+ pdf,_,data,options=generic_rollforward()
+ lines=pdf.pages[1].text.splitlines()
+ lines[3:3]=['Ниже представлена балансовая стоимость обязательств по займам','и их изменение за период:']
+ for row in data['rows']:
+  row['evidence']['start_line']+=2;row['evidence']['end_line']+=2
+ for index,caption in ((0,'На 1 января'),(-1,'На 31 декабря')):
+  row=data['rows'][index];old=row['original_name'];row['original_name']=caption
+  n=row['evidence']['start_line']-1;lines[n]=lines[n].replace(old,caption+' '*(len(old)-len(caption)))
+ pdf=replace(pdf,pages=(pdf.pages[0],replace(pdf.pages[1],text='\n'.join(lines))))
+ regions,issues=find_regions(pdf,'debt',options['period']);assert len(regions)==1 and not issues
+ return pdf,regions[0],data,options
+
+
+def test_literal_january_1_is_preserved_in_inventory_and_canonical_proposal():
+ from agent.extract.rollforward_inventory import validate_inventory
+ from agent.extract import rollforward_mapping as mapping
+ pdf,region,data,options=literal_rollforward();table=validate_inventory(json.dumps(data),pdf,region,**options)
+ assert [o['end'] for o in table['rows'][0]['observations']]==['2022-01-01','2021-01-01']
+ assert all(c['status']=='пройдено' for c in table['checks'])
+ items=mapping.mapping_items('debt');ids=iter(('rf_debt_opening_at_period_start','rf_debt_proceeds','rf_debt_fx','rf_debt_closing'))
+ choices={k:{'item_id':next(ids),'relation':'exact','reason':'Точная подпись'} for k in mapping.money_rows(table)}
+ mapping.validate_mapping(json.dumps({'selections':choices}),table,items)
+ proposal=mapping.build_proposals({'tables':[table],'context':options['context'],'ticker':'TEST'},{mapping.table_key(table):choices},pdf=pdf,period=options['period'],entity_token='Тест',items=items)
+ assert len(proposal['candidate_facts'])==8 and not proposal['blocked_candidates']
+ opening=[c['fact'] for c in proposal['candidate_facts'] if c['item_id']=='rf_debt_opening_at_period_start']
+ assert [str(f['end']) for f in opening]==['2022-01-01','2021-01-01'] and all(f['period_type']=='AT_DATE' for f in opening)
+ choices[next(iter(choices))]['item_id']='rf_debt_opening'
+ with pytest.raises(ValueError):mapping.validate_mapping(json.dumps({'selections':choices}),table,items)
+
+
+@pytest.mark.parametrize('bad',['assets','no_change_context','no_opening','wrong_month','wrong_year','ocr'])
+def test_literal_boundaries_require_liability_table_context_and_exact_date(bad):
+ from agent.extract.rollforward_inventory import find_regions,validate_inventory
+ pdf,region,data,options=literal_rollforward();page=pdf.pages[1];text=page.text
+ if bad=='assets':text=text.replace('стоимость обязательств по займам','стоимость активов в форме права пользования')
+ if bad=='no_change_context':text=text.replace('и их изменение за период:','Описание состава:')
+ if bad=='no_opening':text=text.replace('На 1 января','На 2 января')
+ if bad=='wrong_month':text=text.replace('На 31 декабря','На 31 января')
+ if bad=='wrong_year':
+  text=text.replace('На 1 января','На 1 января 2020');data['rows'][0]['original_name']='На 1 января 2020'
+ page=replace(page,text=text,method='ocr' if bad=='ocr' else page.method);pdf=replace(pdf,pages=(pdf.pages[0],page))
+ regions,issues=find_regions(pdf,'debt',options['period'])
+ if bad=='wrong_year':
+  with pytest.raises(ValueError):validate_inventory(json.dumps(data),pdf,region,**options)
+ else:assert not regions
+
+
+def test_literal_layout_does_not_change_legacy_region_detection():
+ from agent.extract.rollforward_inventory import find_regions
+ pdf,_,_,options=literal_rollforward()
+ assert find_regions(pdf,'debt',options['period'],version=2)==((),[])
