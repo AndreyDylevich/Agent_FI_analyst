@@ -19,8 +19,8 @@ from agent.extract.table_dates import rollforward_boundary
 from agent.metrics.data import UNIT_MULTIPLIERS
 from agent.metrics.engine import Period
 
-VERSION=3
-SUPPORTED_VERSIONS=(1,2,3)
+VERSION=4
+SUPPORTED_VERSIONS=(1,2,3,4)
 TOPICS=('debt','leases')
 
 class RollforwardCacheError(ValueError):
@@ -83,6 +83,13 @@ class RollforwardRegion:
     def key(self):return f'{self.topic}-note-{self.note_number}-p{self.page}-l{self.start_line}-{self.end_line}'
 
 
+def region_from_dict(data):
+    if data.get('layout')=='movements_in_columns':
+        from agent.extract.horizontal_rollforward import HorizontalRegion
+        return HorizontalRegion(**data)
+    return RollforwardRegion(**data)
+
+
 def find_regions(pdf:PDFText,topic:str,period:Period,*,note_scope_version:int=note_scope.VERSION,version=VERSION):
     supported_version(version)
     if topic not in TOPICS:raise ValueError('Неизвестная тема движения остатков')
@@ -116,6 +123,10 @@ def find_regions(pdf:PDFText,topic:str,period:Period,*,note_scope_version:int=no
                 else:regions.append(RollforwardRegion(topic,span.note_number,page.number,pending,number,candidates[-1],span.title))
                 pending=None
         if pending is not None:issues.append(f'p{page.number}: нет закрытия на той же странице')
+    if version>=4:
+        from agent.extract.horizontal_rollforward import find_regions as horizontal_regions
+        extra,problems=horizontal_regions(pdf,topic,period,note_scope_version=note_scope_version)
+        regions.extend(extra);issues.extend(problems);regions.sort(key=lambda r:(r.page,r.start_line,r.end_line))
     return tuple(regions),issues
 
 
@@ -134,6 +145,10 @@ def inventory_schema(region,years):
 
 def validate_inventory(content,pdf,region,*,ticker,entity_token,period,context,version=VERSION):
     supported_version(version)
+    if getattr(region,'layout',None)=='movements_in_columns':
+        if version<4:raise ValueError('Горизонтальный макет требует версию описи 4')
+        from agent.extract.horizontal_rollforward import validate
+        return validate(content,pdf,region,ticker=ticker,entity_token=entity_token,period=period,context=context)
     data=json.loads(content,object_pairs_hook=_unique_object);_keys(data,{'number_format','unit','unit_evidence','rows'})
     if data['number_format'] not in ('space_grouped_decimal','comma_grouped_dot_decimal') or data['unit'] not in UNIT_MULTIPLIERS:
         raise ValueError('Неизвестный формат или денежная единица')
@@ -247,6 +262,10 @@ def validate_inventory(content,pdf,region,*,ticker,entity_token,period,context,v
 
 
 def _contract(pdf,region,period,*,note_scope_version=note_scope.VERSION,version=VERSION):
+    if getattr(region,'layout',None)=='movements_in_columns':
+        if supported_version(version)<4:raise ValueError('Горизонтальный макет требует версию описи 4')
+        from agent.extract.horizontal_rollforward import contract
+        return contract(pdf,region,period,note_scope_version=note_scope_version)
     page=next(p for p in pdf.pages if p.number==region.page);years=[str(period.end.year),str(period.end.year-1)]
     visible=set(range(1,note_scope.header_end(page)+1))|{region.year_line}|set(range(region.start_line,region.end_line+1))
     request={'topic':region.topic,'note_scope_version':note_scope_version,'region':asdict(region),'column_years':years,
@@ -289,7 +308,10 @@ def run_rollforward_inventory(pdf,provider,*,ticker,entity_token,period,topic,ou
                     record.update(tokens=0,model=prior['model'],reused_from=str(path),original_tokens=prior['tokens'])
                 else:
                     if cached_only:raise ProviderError('Нет точного ответа в кэше; API отключён')
-                    completion=provider.extract(system_prompt(version),json.dumps(request,ensure_ascii=False)+feedback,schema);content=completion.content
+                    prompt=system_prompt(version)
+                    if getattr(region,'layout',None)=='movements_in_columns':
+                        from agent.extract.horizontal_rollforward import SYSTEM as prompt
+                    completion=provider.extract(prompt,json.dumps(request,ensure_ascii=False)+feedback,schema);content=completion.content
                     record.update(tokens=completion.tokens,model=completion.model)
                 filename=f'{region.key}-attempt-{attempt}.json';(output/filename).write_text(content)
                 record.update(file=filename,response_sha256=hashlib.sha256(content.encode()).hexdigest())
@@ -316,7 +338,7 @@ def run_rollforward_inventory(pdf,provider,*,ticker,entity_token,period,topic,ou
         'all_years_reconciled':bool(tables) and all(c['status']=='пройдено' for t in tables for c in t['checks']),
         'canonical_values_promoted':False,'financial_audit_complete':False,'comparability_approved':False,'messages_sent':0,
         'limitations':['Не сохраняет SQLite/канонические показатели и не повышает финансовые статусы.',
-        'v3: относительные подписи и буквальные 1 января/31 декабря в контексте таблицы обязательств; две годовые колонки на одной нативной странице. Иные макеты не подтверждены.' if version>=3 else 'v2: явные opening/closing подписи и две годовые колонки на одной нативной странице; другие макеты не подтверждены.',
+        'v4: вертикальные двухгодовые таблицы и горизонтальные колонки движений с годом в граничных датах/подписи строки; один агрегат на год, нативный текст без горизонтальных подытогов.' if version>=4 else 'v3: относительные подписи и буквальные 1 января/31 декабря в контексте таблицы обязательств; две годовые колонки на одной нативной странице. Иные макеты не подтверждены.' if version>=3 else 'v2: явные opening/closing подписи и две годовые колонки на одной нативной странице; другие макеты не подтверждены.',
         'Прочерки/пустоты — пропуски; неподтверждённое слагаемое блокирует вложенные расчёты.',
         'Не найдена таблица означает только отсутствие однозначного распознанного движения в выбранных notes, не отсутствие раскрытия во всём PDF.',
         'График будущих платежей не является движением остатка. Сроки погашения требуют отдельной описи.']}

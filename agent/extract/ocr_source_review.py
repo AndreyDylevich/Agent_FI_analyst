@@ -53,6 +53,9 @@ def _revalidate_general_fact(pdf: PDFText, run: dict, fact: dict, context: dict,
     if (any(proof['page'] not in pages or pages[proof['page']].method not in allowed for proof in proofs)
             or pages[fact['evidence']['page']].method!=recognition):
         raise ValueError('Способ распознавания числа, единицы или контекста не соответствует приёмке')
+    if recognition=='native':
+        from agent.extract.rollforward_import import verify_horizontal_fact
+        if verify_horizontal_fact(run,pdf,fact):return
     payload={key:value for key,value in context.items()}
     for key in ('identity_evidence','standard_evidence','scope_evidence','currency_evidence','period_evidence'):
         payload[key]=_address(context[key])

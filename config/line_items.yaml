@@ -5934,3 +5934,51 @@ items:
       нет алиасов к ОДДС, доходу и общему долгу.
     ifrs_synonyms: {ru: [], en: []}
     rsbu_codes: []
+  - id: rf_debt_subsidiary_acquisition
+    statement: notes
+    name: Изменение заимствований при приобретении дочерней компании
+    sign: natural
+    rollforward_only: true
+    rollforward_since: 4
+    rollforward_match:
+      topic: debt
+      roles: [movement]
+      source_sign: any
+    notes: Только отдельно раскрытая строка приобретения дочерней компании в движении
+      заимствований. Само слово приобретение не утверждает применение IFRS 3,
+      объединение бизнеса, денежный платёж или обычное получение кредита. Нужен
+      отдельный допуск состава и определения; нет алиасов к ОДДС и общему долгу.
+    ifrs_synonyms: {ru: [], en: []}
+    rsbu_codes: []
+  - id: rf_lease_group_company_acquisition
+    statement: notes
+    name: Изменение обязательств по аренде при приобретении компании Группы
+    sign: natural
+    rollforward_only: true
+    rollforward_since: 4
+    rollforward_match:
+      topic: leases
+      roles: [movement]
+      source_sign: any
+    notes: Только отдельно раскрытая строка приобретения компании Группы в сверке
+      аренды. Не утверждает объединение бизнеса, отдельную консолидацию, новый
+      договор или платёж. Не определяется юридическая операция сверх исходной
+      подписи. Нужен отдельный финансовый допуск; нет алиасов к ОДДС и общему долгу.
+    ifrs_synonyms: {ru: [], en: []}
+    rsbu_codes: []
+  - id: rf_lease_finance_expense
+    statement: notes
+    name: Отдельно раскрытые финансовые расходы в движении обязательств по аренде
+    sign: natural
+    rollforward_only: true
+    rollforward_since: 4
+    rollforward_match:
+      topic: leases
+      roles: [movement]
+      source_sign: any
+    notes: Только собственная строка финансовых расходов сверки аренды. Не переименована
+      процентными расходами, уплаченными процентами или всеми финансовыми расходами
+      ОПУ. Нужен отдельный допуск определения и состава; нет алиасов к ОДДС,
+      процентному расходу и общему долгу.
+    ifrs_synonyms: {ru: [], en: []}
+    rsbu_codes: []

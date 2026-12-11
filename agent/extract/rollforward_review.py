@@ -69,7 +69,8 @@ def validate_scope_review(conn,pdf,reference,review,document_id):
                 actual=citation(address,pages,max_lines=100,max_chars=24000)
                 if pages[proof['page']].method!='native' or actual.quote!=proof['quote']:raise ValueError('Цитата состава не соответствует оригиналу')
                 if not any(s.page==proof['page'] and s.start_line<=proof['start_line']<=proof['end_line']<=s.end_line for s in spans):raise ValueError('Цитата относится к другому примечанию/теме')
-        if not any(p['page']==region['page'] and p['start_line']<=region['year_line'] and p['end_line']>=region['end_line'] for p in evidence):raise ValueError('Не подтверждён просмотр полной таблицы с обоими годами')
+        header_first=region['start_line'] if table.get('layout')=='movements_in_columns' else region['year_line']
+        if not any(p['page']==region['page'] and p['start_line']<=header_first and p['end_line']>=region['end_line'] for p in evidence):raise ValueError('Не подтверждён просмотр полной таблицы с заголовками и годами')
         title=normalized_text(region['note_title']).casefold()
         if not any(title in normalized_text(p['quote']).casefold() for p in evidence):raise ValueError('Нет полного исходного заголовка агрегата')
         if not any(p['page']!=region['page'] or p['end_line']<region['start_line'] or p['start_line']>region['end_line'] for p in evidence):raise ValueError('Состав агрегата требует контекста вне денежных строк движения')

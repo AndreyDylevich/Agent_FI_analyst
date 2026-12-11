@@ -196,7 +196,8 @@ def test_legacy_inventory_keeps_pinned_note_scope_contract_and_current_validatio
 def test_new_dictionary_does_not_change_direct_extraction_or_cash_mapping():
     from agent.extract.cash_mapping import mapping_items as cash_items
     items = mapping.mapping_items('debt') | mapping.mapping_items('leases')
-    assert len(items) == 29
+    assert len(items) == 32
+    assert len(mapping.mapping_items('debt',3) | mapping.mapping_items('leases',3)) == 29
     assert len(mapping.mapping_items('debt',2) | mapping.mapping_items('leases',2)) == 25
     assert len(mapping.mapping_items('debt',1) | mapping.mapping_items('leases',1)) == 21
     assert not set(items) & set(config.extraction_items())
@@ -296,7 +297,7 @@ def test_legacy_mapping_replay_preserves_pinned_contract_and_cannot_upgrade_labe
     with pytest.raises(ValueError):mapping.verify_saved_mapping(old,folder,pdf=pdf,**kwargs)
 
 
-@pytest.mark.parametrize('version',[0,4,True,'2',None])
+@pytest.mark.parametrize('version',[0,5,True,'2',None])
 def test_unknown_or_noninteger_mapping_version_is_rejected(version):
     with pytest.raises(ValueError):mapping.mapping_items('debt',version)
     with pytest.raises(ValueError):mapping.system_prompt(version)

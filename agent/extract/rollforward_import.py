@@ -150,6 +150,18 @@ def verify_saved_run(run,pdf=None):
         if not _equal(run['facts'],[asdict(f) for f in restored.facts]) or not _equal(run['contexts'],restored.contexts):raise ValueError('Импорт не воспроизводится по оригиналу')
 
 
+def verify_horizontal_fact(run,pdf,fact):
+    """Горизонтальная подпись подтверждается геометрией, а не поиском в широкой цитате."""
+    if run.get('protocol_kind')!=KIND:return False
+    bundle=run[PROVENANCE];report=_load(bundle['mapping_report_json']);inventory=_load(bundle['inventory_report_json'])
+    tables={mapping.table_key(t):t for t in inventory['tables']}
+    candidates=[c for c in report['candidate_facts'] if _equal(c['fact'],fact) and tables[c['table']].get('layout')=='movements_in_columns']
+    if not candidates:return False
+    if len(candidates)!=1:raise ValueError('Неоднозначная горизонтальная привязка факта')
+    verify_saved_run(run,pdf)
+    return True
+
+
 def store_rollforward_mapping(conn,pdf,bundle,*,name,local_path):
     """Атомарный идемпотентный импорт. Все факты первоначально непроверенные."""
     from agent.extract.store import store_extraction

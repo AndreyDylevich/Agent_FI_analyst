@@ -85,6 +85,7 @@ jobs:
           tests/test_cash_inventory.py
           tests/test_cash_mapping.py tests/test_ifrs_debt_movement.py tests/test_ebitda_notes.py
           tests/test_maturity_inventory.py tests/test_rollforward_mapping.py tests/test_rollforward_import.py
+          tests/test_horizontal_rollforward.py
           tests/test_ifrs_archive_analysis.py
           tests/test_general_ocr_source_review.py tests/test_ocr_caption.py
           tests/test_analysis_ocr_review.py
