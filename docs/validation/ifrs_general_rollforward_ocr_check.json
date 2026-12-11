@@ -1,0 +1,544 @@
+{
+  "date": "2026-12-11",
+  "scope": "General vertical OCR lease-liability rollforward on MVID FY2025, physical page 39, note 8. Two source windows 2025/2024. Does not accept horizontal multi-aggregate tables or the whole financial report.",
+  "inventory_version": 5,
+  "mapping_version": 4,
+  "import_version": 2,
+  "visual_financial_review_version": 7,
+  "supported_inventory_versions": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "supported_mapping_versions": [
+    1,
+    2,
+    3,
+    4
+  ],
+  "supported_import_versions": [
+    1,
+    2
+  ],
+  "native_financial_review_version_6_unchanged": true,
+  "rollforward_dictionary_size_unchanged": 32,
+  "code_publication": {
+    "branch": "codex/rollforward-ocr-provenance-20261211",
+    "commit": "beb264bac25dd5b9052273b24988acbe45ec39f6",
+    "local_commit": "beb264bac25dd5b9052273b24988acbe45ec39f6",
+    "git_tree_sha": "3ce8ee000d14dc6ca00528fb3af5311f8e8f9a23",
+    "tree_verified": true,
+    "original_main_unchanged": true
+  },
+  "source_ocr_preparation": {
+    "run_id": 47848879366,
+    "source_ocr_reused_not_recomputed": true,
+    "raw_ocr_snapshot_sha256": "3bd5b349b60d2156f9b968a158fd746df9760ccef853373020695d4b4a605330",
+    "digits_or_punctuation_modified": false,
+    "prepared_source_used_not_prior_financial_model_replies": true
+  },
+  "fresh_run": {
+    "id": 48797913736,
+    "head_sha": "beb264bac25dd5b9052273b24988acbe45ec39f6",
+    "status": "completed",
+    "conclusion": "success",
+    "html_url": "https://github.com/AndreyDylevich/Agent_FI_analyst/actions/runs/48797913736",
+    "display_title": "История MVID / lease_rollforward_ocr_pipeline",
+    "requested_year": 2025,
+    "requested_topic": "leases"
+  },
+  "fresh_stages": [
+    {
+      "stage": "inventory",
+      "report_sha256": "68678ac6f6e064203775ba39c8cc19a5bed84b4a276576b95f8cd89838629f7e",
+      "batches": [
+        {
+          "table": "leases-note-8-p39-l12-21",
+          "attempt": 1,
+          "contract_sha256": "5768fccbe2e2d45a95bd28873420cb0515e5f3cba5e888e0b53eb7dcf46d200e",
+          "accepted": true,
+          "tokens": 2945,
+          "model": "GigaChat-2-Max:2.0.30.01",
+          "file": "leases-note-8-p39-l12-21-attempt-1.json",
+          "response_sha256": "ad245a0bad63ab3e6a4ed4728db95202a34ed5bf48c9d37c27cff94c4fae5bf5"
+        }
+      ]
+    },
+    {
+      "stage": "mapping",
+      "report_sha256": "5ce66abccc6264d350357c6c9389688508bcf1b52919c6558e01fa4680bb4326",
+      "batches": [
+        {
+          "table": "leases-note-8-p39-l12-21",
+          "attempt": 1,
+          "contract_sha256": "1af1208e54e44358b85103bf71db1a962c5b0df3fa7172a6c33c895564e87f95",
+          "accepted": true,
+          "model": "GigaChat-2-Max:2.0.30.01",
+          "tokens": 4868,
+          "file": "leases-note-8-p39-l12-21-mapping-attempt-1.json",
+          "response_sha256": "53a0e74e939557ce8a17a8f17cfe631f1f795bad33c3d4d24be8d063b67fc9f5"
+        }
+      ]
+    }
+  ],
+  "fresh_provider_calls": 2,
+  "fresh_reported_tokens": 7813,
+  "frozen_reference_sha256": "5d982fd953ce94fdef4698ccda319b0d8b06946b8a07d456a1f02e178ad806a8",
+  "frozen_reference": {
+    "source": "MVID FY2025",
+    "pdf_sha256": "2111cfe78d10e4d26fc123db2d333f91c3a542f2d5ff9146a23063b31e0f3833",
+    "original_pages_visually_inspected": [
+      39,
+      50
+    ],
+    "model_calls": 0,
+    "financial_admission_provided": false,
+    "next_scope": "Vertical lease-liability rollforward, physical PDF page 39, note 8 continued; retain OCR provenance and literal January 1 openings.",
+    "source_unit": "million RUB",
+    "column_years": [
+      2025,
+      2024
+    ],
+    "literal_opening_dates": [
+      "2025-01-01",
+      "2024-01-01"
+    ],
+    "expected_source_positions": 20,
+    "expected_numeric_positions": 17,
+    "expected_source_missing_positions": 3,
+    "manual_original_reference": [
+      {
+        "caption": "На 1 января",
+        "role": "opening",
+        "item_id": "rf_lease_opening_at_period_start",
+        "values_million_rub": [
+          "67582",
+          "66785"
+        ]
+      },
+      {
+        "caption": "Заключение новых договоров аренды",
+        "role": "movement",
+        "item_id": "rf_lease_additions",
+        "values_million_rub": [
+          "1471",
+          "3916"
+        ]
+      },
+      {
+        "caption": "Признание договоров обратной аренды",
+        "role": "movement",
+        "item_id": "rf_lease_sale_leaseback_recognition",
+        "values_million_rub": [
+          null,
+          "2057"
+        ]
+      },
+      {
+        "caption": "Модификация договоров аренды",
+        "role": "movement",
+        "item_id": "rf_lease_modifications",
+        "values_million_rub": [
+          "7700",
+          "3976"
+        ]
+      },
+      {
+        "caption": "Выбытие договоров аренды",
+        "role": "movement",
+        "item_id": "rf_lease_disposals",
+        "values_million_rub": [
+          "-7044",
+          "-2789"
+        ]
+      },
+      {
+        "caption": "Курсовые разницы",
+        "role": "movement",
+        "item_id": "rf_lease_fx",
+        "values_million_rub": [
+          "-118",
+          null
+        ]
+      },
+      {
+        "caption": "Процентные расходы по обязательствам по аренде",
+        "role": "movement",
+        "item_id": "rf_lease_interest",
+        "values_million_rub": [
+          "12001",
+          "11055"
+        ]
+      },
+      {
+        "caption": "Арендные платежи за период",
+        "role": "movement",
+        "item_id": "rf_lease_payments",
+        "values_million_rub": [
+          "-22357",
+          "-22974"
+        ]
+      },
+      {
+        "caption": "Пересмотр опционов на досрочное расторжение договоров аренды",
+        "role": "movement",
+        "item_id": "rf_lease_termination_option_reassessment",
+        "values_million_rub": [
+          null,
+          "5556"
+        ]
+      },
+      {
+        "caption": "На 31 декабря",
+        "role": "closing",
+        "item_id": "rf_lease_closing",
+        "values_million_rub": [
+          "59235",
+          "67582"
+        ]
+      }
+    ],
+    "source_missingness_policy": "Printed dashes remain missing. Both complete numerical year bridges are insufficient without treating dashes as zero; no such replacement is authorized.",
+    "separate_complex_layout": {
+      "page": 50,
+      "description": "Two horizontal financing-liability tables with bank loans, bonds, leases and total rows. Outside v4 one-aggregate/no-horizontal-subtotals scope.",
+      "source_observations_requiring_separate_definition_review": [
+        "Net financing cash flows are not automatically gross borrowing proceeds or repayments.",
+        "Lease accrued interest in the original 2024 financing bridge is 11056 million RUB; the lease note page 39 shows 11055. Both source printings must remain unchanged.",
+        "The combined 2024 new-contract/modification/option column is 15504 in the original financing bridge; no forced disaggregation or repair to reconcile it with the separate lease note."
+      ]
+    },
+    "not_supplied_to_model": true,
+    "stage4_completion_claimed": false
+  },
+  "reference_supplied_to_model": false,
+  "source_review": {
+    "numeric_values": 17,
+    "source_missing_values": 3,
+    "selected_candidates": 17,
+    "source_rows": 10,
+    "source_positions": 20,
+    "source_arithmetic": [
+      {
+        "year": "2025",
+        "status": "недостаточно_данных"
+      },
+      {
+        "year": "2024",
+        "status": "недостаточно_данных"
+      }
+    ],
+    "all_source_values_signs_dates_and_definitions_match_reference": true,
+    "raw_ocr_snapshot_and_geometry_bound": true,
+    "ocr_digits_or_punctuation_modified": false,
+    "all_facts_from_ocr": true,
+    "inventory_version": 5,
+    "mapping_version": 4,
+    "import_version": 2,
+    "source_ocr_reused_not_recomputed": true,
+    "financial_review_pending": true,
+    "replay_model_calls": 0,
+    "frozen_reference_sha256": "5d982fd953ce94fdef4698ccda319b0d8b06946b8a07d456a1f02e178ad806a8"
+  },
+  "acceptance": {
+    "ticker": "MVID",
+    "source_year": 2025,
+    "source_tables": 1,
+    "numeric_source_values": 17,
+    "source_positions": 20,
+    "source_missing_values": 3,
+    "selected_observations": 17,
+    "financial_bridge_summary": {
+      "недостаточно_данных": 2
+    },
+    "opening_dates": [
+      "2025-01-01",
+      "2024-01-01"
+    ],
+    "source_numbers_signs_dates_units_and_other_fields_preserved": true,
+    "all_facts_from_ocr": true,
+    "import_version": 2,
+    "visual_financial_review_version": 7,
+    "raw_database": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/rollforward-ocr-20261211/imported.db",
+    "raw_sha256": "723173ed70c3478e271bff7339b98f16d17cabf15ff9875fabb974c6a15ecaed",
+    "reviewed_database": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/rollforward-ocr-20261211/reviewed.db",
+    "reviewed_sha256": "d59f4e040f3a89bc1d3f13c65e84e1438048ac6441ae19b4b38f015dfcf4b865",
+    "idempotent_import_and_review_bytewise_unchanged": true,
+    "selector_gate_checked_before_and_after": true,
+    "financial_reporting_basis": "ifrs_annual",
+    "document_policy_record": {
+      "meta_key": "ifrs_document_policy:1:e477f61aed460305c4fe90be9461d6dc033b1a6118bd425391529d719d7c6659",
+      "policy": {
+        "version": 1,
+        "pdf_sha256": "2111cfe78d10e4d26fc123db2d333f91c3a542f2d5ff9146a23063b31e0f3833",
+        "ticker": "MVID",
+        "period_start": "2025-01-01",
+        "period_end": "2025-12-31",
+        "period_type": "FY",
+        "review_scope": [
+          "financial_reporting_basis",
+          "lease_payment_caption"
+        ],
+        "profile_sha256": "dbffa43703da353a456c6f2eceedc46b7265e267415f6382f299dd7de529339a",
+        "reviewer": "Codex — визуальный просмотр оригинальных страниц 14 и 39",
+        "reason": "Ограниченный обзор заявленной годовой основы и собственного названия платежа; нет вывода об отсутствии всех изменений политик/периметра и допуска межгодовой сопоставимости.",
+        "evidence": {
+          "basis": {
+            "topic": "accounting_basis",
+            "page": 14,
+            "quote": "2. ПРИНЦИПЫ ПОДГОТОВКИ ОТЧЕТНОСТИ\nЗаявление о соответствии\nКонсолидированная финансовая отчетность была подготовлена в соответствии\nсо Стандартами «Стандарты МСФО».",
+            "start_line": 25,
+            "end_line": 28,
+            "text_method": "ocr"
+          },
+          "lease": {
+            "topic": "ifrs16",
+            "page": 39,
+            "quote": "Арендные платежи за период                                                                         (22 357)                   (22 974)",
+            "start_line": 19,
+            "end_line": 19,
+            "text_method": "ocr"
+          }
+        },
+        "financial_reporting_basis": {
+          "kind": "ifrs_annual",
+          "evidence_ids": [
+            "basis"
+          ]
+        },
+        "policy_changes": [],
+        "perimeter_events": [],
+        "comparative_presentation": [],
+        "ifrs16": {
+          "lease_payment_definition": "lease_payment_unspecified",
+          "evidence_ids": [
+            "lease"
+          ]
+        },
+        "ifrs18": {
+          "adoption": "not_disclosed_in_reviewed_notes",
+          "evidence_ids": [],
+          "transition_bridge_reviewed": false
+        },
+        "cash_flow_classifications": [],
+        "source_numbers_modified": false,
+        "source_financial_statuses_modified": false,
+        "comparability_approved": false,
+        "limitation": "Просмотренные раскрытия подтверждают только явно описанные свойства конкретного выпуска. Не подтверждают постоянный периметр всех сравнительных периодов, полноту финансовых проверок или автоматическую сопоставимость.",
+        "document_id": 1
+      },
+      "policy_sha256": "e477f61aed460305c4fe90be9461d6dc033b1a6118bd425391529d719d7c6659",
+      "source_numbers_modified": false,
+      "source_financial_statuses_modified": false,
+      "comparability_approved": false
+    },
+    "comparability_approved": false,
+    "metric_values_created": 0,
+    "model_calls_in_import_or_review": 0,
+    "financial_audit_complete": false,
+    "stage4_complete": false
+  },
+  "preservation": {
+    "all_preexisting_databases_bytewise_unchanged": 185,
+    "new_validation_databases": [
+      "validation/rollforward-ocr-20261211/imported.db",
+      "validation/rollforward-ocr-20261211/reviewed.db"
+    ],
+    "root_main_and_index_unchanged": true,
+    "all_runtime_files_match_tested_checkout": 347,
+    "all_dictionary_definitions_unchanged": true,
+    "rollforward_dictionary_size": 32,
+    "native_import_v1_and_financial_review_v6_admissions_preserved": true,
+    "legacy_stored_observations": 272,
+    "legacy_database_copies": 12,
+    "pdf_raw_ocr_and_frozen_reference_hashes_unchanged": true,
+    "new_ocr_snapshot_equals_original_raw_preparation": true,
+    "fresh_responses_sha256_verified": [
+      {
+        "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/rollforward-ocr-20261211/fresh-leases/rollforward_inventory/inventory/rollforward_inventory_check.json",
+        "sha256": "ad245a0bad63ab3e6a4ed4728db95202a34ed5bf48c9d37c27cff94c4fae5bf5",
+        "accepted": true
+      },
+      {
+        "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/rollforward-ocr-20261211/fresh-leases/rollforward_mapping/source_revalidation/rollforward_inventory_check.json",
+        "sha256": "ad245a0bad63ab3e6a4ed4728db95202a34ed5bf48c9d37c27cff94c4fae5bf5",
+        "accepted": true
+      },
+      {
+        "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/rollforward-ocr-20261211/fresh-leases/rollforward_mapping/mapping/rollforward_mapping_check.json",
+        "sha256": "53a0e74e939557ce8a17a8f17cfe631f1f795bad33c3d4d24be8d063b67fc9f5",
+        "accepted": true
+      }
+    ],
+    "ocr_digits_or_punctuation_modified": false,
+    "company_or_pdf_extraction_profiles_added": false,
+    "canonical_prompt_version_unchanged": 52,
+    "canonical_schema_version_unchanged": 16,
+    "sqlite_schema_version_unchanged": 3
+  },
+  "legacy_versions_check": {
+    "cases": [
+      {
+        "database": "validation/rollforward-import-20261210/imported.db",
+        "version": 1,
+        "observations": 27,
+        "imports": 2,
+        "financial_gate_unchanged": true,
+        "readonly_database_unchanged": true
+      },
+      {
+        "database": "validation/rollforward-import-20261210/reviewed.db",
+        "version": 1,
+        "observations": 27,
+        "imports": 2,
+        "financial_gate_unchanged": true,
+        "readonly_database_unchanged": true
+      },
+      {
+        "database": "validation/rollforward-holdout-20261210/imported.db",
+        "version": 1,
+        "observations": 23,
+        "imports": 2,
+        "financial_gate_unchanged": true,
+        "readonly_database_unchanged": true
+      },
+      {
+        "database": "validation/rollforward-holdout-20261210/reviewed.db",
+        "version": 1,
+        "observations": 23,
+        "imports": 2,
+        "financial_gate_unchanged": true,
+        "readonly_database_unchanged": true
+      },
+      {
+        "database": "validation/rollforward-definitions-20261210/imported.db",
+        "version": 2,
+        "observations": 25,
+        "imports": 2,
+        "financial_gate_unchanged": true,
+        "readonly_database_unchanged": true
+      },
+      {
+        "database": "validation/rollforward-definitions-20261210/reviewed.db",
+        "version": 2,
+        "observations": 25,
+        "imports": 2,
+        "financial_gate_unchanged": true,
+        "readonly_database_unchanged": true
+      },
+      {
+        "database": "validation/rollforward-literal-dates-20261210/2023/imported.db",
+        "version": 3,
+        "observations": 16,
+        "imports": 1,
+        "financial_gate_unchanged": true,
+        "readonly_database_unchanged": true
+      },
+      {
+        "database": "validation/rollforward-literal-dates-20261210/2023/reviewed.db",
+        "version": 3,
+        "observations": 16,
+        "imports": 1,
+        "financial_gate_unchanged": true,
+        "readonly_database_unchanged": true
+      },
+      {
+        "database": "validation/rollforward-literal-dates-20261210/2024/imported.db",
+        "version": 3,
+        "observations": 17,
+        "imports": 1,
+        "financial_gate_unchanged": true,
+        "readonly_database_unchanged": true
+      },
+      {
+        "database": "validation/rollforward-literal-dates-20261210/2024/reviewed.db",
+        "version": 3,
+        "observations": 17,
+        "imports": 1,
+        "financial_gate_unchanged": true,
+        "readonly_database_unchanged": true
+      },
+      {
+        "database": "validation/rollforward-horizontal-20261211/imported.db",
+        "version": 4,
+        "observations": 28,
+        "imports": 2,
+        "financial_gate_unchanged": true,
+        "readonly_database_unchanged": true
+      },
+      {
+        "database": "validation/rollforward-horizontal-20261211/reviewed.db",
+        "version": 4,
+        "observations": 28,
+        "imports": 2,
+        "financial_gate_unchanged": true,
+        "readonly_database_unchanged": true
+      }
+    ],
+    "model_requests": 0
+  },
+  "native_metric_baseline": [
+    {
+      "ticker": "MTSS",
+      "summary": {
+        "verified": 12
+      },
+      "all_values_and_states_unchanged": true,
+      "readonly_database_unchanged": true
+    },
+    {
+      "ticker": "SGZH",
+      "summary": {
+        "verified": 12
+      },
+      "all_values_and_states_unchanged": true,
+      "readonly_database_unchanged": true
+    }
+  ],
+  "tests": {
+    "full_passed": 1701,
+    "full_seconds": "594.22",
+    "targeted_passed": 193,
+    "targeted_seconds": "187.41",
+    "ocr_focused_passed": 15,
+    "ocr_focused_seconds": "26.82",
+    "targeted_and_focused_overlap": true
+  },
+  "source_positions": 20,
+  "numeric_source_values": 17,
+  "source_missing_values": 3,
+  "financial_bridge_summary": {
+    "недостаточно_данных": 2
+  },
+  "source_digits_signs_dates_units_and_other_fields_preserved": true,
+  "all_facts_from_ocr": true,
+  "literal_opening_dates": [
+    "2025-01-01",
+    "2024-01-01"
+  ],
+  "literal_source_stock_type": "AT_DATE",
+  "sql_reporting_context": "FY",
+  "stock_period_binding_verified": true,
+  "whole_ocr_document_visually_approved": false,
+  "history_comparability_approved": false,
+  "financial_audit_complete": false,
+  "stage4_complete": false,
+  "cash_flow_total_debt_or_principal_only_alias_created": false,
+  "company_or_pdf_extraction_profiles_added": false,
+  "messages_sent": false,
+  "report": {
+    "path": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/rollforward-ocr-20261211/report/report.html",
+    "sha256": "6835d368873433a01649d29c8a95acc06e8adfb05c28c761b7213d402afbe3a4"
+  },
+  "source": {
+    "ticker": "MVID",
+    "expected_year": 2025,
+    "source_url": "https://www.mvideoeldorado.ru/fileadmin/user_upload/konsolidirovannaya-otchyotnost-pao-mvideo-za-2025-goddlya-publikacii.pdf",
+    "source_page": "https://www.mvideoeldorado.ru/ru/shareholders-and-investors/regulatory-disclosure/ras-reporting",
+    "discovery_hint": "Консолидированная финансовая отчетность ПАО «М.видео» за 2025 год 31.12.2025",
+    "discovery_basis": "IR link text; document verification required",
+    "pdf_sha256": "2111cfe78d10e4d26fc123db2d333f91c3a542f2d5ff9146a23063b31e0f3833"
+  }
+}

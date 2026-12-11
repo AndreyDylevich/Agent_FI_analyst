@@ -1,0 +1,367 @@
+{
+  "date": "2026-12-11",
+  "stage": 4,
+  "stage4_complete": false,
+  "overall_completion_percent": null,
+  "tracking_method": "Приёмочные критерии и адресный охват. Нет измеренных весов, поэтому число 75% не используется как текущая метрика прогресса.",
+  "previous_rough_estimate": {
+    "percent": 75,
+    "historical_matrix": "docs/validation/stage4_readiness_20261210_definitions.json",
+    "superseded_for_progress_tracking": true
+  },
+  "newly_closed_milestones": [
+    {
+      "id": "vertical_ocr_rollforward",
+      "before": "Общий путь движения принимал только native; скан не имел переносимого импорта и финансового решения.",
+      "after": "Приняты 17 выбранных OCR-наблюдений; исходный текст/геометрия/флаги OCR и буквальные даты сохранены. Три пропуска и две недостаточные годовые сверки сохранены.",
+      "status": "passed_in_declared_scope_with_source_missingness"
+    }
+  ],
+  "criteria_groups": [
+    {
+      "id": "general_forms",
+      "status": "частично",
+      "evidence": [
+        "ifrs_general_income_cash_units_check.json",
+        "ifrs_general_sgzh_income_cash_check.json",
+        "ifrs_general_cash_inventory_check.json"
+      ],
+      "done": "Общий путь баланса и выбранных ОПУ/ОДДС проверен на МТС/Сегеже FY2022 без индивидуальной схемы; полная опись трёх разделов ОДДС сохраняется. Общая типизация ОДДС расширена до 19 определений, 47 точных числовых кандидатов проверены свежими ответами. Общие определения первичных строк и отдельные native/OCR-приёмки дополнительно проверены; это не подтверждает полный охват незнакомых документов.",
+      "remaining": "Подтвердить полный общий охват основных форм и корректную обработку разных макетов/OCR на дополнительных незнакомых PDF."
+    },
+    {
+      "id": "notes",
+      "status": "частично",
+      "evidence": [
+        "ifrs_mts_source_links_fresh_check.json",
+        "ifrs_segments_fresh_check.json",
+        "ifrs_general_interest_notes_check.json",
+        "ifrs_general_lease_notes_check.json",
+        "ifrs_general_debt_notes_check.json",
+        "ifrs_general_rollforward_inventory_check.json",
+        "ifrs_general_maturity_inventory_check.json",
+        "ifrs_general_rollforward_mapping_check.json",
+        "ifrs_general_rollforward_import_review_check.json",
+        "ifrs_general_rollforward_holdout_check.json",
+        "ifrs_general_rollforward_definitions_check.json",
+        "ifrs_general_rollforward_literal_dates_check.json",
+        "ifrs_general_rollforward_horizontal_check.json",
+        "ifrs_general_rollforward_ocr_check.json"
+      ],
+      "done": "Общая опись сроков по инструментам проверена на двух PDF; договорные платежи, проценты и балансовая стоимость различаются. Типизация/переносимый импорт движений и отдельный допуск определений приняты на SGZH FY2022. Дополнительные SGZH FY2025 долг/FY2024 аренда: 27 чисел/5 пропусков проверены, 23 точных наблюдения приняты в новой копии БД; четыре числовые позиции без определения сохранены в описи. Исходная арифметика 1/3, полная финансовая приёмка новых четырёх годовых мостов недостаточна. Новая версия типизации добавляет четыре общих определения без изменения прежних. Четыре новых числовых наблюдения приняты; арендный финансовый мост 2023 прошёл, три остальных недостаточны. В новом долговом прогоне два прочих движения оставлены без точного выбора; полный набор меток не совпал с эталоном. Общий путь буквальных 1 января/31 декабря принят на MVID FY2023/FY2024: 33 числовых наблюдения и один пропуск. Новые для пути эмитент и макет, исходные даты не сдвигаются. Горизонтальные колонки движения SGZH FY2021 приняты в заявленной области: 28 чисел, 4 сверки, год из дат заголовка или подписи строки. Общий вертикальный OCR-путь принят на MVID FY2025, стр. 39: 17 выбранных чисел, три сохранённых пропуска, отдельный визуальный финансовый допуск v7.",
+      "remaining": "Горизонтальные OCR/подытоги/несколько агрегатов, другие неподтверждённые макеты, полный адресный охват и устойчивость классификации."
+    },
+    {
+      "id": "checks",
+      "status": "в_основном_готово",
+      "evidence": [
+        "ifrs_cross_form_coverage_check.json",
+        "ifrs_source_position_coverage_check.json",
+        "ifrs_general_cash_inventory_check.json"
+      ],
+      "done": "Тождества, межформенные связи, источник/знак/масштаб/колонка, исходные расхождения и неполные составы различаются. Для полной сверки движения проверяются не только арифметика, но и допуск всех финансовых входов. Успех исходной арифметики не превращает неизвестный тип в проверенный.",
+      "remaining": "Свести итоговую матрицу общего охвата; существующие профильные проверки не считать доказательством универсальности."
+    },
+    {
+      "id": "provenance_and_safety",
+      "status": "в_основном_готово",
+      "evidence": [
+        "ifrs_general_cash_import_check.json",
+        "ifrs_general_cash_financial_review_check.json",
+        "ifrs_general_rollforward_import_review_check.json",
+        "ifrs_general_rollforward_holdout_check.json",
+        "ifrs_general_rollforward_definitions_check.json",
+        "ifrs_general_rollforward_literal_dates_check.json",
+        "ifrs_general_rollforward_horizontal_check.json",
+        "ifrs_general_rollforward_ocr_check.json"
+      ],
+      "done": "SQLite/Decimal/цитаты/оригинальные ответы/история/совместный журнал/отдельный допуск/идемпотентность и откат проверены. Сквозной переносимый импорт движений, явный допуск состава/определений, блокировка SQL-статуса без решения и точное воспроизведение из кэша проверены на дополнительных источниках. Версии словаря/контракта 1 и 2 разделены; старые импорты и допуски воспроизводятся по версии журнала, кэш не обновляется молча. Версии описи/типизации 1, 2, 3 разделены; 150 хранимых наблюдений шести прежних БД сохранили допуски и ограничения. Версии 1–4 разделены; 216 хранимых наблюдений десяти прежних БД сохранили допуски и ограничения. Переносимый импорт v2 хранит исходный OCR и флаги; v1/native v6 сохранены. 272 хранимых наблюдения 12 прежних БД сохранили допуски и ограничения.",
+      "remaining": "Подтвердить эти свойства для расширенного общего состава форм и примечаний."
+    },
+    {
+      "id": "history",
+      "status": "частично",
+      "evidence": [
+        "ifrs_history_balance_acceptance_check.json",
+        "ifrs_native_history_forms_fresh_check.json",
+        "ifrs_mvid_annual_forms_fresh_check.json"
+      ],
+      "done": "Архив и выбранная история балансов/потоков приняты; два годовых окна рассчитываются отдельно.",
+      "remaining": "Довести общий путь всех требуемых форм/примечаний за 3–5 лет; выбранные суммы не объявлять полной историей."
+    },
+    {
+      "id": "comparability",
+      "status": "частично",
+      "evidence": [
+        "ifrs_annual_comparability_guard_check.json",
+        "ifrs_annual_preparation_basis_check.json",
+        "ifrs_comparability_guard_reload_check.json"
+      ],
+      "done": "Политика, база, периметр и IFRS16/18 учитываются; неизвестная сопоставимость блокирует рост и после открытия базы. Для новых выпусков отдельно сохранена специальная основа с исключёнными раскрытиями; допуск чисел не стал одобрением сопоставимости.",
+      "remaining": "Завершить содержательный анализ исторических окон и последовательные решения с доказательствами. Допустима обоснованная недостаточность, положительные решения не форсируются."
+    }
+  ],
+  "general_rollforward_source_review_ledger": [
+    {
+      "ticker": "MTSS",
+      "year": 2021,
+      "topic": "debt",
+      "pdf_sha256": "3c60892d36b2d90d3b6de49be1b0eb1e50ec29d809edf491a2f5f7d2e5a4ccee",
+      "state": "not_accepted_by_this_general_rollforward_path",
+      "evidence": null,
+      "full_company_report_or_comparability_accepted": false
+    },
+    {
+      "ticker": "MTSS",
+      "year": 2021,
+      "topic": "leases",
+      "pdf_sha256": "3c60892d36b2d90d3b6de49be1b0eb1e50ec29d809edf491a2f5f7d2e5a4ccee",
+      "state": "not_accepted_by_this_general_rollforward_path",
+      "evidence": null,
+      "full_company_report_or_comparability_accepted": false
+    },
+    {
+      "ticker": "MTSS",
+      "year": 2022,
+      "topic": "debt",
+      "pdf_sha256": "ae2da2e15ca9706cc9888b17403bd2337c80b152078fa74b17b600757edb3251",
+      "state": "not_accepted_by_this_general_rollforward_path",
+      "evidence": null,
+      "full_company_report_or_comparability_accepted": false
+    },
+    {
+      "ticker": "MTSS",
+      "year": 2022,
+      "topic": "leases",
+      "pdf_sha256": "ae2da2e15ca9706cc9888b17403bd2337c80b152078fa74b17b600757edb3251",
+      "state": "not_accepted_by_this_general_rollforward_path",
+      "evidence": null,
+      "full_company_report_or_comparability_accepted": false
+    },
+    {
+      "ticker": "MTSS",
+      "year": 2023,
+      "topic": "debt",
+      "pdf_sha256": "8b631a3f90574c2a9b4f4b621b304969cd9e888f37f0c912d34255ec45dfb563",
+      "state": "not_accepted_by_this_general_rollforward_path",
+      "evidence": null,
+      "full_company_report_or_comparability_accepted": false
+    },
+    {
+      "ticker": "MTSS",
+      "year": 2023,
+      "topic": "leases",
+      "pdf_sha256": "8b631a3f90574c2a9b4f4b621b304969cd9e888f37f0c912d34255ec45dfb563",
+      "state": "not_accepted_by_this_general_rollforward_path",
+      "evidence": null,
+      "full_company_report_or_comparability_accepted": false
+    },
+    {
+      "ticker": "MTSS",
+      "year": 2024,
+      "topic": "debt",
+      "pdf_sha256": "3df7e0bf53631d326d041eeb7693c7c5b8166c43c76aca62161575e20ae32870",
+      "state": "not_accepted_by_this_general_rollforward_path",
+      "evidence": null,
+      "full_company_report_or_comparability_accepted": false
+    },
+    {
+      "ticker": "MTSS",
+      "year": 2024,
+      "topic": "leases",
+      "pdf_sha256": "3df7e0bf53631d326d041eeb7693c7c5b8166c43c76aca62161575e20ae32870",
+      "state": "not_accepted_by_this_general_rollforward_path",
+      "evidence": null,
+      "full_company_report_or_comparability_accepted": false
+    },
+    {
+      "ticker": "MTSS",
+      "year": 2025,
+      "topic": "debt",
+      "pdf_sha256": "b29c1eae526d930a9b2c8ce8da6749bad296cf0cf1ed6744c88139918b1bc357",
+      "state": "not_accepted_by_this_general_rollforward_path",
+      "evidence": null,
+      "full_company_report_or_comparability_accepted": false
+    },
+    {
+      "ticker": "MTSS",
+      "year": 2025,
+      "topic": "leases",
+      "pdf_sha256": "b29c1eae526d930a9b2c8ce8da6749bad296cf0cf1ed6744c88139918b1bc357",
+      "state": "not_accepted_by_this_general_rollforward_path",
+      "evidence": null,
+      "full_company_report_or_comparability_accepted": false
+    },
+    {
+      "ticker": "MVID",
+      "year": 2023,
+      "topic": "debt",
+      "pdf_sha256": "9f5c4cddbf21bfa6ef686ece6dc94f43cb181f4b49c1e061e4d08ea2de785914",
+      "state": "not_accepted_by_this_general_rollforward_path",
+      "evidence": null,
+      "full_company_report_or_comparability_accepted": false
+    },
+    {
+      "ticker": "MVID",
+      "year": 2023,
+      "topic": "leases",
+      "pdf_sha256": "9f5c4cddbf21bfa6ef686ece6dc94f43cb181f4b49c1e061e4d08ea2de785914",
+      "state": "selected_source_observations_reviewed",
+      "evidence": "ifrs_general_rollforward_literal_dates_check.json",
+      "full_company_report_or_comparability_accepted": false
+    },
+    {
+      "ticker": "MVID",
+      "year": 2024,
+      "topic": "debt",
+      "pdf_sha256": "2e055eb0a75e2d4a5dfb192060255c605d814221455170f009803085eef0e056",
+      "state": "not_accepted_by_this_general_rollforward_path",
+      "evidence": null,
+      "full_company_report_or_comparability_accepted": false
+    },
+    {
+      "ticker": "MVID",
+      "year": 2024,
+      "topic": "leases",
+      "pdf_sha256": "2e055eb0a75e2d4a5dfb192060255c605d814221455170f009803085eef0e056",
+      "state": "selected_source_observations_reviewed",
+      "evidence": "ifrs_general_rollforward_literal_dates_check.json",
+      "full_company_report_or_comparability_accepted": false
+    },
+    {
+      "ticker": "MVID",
+      "year": 2025,
+      "topic": "debt",
+      "pdf_sha256": "2111cfe78d10e4d26fc123db2d333f91c3a542f2d5ff9146a23063b31e0f3833",
+      "state": "not_accepted_by_this_general_rollforward_path",
+      "evidence": null,
+      "full_company_report_or_comparability_accepted": false
+    },
+    {
+      "ticker": "MVID",
+      "year": 2025,
+      "topic": "leases",
+      "pdf_sha256": "2111cfe78d10e4d26fc123db2d333f91c3a542f2d5ff9146a23063b31e0f3833",
+      "state": "selected_source_observations_reviewed",
+      "evidence": "ifrs_general_rollforward_ocr_check.json",
+      "full_company_report_or_comparability_accepted": false
+    },
+    {
+      "ticker": "SGZH",
+      "year": 2021,
+      "topic": "debt",
+      "pdf_sha256": "807aebac1cdbb8e759314bd1873567ad714988eae1da8b72cd983dea84e0de77",
+      "state": "selected_source_observations_reviewed",
+      "evidence": "ifrs_general_rollforward_horizontal_check.json",
+      "full_company_report_or_comparability_accepted": false
+    },
+    {
+      "ticker": "SGZH",
+      "year": 2021,
+      "topic": "leases",
+      "pdf_sha256": "807aebac1cdbb8e759314bd1873567ad714988eae1da8b72cd983dea84e0de77",
+      "state": "selected_source_observations_reviewed",
+      "evidence": "ifrs_general_rollforward_horizontal_check.json",
+      "full_company_report_or_comparability_accepted": false
+    },
+    {
+      "ticker": "SGZH",
+      "year": 2022,
+      "topic": "debt",
+      "pdf_sha256": "5fdc407326433bea53855e1aeaaf6e569e483bfac65cf93903a5901e930dbf90",
+      "state": "selected_source_observations_reviewed",
+      "evidence": "ifrs_general_rollforward_import_review_check.json",
+      "full_company_report_or_comparability_accepted": false
+    },
+    {
+      "ticker": "SGZH",
+      "year": 2022,
+      "topic": "leases",
+      "pdf_sha256": "5fdc407326433bea53855e1aeaaf6e569e483bfac65cf93903a5901e930dbf90",
+      "state": "selected_source_observations_reviewed",
+      "evidence": "ifrs_general_rollforward_import_review_check.json",
+      "full_company_report_or_comparability_accepted": false
+    },
+    {
+      "ticker": "SGZH",
+      "year": 2023,
+      "topic": "debt",
+      "pdf_sha256": "03c6d58c3eab45dd06652ff73a5ff8fdb43b224b0991ae499cc423f7c6f9464a",
+      "state": "not_accepted_by_this_general_rollforward_path",
+      "evidence": null,
+      "full_company_report_or_comparability_accepted": false
+    },
+    {
+      "ticker": "SGZH",
+      "year": 2023,
+      "topic": "leases",
+      "pdf_sha256": "03c6d58c3eab45dd06652ff73a5ff8fdb43b224b0991ae499cc423f7c6f9464a",
+      "state": "not_accepted_by_this_general_rollforward_path",
+      "evidence": null,
+      "full_company_report_or_comparability_accepted": false
+    },
+    {
+      "ticker": "SGZH",
+      "year": 2024,
+      "topic": "debt",
+      "pdf_sha256": "89a72bb9435f8cb1f288dc56568e1c5d724da23b9a1624c5ea2f79797cb520e6",
+      "state": "not_accepted_by_this_general_rollforward_path",
+      "evidence": null,
+      "full_company_report_or_comparability_accepted": false
+    },
+    {
+      "ticker": "SGZH",
+      "year": 2024,
+      "topic": "leases",
+      "pdf_sha256": "89a72bb9435f8cb1f288dc56568e1c5d724da23b9a1624c5ea2f79797cb520e6",
+      "state": "selected_source_observations_reviewed",
+      "evidence": "ifrs_general_rollforward_definitions_check.json",
+      "full_company_report_or_comparability_accepted": false
+    },
+    {
+      "ticker": "SGZH",
+      "year": 2025,
+      "topic": "debt",
+      "pdf_sha256": "dfee1f58da6d1fe1468d0537aa7dbf0e52a4effceda76d69bb39d90050454664",
+      "state": "selected_source_observations_reviewed",
+      "evidence": "ifrs_general_rollforward_definitions_check.json",
+      "full_company_report_or_comparability_accepted": false
+    },
+    {
+      "ticker": "SGZH",
+      "year": 2025,
+      "topic": "leases",
+      "pdf_sha256": "dfee1f58da6d1fe1468d0537aa7dbf0e52a4effceda76d69bb39d90050454664",
+      "state": "not_accepted_by_this_general_rollforward_path",
+      "evidence": null,
+      "full_company_report_or_comparability_accepted": false
+    }
+  ],
+  "ledger_summary": {
+    "target_documents": 13,
+    "document_topic_slots": 26,
+    "previous_slots_with_selected_source_review": 8,
+    "current_slots_with_selected_source_review": 9,
+    "new_slots": 1,
+    "not_a_stage_completion_percentage": true,
+    "does_not_confirm_table_exists_in_each_pending_slot": true,
+    "does_not_mean_full_financial_bridges_or_company_reports_accepted": true
+  },
+  "open_requirements": [
+    "Горизонтальные OCR-таблицы с несколькими агрегатами/подытогами, включая MVID FY2025 стр. 50. Исходные различия не исправляются.",
+    "Другие неподтверждённые OCR-макеты и полный адресный охват обязательных форм/примечаний по 13 годовым PDF.",
+    "Сопоставимая история 3–5 лет с отдельными решениями о пересчётах, периметре, классификациях и основе подготовки.",
+    "Устойчивость классификации без принудительного exact. Два годовых моста аренды этого источника недостаточны из-за трёх исходных прочерков."
+  ],
+  "latest_protocol": "docs/validation/ifrs_general_rollforward_ocr_check.json",
+  "tests": {
+    "full_passed": 1701,
+    "full_seconds": "594.22",
+    "targeted_passed": 193,
+    "targeted_seconds": "187.41",
+    "ocr_focused_passed": 15,
+    "ocr_focused_seconds": "26.82",
+    "targeted_and_focused_overlap": true
+  },
+  "latest_protocol_sha256": "6b83bb12f9e4f788e2dd8fa2da94dbbbda9cfb088d9202919a8242d0d4bf1625"
+}
