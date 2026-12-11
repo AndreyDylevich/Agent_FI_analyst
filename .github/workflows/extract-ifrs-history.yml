@@ -23,7 +23,7 @@ on:
       forms_profile:
         description: Выбранные формы
         type: choice
-        options: [analysis, balance, income_cash, balance_financing, interest_notes, lease_notes, debt_notes, ebitda_notes, cash_inventory, cash_mapping, debt_rollforward_inventory, lease_rollforward_inventory, maturity_inventory, debt_rollforward_mapping, lease_rollforward_mapping, debt_rollforward_pipeline, lease_rollforward_pipeline, rollforward_mapping_pair, debt_rollforward_ocr_pipeline, lease_rollforward_ocr_pipeline, financing_rollforward_ocr_pipeline]
+        options: [analysis, balance, income_cash, balance_financing, interest_notes, lease_notes, debt_notes, ebitda_notes, cash_inventory, cash_mapping, debt_rollforward_inventory, lease_rollforward_inventory, maturity_inventory, debt_rollforward_mapping, lease_rollforward_mapping, debt_rollforward_pipeline, lease_rollforward_pipeline, rollforward_mapping_pair, debt_rollforward_ocr_pipeline, lease_rollforward_ocr_pipeline, financing_rollforward_ocr_pipeline, rollforward_native_batch]
         default: balance
       years:
         description: Необязательный явный список закреплённых лет через запятую
@@ -31,6 +31,10 @@ on:
       inventory_run_id:
         description: ID описи; для rollforward_mapping_pair — JSON с ID запусков debt и leases
         required: false
+        default: ''
+      rollforward_cases:
+        description: JSON-массив year/topic для rollforward_native_batch (до шести окон)
+        type: string
         default: ''
       prepare_text_only:
         description: Только подготовка страниц без модели и финансовой приёмки
@@ -69,6 +73,7 @@ jobs:
       HISTORY_PREPARE: ${{ inputs.prepare_text_only }}
       HISTORY_REFERENCE: ${{ inputs.reference_mode }}
       HISTORY_INVENTORY_RUN: ${{ inputs.inventory_run_id }}
+      HISTORY_ROLLFORWARD_CASES: ${{ inputs.rollforward_cases }}
       HISTORY_ANALYSIS_DPI: ${{ inputs.ocr_dpi || '320' }}
       HISTORY_OCR_REVIEW: ${{ inputs.ocr_review_path }}
     steps:
@@ -85,7 +90,7 @@ jobs:
           tests/test_cash_inventory.py
           tests/test_cash_mapping.py tests/test_ifrs_debt_movement.py tests/test_ebitda_notes.py
           tests/test_maturity_inventory.py tests/test_rollforward_mapping.py tests/test_rollforward_import.py
-          tests/test_horizontal_rollforward.py tests/test_rollforward_ocr.py tests/test_financing_matrix.py
+          tests/test_horizontal_rollforward.py tests/test_rollforward_ocr.py tests/test_financing_matrix.py tests/test_rollforward_batch.py
           tests/test_ifrs_archive_analysis.py
           tests/test_general_ocr_source_review.py tests/test_ocr_caption.py
           tests/test_analysis_ocr_review.py
@@ -93,7 +98,7 @@ jobs:
         if: inputs.reference_mode
         run: pytest -q tests/test_native_history_forms.py tests/test_history_financing.py tests/test_mvid_history_forms.py
       - name: Установить OCR для сканов
-        if: inputs.forms_profile != 'cash_inventory' && inputs.forms_profile != 'cash_mapping' && inputs.forms_profile != 'debt_rollforward_inventory' && inputs.forms_profile != 'lease_rollforward_inventory' && inputs.forms_profile != 'maturity_inventory' && inputs.forms_profile != 'debt_rollforward_mapping' && inputs.forms_profile != 'lease_rollforward_mapping' && inputs.forms_profile != 'debt_rollforward_pipeline' && inputs.forms_profile != 'lease_rollforward_pipeline' && inputs.forms_profile != 'rollforward_mapping_pair' && inputs.forms_profile != 'debt_rollforward_ocr_pipeline' && inputs.forms_profile != 'lease_rollforward_ocr_pipeline' && inputs.forms_profile != 'financing_rollforward_ocr_pipeline'
+        if: inputs.forms_profile != 'cash_inventory' && inputs.forms_profile != 'cash_mapping' && inputs.forms_profile != 'debt_rollforward_inventory' && inputs.forms_profile != 'lease_rollforward_inventory' && inputs.forms_profile != 'maturity_inventory' && inputs.forms_profile != 'debt_rollforward_mapping' && inputs.forms_profile != 'lease_rollforward_mapping' && inputs.forms_profile != 'debt_rollforward_pipeline' && inputs.forms_profile != 'lease_rollforward_pipeline' && inputs.forms_profile != 'rollforward_mapping_pair' && inputs.forms_profile != 'debt_rollforward_ocr_pipeline' && inputs.forms_profile != 'lease_rollforward_ocr_pipeline' && inputs.forms_profile != 'financing_rollforward_ocr_pipeline' && inputs.forms_profile != 'rollforward_native_batch'
         run: sudo apt-get update -qq && sudo apt-get install -y poppler-utils tesseract-ocr tesseract-ocr-rus tesseract-ocr-eng
       - name: Получить ранее скачанный архив
         if: inputs.archive_run_id != '' && inputs.forms_profile != 'cash_mapping' && inputs.forms_profile != 'debt_rollforward_mapping' && inputs.forms_profile != 'lease_rollforward_mapping' && inputs.forms_profile != 'rollforward_mapping_pair' && inputs.forms_profile != 'debt_rollforward_ocr_pipeline' && inputs.forms_profile != 'lease_rollforward_ocr_pipeline' && inputs.forms_profile != 'financing_rollforward_ocr_pipeline'
@@ -142,6 +147,15 @@ jobs:
         run: |
           archive_args=()
           if [ -d validation/archive ]; then archive_args=(--archive validation/archive); fi
+          if [ "$HISTORY_PROFILE" = rollforward_native_batch ]; then
+            if [ -z "$HISTORY_ROLLFORWARD_CASES" ] || [ "$HISTORY_PREPARE" = true ] || [ "$HISTORY_REFERENCE" = true ] || [ "$HISTORY_ALL_YEARS" = true ] || [ -n "$HISTORY_YEARS" ] || [ -n "$HISTORY_INVENTORY_RUN" ]; then
+              echo 'Пакет принимает только явно выбранные year/topic без эталона и финансового допуска'
+              exit 1
+            fi
+            python -m agent.tools.extract_ifrs_rollforward_batch --ticker "$HISTORY_TICKER" \
+              --cases "$HISTORY_ROLLFORWARD_CASES" --output validation/history/rollforward_batch "${archive_args[@]}"
+            exit $?
+          fi
           if [ "$HISTORY_PROFILE" = debt_rollforward_ocr_pipeline ] || [ "$HISTORY_PROFILE" = lease_rollforward_ocr_pipeline ] || [ "$HISTORY_PROFILE" = financing_rollforward_ocr_pipeline ]; then
             if [ -z "$HISTORY_INVENTORY_RUN" ] || [ "$HISTORY_PREPARE" = true ] || [ "$HISTORY_REFERENCE" = true ] || [ "$HISTORY_ALL_YEARS" = true ]; then
               echo 'OCR-путь принимает один год и исходные OCR-страницы; режимы эталона/подготовки запрещены'
