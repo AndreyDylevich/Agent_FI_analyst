@@ -199,6 +199,16 @@ def verify_horizontal_fact(run,pdf,fact):
     return True
 
 
+def verify_matrix_fact(run,pdf,fact):
+    if run.get('protocol_kind')!=KIND:return False
+    bundle=run[PROVENANCE];report=_load(bundle['mapping_report_json']);inventory=_load(bundle['inventory_report_json'])
+    tables={mapping.table_key(t):t for t in inventory['tables']}
+    candidates=[c for c in report['candidate_facts'] if _equal(c['fact'],fact) and tables[c['table']].get('layout')=='financing_matrix']
+    if not candidates:return False
+    if len(candidates)!=1:raise ValueError('Неоднозначная ячейка матрицы')
+    verify_saved_run(run,pdf);return True
+
+
 def store_rollforward_mapping(conn,pdf,bundle,*,name,local_path):
     """Атомарный идемпотентный импорт. Все факты первоначально непроверенные."""
     from agent.extract.store import store_extraction

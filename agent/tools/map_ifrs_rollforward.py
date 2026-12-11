@@ -27,7 +27,7 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--ticker', choices=sorted(companies), required=True)
     parser.add_argument('--year', type=int, required=True)
-    parser.add_argument('--topic', choices=['debt', 'leases'], required=True)
+    parser.add_argument('--topic', choices=['debt', 'leases', 'financing'], required=True)
     parser.add_argument('--inventory', type=Path, required=True)
     source = parser.add_mutually_exclusive_group(required=True)
     source.add_argument('--pdf', type=Path)

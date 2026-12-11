@@ -21,7 +21,7 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--ticker', choices=sorted(companies), required=True)
     parser.add_argument('--year', type=int, required=True)
-    parser.add_argument('--topic', choices=['debt','leases'], required=True)
+    parser.add_argument('--topic', choices=['debt','leases','financing'], required=True)
     parser.add_argument('--source', type=Path, required=True, help='Каталог с mapping/, source_revalidation/ и pdf/')
     parser.add_argument('--pdf', type=Path, help='Проверенный оригинал, если он хранится отдельно')
     mode = parser.add_mutually_exclusive_group(required=True)

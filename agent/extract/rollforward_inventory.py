@@ -19,9 +19,9 @@ from agent.extract.table_dates import rollforward_boundary
 from agent.metrics.data import UNIT_MULTIPLIERS
 from agent.metrics.engine import Period
 
-VERSION=5
-SUPPORTED_VERSIONS=(1,2,3,4,5)
-TOPICS=('debt','leases')
+VERSION=6
+SUPPORTED_VERSIONS=(1,2,3,4,5,6)
+TOPICS=('debt','leases','financing')
 
 class RollforwardCacheError(ValueError):
     pass
@@ -85,6 +85,9 @@ class RollforwardRegion:
 
 
 def region_from_dict(data):
+    if data.get('layout')=='financing_matrix':
+        from agent.extract.financing_matrix import MatrixRegion
+        return MatrixRegion(**data)
     if data.get('layout')=='movements_in_columns':
         from agent.extract.horizontal_rollforward import HorizontalRegion
         return HorizontalRegion(**data)
@@ -95,6 +98,10 @@ def find_regions(pdf:PDFText,topic:str,period:Period,*,note_scope_version:int=no
     supported_version(version)
     if topic not in TOPICS:raise ValueError('Неизвестная тема движения остатков')
     if period.kind!='FY':raise ValueError('Опись v1 требует годовой период')
+    if topic=='financing':
+        if version<6:raise ValueError('Сверка финансирования требует опись v6')
+        from agent.extract.financing_matrix import find_regions as matrices
+        return matrices(pdf,period,note_scope_version=note_scope_version)
     years={period.end.year,period.end.year-1};regions=[];issues=[]
     for span in note_scope.note_spans(pdf,version=note_scope_version):
         if topic not in span.topics:continue
@@ -150,6 +157,10 @@ def inventory_schema(region,years):
 
 def validate_inventory(content,pdf,region,*,ticker,entity_token,period,context,version=VERSION):
     supported_version(version)
+    if getattr(region,'layout',None)=='financing_matrix':
+        if version<6:raise ValueError('Матрица финансирования требует v6')
+        from agent.extract.financing_matrix import validate
+        return validate(content,pdf,region,ticker=ticker,entity_token=entity_token,period=period,context=context)
     if getattr(region,'layout',None)=='movements_in_columns':
         if version<4:raise ValueError('Горизонтальный макет требует версию описи 4')
         from agent.extract.horizontal_rollforward import validate
@@ -271,6 +282,10 @@ def validate_inventory(content,pdf,region,*,ticker,entity_token,period,context,v
 
 
 def _contract(pdf,region,period,*,note_scope_version=note_scope.VERSION,version=VERSION):
+    if getattr(region,'layout',None)=='financing_matrix':
+        if version<6:raise ValueError('Матрица финансирования требует v6')
+        from agent.extract.financing_matrix import contract
+        return contract(pdf,region,period,note_scope_version=note_scope_version)
     if getattr(region,'layout',None)=='movements_in_columns':
         if supported_version(version)<4:raise ValueError('Горизонтальный макет требует версию описи 4')
         from agent.extract.horizontal_rollforward import contract
@@ -326,6 +341,8 @@ def run_rollforward_inventory(pdf,provider,*,ticker,entity_token,period,topic,ou
                 else:
                     if cached_only:raise ProviderError('Нет точного ответа в кэше; API отключён')
                     prompt=system_prompt(version)
+                    if getattr(region,'layout',None)=='financing_matrix':
+                        from agent.extract.financing_matrix import SYSTEM as prompt
                     if getattr(region,'layout',None)=='movements_in_columns':
                         from agent.extract.horizontal_rollforward import SYSTEM as prompt
                     completion=provider.extract(prompt,json.dumps(request,ensure_ascii=False)+feedback,schema);content=completion.content
@@ -356,7 +373,7 @@ def run_rollforward_inventory(pdf,provider,*,ticker,entity_token,period,topic,ou
         'all_years_reconciled':bool(tables) and all(c['status']=='пройдено' for t in tables for c in t['checks']),
         'canonical_values_promoted':False,'financial_audit_complete':False,'comparability_approved':False,'messages_sent':0,
         'limitations':['Не сохраняет SQLite/канонические показатели и не повышает финансовые статусы.',
-        'v5: добавлены вертикальные OCR-таблицы с неизменённым переносимым снимком текста; финансовый допуск требует отдельного визуального решения. Горизонтальные OCR-таблицы не поддержаны.' if version>=5 else 'v4: вертикальные двухгодовые таблицы и горизонтальные колонки движений с годом в граничных датах/подписи строки; один агрегат на год, нативный текст без горизонтальных подытогов.' if version>=4 else 'v3: относительные подписи и буквальные 1 января/31 декабря в контексте таблицы обязательств; две годовые колонки на одной нативной странице. Иные макеты не подтверждены.' if version>=3 else 'v2: явные opening/closing подписи и две годовые колонки на одной нативной странице; другие макеты не подтверждены.',
+        'v6: отдельные горизонтальные OCR-сверки финансирования с компонентами и одним итогом; обе оси сверяются без замены пропусков нулями.' if version>=6 else 'v5: добавлены вертикальные OCR-таблицы с неизменённым переносимым снимком текста; финансовый допуск требует отдельного визуального решения. Горизонтальные OCR-таблицы не поддержаны.' if version>=5 else 'v4: вертикальные двухгодовые таблицы и горизонтальные колонки движений с годом в граничных датах/подписи строки; один агрегат на год, нативный текст без горизонтальных подытогов.' if version>=4 else 'v3: относительные подписи и буквальные 1 января/31 декабря в контексте таблицы обязательств; две годовые колонки на одной нативной странице. Иные макеты не подтверждены.' if version>=3 else 'v2: явные opening/closing подписи и две годовые колонки на одной нативной странице; другие макеты не подтверждены.',
         'Прочерки/пустоты — пропуски; неподтверждённое слагаемое блокирует вложенные расчёты.',
         'Не найдена таблица означает только отсутствие однозначного распознанного движения в выбранных notes, не отсутствие раскрытия во всём PDF.',
         'График будущих платежей не является движением остатка. Сроки погашения требуют отдельной описи.']}
