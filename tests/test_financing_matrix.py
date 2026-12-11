@@ -121,3 +121,17 @@ def test_matrix_portable_import_and_visual_composition_are_separate_from_arithme
  with conn:assert apply_ocr_source_review(conn,pdf,reference,review)==accepted
  assert '\n'.join(conn.iterdump())==snapshot
  conn.close()
+
+
+def test_source_contract_keeps_literal_geometric_cells_and_rejects_empty_number():
+ pdf,_,r,data,kwargs,_=sample()
+ request,_,_=matrix.contract(pdf,r,kwargs['period'],note_scope_version=inv.note_scope.VERSION)
+ lines=pdf.pages[1].layout_text.splitlines()
+ assert len(request['ocr_cells'])==4
+ for entry in request['ocr_cells']:
+  line=lines[entry['line']-1]
+  assert entry['row_label_text']==line[:r.columns[0]['data_left']]
+  assert entry['cells']=={c['id']:line[c['data_left']:c['data_right']] for c in r.columns}
+ data['rows'][0]['values']['c1']=''
+ with pytest.raises(ValueError,match='L8/c1'):
+  checked(pdf,r,data,kwargs)

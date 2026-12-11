@@ -24,6 +24,9 @@ original_name — только собственная подпись левой 
 его компонентов из evidence (не индексы массива). Один итог в конце, без вложенных итогов.
 values — исходные денежные записи под всеми cN. Скобки/минус сохраняй. Прочерк/пустота
 это null, не ноль. Ничего не вычисляй, не исправляй, не объединяй и не дополняй.
+ocr_cells — буквальные фрагменты тех же строк по геометрическим границам cN.
+Каждый cN содержит только свою исходную ячейку; не сдвигай записи между колонками
+из-за пустот в соседней строке. Проверяй values по ocr_cells, не по сжатому тексту.
 Год движения задан граничными датами заголовка; не меняй даты ради равенства.'''
 
 @dataclass(frozen=True)
@@ -122,7 +125,10 @@ def contract(pdf,region,period,*,note_scope_version):
     page=next(p for p in pdf.pages if p.number==region.page);view=column_page(page);visible=set(range(1,note_scope.header_end(page)+1))|set(range(region.start_line,region.end_line+1))
     req={'inventory_version':6,'topic':'financing','note_scope_version':note_scope_version,'region':asdict(region),
       'text':'\n'.join(f'L{n:03d}|{s}' for n,s in enumerate(page.text.splitlines(),1) if n in visible),
-      'ocr_column_layout':'\n'.join(f'L{n:03d}|{s}' for n,s in enumerate(view.text.splitlines(),1) if n in visible)}
+      'ocr_column_layout':'\n'.join(f'L{n:03d}|{s}' for n,s in enumerate(view.text.splitlines(),1) if n in visible),
+      'ocr_cells':[{'page':region.page,'line':n,'row_label_text':line[:region.columns[0]['data_left']],
+        'cells':{col['id']:line[col['data_left']:col['data_right']] for col in region.columns}}
+        for n,line in enumerate(view.text.splitlines(),1) if region.data_start<=n<=region.end_line]}
     output=schema(region);digest=hashlib.sha256(json.dumps({'system':SYSTEM,'request':req,'schema':output},ensure_ascii=False,sort_keys=True).encode()).hexdigest()
     return req,output,digest
 
@@ -157,7 +163,8 @@ def validate(content,pdf,region,*,ticker,entity_token,period,context):
                 if raw not in (None,'','-','—','–'):raise ValueError('Прочерк/пустота не ноль')
                 value=None;source_raw=None
             else:
-                if not isinstance(raw,str) or parse_amount(raw,data['number_format'])!=parse_amount(token,data['number_format']):raise ValueError('Число/знак не соответствует исходной ячейке матрицы')
+                if not isinstance(raw,str) or not raw.strip():raise ValueError(f'L{n}/{key}: числовая исходная ячейка не может быть пустой')
+                if parse_amount(raw,data['number_format'])!=parse_amount(token,data['number_format']):raise ValueError(f'L{n}/{key}: число/знак не соответствует исходной ячейке матрицы')
                 source_raw=token;value=normalize_money(str(parse_amount(token,data['number_format'])),data['unit'],'natural')
             role=data['columns'][key]['role'];source_id=f'p{region.page}_h{region.start_line}_r{n}_{key}';by_data[n].append(source_id)
             obs={'column_year':year,'column_start':year+'-01-01','column_end':year+'-12-31','start':year+'-01-01' if role=='movement' else None,
