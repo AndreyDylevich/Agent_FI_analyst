@@ -12,7 +12,8 @@ from agent.extract.pipeline import ExtractionRun
 from agent.extract.schemas import parse_amount
 from agent.metrics.engine import Period
 
-VERSION=1
+VERSION=2
+SUPPORTED_VERSIONS=(1,2)
 KIND='rollforward_inventory_mapping'
 PROVENANCE='rollforward_mapping_provenance'
 
@@ -38,7 +39,7 @@ def load_bundle(folder:Path,*,ticker,period,entity_token,source_url,topic):
     mapping_text=_read(folder/'mapping/rollforward_mapping_check.json')
     inventory_text=_read(folder/'source_revalidation/rollforward_inventory_check.json')
     report,inventory=_load(mapping_text),_load(inventory_text)
-    bundle={'version':VERSION,'kind':KIND,'ticker':ticker,'topic':topic,
+    bundle={'version':2 if inventory.get('source_text') else 1,'kind':KIND,'ticker':ticker,'topic':topic,
         'period':{'start':str(period.start),'end':str(period.end),'kind':period.kind},
         'pdf_sha256':report['pdf_sha256'],'entity_token':entity_token,'source_url':source_url,
         'dictionary':mapping.mapping_items(topic,report['version']),'mapping_system':mapping.system_prompt(report['version']),
@@ -46,15 +47,27 @@ def load_bundle(folder:Path,*,ticker,period,entity_token,source_url,topic):
         'inventory_report_json':inventory_text,'inventory_report_sha256':_hash(inventory_text),
         'source_records':_records(folder/'source_revalidation',inventory['batches']),
         'mapping_records':_records(folder/'mapping',report['batches'])}
+    if bundle['version']==2:
+        text=_read(folder/'source_revalidation/pages.json')
+        bundle.update(source_pages_json=text,source_pages_sha256=_hash(text))
     verify_envelope(bundle);return bundle
 
 
 def verify_envelope(bundle):
     """Проверяет связи и исходные факты в памяти; повтор по оригиналу выполняет replay_bundle."""
-    if type(bundle['version']) is not int or bundle['version']!=VERSION or bundle['kind']!=KIND:raise ValueError('Неизвестный тип импорта движений')
+    if type(bundle['version']) is not int or bundle['version'] not in SUPPORTED_VERSIONS or bundle['kind']!=KIND:raise ValueError('Неизвестный тип импорта движений')
     for stage in ('mapping','inventory'):
         if _hash(bundle[f'{stage}_report_json'])!=bundle[f'{stage}_report_sha256']:raise ValueError('Контрольная сумма исходного журнала изменилась')
     report,inventory=_load(bundle['mapping_report_json']),_load(bundle['inventory_report_json'])
+    source_pdf=None
+    if bundle['version']==2:
+        from agent.extract.rollforward_ocr import decode,descriptor
+        if _hash(bundle['source_pages_json'])!=bundle['source_pages_sha256']:raise ValueError('Снимок OCR изменился')
+        source_pdf=decode(bundle['source_pages_json'])
+        if source_pdf.sha256!=bundle['pdf_sha256'] or inventory['version']<5 or descriptor(source_pdf)!=inventory.get('source_text'):
+            raise ValueError('OCR и опись относятся к разным источникам')
+    elif inventory.get('source_text') or any(k in bundle for k in ('source_pages_json','source_pages_sha256')):
+        raise ValueError('OCR нельзя перенести как нативный импорт v1')
     if (type(report['version']) is not int or report['version'] not in mapping.SUPPORTED_VERSIONS
             or type(inventory['version']) is not int or inventory['version'] not in inventory_module.SUPPORTED_VERSIONS
             or type(inventory['note_scope_version']) is not int
@@ -90,6 +103,8 @@ def verify_envelope(bundle):
         if key in seen:raise ValueError('Повтор канонического кандидата')
         seen.add(key)
         status=next(s['status'] for s in table['year_summary'] if s['year']==year)
+        proofs=[fact['evidence'],fact['unit_evidence'],*(v for v in inventory['context'].values() if isinstance(v,dict) and 'page' in v)]
+        expected_ocr=bool(source_pdf and any(source_pdf.pages[p['page']-1].method=='ocr' for p in proofs))
         if (choice['relation']!='exact' or choice['item_id']!=candidate['item_id'] or fact['item_id']!=candidate['item_id']
             or candidate['check_status']!='не_проверено' or candidate['financial_scope_reviewed'] is not False
             or candidate['financial_review_required'] is not True or candidate['source_year_status']!=status or status=='расхождение'
@@ -99,7 +114,7 @@ def verify_envelope(bundle):
             or Decimal(fact['normalized'])!=Decimal(fact['value'])*{'руб.':1,'тыс. руб.':1000,'млн руб.':1000000}[table['unit']]
             or (fact['start'],fact['end'])!=(observation['start'],observation['end']) or fact['column_header']!=year
             or fact['period_type']!=('AT_DATE' if items[candidate['item_id']].get('date_role')=='literal_period_start' else bundle['period']['kind'])
-            or fact['statement']!='notes' or fact['cash_flow_section'] is not None or fact['from_ocr']
+            or fact['statement']!='notes' or fact['cash_flow_section'] is not None or fact['from_ocr']!=expected_ocr
             or fact['original_name']!=row['source_caption']
             or not _equal(fact['evidence'],{**row['evidence'],'quote':row['source_quote']})
             or not _equal({k:fact['unit_evidence'][k] for k in ('page','start_line','end_line')},table['unit_evidence'])):raise ValueError('Кандидат изменяет исходное число/знак/масштаб/дату/определение/статус')
@@ -108,7 +123,8 @@ def verify_envelope(bundle):
 
 def _fingerprint(bundle,verified):
     report,_,sources,mappings=verified
-    return digest({'version':VERSION,'kind':KIND,**{k:bundle[k] for k in ('ticker','topic','period','pdf_sha256','source_url')},
+    return digest({'version':bundle['version'],'kind':KIND,**{k:bundle[k] for k in ('ticker','topic','period','pdf_sha256','source_url')},
+        **({'source_pages_sha256':bundle['source_pages_sha256']} if bundle['version']==2 else {}),
         'source_fingerprint':report['source_fingerprint'],'dictionary_fingerprint':report['dictionary_fingerprint'],
         'source_responses':{k:v['metadata']['response_sha256'] for k,v in sources.items()},
         'mapping_responses':{k:v['metadata']['response_sha256'] for k,v in mappings.items()},'candidates':report['candidate_facts']})
@@ -121,6 +137,7 @@ def import_fingerprint(bundle):
 def replay_bundle(pdf,bundle):
     """Воспроизводит оба этапа по PDF в памяти: без API, файлов кэша и исправления чисел."""
     report,inventory,_,_=verify_envelope(bundle)
+    pdf=source_text(pdf,bundle)
     if pdf.sha256!=bundle['pdf_sha256']:raise ValueError('PDF относится к другой версии')
     kwargs={k:bundle[k] for k in ('ticker','topic','entity_token')}
     period=Period(date.fromisoformat(bundle['period']['start']),date.fromisoformat(bundle['period']['end']),bundle['period']['kind'])
@@ -134,12 +151,14 @@ def replay_bundle(pdf,bundle):
     parsed=parse_extraction(_json({**context,'facts':[],'warnings':[]}),pdf.pages,ticker=bundle['ticker'],entity_token=bundle['entity_token'],period=period,line_items={})
     return ExtractionRun(pdf.sha256,tuple(report['batches']),(parsed.context,),facts,(),('не_проверено',)*len(facts),
         ('Импорт не предоставляет финансовый допуск; требуется отдельное решение о составе агрегата и определениях.',),
-        text_processing={'method':KIND,'source_recognition':'native','import_version':VERSION})
+        text_processing={'method':KIND,'source_recognition':'ocr' if bundle['version']==2 else 'native','import_version':bundle['version']})
 
 
 def verify_saved_run(run,pdf=None):
     bundle=run[PROVENANCE];verified=verify_envelope(bundle);report,_,_,_=verified
-    if (run.get('protocol_kind')!=KIND or run.get('rollforward_mapping_import_version')!=VERSION
+    if bundle['version']==2 and run.get('text_processing')!={'method':KIND,'source_recognition':'ocr','import_version':2}:
+        raise ValueError('OCR-распознавание импортированного журнала изменилось')
+    if (run.get('protocol_kind')!=KIND or run.get('rollforward_mapping_import_version')!=bundle['version']
         or run.get('prompt_version') is not None or run['pdf_sha256']!=bundle['pdf_sha256']
         or run.get('data_scope')!='group' or run.get('segment_name') is not None
         or run['statuses']!=['не_проверено']*len(run['facts']) or run['checks']
@@ -148,6 +167,24 @@ def verify_saved_run(run,pdf=None):
     if pdf is not None:
         restored=replay_bundle(pdf,bundle)
         if not _equal(run['facts'],[asdict(f) for f in restored.facts]) or not _equal(run['contexts'],restored.contexts):raise ValueError('Импорт не воспроизводится по оригиналу')
+
+
+def source_text(pdf,bundle):
+    if bundle['version']==1:return pdf
+    from agent.extract.rollforward_ocr import restore
+    inventory=_load(bundle['inventory_report_json'])
+    return restore(pdf,bundle['source_pages_json'],inventory['source_text'])
+
+
+def document_source_text(conn,pdf,document_id):
+    """Один неизменённый OCR-снимок на выпуск; неоднозначные снимки не объединяются."""
+    texts={}
+    for row in conn.execute('SELECT value FROM meta WHERE key LIKE ?',(f'ifrs_extraction:{document_id}:%',)):
+        run=_load(row['value']);bundle=run.get(PROVENANCE,{})
+        if run.get('protocol_kind')==KIND and bundle.get('version')==2:
+            verify_envelope(bundle);texts[bundle['source_pages_sha256']]=bundle
+    if len(texts)>1:raise ValueError('Несколько разных OCR-снимков одного выпуска требуют отдельного решения')
+    return source_text(pdf,next(iter(texts.values()))) if texts else pdf
 
 
 def verify_horizontal_fact(run,pdf,fact):
@@ -191,7 +228,7 @@ def store_rollforward_mapping(conn,pdf,bundle,*,name,local_path):
         rows=conn.execute('SELECT id,location FROM source_values WHERE document_id=? ORDER BY id',(saved['document_id'],)).fetchall()
         ids=[r['id'] for r in rows if _load(r['location']).get('extraction_sha256')==saved['run_sha256']]
         if len(ids)!=len(run.facts):raise ValueError('Не все строки связаны с исходным журналом')
-        receipt={'version':VERSION,'import_fingerprint':identity,**saved,'source_ids':ids,'original_inserted':saved['inserted'],
+        receipt={'version':bundle['version'],'import_fingerprint':identity,**saved,'source_ids':ids,'original_inserted':saved['inserted'],
             'repeated':False,'financial_statuses_promoted':False,'comparability_approved':False,'financial_audit_complete':False}
         receipt['receipt_sha256']=digest(receipt);conn.execute('INSERT INTO meta(key,value) VALUES (?,?)',(meta_key,_json(receipt)))
         conn.execute('RELEASE rollforward_mapping_import');return receipt

@@ -3,7 +3,7 @@ import argparse,json,sqlite3
 from pathlib import Path
 from agent import db
 from agent.extract.pdf_text import read_pdf
-from agent.extract.ocr_source_review import apply_native_source_review
+from agent.extract.ocr_source_review import apply_native_source_review,apply_ocr_source_review
 from agent.extract.rollforward_review import audit_rollforwards
 
 
@@ -18,10 +18,15 @@ def main(argv=None):
     conn=None
     try:
         pdf=read_pdf(args.pdf,use_ocr=False);reference=json.loads(args.reference.read_text());review=json.loads(args.review.read_text())
-        if review.get('version')!=6:raise ValueError('Нужно явное решение о составе и определениях движения версии 6')
+        if review.get('version') not in (6,7):raise ValueError('Нужно явное решение о составе и определениях движения версии 6/7')
         conn=sqlite3.connect(args.db);conn.row_factory=sqlite3.Row;conn.execute('PRAGMA foreign_keys=ON')
+        if review['version']==7:
+            from agent.extract.rollforward_import import document_source_text
+            docs=conn.execute('SELECT d.id FROM documents d JOIN companies c ON c.id=d.company_id WHERE d.sha256=? AND c.ticker=?',(pdf.sha256,review['ticker'])).fetchall()
+            if len(docs)!=1:raise ValueError('Нет единственного выпуска OCR')
+            pdf=document_source_text(conn,pdf,docs[0]['id'])
         with conn:
-            accepted=apply_native_source_review(conn,pdf,reference,review)
+            accepted=(apply_ocr_source_review if review['version']==7 else apply_native_source_review)(conn,pdf,reference,review)
             audit=audit_rollforwards(conn,pdf,review['ticker'])
         result.update(ok=True,review=accepted,audit=audit)
     except Exception as error:result['error']=f'{type(error).__name__}: {error}'

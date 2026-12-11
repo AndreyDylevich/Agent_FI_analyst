@@ -55,7 +55,7 @@ def _verify_ocr_review(conn: sqlite3.Connection, pdf: PDFText, source_id: int, v
         if saved['key'] != f"{prefix}:{reference_sha256(review['review'])}":
             raise ValueError('Контрольная сумма решения о приёмке OCR не соответствует журналу')
         # Ключ уже существует: процедура только проверяет решение и возвращает его без записи.
-        procedure=apply_native_source_review if review['review'].get('version') in (3,4,6) else apply_ocr_source_review if review['review'].get('version') in (2,5) else apply_ocr_balance_review
+        procedure=apply_native_source_review if review['review'].get('version') in (3,4,6) else apply_ocr_source_review if review['review'].get('version') in (2,5,7) else apply_ocr_balance_review
         procedure(conn, pdf, review['reference'], review['review'])
         if verified_ids is not None:
             verified_ids.update(change['source_id'] for change in review['changes'])
@@ -70,6 +70,8 @@ def load_document(conn: sqlite3.Connection, pdf: PDFText, ticker: str) -> tuple[
     if len(documents) != 1 or documents[0]['standard'] != 'IFRS':
         raise ValueError('В каждой выбранной БД нужна единственная точная версия PDF этой компании по IFRS')
     document = dict(documents[0])
+    from agent.extract.rollforward_import import document_source_text
+    pdf=document_source_text(conn,pdf,document['id'])
     rows = conn.execute('SELECT * FROM source_values_current WHERE document_id=? ORDER BY id',
                          (document['id'],)).fetchall()
     if not rows:

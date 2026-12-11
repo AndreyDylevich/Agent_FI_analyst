@@ -67,7 +67,8 @@ def validate_scope_review(conn,pdf,reference,review,document_id):
             if pdf is not None:
                 pages={p.number:p for p in pdf.pages};address={k:proof[k] for k in ('page','start_line','end_line')}
                 actual=citation(address,pages,max_lines=100,max_chars=24000)
-                if pages[proof['page']].method!='native' or actual.quote!=proof['quote']:raise ValueError('Цитата состава не соответствует оригиналу')
+                allowed={'native','ocr'} if review['version']==7 else {'native'}
+                if pages[proof['page']].method not in allowed or actual.quote!=proof['quote']:raise ValueError('Цитата состава не соответствует оригиналу')
                 if not any(s.page==proof['page'] and s.start_line<=proof['start_line']<=proof['end_line']<=s.end_line for s in spans):raise ValueError('Цитата относится к другому примечанию/теме')
         header_first=region['start_line'] if table.get('layout')=='movements_in_columns' else region['year_line']
         if not any(p['page']==region['page'] and p['start_line']<=header_first and p['end_line']>=region['end_line'] for p in evidence):raise ValueError('Не подтверждён просмотр полной таблицы с заголовками и годами')
@@ -98,12 +99,15 @@ def source_review_issue(conn,row,*,cache=None):
     if row['check_status']!='проверено_вручную':return 'Нет отдельного финансового допуска состава агрегата и определения строки движения'
     from agent.extract.restatements import original_status
     original_status(conn,row,verification_cache=cache.setdefault('original',{}))
-    for saved in conn.execute("SELECT key,value FROM meta WHERE key LIKE 'ifrs_source_review:%'"):
+    for saved in conn.execute("SELECT key,value FROM meta WHERE key LIKE 'ifrs_source_review:%' OR key LIKE 'ifrs_ocr_review:%'"):
         record=json.loads(saved['value'])
         if not any(c['source_id']==row['id'] for c in record['changes']):continue
         decision=record['review']
-        if decision.get('version')!=6:continue
-        if (saved['key']!='ifrs_source_review:'+reference_sha256(decision)
+        if decision.get('version') not in (6,7):continue
+        prefix='ifrs_ocr_review:' if decision['version']==7 else 'ifrs_source_review:'
+        fact=run['facts'][location['fact_index']]
+        if fact['from_ocr']!=(decision['version']==7):raise ValueError('Способ распознавания не соответствует финансовому решению')
+        if (saved['key']!=prefix+reference_sha256(decision)
             or record['review_sha256']!=reference_sha256(decision)
             or decision['reference_sha256']!=reference_sha256(record['reference'])
             or record['document_id']!=row['document_id'] or decision['pdf_sha256']!=run['pdf_sha256']):raise ValueError('Решение о финансовом допуске движения изменилось')

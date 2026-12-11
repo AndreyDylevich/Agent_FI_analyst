@@ -9,7 +9,7 @@ from pathlib import Path
 
 from agent import config, db
 from agent.classify import classify_document
-from agent.extract.rollforward_import import load_bundle, proposal_coverage, replay_bundle, store_rollforward_mapping
+from agent.extract.rollforward_import import load_bundle, proposal_coverage, replay_bundle, store_rollforward_mapping,source_text
 from agent.extract.pdf_text import read_pdf
 from agent.metrics.engine import Period
 from agent.sources.files import MAX_PDF_BYTES, checked_url
@@ -48,15 +48,15 @@ def main(argv=None):
         if path.stat().st_size > MAX_PDF_BYTES or hashlib.sha256(path.read_bytes()).hexdigest() != expected:
             raise ValueError('PDF не соответствует закреплённому SHA256/размеру')
         pdf = read_pdf(path, use_ocr=False)
+        period = Period(date(args.year, 1, 1), date(args.year, 12, 31), 'FY')
+        bundle = load_bundle(args.source, ticker=args.ticker, period=period,
+            entity_token=company.get('document_identity_token', company['legal_name']), source_url=entry['source_url'],topic=args.topic)
+        pdf=source_text(pdf,bundle)
         title = classify_document(entry['discovery_hint'], pdf.pages[0].text, recognition='pdf_first_page')
         if (pdf.sha256 != expected or title.doc_type != 'ifrs' or title.standard != 'IFRS'
                 or title.period_type != 'FY' or title.period_end != f'{args.year}-12-31'
                 or title.needs_review or title.basis != 'pdf_first_page'):
             raise ValueError('Версия PDF, тип и год не подтверждены оригиналом')
-        period = Period(date(args.year, 1, 1), date(args.year, 12, 31), 'FY')
-        bundle = load_bundle(args.source, ticker=args.ticker, period=period,
-            entity_token=company.get('document_identity_token', company['legal_name']), source_url=entry['source_url'],
-            topic=args.topic)
         # Все входы проверяются до создания/открытия БД и без клиента модели.
         verified = replay_bundle(pdf, bundle)
         coverage = proposal_coverage(bundle)

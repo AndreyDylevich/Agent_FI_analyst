@@ -87,7 +87,7 @@ def money_rows(table):return {row_key(r):r for r in table['rows'] if r['role']!=
 
 
 def source_snapshot(inventory):
-    return {k:inventory[k] for k in ('version','note_scope_version','ticker','topic','pdf_sha256','period','context','tables')}
+    return {k:inventory[k] for k in ('version','note_scope_version','ticker','topic','pdf_sha256','period','context','tables')}|({'source_text':inventory['source_text']} if inventory.get('source_text') else {})
 
 
 def stock_date_role(row):

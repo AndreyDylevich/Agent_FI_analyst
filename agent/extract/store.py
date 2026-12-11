@@ -50,7 +50,7 @@ def store_extraction(conn: sqlite3.Connection, run: ExtractionRun, *, ticker: st
                 or json.dumps([asdict(f) for f in run.facts], sort_keys=True, default=str) !=
                    json.dumps([c['fact'] for c in report['candidate_facts']], sort_keys=True, default=str)):
             raise ValueError('Импорт движения не соответствует фактам или пытается повысить статусы')
-        origin = {'protocol_kind': KIND, 'rollforward_mapping_import_version': IMPORT_VERSION,
+        origin = {'protocol_kind': KIND, 'rollforward_mapping_import_version': rollforward_mapping_provenance['version'],
                   'rollforward_mapping_import_fingerprint': import_fingerprint(rollforward_mapping_provenance),
                   'rollforward_mapping_provenance': rollforward_mapping_provenance}
     conn.execute('INSERT OR IGNORE INTO companies (ticker,name) VALUES (?,?)', (ticker, name))

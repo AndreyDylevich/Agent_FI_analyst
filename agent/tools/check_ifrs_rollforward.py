@@ -27,6 +27,9 @@ def main(argv=None):
     parser.add_argument('--output',type=Path,required=True)
     parser.add_argument('--cached-only',action='store_true')
     parser.add_argument('--reuse-from',type=Path)
+    ocr=parser.add_mutually_exclusive_group()
+    ocr.add_argument('--ocr-pages',type=Path,help='Неизменённый исходный снимок OCR закреплённого PDF')
+    ocr.add_argument('--ocr-archive',type=Path,help='Архив с единственным ocr_original_pages.json этого PDF')
     args=parser.parse_args(argv)
     if args.output.exists() and any(args.output.iterdir()):parser.error('Нужен новый каталог проверки')
     if args.cached_only and not args.reuse_from:parser.error('cached-only требует reuse-from')
@@ -47,6 +50,11 @@ def main(argv=None):
         else:path=Path(download_pdf(entry['source_url'],args.output/'pdf',set(ir['allowed_hosts'])).path)
         pdf=read_pdf(path,use_ocr=False)
         if pdf.sha256!=expected:raise ValueError('Версия PDF изменилась; запрос к модели запрещён')
+        from agent.extract.rollforward_ocr import from_file,from_archive
+        if args.ocr_pages:pdf=from_file(pdf,args.ocr_pages)
+        elif args.ocr_archive:pdf=from_archive(pdf,args.ocr_archive)
+        elif args.cached_only and json.loads((args.reuse_from/'rollforward_inventory_check.json').read_text()).get('source_text'):
+            pdf=from_file(pdf,args.reuse_from/'pages.json')
         title=classify_document(entry['discovery_hint'],pdf.pages[0].text,recognition='pdf_first_page')
         if (title.doc_type!='ifrs' or title.standard!='IFRS' or title.period_type!='FY' or title.period_end!=f'{args.year}-12-31'
             or title.needs_review or title.basis!='pdf_first_page'):raise ValueError('Тип/год не подтверждены оригинальным титулом')

@@ -19,8 +19,8 @@ from agent.extract.table_dates import rollforward_boundary
 from agent.metrics.data import UNIT_MULTIPLIERS
 from agent.metrics.engine import Period
 
-VERSION=4
-SUPPORTED_VERSIONS=(1,2,3,4)
+VERSION=5
+SUPPORTED_VERSIONS=(1,2,3,4,5)
 TOPICS=('debt','leases')
 
 class RollforwardCacheError(ValueError):
@@ -59,7 +59,8 @@ def supported_version(version):
 
 
 def system_prompt(version=VERSION):
-    return SYSTEM if supported_version(version)>=3 else LEGACY_SYSTEM
+    version=supported_version(version)
+    return SYSTEM+'\nOCR сохраняй буквально: не исправляй буквы, цифры и прочерки; финансовый допуск только отдельной визуальной приёмкой.' if version>=5 else SYSTEM if version>=3 else LEGACY_SYSTEM
 
 
 def stock_date(role,caption,window,*,version=VERSION):
@@ -98,7 +99,11 @@ def find_regions(pdf:PDFText,topic:str,period:Period,*,note_scope_version:int=no
     for span in note_scope.note_spans(pdf,version=note_scope_version):
         if topic not in span.topics:continue
         page=next(p for p in pdf.pages if p.number==span.page)
-        if page.method!='native':issues.append(f'p{page.number}: требуется нативная таблица');continue
+        if page.method!='native' and not (version>=5 and page.method=='ocr'):issues.append(f'p{page.number}: требуется нативная таблица');continue
+        if page.method=='ocr':
+            from agent.extract.rollforward_ocr import column_page
+            try:column_page(page)
+            except ValueError:issues.append(f'p{page.number}: требуется проверяемая геометрия OCR');continue
         lines=page.text.splitlines();pending=None
         for number in range(span.start_line,span.end_line+1):
             line=lines[number-1]
@@ -153,6 +158,10 @@ def validate_inventory(content,pdf,region,*,ticker,entity_token,period,context,v
     if data['number_format'] not in ('space_grouped_decimal','comma_grouped_dot_decimal') or data['unit'] not in UNIT_MULTIPLIERS:
         raise ValueError('Неизвестный формат или денежная единица')
     pages={p.number:p for p in pdf.pages};page=pages[region.page];lines=page.text.splitlines()
+    cell_page=page
+    if version>=5 and page.method=='ocr':
+        from agent.extract.rollforward_ocr import column_page
+        cell_page=column_page(page)
     unit=citation(data['unit_evidence'],pages)
     if (unit.page!=region.page or not (unit.start_line is not None and
         (unit.end_line<=note_scope.header_end(page) or region.start_line<=unit.start_line<=unit.end_line<=region.end_line))):
@@ -184,7 +193,7 @@ def validate_inventory(content,pdf,region,*,ticker,entity_token,period,context,v
         if role=='heading':
             if (not re.search(INNER,source_name,re.I) or re.search(r'\d',proof.quote) or any(v is not None for v in row['values'].values())):
                 raise ValueError('Денежную строку нельзя скрыть как заголовок')
-            try:numeric_line(page,proof,years,data['number_format'])
+            try:numeric_line(cell_page,proof,years,data['number_format'])
             except ValueError:pass
             else:raise ValueError('Заголовок содержит денежные ячейки/прочерки')
             if children:
@@ -195,7 +204,7 @@ def validate_inventory(content,pdf,region,*,ticker,entity_token,period,context,v
         if role in ('opening','closing') and not (re.search(OPEN if role=='opening' else CLOSE,source_name,re.I)
                 or boundary and boundary[:2]==((1,1) if role=='opening' else (12,31))):
             raise ValueError('Роль остатка не подтверждена исходной подписью')
-        cells=numeric_line(page,proof,years,data['number_format']);values={};observations=[]
+        cells=numeric_line(cell_page,proof,years,data['number_format']);values={};observations=[]
         for year in years:
             raw=row['values'][year];cell=cells[year];window=period if year==years[0] else period.shift_years(-1)
             if cell in ('','-','—','–'):
@@ -271,6 +280,9 @@ def _contract(pdf,region,period,*,note_scope_version=note_scope.VERSION,version=
     request={'topic':region.topic,'note_scope_version':note_scope_version,'region':asdict(region),'column_years':years,
         'text':'\n'.join(f'L{n:03d}|{line}' for n,line in enumerate(page.text.splitlines(),1) if n in visible)}
     if supported_version(version)>=3:request['inventory_version']=version
+    if version>=5 and page.method=='ocr':
+        from agent.extract.rollforward_ocr import column_page
+        request['ocr_column_layout']='\n'.join(f'L{n:03d}|{line}' for n,line in enumerate(column_page(page).text.splitlines(),1) if n in visible)
     schema=inventory_schema(region,years)
     digest=hashlib.sha256(json.dumps({'system':system_prompt(version),'request':request,'schema':schema},ensure_ascii=False,sort_keys=True).encode()).hexdigest()
     return request,schema,digest
@@ -286,6 +298,11 @@ def run_rollforward_inventory(pdf,provider,*,ticker,entity_token,period,topic,ou
     expected_period={'start':str(period.start),'end':str(period.end),'kind':period.kind}
     old=json.loads((reuse_from/'rollforward_inventory_check.json').read_text()) if reuse_from else None
     version=supported_version(inventory_version if inventory_version is not None else old['version'] if cached_only and old else VERSION)
+    source_text=None
+    if any(p.method=='ocr' for p in pdf.pages):
+        if version<5:raise ValueError('OCR требует отдельную версию описи 5')
+        from agent.extract.rollforward_ocr import descriptor
+        source_text=descriptor(pdf)
     scope_version=old.get('note_scope_version') if old and cached_only else note_scope.VERSION
     if type(scope_version) is not int or scope_version not in note_scope.SUPPORTED_VERSIONS:raise ValueError('Неизвестная версия границ исходной описи')
     if old and (old.get('version') not in SUPPORTED_VERSIONS or old.get('note_scope_version')!=scope_version or old.get('pdf_sha256')!=pdf.sha256 or old.get('period')!=expected_period
@@ -335,10 +352,11 @@ def run_rollforward_inventory(pdf,provider,*,ticker,entity_token,period,topic,ou
     report={'version':version,'note_scope_version':scope_version,'ok':not issues and len(tables)==len(regions) and not any(c['status']=='расхождение' for t in tables for c in t['checks']),
         'ticker':ticker,'topic':topic,'pdf_sha256':pdf.sha256,'period':expected_period,'extraction_mode':'general','cached_only':cached_only,
         'context':context,'tables':tables,'issues':issues,'batches':batches,'detection_status':'found' if regions else 'not_found_in_selected_notes',
+        **({'source_text':source_text} if source_text else {}),
         'all_years_reconciled':bool(tables) and all(c['status']=='пройдено' for t in tables for c in t['checks']),
         'canonical_values_promoted':False,'financial_audit_complete':False,'comparability_approved':False,'messages_sent':0,
         'limitations':['Не сохраняет SQLite/канонические показатели и не повышает финансовые статусы.',
-        'v4: вертикальные двухгодовые таблицы и горизонтальные колонки движений с годом в граничных датах/подписи строки; один агрегат на год, нативный текст без горизонтальных подытогов.' if version>=4 else 'v3: относительные подписи и буквальные 1 января/31 декабря в контексте таблицы обязательств; две годовые колонки на одной нативной странице. Иные макеты не подтверждены.' if version>=3 else 'v2: явные opening/closing подписи и две годовые колонки на одной нативной странице; другие макеты не подтверждены.',
+        'v5: добавлены вертикальные OCR-таблицы с неизменённым переносимым снимком текста; финансовый допуск требует отдельного визуального решения. Горизонтальные OCR-таблицы не поддержаны.' if version>=5 else 'v4: вертикальные двухгодовые таблицы и горизонтальные колонки движений с годом в граничных датах/подписи строки; один агрегат на год, нативный текст без горизонтальных подытогов.' if version>=4 else 'v3: относительные подписи и буквальные 1 января/31 декабря в контексте таблицы обязательств; две годовые колонки на одной нативной странице. Иные макеты не подтверждены.' if version>=3 else 'v2: явные opening/closing подписи и две годовые колонки на одной нативной странице; другие макеты не подтверждены.',
         'Прочерки/пустоты — пропуски; неподтверждённое слагаемое блокирует вложенные расчёты.',
         'Не найдена таблица означает только отсутствие однозначного распознанного движения в выбранных notes, не отсутствие раскрытия во всём PDF.',
         'График будущих платежей не является движением остатка. Сроки погашения требуют отдельной описи.']}
@@ -369,6 +387,10 @@ def verify_inventory_payload(report,responses,pdf,*,ticker,entity_token,period,t
     """Повторная проверка исходных ответов и сохранённых таблиц перед дальнейшим использованием."""
     expected_period={'start':str(period.start),'end':str(period.end),'kind':period.kind}
     version=supported_version(report.get('version'))
+    if version>=5:
+        from agent.extract.rollforward_ocr import descriptor
+        expected_text=descriptor(pdf) if any(p.method=='ocr' for p in pdf.pages) else None
+        if report.get('source_text')!=expected_text:raise ValueError('Исходный OCR-снимок описи изменился')
     scope_version=report.get('note_scope_version')
     if (report.get('version') not in SUPPORTED_VERSIONS or type(scope_version) is not int or scope_version not in note_scope.SUPPORTED_VERSIONS or not report.get('ok') or report.get('pdf_sha256')!=pdf.sha256
         or report.get('period')!=expected_period or report.get('ticker')!=ticker or report.get('topic')!=topic

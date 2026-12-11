@@ -55,6 +55,10 @@ def main(argv=None):
         shutil.copyfile(original, path)
         pdf = read_pdf(path, use_ocr=False)
         if pdf.sha256 != expected: raise ValueError('SHA256 прочитанного PDF отличается от закреплённого')
+        inventory_report=json.loads((args.inventory/'rollforward_inventory_check.json').read_text())
+        if inventory_report.get('source_text'):
+            from agent.extract.rollforward_ocr import from_file
+            pdf=from_file(pdf,args.inventory/'pages.json')
         title = classify_document(entry['discovery_hint'], pdf.pages[0].text, recognition='pdf_first_page')
         if (title.doc_type != 'ifrs' or title.standard != 'IFRS' or title.period_type != 'FY'
                 or title.period_end != f'{args.year}-12-31' or title.needs_review or title.basis != 'pdf_first_page'):
