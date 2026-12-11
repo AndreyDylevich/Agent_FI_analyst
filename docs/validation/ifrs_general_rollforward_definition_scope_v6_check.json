@@ -1,0 +1,899 @@
+{
+  "date": "2026-12-11",
+  "scope": "Relation scope v6 on four unchanged native Segezha tables: five previously nonexact numeric observations, two independent fresh classifier passes. No general claim of classification stability on other sources.",
+  "mapping_version": 6,
+  "supported_mapping_versions": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+  ],
+  "inventory_version_unchanged": 6,
+  "native_import_version_unchanged": 1,
+  "native_financial_review_version_unchanged": 6,
+  "all_58_dictionary_definitions_unchanged": true,
+  "old_v5_system_sha256": "1023eec6e31be522a04b30dc6697982f86a7347f25f4bcb9e8ea176f324bfddd",
+  "new_contract": "Compare the complete own-source row/cell definition to the chosen canonical definition. A row being part of its parent rollforward is not evidence that it is only a component of its own definition. Unknown/mixed definitions still allow component/unmapped and are not rewritten. Financing-only guidance is scoped to its topic.",
+  "code_publication": {
+    "branch": "codex/rollforward-definition-scope-v6-20261211",
+    "commit": "c15e0a17b24938b5999fa5c8f74345ddd052a73a",
+    "local_commit": "c15e0a17b24938b5999fa5c8f74345ddd052a73a",
+    "git_tree_sha": "49be28d7f8833d3bd3482850710aca4b0d70bce2",
+    "tree_verified": true,
+    "original_main_unchanged": true
+  },
+  "source_artifact_run_id": 48859092531,
+  "source_reference_sha256": "b17f4a441f3209c9b390cd9daed7a7b98d32a6bbb8ca955657a62ef00be0e245",
+  "source_number_extraction_repeated": false,
+  "source_model_calls": 0,
+  "source_preflight": {
+    "all_four_saved_inventories_verified": true,
+    "all_original_pdf_and_response_bytes_unchanged": true,
+    "invalid_last_inventory_blocked_before_any_paid_process": true,
+    "model_calls": 0,
+    "inventory_version": 6,
+    "number_extraction_repeated": false
+  },
+  "reference_or_amounts_supplied_to_classifier": false,
+  "fresh_run": {
+    "id": 48866068828,
+    "head_sha": "c15e0a17b24938b5999fa5c8f74345ddd052a73a",
+    "status": "completed",
+    "conclusion": "success",
+    "html_url": "https://github.com/AndreyDylevich/Agent_FI_analyst/actions/runs/48866068828",
+    "display_title": "История SGZH / rollforward_native_batch",
+    "requested_year": 2023,
+    "requested_topics": "four verified source cases, two fresh classifier passes, no source-model calls"
+  },
+  "fresh_classifier_stages": [
+    {
+      "year": 2023,
+      "topic": "debt",
+      "classifier_pass": 1,
+      "report_sha256": "8a6459761ccab3cdceca8e3ba61d3fc0b716558d7917451aadf58789c7be4c9b",
+      "batches": [
+        {
+          "table": "debt-note-21-p34-l11-19",
+          "attempt": 1,
+          "contract_sha256": "e15e584d7cda6125d6640b2dac7df92361318a75c4fb260bb57709c35204c9a2",
+          "accepted": true,
+          "model": "GigaChat-2-Max:2.0.30.01",
+          "tokens": 3668,
+          "file": "debt-note-21-p34-l11-19-mapping-attempt-1.json",
+          "response_sha256": "ac90a7cdb95e201800ea9e4efd52cef843564656063359e737ec0e6cd5cf5f94"
+        }
+      ]
+    },
+    {
+      "year": 2023,
+      "topic": "debt",
+      "classifier_pass": 2,
+      "report_sha256": "fdc3ec2aacce30be657f717678bb7ab9ef3ff19504f5f810a1fbedaef1ab07da",
+      "batches": [
+        {
+          "table": "debt-note-21-p34-l11-19",
+          "attempt": 1,
+          "contract_sha256": "e15e584d7cda6125d6640b2dac7df92361318a75c4fb260bb57709c35204c9a2",
+          "accepted": false,
+          "model": "GigaChat-2-Max:2.0.30.01",
+          "tokens": 4265,
+          "file": "debt-note-21-p34-l11-19-mapping-attempt-1.json",
+          "response_sha256": "2d72e24f30a3e54a9fe2323a21f53a869e61a0f527133b6a58d5598082d5cba4",
+          "error": "Нужно выбытие дочерних предприятий, не отдельных договоров"
+        },
+        {
+          "table": "debt-note-21-p34-l11-19",
+          "attempt": 2,
+          "contract_sha256": "e15e584d7cda6125d6640b2dac7df92361318a75c4fb260bb57709c35204c9a2",
+          "accepted": true,
+          "model": "GigaChat-2-Max:2.0.30.01",
+          "tokens": 551,
+          "file": "debt-note-21-p34-l11-19-mapping-attempt-2.json",
+          "response_sha256": "475d3c6ca2c29ea091b38d550c4c340ffc01cb6980a9aa5d6bbc266e1a64c7e5"
+        }
+      ]
+    },
+    {
+      "year": 2023,
+      "topic": "leases",
+      "classifier_pass": 1,
+      "report_sha256": "b3bc1234151aab9e321614179def97593a41d2e7554bf4178322ec25e5524c4d",
+      "batches": [
+        {
+          "table": "leases-note-28-p43-l21-29",
+          "attempt": 1,
+          "contract_sha256": "d66fc5ea1479c606e73421abad991dec293a09e4b9adaba0b9aa99c77208f28a",
+          "accepted": true,
+          "model": "GigaChat-2-Max:2.0.30.01",
+          "tokens": 3961,
+          "file": "leases-note-28-p43-l21-29-mapping-attempt-1.json",
+          "response_sha256": "6b901b483ebd9324976a7e865854a78957646b79e4ca5183259bb4cd02397298"
+        }
+      ]
+    },
+    {
+      "year": 2023,
+      "topic": "leases",
+      "classifier_pass": 2,
+      "report_sha256": "538002e7f1acb063ca3bee6f434607d3e1ec0f8febbde42d9fbfcde70329e203",
+      "batches": [
+        {
+          "table": "leases-note-28-p43-l21-29",
+          "attempt": 1,
+          "contract_sha256": "d66fc5ea1479c606e73421abad991dec293a09e4b9adaba0b9aa99c77208f28a",
+          "accepted": true,
+          "model": "GigaChat-2-Max:2.0.30.01",
+          "tokens": 3924,
+          "file": "leases-note-28-p43-l21-29-mapping-attempt-1.json",
+          "response_sha256": "28a3bccb1b165f74f75034a9b7c7dee0761fc4b8c4b7b76b37b2f1a8d5093794"
+        }
+      ]
+    },
+    {
+      "year": 2024,
+      "topic": "debt",
+      "classifier_pass": 1,
+      "report_sha256": "811469247624a69f729fcfed332cdd40cfd8f3fce13dedb9e735afb416f74538",
+      "batches": [
+        {
+          "table": "debt-note-22-p33-l54-62",
+          "attempt": 1,
+          "contract_sha256": "305add503327cdbd8ed26e5fce028003fedee3043c10bf0a011fd2ae14593678",
+          "accepted": true,
+          "model": "GigaChat-2-Max:2.0.30.01",
+          "tokens": 3240,
+          "file": "debt-note-22-p33-l54-62-mapping-attempt-1.json",
+          "response_sha256": "7713b0fd77c9a9dc64d01e4980563815233729ebde260b7b58f69112a6cc7967"
+        }
+      ]
+    },
+    {
+      "year": 2024,
+      "topic": "debt",
+      "classifier_pass": 2,
+      "report_sha256": "5b07e4e8d1a2e261d81466103302f284b8f782f4c17695bcd8e8d1f6ecd6f442",
+      "batches": [
+        {
+          "table": "debt-note-22-p33-l54-62",
+          "attempt": 1,
+          "contract_sha256": "305add503327cdbd8ed26e5fce028003fedee3043c10bf0a011fd2ae14593678",
+          "accepted": true,
+          "model": "GigaChat-2-Max:2.0.30.01",
+          "tokens": 3229,
+          "file": "debt-note-22-p33-l54-62-mapping-attempt-1.json",
+          "response_sha256": "13cc6fae23c0d95de88200207147e59c1b20a438d366d8871e07c862710533b5"
+        }
+      ]
+    },
+    {
+      "year": 2025,
+      "topic": "leases",
+      "classifier_pass": 1,
+      "report_sha256": "a9e0c4eb7054ef0728ccbfbc527f142641b4445895193f352d99405afe5e607b",
+      "batches": [
+        {
+          "table": "leases-note-28-p41-l21-28",
+          "attempt": 1,
+          "contract_sha256": "6c50bd116562f40e08da678c139c7e4f50b3972e4d614fabd36f290f1bdbc0c8",
+          "accepted": true,
+          "model": "GigaChat-2-Max:2.0.30.01",
+          "tokens": 3656,
+          "file": "leases-note-28-p41-l21-28-mapping-attempt-1.json",
+          "response_sha256": "96d39d357f55faf504a3643bca23c2eb67da7aa681e5421ef42035070023a4fd"
+        }
+      ]
+    },
+    {
+      "year": 2025,
+      "topic": "leases",
+      "classifier_pass": 2,
+      "report_sha256": "29f903a6c04c5e5fa1989506eb36bebf118187820a4a8e4b552736ae6c13d2d1",
+      "batches": [
+        {
+          "table": "leases-note-28-p41-l21-28",
+          "attempt": 1,
+          "contract_sha256": "6c50bd116562f40e08da678c139c7e4f50b3972e4d614fabd36f290f1bdbc0c8",
+          "accepted": true,
+          "model": "GigaChat-2-Max:2.0.30.01",
+          "tokens": 3630,
+          "file": "leases-note-28-p41-l21-28-mapping-attempt-1.json",
+          "response_sha256": "127c39aaa86ffbfd98ceca7dbd002b051a5d269541b3a8bd398e4ff9a5d5e9ac"
+        }
+      ]
+    }
+  ],
+  "fresh_classifier_provider_calls": 9,
+  "fresh_classifier_provider_tokens": 30124,
+  "fresh_classifier_passes": 2,
+  "repeatability_scope": "31 money-row selections across four source tables; two fresh calls per table, not a population-wide guarantee.",
+  "source_and_stability_validation": {
+    "cases": [
+      {
+        "year": 2023,
+        "topic": "debt",
+        "source_tables": 1,
+        "numeric_positions": 14,
+        "missing_positions": 2,
+        "selected_candidates": 14,
+        "stable_selected_observations": 14,
+        "stable_source_row_ids": [
+          "p34_l11",
+          "p34_l12",
+          "p34_l13",
+          "p34_l15",
+          "p34_l16",
+          "p34_l17",
+          "p34_l18",
+          "p34_l19"
+        ],
+        "previous_selected": 14,
+        "all_previous_selected_preserved": true,
+        "pass1_candidates": 14,
+        "pass2_candidates": 14,
+        "selection_differences_between_passes": [],
+        "source_arithmetic": [
+          {
+            "year": "2023",
+            "status": "пройдено"
+          },
+          {
+            "year": "2022",
+            "status": "недостаточно_данных"
+          }
+        ],
+        "financial_boundary_accepted": true,
+        "source_model_calls": 0,
+        "cache_replay_model_calls": 0
+      },
+      {
+        "year": 2023,
+        "topic": "leases",
+        "source_tables": 1,
+        "numeric_positions": 14,
+        "missing_positions": 2,
+        "selected_candidates": 14,
+        "stable_selected_observations": 14,
+        "stable_source_row_ids": [
+          "p43_l21",
+          "p43_l22",
+          "p43_l24",
+          "p43_l25",
+          "p43_l26",
+          "p43_l27",
+          "p43_l28",
+          "p43_l29"
+        ],
+        "previous_selected": 11,
+        "all_previous_selected_preserved": true,
+        "pass1_candidates": 14,
+        "pass2_candidates": 14,
+        "selection_differences_between_passes": [],
+        "source_arithmetic": [
+          {
+            "year": "2023",
+            "status": "недостаточно_данных"
+          },
+          {
+            "year": "2022",
+            "status": "недостаточно_данных"
+          }
+        ],
+        "financial_boundary_accepted": true,
+        "source_model_calls": 0,
+        "cache_replay_model_calls": 0
+      },
+      {
+        "year": 2024,
+        "topic": "debt",
+        "source_tables": 1,
+        "numeric_positions": 15,
+        "missing_positions": 1,
+        "selected_candidates": 15,
+        "stable_selected_observations": 15,
+        "stable_source_row_ids": [
+          "p33_l54",
+          "p33_l55",
+          "p33_l56",
+          "p33_l58",
+          "p33_l59",
+          "p33_l60",
+          "p33_l61",
+          "p33_l62"
+        ],
+        "previous_selected": 13,
+        "all_previous_selected_preserved": true,
+        "pass1_candidates": 15,
+        "pass2_candidates": 15,
+        "selection_differences_between_passes": [],
+        "source_arithmetic": [
+          {
+            "year": "2024",
+            "status": "недостаточно_данных"
+          },
+          {
+            "year": "2023",
+            "status": "пройдено"
+          }
+        ],
+        "financial_boundary_accepted": true,
+        "source_model_calls": 0,
+        "cache_replay_model_calls": 0
+      },
+      {
+        "year": 2025,
+        "topic": "leases",
+        "source_tables": 1,
+        "numeric_positions": 12,
+        "missing_positions": 2,
+        "selected_candidates": 12,
+        "stable_selected_observations": 12,
+        "stable_source_row_ids": [
+          "p41_l21",
+          "p41_l22",
+          "p41_l24",
+          "p41_l25",
+          "p41_l26",
+          "p41_l27",
+          "p41_l28"
+        ],
+        "previous_selected": 12,
+        "all_previous_selected_preserved": true,
+        "pass1_candidates": 12,
+        "pass2_candidates": 12,
+        "selection_differences_between_passes": [],
+        "source_arithmetic": [
+          {
+            "year": "2025",
+            "status": "пройдено"
+          },
+          {
+            "year": "2024",
+            "status": "недостаточно_данных"
+          }
+        ],
+        "financial_boundary_accepted": true,
+        "source_model_calls": 0,
+        "cache_replay_model_calls": 0
+      }
+    ],
+    "numeric_positions": 55,
+    "missing_positions": 7,
+    "previous_selected": 50,
+    "stable_selected_candidates": 55,
+    "new_stably_selected_observations": 5,
+    "all_previous_50_observations_preserved": true,
+    "changed_source_rows": [
+      {
+        "year": 2023,
+        "topic": "leases",
+        "source_row_id": "p43_l25",
+        "before": {
+          "item_id": "rf_lease_finance_expense",
+          "relation": "component",
+          "reason": "Хотя термин 'процентные расходы' обычно относится к финансовым расходам, здесь важно отметить, что это именно финансовое измерение изменений обязательств по аренде, а не общие финансовые расходы компании."
+        },
+        "first": {
+          "item_id": "rf_lease_interest",
+          "relation": "exact",
+          "reason": "Строка подписана как 'Процентные расходы', что соответствует определению 'Начисленные проценты в движении обязательств по аренде'."
+        },
+        "second": {
+          "item_id": "rf_lease_interest",
+          "relation": "exact",
+          "reason": "Четко указано 'Процентные расходы' в разделе неденежных изменений."
+        },
+        "numeric_positions": 2
+      },
+      {
+        "year": 2023,
+        "topic": "leases",
+        "source_row_id": "p43_l26",
+        "before": {
+          "item_id": "rf_lease_consolidation",
+          "relation": "component",
+          "reason": "Это изменение связано с изменением структуры группы через консолидацию обязательств, однако оно является частью общего процесса консолидации, а не отдельным движением обязательств."
+        },
+        "first": {
+          "item_id": "rf_lease_consolidation",
+          "relation": "exact",
+          "reason": "Название строки конкретно указывает на консолидацию обязательств группы, что соответствует указанному определению."
+        },
+        "second": {
+          "item_id": "rf_lease_consolidation",
+          "relation": "exact",
+          "reason": "Указывает на консолидацию обязательств группы, что точно соответствует определению."
+        },
+        "numeric_positions": 1
+      },
+      {
+        "year": 2024,
+        "topic": "debt",
+        "source_row_id": "p33_l61",
+        "before": {
+          "item_id": "rf_debt_other",
+          "relation": "component",
+          "reason": "Неопределённый характер прочих движений"
+        },
+        "first": {
+          "item_id": "rf_debt_other",
+          "relation": "exact",
+          "reason": "Подходит под определение 'Отдельно раскрытые прочие изменения заимствований'"
+        },
+        "second": {
+          "item_id": "rf_debt_other",
+          "relation": "exact",
+          "reason": "Указывает на отдельно раскрытые прочие изменения заимствований"
+        },
+        "numeric_positions": 2
+      }
+    ],
+    "source_checks": {
+      "пройдено": 3,
+      "недостаточно_данных": 5
+    },
+    "fresh_classifier_passes": 2,
+    "source_model_calls": 0,
+    "replay_model_calls": 0,
+    "reference_sha256": "b17f4a441f3209c9b390cd9daed7a7b98d32a6bbb8ca955657a62ef00be0e245",
+    "financial_admission_pending": true,
+    "global_classification_stability_accepted": false,
+    "stage4_complete": false
+  },
+  "financial_admission": {
+    "ticker": "SGZH",
+    "source_years": [
+      2023,
+      2024,
+      2025
+    ],
+    "source_tables": 4,
+    "cases": [
+      {
+        "year": 2023,
+        "topics": [
+          "debt",
+          "leases"
+        ],
+        "selected_observations": 28,
+        "imported_observations": 28,
+        "numeric_source_positions": 28,
+        "source_missing": 4,
+        "financial_checks": {
+          "пройдено": 1,
+          "недостаточно_данных": 3
+        },
+        "raw_database": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/rollforward-definition-scope-20261211/2023/imported.db",
+        "raw_sha256": "7812143828a7ce9e072f3a68482862e064377101bab970babde27ce866701c9a",
+        "reviewed_database": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/rollforward-definition-scope-20261211/2023/reviewed.db",
+        "reviewed_sha256": "fb01a2a3ecace9904947ed593e2175175477caed485ea4bd4876add6b57a640e",
+        "basis": "special_purpose_ifrs_based",
+        "policy_record": {
+          "meta_key": "ifrs_document_policy:1:250d513c7ccdb2a723f21498de40c24aed0b13ee2fdd17b62f3aca7053915c18",
+          "policy": {
+            "version": 1,
+            "pdf_sha256": "03c6d58c3eab45dd06652ff73a5ff8fdb43b224b0991ae499cc423f7c6f9464a",
+            "ticker": "SGZH",
+            "period_start": "2023-01-01",
+            "period_end": "2023-12-31",
+            "period_type": "FY",
+            "review_scope": [
+              "financial_reporting_basis",
+              "lease_payment_caption"
+            ],
+            "profile_sha256": "0f8b552f13e29138d332817be4abdff956e9b436bb7ba89ab9e0a8ecb9a974c7",
+            "reviewer": "Codex: проверка исходных титулов/заявленной основы и подписей арендных платежей, 28.11.2026",
+            "reason": "Ограниченный обзор: подтверждены указанная основа годового выпуска и собственная подпись арендного платежа. Отсутствие записей в остальных массивах не означает отсутствия изменений политик/периметра. Полная сопоставимость не одобрена.",
+            "evidence": {
+              "annual_title": {
+                "topic": "accounting_basis",
+                "page": 1,
+                "quote": "Консолидированная финансовая отчетность\nспециального назначения и аудиторское\nзаключение независимого аудитора за год,\nзакончившийся 31 декабря 2023 года",
+                "start_line": 8,
+                "end_line": 11,
+                "text_method": "native"
+              },
+              "basis_standard": {
+                "topic": "accounting_basis",
+                "page": 2,
+                "quote": "    3.  Новые и пересмотренные Международные стандарты финансовой отчетности                             14",
+                "start_line": 32,
+                "end_line": 32,
+                "text_method": "native"
+              },
+              "lease_caption": {
+                "topic": "ifrs16",
+                "page": 11,
+                "quote": "Платежи по обязательствам по аренде                                                            (1 439)              (1 870)",
+                "start_line": 51,
+                "end_line": 51,
+                "text_method": "native"
+              }
+            },
+            "financial_reporting_basis": {
+              "kind": "special_purpose_ifrs_based",
+              "evidence_ids": [
+                "annual_title",
+                "basis_standard"
+              ]
+            },
+            "policy_changes": [],
+            "perimeter_events": [],
+            "comparative_presentation": [],
+            "ifrs16": {
+              "lease_payment_definition": "lease_payment_unspecified",
+              "evidence_ids": [
+                "lease_caption"
+              ]
+            },
+            "ifrs18": {
+              "adoption": "not_disclosed_in_reviewed_notes",
+              "evidence_ids": [],
+              "transition_bridge_reviewed": false
+            },
+            "cash_flow_classifications": [],
+            "source_numbers_modified": false,
+            "source_financial_statuses_modified": false,
+            "comparability_approved": false,
+            "limitation": "Просмотренные раскрытия подтверждают только явно описанные свойства конкретного выпуска. Не подтверждают постоянный периметр всех сравнительных периодов, полноту финансовых проверок или автоматическую сопоставимость.",
+            "document_id": 1
+          },
+          "policy_sha256": "250d513c7ccdb2a723f21498de40c24aed0b13ee2fdd17b62f3aca7053915c18",
+          "source_numbers_modified": false,
+          "source_financial_statuses_modified": false,
+          "comparability_approved": false
+        },
+        "all_numbers_signs_dates_units_and_other_fields_preserved": true,
+        "idempotent_import_and_financial_review_bytewise_unchanged": true,
+        "selector_gate_checked_before_and_after": true,
+        "metric_values_created": 0,
+        "model_calls": 0
+      },
+      {
+        "year": 2024,
+        "topics": [
+          "debt"
+        ],
+        "selected_observations": 15,
+        "imported_observations": 15,
+        "numeric_source_positions": 15,
+        "source_missing": 1,
+        "financial_checks": {
+          "недостаточно_данных": 1,
+          "пройдено": 1
+        },
+        "raw_database": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/rollforward-definition-scope-20261211/2024/imported.db",
+        "raw_sha256": "ab1242d7d11fb81fe01607debe1bcfb3f6222dd49f32b771fe74636f8fcadeb4",
+        "reviewed_database": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/rollforward-definition-scope-20261211/2024/reviewed.db",
+        "reviewed_sha256": "1c05bf6edd8768d3c6fa94551b99f3412e489ac44206a102fc1bf6125f69aeb4",
+        "basis": "special_purpose_ifrs_based",
+        "policy_record": {
+          "meta_key": "ifrs_document_policy:1:169ee2899351d3edca2a906f6e621e90e458d034fd38b58281c2bebde54a6fd8",
+          "policy": {
+            "version": 1,
+            "pdf_sha256": "89a72bb9435f8cb1f288dc56568e1c5d724da23b9a1624c5ea2f79797cb520e6",
+            "ticker": "SGZH",
+            "period_start": "2024-01-01",
+            "period_end": "2024-12-31",
+            "period_type": "FY",
+            "review_scope": [
+              "financial_reporting_basis",
+              "lease_payment_caption"
+            ],
+            "profile_sha256": "4dff1dc9ca354faab0fc83a072f50e39e1840c0562914ab1993562d90f076b2e",
+            "reviewer": "Codex — просмотр оригинальной основы и подписи платежа",
+            "reason": "Ограниченный обзор: специальная основа подготовки и название платежа; нет допуска сопоставимости или вывода об отсутствии всех изменений политик/периметра.",
+            "evidence": {
+              "basis": {
+                "topic": "accounting_basis",
+                "page": 12,
+                "quote": "2.   ПРИНЦИПЫ ПОДГОТОВКИ ОТЧЕТНОСТИ\n\n     Настоящая консолидированная финансовая отчетность специального назначения составлена\n     руководством Группы на основе консолидированной финансовой отчетности за                      год,\n     закончившийся 31 декабря 202         4 года, подготовленной Группой в соответствии\n     с требованиями Международных стандартов финансовой отчетности (далее – «МСФО»),\n     с исключением сведений, раскрытие которых способно нанести ущерб Группе, акционерам и\n     (или) ее контрагентам. Консолидированная финансовая отчетность специального назначения\n     не является и не заменяет консолидированную финансовую отчетность, подготовленную\n     в соответствии с требованиями МСФО, поскольку не содержит всю информацию, раскрытие\n     которой обязательно в соответствии с этими требованиями.",
+                "start_line": 46,
+                "end_line": 56,
+                "text_method": "native"
+              },
+              "lease": {
+                "topic": "ifrs16",
+                "page": 42,
+                "quote": "     Платежи по обязательствам по аренде                                             (3 508)             (3 791)",
+                "start_line": 12,
+                "end_line": 12,
+                "text_method": "native"
+              }
+            },
+            "financial_reporting_basis": {
+              "kind": "special_purpose_ifrs_based",
+              "evidence_ids": [
+                "basis"
+              ]
+            },
+            "policy_changes": [],
+            "perimeter_events": [],
+            "comparative_presentation": [],
+            "ifrs16": {
+              "lease_payment_definition": "lease_payment_unspecified",
+              "evidence_ids": [
+                "lease"
+              ]
+            },
+            "ifrs18": {
+              "adoption": "not_disclosed_in_reviewed_notes",
+              "evidence_ids": [],
+              "transition_bridge_reviewed": false
+            },
+            "cash_flow_classifications": [],
+            "source_numbers_modified": false,
+            "source_financial_statuses_modified": false,
+            "comparability_approved": false,
+            "limitation": "Просмотренные раскрытия подтверждают только явно описанные свойства конкретного выпуска. Не подтверждают постоянный периметр всех сравнительных периодов, полноту финансовых проверок или автоматическую сопоставимость.",
+            "document_id": 1
+          },
+          "policy_sha256": "169ee2899351d3edca2a906f6e621e90e458d034fd38b58281c2bebde54a6fd8",
+          "source_numbers_modified": false,
+          "source_financial_statuses_modified": false,
+          "comparability_approved": false
+        },
+        "all_numbers_signs_dates_units_and_other_fields_preserved": true,
+        "idempotent_import_and_financial_review_bytewise_unchanged": true,
+        "selector_gate_checked_before_and_after": true,
+        "metric_values_created": 0,
+        "model_calls": 0
+      },
+      {
+        "year": 2025,
+        "topics": [
+          "leases"
+        ],
+        "selected_observations": 12,
+        "imported_observations": 12,
+        "numeric_source_positions": 12,
+        "source_missing": 2,
+        "financial_checks": {
+          "пройдено": 1,
+          "недостаточно_данных": 1
+        },
+        "raw_database": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/rollforward-definition-scope-20261211/2025/imported.db",
+        "raw_sha256": "f4f9b125af982226021bc00a96acbc1b0fa6480a83d8e273ac29e939ad1d3fd4",
+        "reviewed_database": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/rollforward-definition-scope-20261211/2025/reviewed.db",
+        "reviewed_sha256": "0eac3a60eb06715c31628b6af783d3f8bcea021fa360ba0e733e55308a6565cf",
+        "basis": "special_purpose_ifrs_based",
+        "policy_record": {
+          "meta_key": "ifrs_document_policy:1:0f9ce8576bdef3866987390b4d8f367e56cc0ba7a8ef365275b5f3f099d438bd",
+          "policy": {
+            "version": 1,
+            "pdf_sha256": "dfee1f58da6d1fe1468d0537aa7dbf0e52a4effceda76d69bb39d90050454664",
+            "ticker": "SGZH",
+            "period_start": "2025-01-01",
+            "period_end": "2025-12-31",
+            "period_type": "FY",
+            "review_scope": [
+              "financial_reporting_basis",
+              "lease_payment_caption"
+            ],
+            "profile_sha256": "dc1f03e3c12dbe82396221c52797e3e077284e10cef86dac0835d7622cc743fe",
+            "reviewer": "Codex: проверка исходных титулов/заявленной основы и подписей арендных платежей, 28.11.2026",
+            "reason": "Ограниченный обзор: подтверждены указанная основа годового выпуска и собственная подпись арендного платежа. Отсутствие записей в остальных массивах не означает отсутствия изменений политик/периметра. Полная сопоставимость не одобрена.",
+            "evidence": {
+              "annual_title": {
+                "topic": "accounting_basis",
+                "page": 1,
+                "quote": "Консолидированная финансовая отчетность\nспециального назначения и аудиторское\nзаключение независимого аудитора за год,\nзакончившийся 31 декабря 2025 года",
+                "start_line": 7,
+                "end_line": 10,
+                "text_method": "native"
+              },
+              "basis_standard": {
+                "topic": "accounting_basis",
+                "page": 2,
+                "quote": "    3.  Новые и пересмотренные Международные стандарты финансовой отчетности                                13",
+                "start_line": 27,
+                "end_line": 27,
+                "text_method": "native"
+              },
+              "lease_caption": {
+                "topic": "ifrs16",
+                "page": 10,
+                "quote": "Платежи по обязательствам по аренде                                                               (541)               (952)",
+                "start_line": 53,
+                "end_line": 53,
+                "text_method": "native"
+              }
+            },
+            "financial_reporting_basis": {
+              "kind": "special_purpose_ifrs_based",
+              "evidence_ids": [
+                "annual_title",
+                "basis_standard"
+              ]
+            },
+            "policy_changes": [],
+            "perimeter_events": [],
+            "comparative_presentation": [],
+            "ifrs16": {
+              "lease_payment_definition": "lease_payment_unspecified",
+              "evidence_ids": [
+                "lease_caption"
+              ]
+            },
+            "ifrs18": {
+              "adoption": "not_disclosed_in_reviewed_notes",
+              "evidence_ids": [],
+              "transition_bridge_reviewed": false
+            },
+            "cash_flow_classifications": [],
+            "source_numbers_modified": false,
+            "source_financial_statuses_modified": false,
+            "comparability_approved": false,
+            "limitation": "Просмотренные раскрытия подтверждают только явно описанные свойства конкретного выпуска. Не подтверждают постоянный периметр всех сравнительных периодов, полноту финансовых проверок или автоматическую сопоставимость.",
+            "document_id": 1
+          },
+          "policy_sha256": "0f9ce8576bdef3866987390b4d8f367e56cc0ba7a8ef365275b5f3f099d438bd",
+          "source_numbers_modified": false,
+          "source_financial_statuses_modified": false,
+          "comparability_approved": false
+        },
+        "all_numbers_signs_dates_units_and_other_fields_preserved": true,
+        "idempotent_import_and_financial_review_bytewise_unchanged": true,
+        "selector_gate_checked_before_and_after": true,
+        "metric_values_created": 0,
+        "model_calls": 0
+      }
+    ],
+    "numeric_source_positions": 55,
+    "source_missing_positions": 7,
+    "selected_observations": 55,
+    "financial_checks": {
+      "пройдено": 3,
+      "недостаточно_данных": 5
+    },
+    "native_import_version": 1,
+    "native_financial_review_version": 6,
+    "new_databases": 6,
+    "source_digits_signs_dates_units_unmodified": true,
+    "two_fresh_classifier_passes_required_for_financial_admission": true,
+    "previous_50_values_and_source_fields_preserved": true,
+    "reporting_basis_for_all_three_releases": "special_purpose_ifrs_based",
+    "same_234_with_different_own_source_definitions_not_merged": true,
+    "unselected_numeric_positions": 0,
+    "newly_admitted_observations": 5,
+    "comparability_approved": false,
+    "financial_audit_complete": false,
+    "stage4_complete": false,
+    "model_calls_in_import_or_review": 0
+  },
+  "previous_financial_checks": {
+    "пройдено": 2,
+    "недостаточно_данных": 6
+  },
+  "preservation": {
+    "all_preexisting_databases_bytewise_unchanged": 195,
+    "new_validation_databases": [
+      "validation/rollforward-definition-scope-20261211/2023/imported.db",
+      "validation/rollforward-definition-scope-20261211/2023/reviewed.db",
+      "validation/rollforward-definition-scope-20261211/2024/imported.db",
+      "validation/rollforward-definition-scope-20261211/2024/reviewed.db",
+      "validation/rollforward-definition-scope-20261211/2025/imported.db",
+      "validation/rollforward-definition-scope-20261211/2025/reviewed.db"
+    ],
+    "root_main_and_index_unchanged": true,
+    "all_runtime_files_match_tested_checkout": 351,
+    "all_dictionary_definitions_unchanged": true,
+    "rollforward_dictionary_size_unchanged": 58,
+    "native_import_v1_financial_review_v6_and_ocr_v7_v8_preserved": true,
+    "legacy_stored_observations": 544,
+    "legacy_database_copies": 22,
+    "prior_24_metric_values_and_states_unchanged": true,
+    "source_pdfs_and_old_reference_unmodified": true,
+    "new_reference_and_correction_evidence_hashes_unchanged": true,
+    "native_text_or_source_numbers_modified": false,
+    "old_v5_mapping_system_sha256_preserved": "1023eec6e31be522a04b30dc6697982f86a7347f25f4bcb9e8ea176f324bfddd",
+    "old_50_values_dates_units_source_quotes_and_admissions_preserved": true,
+    "company_or_pdf_extraction_profiles_added": false,
+    "fresh_response_hashes_verified": [
+      {
+        "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/rollforward-definition-scope-20261211/fresh-batch/rollforward_batch/2025/leases/rollforward_mapping/source_revalidation/rollforward_inventory_check.json",
+        "sha256": "07cb876fda165dbfff3ac368fbaf1f5d6a3721a0c9d6e1477954705f769088f6",
+        "accepted": true
+      },
+      {
+        "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/rollforward-definition-scope-20261211/fresh-batch/rollforward_batch/2025/leases/rollforward_mapping_pass2/source_revalidation/rollforward_inventory_check.json",
+        "sha256": "07cb876fda165dbfff3ac368fbaf1f5d6a3721a0c9d6e1477954705f769088f6",
+        "accepted": true
+      },
+      {
+        "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/rollforward-definition-scope-20261211/fresh-batch/rollforward_batch/2024/debt/rollforward_mapping/source_revalidation/rollforward_inventory_check.json",
+        "sha256": "3b9ae1dcedfb6445f0c9d666b78e672796ed70d502fed1be4b164601285bd83d",
+        "accepted": true
+      },
+      {
+        "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/rollforward-definition-scope-20261211/fresh-batch/rollforward_batch/2024/debt/rollforward_mapping_pass2/source_revalidation/rollforward_inventory_check.json",
+        "sha256": "3b9ae1dcedfb6445f0c9d666b78e672796ed70d502fed1be4b164601285bd83d",
+        "accepted": true
+      },
+      {
+        "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/rollforward-definition-scope-20261211/fresh-batch/rollforward_batch/2023/debt/rollforward_mapping/source_revalidation/rollforward_inventory_check.json",
+        "sha256": "eacf370ef5d1b66322147aaaddb43d04718115068584353535afd372b8de745c",
+        "accepted": true
+      },
+      {
+        "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/rollforward-definition-scope-20261211/fresh-batch/rollforward_batch/2023/debt/rollforward_mapping_pass2/source_revalidation/rollforward_inventory_check.json",
+        "sha256": "eacf370ef5d1b66322147aaaddb43d04718115068584353535afd372b8de745c",
+        "accepted": true
+      },
+      {
+        "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/rollforward-definition-scope-20261211/fresh-batch/rollforward_batch/2023/leases/rollforward_mapping/source_revalidation/rollforward_inventory_check.json",
+        "sha256": "f4bb79c418f8969a6b36d57b704bffed46d7924280256aff77c4cb8c80dd80a1",
+        "accepted": true
+      },
+      {
+        "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/rollforward-definition-scope-20261211/fresh-batch/rollforward_batch/2023/leases/rollforward_mapping_pass2/source_revalidation/rollforward_inventory_check.json",
+        "sha256": "f4bb79c418f8969a6b36d57b704bffed46d7924280256aff77c4cb8c80dd80a1",
+        "accepted": true
+      },
+      {
+        "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/rollforward-definition-scope-20261211/fresh-batch/rollforward_batch/2025/leases/rollforward_mapping/mapping/rollforward_mapping_check.json",
+        "sha256": "96d39d357f55faf504a3643bca23c2eb67da7aa681e5421ef42035070023a4fd",
+        "accepted": true
+      },
+      {
+        "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/rollforward-definition-scope-20261211/fresh-batch/rollforward_batch/2025/leases/rollforward_mapping_pass2/mapping/rollforward_mapping_check.json",
+        "sha256": "127c39aaa86ffbfd98ceca7dbd002b051a5d269541b3a8bd398e4ff9a5d5e9ac",
+        "accepted": true
+      },
+      {
+        "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/rollforward-definition-scope-20261211/fresh-batch/rollforward_batch/2024/debt/rollforward_mapping/mapping/rollforward_mapping_check.json",
+        "sha256": "7713b0fd77c9a9dc64d01e4980563815233729ebde260b7b58f69112a6cc7967",
+        "accepted": true
+      },
+      {
+        "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/rollforward-definition-scope-20261211/fresh-batch/rollforward_batch/2024/debt/rollforward_mapping_pass2/mapping/rollforward_mapping_check.json",
+        "sha256": "13cc6fae23c0d95de88200207147e59c1b20a438d366d8871e07c862710533b5",
+        "accepted": true
+      },
+      {
+        "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/rollforward-definition-scope-20261211/fresh-batch/rollforward_batch/2023/debt/rollforward_mapping/mapping/rollforward_mapping_check.json",
+        "sha256": "ac90a7cdb95e201800ea9e4efd52cef843564656063359e737ec0e6cd5cf5f94",
+        "accepted": true
+      },
+      {
+        "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/rollforward-definition-scope-20261211/fresh-batch/rollforward_batch/2023/debt/rollforward_mapping_pass2/mapping/rollforward_mapping_check.json",
+        "sha256": "2d72e24f30a3e54a9fe2323a21f53a869e61a0f527133b6a58d5598082d5cba4",
+        "accepted": false
+      },
+      {
+        "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/rollforward-definition-scope-20261211/fresh-batch/rollforward_batch/2023/debt/rollforward_mapping_pass2/mapping/rollforward_mapping_check.json",
+        "sha256": "475d3c6ca2c29ea091b38d550c4c340ffc01cb6980a9aa5d6bbc266e1a64c7e5",
+        "accepted": true
+      },
+      {
+        "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/rollforward-definition-scope-20261211/fresh-batch/rollforward_batch/2023/leases/rollforward_mapping/mapping/rollforward_mapping_check.json",
+        "sha256": "6b901b483ebd9324976a7e865854a78957646b79e4ca5183259bb4cd02397298",
+        "accepted": true
+      },
+      {
+        "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/rollforward-definition-scope-20261211/fresh-batch/rollforward_batch/2023/leases/rollforward_mapping_pass2/mapping/rollforward_mapping_check.json",
+        "sha256": "28a3bccb1b165f74f75034a9b7c7dee0761fc4b8c4b7b76b37b2f1a8d5093794",
+        "accepted": true
+      }
+    ],
+    "canonical_prompt_version_unchanged": 52,
+    "canonical_schema_version_unchanged": 16,
+    "sqlite_schema_version_unchanged": 3
+  },
+  "tests": {
+    "full_passed": 1730,
+    "full_seconds": 709.61,
+    "targeted_passed": 73,
+    "targeted_seconds": 15.7,
+    "targeted_overlaps_full": true
+  },
+  "financial_audit_complete": false,
+  "global_classification_stability_accepted": false,
+  "comparability_approved": false,
+  "stage4_complete": false,
+  "report": {
+    "path": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/rollforward-definition-scope-20261211/report/report.html",
+    "sha256": "b30a6a52f1e20219be23b3909e811ffc4b5f166ba0fd8af18f71e56ddb7bc835"
+  }
+}
