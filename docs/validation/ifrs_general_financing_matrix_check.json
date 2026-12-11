@@ -1,0 +1,351 @@
+{
+  "date": "2026-12-11",
+  "scope": "General OCR financing matrix: MVID FY2025 physical page 50, note 16, source windows 2025/2024. One final printed total per table, no nested totals. Accepts selected own-source aggregates only.",
+  "source": {
+    "ticker": "MVID",
+    "expected_year": 2025,
+    "source_url": "https://www.mvideoeldorado.ru/fileadmin/user_upload/konsolidirovannaya-otchyotnost-pao-mvideo-za-2025-goddlya-publikacii.pdf",
+    "source_page": "https://www.mvideoeldorado.ru/ru/shareholders-and-investors/regulatory-disclosure/ras-reporting",
+    "discovery_hint": "Консолидированная финансовая отчетность ПАО «М.видео» за 2025 год 31.12.2025",
+    "discovery_basis": "IR link text; document verification required",
+    "pdf_sha256": "2111cfe78d10e4d26fc123db2d333f91c3a542f2d5ff9146a23063b31e0f3833"
+  },
+  "inventory_version": 6,
+  "mapping_version": 5,
+  "import_version": 2,
+  "visual_financial_review_version": 8,
+  "supported_inventory_versions": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+  ],
+  "supported_mapping_versions": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "supported_import_versions": [
+    1,
+    2
+  ],
+  "native_financial_review_v6_and_vertical_ocr_v7_preserved": true,
+  "previous_rollforward_definitions_unchanged": 32,
+  "new_source_only_financing_definitions": 26,
+  "rollforward_dictionary_size": 58,
+  "code_publication": {
+    "branch": "codex/financing-matrix-cells-20261211",
+    "commit": "f90820d4fa3cb3681b3fb90dffec645d2c62643c",
+    "local_commit": "f90820d4fa3cb3681b3fb90dffec645d2c62643c",
+    "git_tree_sha": "f0c17574f46bc4515a82d4c108a625a45344319f",
+    "tree_verified": true,
+    "original_main_unchanged": true
+  },
+  "source_ocr_preparation": {
+    "run_id": 47848879366,
+    "source_ocr_reused_not_recomputed": true,
+    "raw_ocr_snapshot_sha256": "3bd5b349b60d2156f9b968a158fd746df9760ccef853373020695d4b4a605330",
+    "digits_or_punctuation_modified": false,
+    "prepared_source_used_not_prior_financial_model_replies": true
+  },
+  "fresh_run": {
+    "id": 48810530244,
+    "head_sha": "f90820d4fa3cb3681b3fb90dffec645d2c62643c",
+    "status": "completed",
+    "conclusion": "success",
+    "html_url": "https://github.com/AndreyDylevich/Agent_FI_analyst/actions/runs/48810530244",
+    "display_title": "История MVID / financing_rollforward_ocr_pipeline",
+    "requested_year": 2025,
+    "requested_topic": "financing"
+  },
+  "fresh_stages": [
+    {
+      "stage": "inventory",
+      "report_sha256": "a5439c122a3b361bfbcfd563de5bc2385aafec1842bfd31024a8291882fecc87",
+      "batches": [
+        {
+          "table": "financing-note-16-p50-l10-18",
+          "attempt": 1,
+          "contract_sha256": "740c1a843deaabd20eae25800e2ced0d2be19e079eda4171414c14d232bdf1ca",
+          "accepted": true,
+          "tokens": 3731,
+          "model": "GigaChat-2-Max:2.0.30.01",
+          "file": "financing-note-16-p50-l10-18-attempt-1.json",
+          "response_sha256": "0cd72104145f4a3d09534f825b197fd8a7e1df35b848c3e773b9330db2d4327b"
+        },
+        {
+          "table": "financing-note-16-p50-l19-27",
+          "attempt": 1,
+          "contract_sha256": "29952edc150ebb53e8a2f9b454000342bfa89f3f92568e9b70a61fcf930c4762",
+          "accepted": true,
+          "tokens": 3434,
+          "model": "GigaChat-2-Max:2.0.30.01",
+          "file": "financing-note-16-p50-l19-27-attempt-1.json",
+          "response_sha256": "5ab36e666ed37452094251b95abd88e5776e774c98a7b5daf6133433fca69c46"
+        }
+      ]
+    },
+    {
+      "stage": "mapping",
+      "report_sha256": "0ad77e2c81b45bb05e2e60df0a8c0471046a5ccc7602d1aff949575a82f5b359",
+      "batches": [
+        {
+          "table": "financing-note-16-p50-l10-18",
+          "attempt": 1,
+          "contract_sha256": "051c587d228527236a5732d812ff44c63415c043253689d963c0a0e01493e37b",
+          "accepted": true,
+          "model": "GigaChat-2-Max:2.0.30.01",
+          "tokens": 12396,
+          "file": "financing-note-16-p50-l10-18-mapping-attempt-1.json",
+          "response_sha256": "a23b1588d4dec77aa5e867822943b98789e9f9bf70466777d8d250bfc2f96c70"
+        },
+        {
+          "table": "financing-note-16-p50-l19-27",
+          "attempt": 1,
+          "contract_sha256": "ff201fbb31734cd1537fac7a9da700c8bc95811bb4de2518afc26e01c2cf6c0f",
+          "accepted": false,
+          "model": "GigaChat-2-Max:2.0.30.01",
+          "tokens": 11622,
+          "file": "financing-note-16-p50-l19-27-mapping-attempt-1.json",
+          "response_sha256": "f8c21d46e0a0902ce48d1929509d3dd8f1473abf838223d75fa7fc31dbc2cf76",
+          "error": "unmapped требует item_id=null"
+        },
+        {
+          "table": "financing-note-16-p50-l19-27",
+          "attempt": 2,
+          "contract_sha256": "ff201fbb31734cd1537fac7a9da700c8bc95811bb4de2518afc26e01c2cf6c0f",
+          "accepted": true,
+          "model": "GigaChat-2-Max:2.0.30.01",
+          "tokens": 2024,
+          "file": "financing-note-16-p50-l19-27-mapping-attempt-2.json",
+          "response_sha256": "531d442f3c45cdd0191925d1bfc750e3802159474cd67d687e1349ccd952f578"
+        }
+      ]
+    }
+  ],
+  "fresh_provider_calls": 5,
+  "fresh_provider_tokens": 33207,
+  "all_provider_calls_including_rejected_first_run": 8,
+  "all_provider_tokens_including_rejected_first_run": 40744,
+  "frozen_original_reference_sha256": "d178959803440bbe43d726be60fdc3dc25bf681501e530920a2a811b6dbdd010",
+  "reference_supplied_to_model": false,
+  "next_source_preparation": {
+    "reference": "validation/financing-matrix-20261211/next-originals/independent-reference.json",
+    "reference_sha256": "2926fe26436e262608bd8056899ceca4261867c1b120d6bc335e042cc9f3e9bd",
+    "accepted": false,
+    "blocker": "SGZH FY2023 p43: original interest token (2 352), native extraction loses parentheses; no repair or financial admission."
+  },
+  "source_validation": {
+    "numeric_values": 52,
+    "source_missing_values": 4,
+    "selected_candidates": 52,
+    "source_aggregate_rows": 8,
+    "normalized_axis_rows": 56,
+    "source_positions": 56,
+    "source_arithmetic": {
+      "недостаточно_данных": 6,
+      "пройдено": 16
+    },
+    "missing_position_relation_counts": {
+      "component": 2,
+      "unmapped": 2
+    },
+    "missing_nonexact_suggestions_create_no_facts": true,
+    "classification_stability_accepted": false,
+    "checks_by_kind": {
+      "row_bridge": {
+        "недостаточно_данных": 4,
+        "пройдено": 4
+      },
+      "column_sum": {
+        "пройдено": 12,
+        "недостаточно_данных": 2
+      }
+    },
+    "all_source_values_signs_dates_and_definitions_match_reference": true,
+    "anonymous_totals_and_exact_children_preserved": true,
+    "raw_ocr_snapshot_and_geometry_bound": true,
+    "ocr_digits_or_punctuation_modified": false,
+    "all_facts_from_ocr": true,
+    "inventory_version": 6,
+    "mapping_version": 5,
+    "import_version": 2,
+    "source_ocr_reused_not_recomputed": true,
+    "financial_review_pending": true,
+    "replay_model_calls": 0,
+    "frozen_reference_sha256": "d178959803440bbe43d726be60fdc3dc25bf681501e530920a2a811b6dbdd010"
+  },
+  "financial_admission": {
+    "ticker": "MVID",
+    "source_year": 2025,
+    "source_tables": 2,
+    "numeric_source_values": 52,
+    "source_positions": 56,
+    "source_missing_values": 4,
+    "selected_observations": 52,
+    "seed_reviewed_observations_unchanged": 17,
+    "combined_stored_observations": 69,
+    "financial_bridge_summary": {
+      "недостаточно_данных": 6,
+      "пройдено": 16
+    },
+    "combined_financial_bridge_summary": {
+      "недостаточно_данных": 8,
+      "пройдено": 16
+    },
+    "checks_by_kind": {
+      "row_bridge": {
+        "недостаточно_данных": 4,
+        "пройдено": 4
+      },
+      "column_sum": {
+        "пройдено": 12,
+        "недостаточно_данных": 2
+      }
+    },
+    "old_lease_expense_11055_and_new_accrued_interest_11056_separate": true,
+    "source_numbers_signs_dates_units_and_other_fields_preserved": true,
+    "all_facts_from_ocr": true,
+    "import_version": 2,
+    "visual_financial_review_version": 8,
+    "raw_database": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/financing-matrix-20261211/imported.db",
+    "raw_sha256": "add086f8b4dac11b69361069c24abe942d4778d87c2af12f381d975a44c82446",
+    "reviewed_database": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/financing-matrix-20261211/reviewed.db",
+    "reviewed_sha256": "34e993c85d2769d13c459cf926b5ae0fd25cc40f6c64121445c162cbf8128dfb",
+    "seed_database": "validation/rollforward-ocr-20261211/reviewed.db",
+    "seed_sha256": "d59f4e040f3a89bc1d3f13c65e84e1438048ac6441ae19b4b38f015dfcf4b865",
+    "idempotent_import_and_review_bytewise_unchanged": true,
+    "selector_gate_checked_before_and_after": true,
+    "single_identical_raw_ocr_snapshot_for_both_imports": true,
+    "financial_reporting_basis": "ifrs_annual",
+    "basis_and_lease_caption_review_inherited_without_extension": true,
+    "comparability_approved": false,
+    "metric_values_created": 0,
+    "model_calls_in_import_or_review": 0,
+    "financial_audit_complete": false,
+    "stage4_complete": false
+  },
+  "preservation": {
+    "all_preexisting_databases_bytewise_unchanged": 187,
+    "new_validation_databases": [
+      "validation/financing-matrix-20261211/imported.db",
+      "validation/financing-matrix-20261211/reviewed.db"
+    ],
+    "root_main_and_index_unchanged": true,
+    "all_runtime_files_match_tested_checkout": 349,
+    "all_previous_dictionary_definitions_unchanged": true,
+    "previous_rollforward_dictionary_size": 32,
+    "new_source_only_financing_definitions": 26,
+    "rollforward_dictionary_size": 58,
+    "native_import_v1_financial_review_v6_and_vertical_ocr_v7_admissions_preserved": true,
+    "legacy_stored_observations": 306,
+    "legacy_database_copies": 14,
+    "prior_24_metric_values_and_states_unchanged": true,
+    "seed_17_admitted_observations_unchanged_in_both_new_databases": true,
+    "source_11055_expense_and_11056_accrual_separate": true,
+    "pdf_raw_ocr_images_and_frozen_reference_hashes_unchanged": true,
+    "new_ocr_snapshot_equals_original_raw_preparation": true,
+    "fresh_responses_sha256_verified": [
+      {
+        "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/financing-matrix-20261211/fresh-financing/rollforward_inventory/inventory/rollforward_inventory_check.json",
+        "sha256": "0cd72104145f4a3d09534f825b197fd8a7e1df35b848c3e773b9330db2d4327b",
+        "accepted": true
+      },
+      {
+        "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/financing-matrix-20261211/fresh-financing/rollforward_inventory/inventory/rollforward_inventory_check.json",
+        "sha256": "5ab36e666ed37452094251b95abd88e5776e774c98a7b5daf6133433fca69c46",
+        "accepted": true
+      },
+      {
+        "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/financing-matrix-20261211/fresh-financing/rollforward_mapping/source_revalidation/rollforward_inventory_check.json",
+        "sha256": "0cd72104145f4a3d09534f825b197fd8a7e1df35b848c3e773b9330db2d4327b",
+        "accepted": true
+      },
+      {
+        "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/financing-matrix-20261211/fresh-financing/rollforward_mapping/source_revalidation/rollforward_inventory_check.json",
+        "sha256": "5ab36e666ed37452094251b95abd88e5776e774c98a7b5daf6133433fca69c46",
+        "accepted": true
+      },
+      {
+        "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/financing-matrix-20261211/first-run/fresh-financing/rollforward_inventory/inventory/rollforward_inventory_check.json",
+        "sha256": "0cd72104145f4a3d09534f825b197fd8a7e1df35b848c3e773b9330db2d4327b",
+        "accepted": true
+      },
+      {
+        "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/financing-matrix-20261211/first-run/fresh-financing/rollforward_inventory/inventory/rollforward_inventory_check.json",
+        "sha256": "795920f63ee682ba878fa9629245b2922cf26420061eb60683d502292dd9a0d2",
+        "accepted": false
+      },
+      {
+        "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/financing-matrix-20261211/first-run/fresh-financing/rollforward_inventory/inventory/rollforward_inventory_check.json",
+        "sha256": "1780d7f307e1bec69a21a9e60d0adfe36ee7c0e498d13c288708516dd9edcd0c",
+        "accepted": false
+      },
+      {
+        "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/financing-matrix-20261211/fresh-financing/rollforward_mapping/mapping/rollforward_mapping_check.json",
+        "sha256": "a23b1588d4dec77aa5e867822943b98789e9f9bf70466777d8d250bfc2f96c70",
+        "accepted": true
+      },
+      {
+        "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/financing-matrix-20261211/fresh-financing/rollforward_mapping/mapping/rollforward_mapping_check.json",
+        "sha256": "f8c21d46e0a0902ce48d1929509d3dd8f1473abf838223d75fa7fc31dbc2cf76",
+        "accepted": false
+      },
+      {
+        "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/financing-matrix-20261211/fresh-financing/rollforward_mapping/mapping/rollforward_mapping_check.json",
+        "sha256": "531d442f3c45cdd0191925d1bfc750e3802159474cd67d687e1349ccd952f578",
+        "accepted": true
+      }
+    ],
+    "ocr_digits_or_punctuation_modified": false,
+    "company_or_pdf_extraction_profiles_added": false,
+    "canonical_prompt_version_unchanged": 52,
+    "canonical_schema_version_unchanged": 16,
+    "sqlite_schema_version_unchanged": 3
+  },
+  "independent_financial_review_sha256": "7ba82de103c31267a452ba3eb760eaf15727cc96d61c85b0ad7c4bfd67b417b7",
+  "independent_financial_reference_sha256": "1ac67f78dd977a136209874991b6c0fdff76492bc3d4cae24f9e71f13a3d1abd",
+  "tests": {
+    "full_passed": 1715,
+    "full_seconds": 718.66,
+    "matrix_focused_passed": 14,
+    "matrix_focused_seconds": 71.02,
+    "focused_overlaps_full": true,
+    "mapping_unsupported_version_test_updated_from_5_to_6_and_passed": true,
+    "initial_targeted_run_preserved_with_obsolete_version_5_failure": true,
+    "first_fresh_attempt_rejected_and_preserved": {
+      "run_id": 48806763318,
+      "code_commit": "0d45c08573b1145e9d56008c2848ec98e6b74090",
+      "financial_admission": false,
+      "databases_created": 0,
+      "calls": 3,
+      "tokens": 7537,
+      "cause": "LLM shifted the bonds row across columns in the second matrix in both attempts. Empty c1 rejected; no source amounts/signs repaired.",
+      "first_table_accepted_only_at_source_level": true,
+      "second_table_accepted": false,
+      "fix": "Expose unparsed literal cell slices from verified OCR geometry in the source request, with row/column coordinates. Model still extracts values.",
+      "original_artifact_and_all_attempts_preserved": true,
+      "same_inventory_version_before_first_financial_acceptance": 6,
+      "old_contract_is_bound_to_published_commit_and_digest": true
+    }
+  },
+  "financial_audit_complete": false,
+  "comparability_approved": false,
+  "stage4_complete": false,
+  "limitations": [
+    "Borrowings caption changes across years; not a claim of identical composition or bank-only debt.",
+    "Printed anonymous totals remain anonymous, not an invented source label.",
+    "Total covers the disclosed reconciliation rows, not all debt or all financial liabilities.",
+    "Paid/accrued interest are separate from note 8 expense. Preserve 11056 here and 11055 on page 39.",
+    "Financing cash movements are not gross proceeds/repayments; no aliases to CFS or total debt.",
+    "Dashes remain missing; neither row bridges nor column sums replace them with zero."
+  ],
+  "report": {
+    "path": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/financing-matrix-20261211/report/report.html",
+    "sha256": "c1db1d750cc0fb36cccbe905ff357a6f71008b63c4d1c294103a80440f8bda69"
+  }
+}
