@@ -300,7 +300,7 @@ def test_legacy_mapping_replay_preserves_pinned_contract_and_cannot_upgrade_labe
     with pytest.raises(ValueError):mapping.verify_saved_mapping(old,folder,pdf=pdf,**kwargs)
 
 
-@pytest.mark.parametrize('version',[0,6,True,'2',None])
+@pytest.mark.parametrize('version',[0,7,True,'2',None])
 def test_unknown_or_noninteger_mapping_version_is_rejected(version):
     with pytest.raises(ValueError):mapping.mapping_items('debt',version)
     with pytest.raises(ValueError):mapping.system_prompt(version)
@@ -322,3 +322,24 @@ def test_v3_option_reassessment_and_leaseback_are_separate_definitions(caption,i
 
 
 real_load = config.load
+
+
+def test_version6_definition_scope_preserves_v5_and_unpromoted_choices(tmp_path):
+    import hashlib
+    pdf, inventory, selections, _, kwargs = build(tmp_path)
+    table = inventory['tables'][0]
+    items = mapping.mapping_items('debt')
+    old = mapping.mapping_request(table, items, version=5)
+    new = mapping.mapping_request(table, items, version=6)
+    assert hashlib.sha256(mapping.system_prompt(5).encode()).hexdigest() == '1023eec6e31be522a04b30dc6697982f86a7347f25f4bcb9e8ea176f324bfddd'
+    assert new['source_rows'] == old['source_rows'] and new['canonical_items'] == old['canonical_items']
+    assert 'matching_scope' not in old and new['matching_scope'] == 'complete_own_source_definition'
+    assert new['component_relative_to'] == 'chosen_canonical_definition_not_parent_rollforward'
+    assert all(not ({'values', 'normalized', 'raw_value'} & set(r)) for r in new['source_rows'])
+    choices = next(iter(selections.values()))
+    key = list(choices)[1]
+    choices[key]['relation'] = 'component'
+    accepted = mapping.validate_mapping(json.dumps({'selections': choices}), table, items, version=6)
+    assert accepted[key]['relation'] == 'component'
+    result = proposals(pdf, inventory, selections, kwargs)
+    assert not any(c['source_row_id'] == key for c in result['candidate_facts'])

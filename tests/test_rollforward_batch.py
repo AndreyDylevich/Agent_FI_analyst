@@ -43,3 +43,54 @@ def test_failed_source_keeps_its_artifacts_and_does_not_skip_other_cases(tmp_pat
     with pytest.raises(SystemExit):
         batch.main(args)
     assert len(calls) == 3
+
+
+def test_source_preflight_failure_blocks_all_paid_calls(tmp_path, monkeypatch):
+    checked = []
+    def verify(archive, ticker, cases):
+        checked.extend((c['year'], c['topic']) for c in cases)
+        raise ValueError('Last saved source is invalid')
+    monkeypatch.setattr(batch, 'verified_saved_sources', verify)
+    monkeypatch.setattr(batch.subprocess, 'run', lambda *a, **k: pytest.fail('Paid call before all sources verified'))
+    output = tmp_path / 'new'
+    cases = json.dumps([{'year': 2023, 'topic': 'debt'}, {'year': 2024, 'topic': 'debt'}])
+    with pytest.raises(SystemExit) as error:
+        batch.main(['--ticker', 'SGZH', '--cases', cases, '--inventory-archive', str(tmp_path),
+                    '--mapping-passes', '2', '--output', str(output)])
+    assert error.value.code == 2 and checked == [(2023, 'debt'), (2024, 'debt')] and not output.exists()
+
+
+def test_two_fresh_mapping_passes_never_repeat_source_extraction(tmp_path, monkeypatch):
+    saved = tmp_path / 'immutable source'
+    monkeypatch.setattr(batch, 'verified_saved_sources', lambda *a: {(2023, 'debt'): saved})
+    calls = []
+    def run(command, **kwargs):
+        calls.append(command)
+        return SimpleNamespace(returncode=0)
+    monkeypatch.setattr(batch.subprocess, 'run', run)
+    output = tmp_path / 'new'
+    assert batch.main(['--ticker', 'SGZH', '--cases', '[{"year":2023,"topic":"debt"}]',
+                       '--inventory-archive', str(tmp_path), '--mapping-passes', '2',
+                       '--output', str(output)]) == 0
+    report = json.loads((output / 'rollforward_batch_check.json').read_text())
+    assert report['complete'] and report['ok'] and report['source_model_calls'] == 0
+    assert len(calls) == 2 and all(c[2] == 'agent.tools.map_ifrs_rollforward' for c in calls)
+    assert all('--reuse-from' not in c and '--cached-only' not in c and '--db' not in c for c in calls)
+    assert {c[c.index('--output') + 1] for c in calls} == {
+        str(output / '2023/debt/rollforward_mapping'), str(output / '2023/debt/rollforward_mapping_pass2')}
+    assert all(str(saved / 'inventory') in c for c in calls)
+
+
+@pytest.mark.parametrize('extra,cases', [
+    (['--mapping-passes', '2'], [{'year': 2023, 'topic': 'debt'}]),
+    (['--inventory-archive', 'one', '--archive', 'two'], [{'year': 2023, 'topic': 'debt'}]),
+    (['--inventory-archive', 'one', '--mapping-passes', '3'],
+     [{'year': y, 'topic': t} for y in (2023, 2024, 2025) for t in ('debt', 'leases')]),
+])
+def test_mapping_replay_budget_and_ambiguous_source_fail_before_any_calls(extra, cases, tmp_path, monkeypatch):
+    monkeypatch.setattr(batch, 'verified_saved_sources', lambda *a: pytest.fail('Invalid replay reached source reading'))
+    monkeypatch.setattr(batch.subprocess, 'run', lambda *a, **k: pytest.fail('Invalid replay started paid call'))
+    output = tmp_path / 'new'
+    with pytest.raises(SystemExit) as error:
+        batch.main(['--ticker', 'SGZH', '--cases', json.dumps(cases), '--output', str(output), *extra])
+    assert error.value.code == 2 and not output.exists()

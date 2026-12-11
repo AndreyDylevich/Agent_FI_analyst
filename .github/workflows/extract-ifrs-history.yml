@@ -36,6 +36,11 @@ on:
         description: JSON-массив year/topic для rollforward_native_batch (до шести окон)
         type: string
         default: ''
+      rollforward_mapping_passes:
+        description: Число независимых типизаций сохранённых native-описей (без повторного извлечения сумм)
+        type: choice
+        options: ['1', '2', '3']
+        default: '1'
       prepare_text_only:
         description: Только подготовка страниц без модели и финансовой приёмки
         type: boolean
@@ -74,6 +79,7 @@ jobs:
       HISTORY_REFERENCE: ${{ inputs.reference_mode }}
       HISTORY_INVENTORY_RUN: ${{ inputs.inventory_run_id }}
       HISTORY_ROLLFORWARD_CASES: ${{ inputs.rollforward_cases }}
+      HISTORY_MAPPING_PASSES: ${{ inputs.rollforward_mapping_passes }}
       HISTORY_ANALYSIS_DPI: ${{ inputs.ocr_dpi || '320' }}
       HISTORY_OCR_REVIEW: ${{ inputs.ocr_review_path }}
     steps:
@@ -109,7 +115,7 @@ jobs:
           github-token: ${{ github.token }}
           run-id: ${{ inputs.archive_run_id }}
       - name: Получить исходную опись
-        if: (inputs.forms_profile == 'cash_mapping' || inputs.forms_profile == 'debt_rollforward_mapping' || inputs.forms_profile == 'lease_rollforward_mapping') && inputs.inventory_run_id != ''
+        if: (inputs.forms_profile == 'cash_mapping' || inputs.forms_profile == 'debt_rollforward_mapping' || inputs.forms_profile == 'lease_rollforward_mapping' || inputs.forms_profile == 'rollforward_native_batch') && inputs.inventory_run_id != ''
         uses: actions/download-artifact@v4
         with:
           name: ifrs-history-extraction
@@ -148,12 +154,20 @@ jobs:
           archive_args=()
           if [ -d validation/archive ]; then archive_args=(--archive validation/archive); fi
           if [ "$HISTORY_PROFILE" = rollforward_native_batch ]; then
-            if [ -z "$HISTORY_ROLLFORWARD_CASES" ] || [ "$HISTORY_PREPARE" = true ] || [ "$HISTORY_REFERENCE" = true ] || [ "$HISTORY_ALL_YEARS" = true ] || [ -n "$HISTORY_YEARS" ] || [ -n "$HISTORY_INVENTORY_RUN" ]; then
+            if [ -z "$HISTORY_ROLLFORWARD_CASES" ] || [ "$HISTORY_PREPARE" = true ] || [ "$HISTORY_REFERENCE" = true ] || [ "$HISTORY_ALL_YEARS" = true ] || [ -n "$HISTORY_YEARS" ]; then
               echo 'Пакет принимает только явно выбранные year/topic без эталона и финансового допуска'
               exit 1
             fi
+            if [ -n "$HISTORY_INVENTORY_RUN" ]; then
+              if [ -n "${archive_args[*]}" ]; then
+                echo 'Архив PDF и архив исходных описей не объединяются'
+                exit 1
+              fi
+              archive_args=(--inventory-archive validation/source-inventory/rollforward_batch)
+            fi
             python -m agent.tools.extract_ifrs_rollforward_batch --ticker "$HISTORY_TICKER" \
-              --cases "$HISTORY_ROLLFORWARD_CASES" --output validation/history/rollforward_batch "${archive_args[@]}"
+              --cases "$HISTORY_ROLLFORWARD_CASES" --mapping-passes "$HISTORY_MAPPING_PASSES" \
+              --output validation/history/rollforward_batch "${archive_args[@]}"
             exit $?
           fi
           if [ "$HISTORY_PROFILE" = debt_rollforward_ocr_pipeline ] || [ "$HISTORY_PROFILE" = lease_rollforward_ocr_pipeline ] || [ "$HISTORY_PROFILE" = financing_rollforward_ocr_pipeline ]; then
