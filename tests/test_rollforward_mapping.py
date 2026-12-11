@@ -121,7 +121,7 @@ def test_classifier_receives_no_financial_values_and_replays_with_zero_api(tmp_p
             self.calls += 1
             request = json.JSONDecoder().raw_decode(text)[0]
             for r in request['source_rows']:
-                expected={'source_row_id','caption','role','source_sign','context_headings'}
+                expected={'source_row_id','caption','role','source_sign','context_headings','eligible_item_ids'}
                 if r['role'] in ('opening','closing'):expected.add('stock_date_role')
                 assert set(r)==expected
             chosen = deepcopy(next(iter(selections.values())))

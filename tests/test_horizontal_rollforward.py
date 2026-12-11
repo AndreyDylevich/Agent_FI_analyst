@@ -82,6 +82,11 @@ def test_mapping_date_role_survives_numeric_redaction_and_wrong_choice_stays_blo
     items=mapping.mapping_items('debt');request=mapping.mapping_request(table,items)
     assert request['source_rows'][0]['stock_date_role']=='prior_year_end'
     assert request['source_rows'][-1]['stock_date_role']=='period_end'
+    assert request['source_rows'][0]['eligible_item_ids']==['rf_debt_opening']
+    assert 'rf_debt_opening_at_period_start' not in request['canonical_items']
+    key=next(iter(mapping.money_rows(table)))
+    def choices(version):return mapping.mapping_schema(table,items,version=version)['properties']['selections']['properties'][key]['properties']['item_id']['enum']
+    assert choices(4)==[None,'rf_debt_opening'] and 'rf_debt_opening_at_period_start' in choices(3)
     assert not any(c.isdigit() for c in request['source_rows'][0]['caption'])
     assert all('stock_date_role' not in r for r in mapping.mapping_request(table,items,version=3)['source_rows'])
     choices={k:{'item_id':None,'relation':'unmapped','reason':'Не выбран'} for k in mapping.money_rows(table)}
@@ -89,6 +94,7 @@ def test_mapping_date_role_survives_numeric_redaction_and_wrong_choice_stays_blo
     with pytest.raises(ValueError,match='1 января'):mapping.validate_mapping(json.dumps({'selections':choices}),table,items)
     table['rows'][0]['source_caption']='На 1 января'
     assert mapping.mapping_request(table,items)['source_rows'][0]['stock_date_role']=='literal_period_start'
+    assert mapping.mapping_request(table,items)['source_rows'][0]['eligible_item_ids']==['rf_debt_opening_at_period_start']
 
 
 def test_horizontal_portable_import_and_replay_bind_full_column_provenance(tmp_path):
