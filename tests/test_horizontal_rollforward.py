@@ -77,6 +77,20 @@ def test_horizontal_missing_is_not_zero_and_discrepancy_is_preserved():
     table=inv.validate_inventory(json.dumps(payload),pdf,region,**options);assert table['year_summary']==[{'year':'2022','status':'расхождение'}]
 
 
+def test_mapping_date_role_survives_numeric_redaction_and_wrong_choice_stays_blocked():
+    pdf,region,payload,options=fixture();table=inv.validate_inventory(json.dumps(payload),pdf,region,**options)
+    items=mapping.mapping_items('debt');request=mapping.mapping_request(table,items)
+    assert request['source_rows'][0]['stock_date_role']=='prior_year_end'
+    assert request['source_rows'][-1]['stock_date_role']=='period_end'
+    assert not any(c.isdigit() for c in request['source_rows'][0]['caption'])
+    assert all('stock_date_role' not in r for r in mapping.mapping_request(table,items,version=3)['source_rows'])
+    choices={k:{'item_id':None,'relation':'unmapped','reason':'Не выбран'} for k in mapping.money_rows(table)}
+    key=next(iter(choices));choices[key]={'item_id':'rf_debt_opening_at_period_start','relation':'exact','reason':'Неверная дата'}
+    with pytest.raises(ValueError,match='1 января'):mapping.validate_mapping(json.dumps({'selections':choices}),table,items)
+    table['rows'][0]['source_caption']='На 1 января'
+    assert mapping.mapping_request(table,items)['source_rows'][0]['stock_date_role']=='literal_period_start'
+
+
 def test_horizontal_portable_import_and_replay_bind_full_column_provenance(tmp_path):
     pdf,_,payload,options=fixture(row_year=True);kwargs={k:v for k,v in options.items() if k!='context'};kwargs['topic']='debt'
     class Source:

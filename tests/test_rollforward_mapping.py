@@ -120,7 +120,10 @@ def test_classifier_receives_no_financial_values_and_replays_with_zero_api(tmp_p
         def extract(self, system, text, schema):
             self.calls += 1
             request = json.JSONDecoder().raw_decode(text)[0]
-            assert all(set(r) == {'source_row_id','caption','role','source_sign','context_headings'} for r in request['source_rows'])
+            for r in request['source_rows']:
+                expected={'source_row_id','caption','role','source_sign','context_headings'}
+                if r['role'] in ('opening','closing'):expected.add('stock_date_role')
+                assert set(r)==expected
             chosen = deepcopy(next(iter(selections.values())))
             if self.calls == 1: chosen[next(iter(chosen))]['value'] = 999
             return Completion(json.dumps({'selections': chosen}), 'mapping-test', 8)

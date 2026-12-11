@@ -43,6 +43,9 @@ V3_SYSTEM=V2_SYSTEM+'''
 SYSTEM=V3_SYSTEM+'''
 При горизонтальном макете source_row_id обозначает проверенную колонку движения.
 Граничные даты — отдельные роли opening/closing в исходном годовом окне.
+stock_date_role явно различает literal_period_start (буквальное 1 января),
+prior_year_end (31 декабря предыдущего года / относительное начало периода)
+и period_end. Для prior_year_end не выбирай *_opening_at_period_start.
 Приобретение дочерней компании, приобретение компании Группы и объединение бизнеса
 не объявляются одним событием только по слову «приобретение». Финансовые расходы в
 сверке аренды имеют отдельное определение; не переименовывай их процентными расходами.'''
@@ -87,13 +90,17 @@ def source_snapshot(inventory):
     return {k:inventory[k] for k in ('version','note_scope_version','ticker','topic','pdf_sha256','period','context','tables')}
 
 
-def mapping_request(table,items):
+def mapping_request(table,items,*,version=VERSION):
     headings=[];rows=[]
     def label(text):return re.sub(r'\d[\d\s,.]*','<NUMBER>',text)
     for r in table['rows']:
         if r['role']=='heading':headings.append(label(r['original_name']));continue
         rows.append({'source_row_id':row_key(r),'caption':label(r['source_caption']),'role':r['role'],
             'source_sign':source_sign(r),'context_headings':list(headings)})
+        if version>=4 and r['role'] in ('opening','closing'):
+            from agent.extract.table_dates import rollforward_boundary
+            boundary=rollforward_boundary(r['source_caption'])
+            rows[-1]['stock_date_role']='period_end' if r['role']=='closing' else 'literal_period_start' if boundary and boundary[:2]==(1,1) else 'prior_year_end'
     definitions={k:{f:v[f] for f in ('name','sign','value_kind','date_role','notes','rollforward_match') if f in v} for k,v in items.items()}
     return {'topic':table['region']['topic'],'table_title':label(table['region']['note_title']),
             'source_rows':rows,'canonical_items':definitions,'financial_scope_reviewed':False}
@@ -218,7 +225,7 @@ def build_proposals(inventory,selections,*,pdf,period,entity_token,items):
 
 
 def _contract(inventory,table,items,*,version=VERSION):
-    request=mapping_request(table,items);schema=mapping_schema(table,items)
+    request=mapping_request(table,items,version=version);schema=mapping_schema(table,items)
     return request,schema,digest({'version':supported_version(version),'system':system_prompt(version),'request':request,'schema':schema,'source_fingerprint':digest(source_snapshot(inventory)),'dictionary_fingerprint':digest(items)})
 
 
