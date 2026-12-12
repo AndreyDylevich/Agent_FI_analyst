@@ -94,6 +94,7 @@ jobs:
           python-version: '3.12'
       - run: pip install -r requirements.txt
       - name: Проверить общий путь извлечения
+        if: inputs.forms_profile != 'rollforward_native_batch' || inputs.multiline_financing != true
         run: >-
           pytest -q tests/test_extraction_schema.py tests/test_ifrs_pipeline.py
           tests/test_ifrs_compact.py tests/test_ifrs_cache.py tests/test_ifrs_extraction_cli.py
@@ -105,7 +106,15 @@ jobs:
           tests/test_ifrs_archive_analysis.py
           tests/test_general_ocr_source_review.py tests/test_ocr_caption.py
           tests/test_analysis_ocr_review.py
+      - name: Проверить native-матрицы, типизацию и финансовый допуск
+        if: inputs.forms_profile == 'rollforward_native_batch' && inputs.multiline_financing == true
+        run: >-
+          pytest -q tests/test_multiline_financing.py tests/test_financing_matrix.py
+          tests/test_rollforward_mapping.py tests/test_rollforward_import.py
+          tests/test_rollforward_batch.py tests/test_ifrs_notes.py
+          tests/test_general_ocr_source_review.py tests/test_pdf_text.py
       - name: Проверить выбранные эталонные структуры
+        if: inputs.forms_profile != 'rollforward_native_batch' || inputs.multiline_financing != true
         if: inputs.reference_mode
         run: pytest -q tests/test_native_history_forms.py tests/test_history_financing.py tests/test_mvid_history_forms.py
       - name: Установить OCR для сканов

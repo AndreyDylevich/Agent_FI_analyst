@@ -17,7 +17,9 @@ SYSTEM=base.NATIVE_SYSTEM+'''
 evidence охватывает ВСЮ её подпись и единственную денежную строку в конце.
 values относятся только к end_line; children содержат end_line компонентов.
 original_name включает полную собственную подпись, включая ссылки на примечания.
-Типографический перенос с дефисом на конце строки можно соединить без изменения букв.
+source_column_captions и source_row_labels дают буквальные подписи и физические диапазоны.
+Копируй original_name буквально из них и enum, включая е/ё, дефисы, переносы и ссылки.
+Орфографию не редактируй. evidence сохраняет разрешённые start_line/end_line.
 Печатный итог может иметь собственное имя; скопируй его буквально, не переименовывай.
 Все компоненты сохраняй, включая дивиденды, опционы, производные инструменты и прочие.
 Это не превращает их в долг. Один конечный итог, без вложенных итогов.
@@ -79,9 +81,29 @@ def unit_lines(page):
     return [n for n,s in enumerate(page.text.splitlines(),1) if n<=note_scope.header_end(page) and re.search(r'руб|rouble|ruble',s,re.I) and re.search(r'миллион|млн|million|тыс|thousand|руб',s,re.I)]
 
 
+def source_row_labels(page,region):
+    """Только буквальные подписи/границы; денежные значения здесь не разбираются."""
+    lines=page.text.splitlines();left=region.columns[0]['data_left'];previous=region.data_start-1;rows=[]
+    for n in range(region.data_start,region.end_line+1):
+        if not monetary_line(lines[n-1],left):continue
+        start=next(j for j in range(previous+1,n+1) if lines[j-1].strip())
+        caption='\n'.join(s[:left].strip() for s in lines[start-1:n] if s[:left].strip())
+        rows.append({'start_line':start,'end_line':n,'original_name':caption});previous=n
+    if not 3<=len(rows)<=15:raise ValueError('Нужны полные физические строки матрицы')
+    return rows
+
+
 def contract(pdf,region,period,*,note_scope_version):
     request,_,_=base.contract(pdf,region,period,note_scope_version=note_scope_version,inventory_version=8)
     request['unit_header_lines']=unit_lines(pdf.pages[region.page-1]);output=base.schema(region)
+    labels=source_row_labels(pdf.pages[region.page-1],region)
+    captions={c['id']:'\n'.join(f['text'] for f in c['fragments']) for c in region.columns}
+    request.update(source_caption_contract=2,source_column_captions=captions,source_row_labels=labels)
+    for key,caption in captions.items():output['properties']['columns']['properties'][key]['properties']['original_name']['enum']=[caption]
+    rows=output['properties']['rows'];rows.update(minItems=len(labels),maxItems=len(labels));props=rows['items']['properties']
+    props['original_name']['enum']=list(dict.fromkeys(r['original_name'] for r in labels))
+    for field in ('start_line','end_line'):props['evidence']['properties'][field]={'type':'integer','enum':[r[field] for r in labels]}
+    props['children']['items']={'type':'integer','enum':[r['end_line'] for r in labels[:-1]]}
     output['properties']['number_format']['enum'].append('comma_grouped_dot_decimal_native_spacing')
     if not request['unit_header_lines']:raise ValueError('Нет исходного заголовка единицы')
     for key in ('start_line','end_line'):output['properties']['unit_evidence']['properties'][key]={'type':'integer','enum':request['unit_header_lines']}

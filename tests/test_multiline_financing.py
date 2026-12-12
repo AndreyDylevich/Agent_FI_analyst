@@ -47,6 +47,22 @@ def test_scope_and_multiline_rows_keep_all_captions_and_each_literal_cell():
  request=mapping.mapping_request(table,items,version=8);assert 'source_rows' not in request and 'values' not in json.dumps(request)
  payload['columns']['c2']['choice']='component:financing_cash_movements';selected=mapping.validate_mapping(json.dumps(payload),table,items,version=8);assert all(v['relation']!='exact' for k,v in selected.items() if k.endswith('_c2'))
 
+
+def test_source_contract_pins_literal_captions_and_full_physical_rows_without_amounts():
+ from agent.extract.financing_matrix import schema as legacy_schema
+ pdf,r,_,kwargs,_,_=fixture();request,schema,_=inv._contract(pdf,r,kwargs['period'],version=8)
+ assert request['source_caption_contract']==2
+ literal=request['source_column_captions']['c5'];assert 'начисленные' in literal
+ allowed=schema['properties']['columns']['properties']['c5']['properties']['original_name']['enum']
+ assert allowed==[literal] and literal.replace('начисленные','начислённые') not in allowed
+ rows=schema['properties']['rows'];assert rows['minItems']==rows['maxItems']==4
+ assert request['source_row_labels'][0]=={'start_line':8,'end_line':9,'original_name':'Кредиты и\nзаймы'}
+ assert rows['items']['properties']['children']['items']['enum']==[9,10,11]
+ assert rows['items']['properties']['evidence']['properties']['end_line']['enum']==[9,10,11,13]
+ assert all(set(s)=={'start_line','end_line','original_name'} for s in request['source_row_labels'])
+ assert 'enum' not in rows['items']['properties']['values']['properties']['c1']
+ assert 'enum' not in legacy_schema(r)['properties']['columns']['properties']['c5']['properties']['original_name']
+
 @pytest.mark.parametrize('bad',['partial_label','merged_rows','wrong_total','omitted_row','amount','sign','missing_zero','wrong_column','wrong_unit'])
 def test_invalid_source_binding_cannot_invent_or_repair_values(bad):
  pdf,r,data,_,options,_=fixture()
