@@ -102,3 +102,12 @@ def test_native_financing_cases_use_general_pipeline_without_ocr(tmp_path,monkey
  assert batch.main(['--ticker','MVID','--cases','[{"year":2023,"topic":"financing"},{"year":2024,"topic":"financing"}]','--output',str(tmp_path/'new')])==0
  assert len(calls)==4
  assert all(cmd[cmd.index('--topic')+1]=='financing' and '--ocr-archive' not in cmd for cmd in calls)
+
+
+def test_explicit_atomic_mapping_version_is_forwarded_without_reinterpreting_sources(tmp_path,monkeypatch):
+ calls=[]
+ monkeypatch.setattr(batch.subprocess,'run',lambda cmd,**kw:(calls.append(cmd) or SimpleNamespace(returncode=0)))
+ assert batch.main(['--ticker','MVID','--cases','[{"year":2024,"topic":"financing"}]','--mapping-version','7','--output',str(tmp_path/'new')])==0
+ assert '--mapping-version' not in calls[0] and calls[1][calls[1].index('--mapping-version')+1]=='7'
+ with pytest.raises(SystemExit):batch.main(['--ticker','MVID','--cases','[{"year":2024,"topic":"financing"}]','--mapping-version','8','--output',str(tmp_path/'bad')])
+ assert len(calls)==2

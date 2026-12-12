@@ -300,7 +300,7 @@ def test_legacy_mapping_replay_preserves_pinned_contract_and_cannot_upgrade_labe
     with pytest.raises(ValueError):mapping.verify_saved_mapping(old,folder,pdf=pdf,**kwargs)
 
 
-@pytest.mark.parametrize('version',[0,7,True,'2',None])
+@pytest.mark.parametrize('version',[0,8,True,'2',None])
 def test_unknown_or_noninteger_mapping_version_is_rejected(version):
     with pytest.raises(ValueError):mapping.mapping_items('debt',version)
     with pytest.raises(ValueError):mapping.system_prompt(version)
@@ -343,3 +343,39 @@ def test_version6_definition_scope_preserves_v5_and_unpromoted_choices(tmp_path)
     assert accepted[key]['relation'] == 'component'
     result = proposals(pdf, inventory, selections, kwargs)
     assert not any(c['source_row_id'] == key for c in result['candidate_facts'])
+
+
+def test_atomic_choice_preserves_v6_contract_and_cannot_pair_unmapped_with_an_item(tmp_path):
+    pdf,inventory,selections,_,kwargs=build(tmp_path)
+    table=inventory['tables'][0];items=mapping.mapping_items('debt',6);original=next(iter(selections.values()))
+    import hashlib
+    from agent.extract.schemas import _keys
+    assert hashlib.sha256(mapping.system_prompt(6).encode()).hexdigest()=='631a76fb46432d5728cac95961c68529278a3089d10b4c17e4b4eb58572c89e3'
+    assert mapping.system_prompt(7).startswith(mapping.SYSTEM)
+    assert mapping.mapping_items('debt',7)==items
+    old=mapping.mapping_request(table,items,version=6);new=mapping.mapping_request(table,items,version=7)
+    assert old=={k:v for k,v in new.items() if k!='selection_format'}
+    atomic={key:{'choice':v['relation']+':'+v['item_id'] if v['item_id'] else 'unmapped','reason':v['reason']} for key,v in original.items()}
+    assert mapping.validate_mapping(json.dumps({'selections':atomic}),table,items,version=7)==original
+    key=next(iter(atomic));atomic[key]={'choice':'unmapped','reason':'Нет полного определения'}
+    result=mapping.validate_mapping(json.dumps({'selections':atomic}),table,items,version=7)
+    assert result[key]['relation']=='unmapped' and result[key]['item_id'] is None
+    for bad in ({'choice':'unmapped:'+original[key]['item_id'],'reason':'Недопустимая пара'},original[key],{'choice':'unmapped','item_id':original[key]['item_id'],'reason':'Лишняя идентичность'}):
+        atomic[key]=bad
+        with pytest.raises(ValueError):mapping.validate_mapping(json.dumps({'selections':atomic}),table,items,version=7)
+
+
+def test_atomic_classifier_reply_roundtrips_without_repair_or_legacy_reinterpretation(tmp_path):
+    pdf,_,selections,folder,kwargs=build(tmp_path);choices=next(iter(selections.values()))
+    class Atomic:
+        def extract(self,system,text,schema):
+            assert 'selection_format' in json.loads(text)
+            assert all(set(v['properties'])=={'choice','reason'} for v in schema['properties']['selections']['properties'].values())
+            return Completion(json.dumps({'selections':{k:{'choice':v['relation']+':'+v['item_id'],'reason':v['reason']} for k,v in choices.items()}}),'atomic-test',1)
+    first=mapping.run_mapping(folder,Atomic(),pdf=pdf,output=tmp_path/'atomic',mapping_version=7,**kwargs)
+    assert first['ok'] and first['version']==7 and first['selections']==selections
+    class NoAPI:
+        def extract(self,*a):pytest.fail('Cached atomic replay used API')
+    replay=mapping.run_mapping(folder,NoAPI(),pdf=pdf,output=tmp_path/'replayed',reuse_from=tmp_path/'atomic',cached_only=True,**kwargs)
+    assert replay['candidate_facts']==first['candidate_facts']
+    with pytest.raises(ValueError):mapping.run_mapping(folder,NoAPI(),pdf=pdf,output=tmp_path/'wrong',reuse_from=tmp_path/'atomic',cached_only=True,mapping_version=6,**kwargs)

@@ -166,7 +166,7 @@ jobs:
               archive_args=(--inventory-archive validation/source-inventory/rollforward_batch)
             fi
             python -m agent.tools.extract_ifrs_rollforward_batch --ticker "$HISTORY_TICKER" \
-              --cases "$HISTORY_ROLLFORWARD_CASES" --mapping-passes "$HISTORY_MAPPING_PASSES" \
+              --cases "$HISTORY_ROLLFORWARD_CASES" --mapping-passes "$HISTORY_MAPPING_PASSES" --mapping-version 7 \
               --output validation/history/rollforward_batch "${archive_args[@]}"
             exit $?
           fi

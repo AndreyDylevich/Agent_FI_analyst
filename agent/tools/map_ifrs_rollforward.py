@@ -35,6 +35,7 @@ def main(argv=None):
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--cached-only', action='store_true')
     parser.add_argument('--reuse-from', type=Path)
+    parser.add_argument('--mapping-version',type=int,choices=[1,2,3,4,5,6,7])
     args = parser.parse_args(argv)
     if args.output.exists() and any(args.output.iterdir()): parser.error('Нужен новый каталог сопоставления')
     if args.cached_only and not args.reuse_from: parser.error('cached-only требует reuse-from классификации')
@@ -70,7 +71,7 @@ def main(argv=None):
             period=period, topic=args.topic, output=source_output, reuse_from=args.inventory, cached_only=True)
         if not inventory['ok']: raise ValueError('Исходная опись не прошла повторную проверку по PDF')
         options = {'pdf': pdf, 'period': period, 'entity_token': token, 'output': args.output / 'mapping',
-                   'ticker': args.ticker, 'topic': args.topic, 'reuse_from': args.reuse_from, 'cached_only': args.cached_only}
+                   'ticker': args.ticker, 'topic': args.topic, 'reuse_from': args.reuse_from, 'cached_only': args.cached_only,'mapping_version':args.mapping_version}
         if args.cached_only: result = run_mapping(source_output, NoProvider(), **options)
         else:
             with GigaChatProvider.from_env() as provider: result = run_mapping(source_output, provider, **options)

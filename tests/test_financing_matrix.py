@@ -93,8 +93,8 @@ def test_matrix_portable_import_and_visual_composition_are_separate_from_arithme
  inventory=inv.run_rollforward_inventory(pdf,Source(),output=root/'source_revalidation',**kwargs);assert inventory['ok']
  table=inventory['tables'][0];selected=choices(table)
  class Classifier:
-  def extract(self,*a):return Completion(json.dumps({'selections':selected}),'synthetic-only-mapping',1)
- report=mapping.run_mapping(root/'source_revalidation',Classifier(),pdf=pdf,output=root/'mapping',**kwargs);assert report['ok'] and len(report['candidate_facts'])==26 and not report['blocked_candidates']
+  def extract(self,*a):return Completion(json.dumps({'selections':{k:{'choice':v['relation']+':'+v['item_id'] if v['item_id'] else 'unmapped','reason':v['reason']} for k,v in selected.items()} if recognition=='native' else selected}),'synthetic-only-mapping',1)
+ report=mapping.run_mapping(root/'source_revalidation',Classifier(),pdf=pdf,output=root/'mapping',mapping_version=7 if recognition=='native' else 6,**kwargs);assert report['ok'] and len(report['candidate_facts'])==26 and not report['blocked_candidates']
  bundle=imported.load_bundle(root,source_url='https://example.test/annual.pdf',**kwargs);conn=db.init_db(tmp_path/'new.db')
  with conn:receipt=imported.store_rollforward_mapping(conn,base,bundle,name='Тест',local_path='synthetic.pdf')
  assert receipt['inserted']==26 and bundle['version']==(1 if recognition=='native' else 2)

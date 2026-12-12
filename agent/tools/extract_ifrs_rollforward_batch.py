@@ -72,6 +72,7 @@ def main(argv=None):
     source.add_argument('--inventory-archive', type=Path,
                         help='Каталог <year>/<topic>/rollforward_inventory с исходными описями/PDF')
     parser.add_argument('--mapping-passes', type=int, choices=[1, 2, 3], default=1)
+    parser.add_argument('--mapping-version',type=int,choices=[6,7])
     parser.add_argument('--output', type=Path, required=True)
     args = parser.parse_args(argv)
     try:
@@ -95,6 +96,7 @@ def main(argv=None):
     if args.inventory_archive:
         report.update(mode='sequential_general_native_mapping_from_verified_inventory',
                       source_model_calls=0, mapping_passes=args.mapping_passes)
+    if args.mapping_version is not None: report['requested_mapping_version']=args.mapping_version
     target = args.output / 'rollforward_batch_check.json'
 
     def save():
@@ -117,7 +119,7 @@ def main(argv=None):
                 mapping = root / ('rollforward_mapping' if number == 1 else f'rollforward_mapping_pass{number}')
                 code = subprocess.run([sys.executable, '-m', 'agent.tools.map_ifrs_rollforward',
                     *common, '--inventory', str(inventory / 'inventory'), '--archive', str(inventory),
-                    '--output', str(mapping)], check=False).returncode
+                    '--output', str(mapping), *(['--mapping-version',str(args.mapping_version)] if args.mapping_version is not None else [])], check=False).returncode
                 if number == 1:
                     mapping_code = code
                 passes.append({'pass': number, 'returncode': code, 'folder': str(mapping.relative_to(args.output))})
