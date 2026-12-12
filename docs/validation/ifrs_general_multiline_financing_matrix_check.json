@@ -1,0 +1,2557 @@
+{
+  "date": "2026-12-12",
+  "scope": "Ten original native multiline financing matrices in MTSS FY2021–FY2025 releases, including their comparative windows. Own-source observations only, not full-report acceptance.",
+  "physical_pages": {
+    "2021": [
+      72,
+      73
+    ],
+    "2022": [
+      70
+    ],
+    "2023": [
+      67
+    ],
+    "2024": [
+      60
+    ],
+    "2025": [
+      57
+    ]
+  },
+  "inventory_version": 8,
+  "note_scope_version": 7,
+  "mapping_version": 8,
+  "source_caption_contract": 2,
+  "workflow_dispatch_rejection": {
+    "http_status": 422,
+    "reason": "Line 118: 'if' is already defined",
+    "workflow_run_created": false,
+    "provider_calls": 0,
+    "source_or_responses_changed": false
+  },
+  "workflow_validation": {
+    "yaml_unique_keys_verified": true,
+    "bash_run_blocks_checked": 7,
+    "native_multiline_preflight_scoped_to_native_source_mapping_import_review": true,
+    "all_other_workflow_modes_keep_existing_checks": true,
+    "reference_mode_condition_preserved": true,
+    "full_local_regression_required": 1754
+  },
+  "initial_failed_run": {
+    "id": 48998373589,
+    "head_sha": "04e8b29be3c78829f2d7b58f33bf03d626ff9523",
+    "status": "completed",
+    "conclusion": "failure",
+    "html_url": "https://github.com/AndreyDylevich/Agent_FI_analyst/actions/runs/48998373589",
+    "display_title": "История MTSS / rollforward_native_batch",
+    "requested_year": 2021,
+    "requested_topics": "ten fresh native multiline tables and two independent factorized classifier passes; manual reference frozen before model calls"
+  },
+  "initial_failure_review": {
+    "run_id": 48998373589,
+    "accepted_tables": 0,
+    "classifier_calls": 0,
+    "source_model_calls": 20,
+    "tokens": 117889,
+    "diagnostic_issue_counts": {
+      "column_caption_changed": 24,
+      "row_caption_changed": 11,
+      "row_count": 1
+    },
+    "cases": [
+      {
+        "year": 2021,
+        "table": "financing-note-26-p72-l7-34",
+        "attempt": 1,
+        "reply_sha256": "eef2de86056538a4a0c0defbb3395b0621520564d28f29750e4a043e2f978ec4",
+        "issues": [
+          {
+            "kind": "column_caption_changed",
+            "column": "c8",
+            "expected": "Изменение\nнераспре-\nделенной\nприбыли",
+            "received": "Изменение нераспределённой прибыли"
+          },
+          {
+            "kind": "row_caption_changed",
+            "expected": "Обязательства в рамках\nфинансовой деятельности",
+            "received": ""
+          }
+        ]
+      },
+      {
+        "year": 2021,
+        "table": "financing-note-26-p72-l7-34",
+        "attempt": 2,
+        "reply_sha256": "f5dbb49409ea0484dcf0f718078dc47c2fbc011b0b8575e6c94c3cc1d05c642d",
+        "issues": [
+          {
+            "kind": "column_caption_changed",
+            "column": "c8",
+            "expected": "Изменение\nнераспре-\nделенной\nприбыли",
+            "received": "Изменение нераспределённой прибыли"
+          }
+        ]
+      },
+      {
+        "year": 2021,
+        "table": "financing-note-26-p73-l6-32",
+        "attempt": 1,
+        "reply_sha256": "9b682611fd5a4010aa2f1d296561761fc2bff8db43e1b2dc0889ddb65dd1ffb8",
+        "issues": [
+          {
+            "kind": "column_caption_changed",
+            "column": "c8",
+            "expected": "Изменение\nнераспре-\nделенной\nприбыли",
+            "received": "Изменение нераспределённой прибыли"
+          }
+        ]
+      },
+      {
+        "year": 2021,
+        "table": "financing-note-26-p73-l6-32",
+        "attempt": 2,
+        "reply_sha256": "9b682611fd5a4010aa2f1d296561761fc2bff8db43e1b2dc0889ddb65dd1ffb8",
+        "issues": [
+          {
+            "kind": "column_caption_changed",
+            "column": "c8",
+            "expected": "Изменение\nнераспре-\nделенной\nприбыли",
+            "received": "Изменение нераспределённой прибыли"
+          }
+        ]
+      },
+      {
+        "year": 2022,
+        "table": "financing-note-25-p70-l7-23",
+        "attempt": 1,
+        "reply_sha256": "bc607d9df76c952b923d456ffc1683bf0d01111c47f1bfe26ca1708a029ca6fc",
+        "issues": [
+          {
+            "kind": "column_caption_changed",
+            "column": "c8",
+            "expected": "Изменение\nнераспре-\nделенной\nприбыли",
+            "received": "Изменение нераспределённой прибыли"
+          }
+        ]
+      },
+      {
+        "year": 2022,
+        "table": "financing-note-25-p70-l7-23",
+        "attempt": 2,
+        "reply_sha256": "1f3ea2aa99b70739edcfc15bfbfc9d97634e4a4f8a65d4b36f94eaaa7dd5e7c7",
+        "issues": [
+          {
+            "kind": "column_caption_changed",
+            "column": "c8",
+            "expected": "Изменение\nнераспре-\nделенной\nприбыли",
+            "received": "Изменение нераспределённой прибыли"
+          },
+          {
+            "kind": "row_caption_changed",
+            "expected": "Обязательства в рамках\nфинансовой деятельности",
+            "received": ""
+          }
+        ]
+      },
+      {
+        "year": 2022,
+        "table": "financing-note-25-p70-l24-45",
+        "attempt": 1,
+        "reply_sha256": "512e893433f1222e2a8a014e67d99e96b5961cfb8a80d8aeeb1ddddf00b4cd5b",
+        "issues": [
+          {
+            "kind": "column_caption_changed",
+            "column": "c8",
+            "expected": "Изменение\nнераспре-\nделенной\nприбыли",
+            "received": "Изменение нераспределённой прибыли"
+          },
+          {
+            "kind": "row_caption_changed",
+            "expected": "Обязательства в рамках\nфинансовой деятельности",
+            "received": ""
+          }
+        ]
+      },
+      {
+        "year": 2022,
+        "table": "financing-note-25-p70-l24-45",
+        "attempt": 2,
+        "reply_sha256": "9aa0f60615d250b9048b160725cc5e4c0a1aa8a93c01065c98b539708f9590dc",
+        "issues": [
+          {
+            "kind": "column_caption_changed",
+            "column": "c8",
+            "expected": "Изменение\nнераспре-\nделенной\nприбыли",
+            "received": "Изменение нераспределённой прибыли"
+          },
+          {
+            "kind": "row_caption_changed",
+            "expected": "Обязательства в рамках\nфинансовой деятельности",
+            "received": ""
+          }
+        ]
+      },
+      {
+        "year": 2023,
+        "table": "financing-note-25-p67-l7-28",
+        "attempt": 1,
+        "reply_sha256": "88e47bcb0f839344dfbb8eafdf24ab039ed83b0097245dba3997f10cd4af97a7",
+        "issues": [
+          {
+            "kind": "column_caption_changed",
+            "column": "c7",
+            "expected": "Изменение\nнераспре-\nделенной\nприбыли",
+            "received": "Изменение нераспределённой прибыли"
+          },
+          {
+            "kind": "column_caption_changed",
+            "column": "c8",
+            "expected": "Прочие1",
+            "received": "Прочие¹"
+          },
+          {
+            "kind": "row_caption_changed",
+            "expected": "Обязательства в рамках\nфинансовой деятельности",
+            "received": ""
+          }
+        ]
+      },
+      {
+        "year": 2023,
+        "table": "financing-note-25-p67-l7-28",
+        "attempt": 2,
+        "reply_sha256": "88e47bcb0f839344dfbb8eafdf24ab039ed83b0097245dba3997f10cd4af97a7",
+        "issues": [
+          {
+            "kind": "column_caption_changed",
+            "column": "c7",
+            "expected": "Изменение\nнераспре-\nделенной\nприбыли",
+            "received": "Изменение нераспределённой прибыли"
+          },
+          {
+            "kind": "column_caption_changed",
+            "column": "c8",
+            "expected": "Прочие1",
+            "received": "Прочие¹"
+          },
+          {
+            "kind": "row_caption_changed",
+            "expected": "Обязательства в рамках\nфинансовой деятельности",
+            "received": ""
+          }
+        ]
+      },
+      {
+        "year": 2023,
+        "table": "financing-note-25-p67-l29-48",
+        "attempt": 1,
+        "reply_sha256": "66efbaf5b1c03f97d4d511fe07546bf8f36ced5c22ad5543c6203f67a34d9939",
+        "issues": [
+          {
+            "kind": "column_caption_changed",
+            "column": "c7",
+            "expected": "Изменение\nнераспре-\nделенной\nприбыли",
+            "received": "Изменение нераспределённой прибыли"
+          },
+          {
+            "kind": "column_caption_changed",
+            "column": "c8",
+            "expected": "Прочие1",
+            "received": "Прочие¹"
+          },
+          {
+            "kind": "row_caption_changed",
+            "expected": "Обязательства в рамках\nфинансовой деятельности",
+            "received": ""
+          }
+        ]
+      },
+      {
+        "year": 2023,
+        "table": "financing-note-25-p67-l29-48",
+        "attempt": 2,
+        "reply_sha256": "66efbaf5b1c03f97d4d511fe07546bf8f36ced5c22ad5543c6203f67a34d9939",
+        "issues": [
+          {
+            "kind": "column_caption_changed",
+            "column": "c7",
+            "expected": "Изменение\nнераспре-\nделенной\nприбыли",
+            "received": "Изменение нераспределённой прибыли"
+          },
+          {
+            "kind": "column_caption_changed",
+            "column": "c8",
+            "expected": "Прочие1",
+            "received": "Прочие¹"
+          },
+          {
+            "kind": "row_caption_changed",
+            "expected": "Обязательства в рамках\nфинансовой деятельности",
+            "received": ""
+          }
+        ]
+      },
+      {
+        "year": 2024,
+        "table": "financing-note-25-p60-l7-24",
+        "attempt": 1,
+        "reply_sha256": "19d6236ed519201570886cfe18722b8f845443ff02710cb0970a79a067f07319",
+        "issues": [
+          {
+            "kind": "column_caption_changed",
+            "column": "c7",
+            "expected": "Изменение\nнераспре-\nделенной\nприбыли",
+            "received": "Изменение нераспределённой прибыли"
+          },
+          {
+            "kind": "row_caption_changed",
+            "expected": "Обязательства в рамках\nфинансовой деятельности",
+            "received": ""
+          }
+        ]
+      },
+      {
+        "year": 2024,
+        "table": "financing-note-25-p60-l7-24",
+        "attempt": 2,
+        "reply_sha256": "19d6236ed519201570886cfe18722b8f845443ff02710cb0970a79a067f07319",
+        "issues": [
+          {
+            "kind": "column_caption_changed",
+            "column": "c7",
+            "expected": "Изменение\nнераспре-\nделенной\nприбыли",
+            "received": "Изменение нераспределённой прибыли"
+          },
+          {
+            "kind": "row_caption_changed",
+            "expected": "Обязательства в рамках\nфинансовой деятельности",
+            "received": ""
+          }
+        ]
+      },
+      {
+        "year": 2024,
+        "table": "financing-note-25-p60-l25-43",
+        "attempt": 1,
+        "reply_sha256": "a439005bd2c91a4ebb1ed8683aa32693a6d73cc2fa67623e7149f3b6a0260e76",
+        "issues": [
+          {
+            "kind": "column_caption_changed",
+            "column": "c7",
+            "expected": "Изменение\nнераспре-\nделенной\nприбыли",
+            "received": "Изменение нераспределённой прибыли"
+          },
+          {
+            "kind": "row_caption_changed",
+            "expected": "Обязательства в рамках\nфинансовой деятельности",
+            "received": ""
+          }
+        ]
+      },
+      {
+        "year": 2024,
+        "table": "financing-note-25-p60-l25-43",
+        "attempt": 2,
+        "reply_sha256": "0578e50c96f28cd1948fa2869968fd0ec603f41d565cd23bb686816a6dfe9497",
+        "issues": [
+          {
+            "kind": "column_caption_changed",
+            "column": "c7",
+            "expected": "Изменение\nнераспре-\nделенной\nприбыли",
+            "received": "Изменение нераспределённой прибыли"
+          }
+        ]
+      },
+      {
+        "year": 2025,
+        "table": "financing-note-25-p57-l7-24",
+        "attempt": 1,
+        "reply_sha256": "a9521c3f7c31cf65a5c29299ef8fd4c9819c72a7964dfcceb88169667fe85e12",
+        "issues": [
+          {
+            "kind": "column_caption_changed",
+            "column": "c7",
+            "expected": "Изменение\nнераспре-\nделенной\nприбыли",
+            "received": "Изменение нераспределённой прибыли"
+          }
+        ]
+      },
+      {
+        "year": 2025,
+        "table": "financing-note-25-p57-l7-24",
+        "attempt": 2,
+        "reply_sha256": "a9521c3f7c31cf65a5c29299ef8fd4c9819c72a7964dfcceb88169667fe85e12",
+        "issues": [
+          {
+            "kind": "column_caption_changed",
+            "column": "c7",
+            "expected": "Изменение\nнераспре-\nделенной\nприбыли",
+            "received": "Изменение нераспределённой прибыли"
+          }
+        ]
+      },
+      {
+        "year": 2025,
+        "table": "financing-note-25-p57-l25-44",
+        "attempt": 1,
+        "reply_sha256": "0c2a297fcbc928e499b6d9978fad548a6a363bbe85150782ca0f2942ba62d7dc",
+        "issues": [
+          {
+            "kind": "column_caption_changed",
+            "column": "c7",
+            "expected": "Изменение\nнераспре-\nделенной\nприбыли",
+            "received": "Изменение нераспределённой прибыли"
+          }
+        ]
+      },
+      {
+        "year": 2025,
+        "table": "financing-note-25-p57-l25-44",
+        "attempt": 2,
+        "reply_sha256": "4468779a0cb02d2f81b840f45fbc991d4e33e158347b0585039103e160fdb0ef",
+        "issues": [
+          {
+            "kind": "column_caption_changed",
+            "column": "c7",
+            "expected": "Изменение\nнераспре-\nделенной\nприбыли",
+            "received": "Изменение нераспределённой прибыли"
+          },
+          {
+            "kind": "row_count",
+            "expected": 8,
+            "received": 9
+          }
+        ]
+      }
+    ],
+    "original_responses_modified": false,
+    "original_source_modified": false,
+    "financial_admission": false,
+    "diagnosis": "Source caption copying is unconstrained in the schema. The model repeatedly changes е to ё in retained-earnings captions; further row-range/caption changes, if any, are listed without correction.",
+    "next_change": "Pin literal native source column/row captions and permitted physical row boundaries in the v8 request/schema, keeping all monetary values model-extracted and validators strict. New digest requires new replies."
+  },
+  "library_default_inventory_version_unchanged": 7,
+  "library_default_mapping_version_unchanged": 6,
+  "workflow_multiline_mode_explicit_opt_in": true,
+  "prior_inventory_and_mapping_versions_preserved": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "classifier_contract": "Model independently selects an own-aggregate definition and an own-column definition, each with exact/component/unmapped. Python joins only explicitly selected dictionary pairs; no promotion or numeric input.",
+  "classifier_reference_or_amounts_supplied": false,
+  "native_import_version_unchanged": 1,
+  "native_financial_review_version": 10,
+  "prior_native_review_v9_and_ocr_review_v8_preserved": true,
+  "dictionary": {
+    "previous": 58,
+    "added": 94,
+    "current": 152,
+    "previous_definitions_unchanged": true,
+    "new_ids": [
+      "rf_fin_borrowings_operating_cash_movements",
+      "rf_fin_borrowings_acquisitions_disposals",
+      "rf_fin_borrowings_fx",
+      "rf_fin_borrowings_oci",
+      "rf_fin_borrowings_fair_value",
+      "rf_fin_borrowings_retained_earnings",
+      "rf_fin_bonds_operating_cash_movements",
+      "rf_fin_bonds_acquisitions_disposals",
+      "rf_fin_bonds_fx",
+      "rf_fin_bonds_oci",
+      "rf_fin_bonds_fair_value",
+      "rf_fin_bonds_retained_earnings",
+      "rf_fin_leases_operating_cash_movements",
+      "rf_fin_leases_acquisitions_disposals",
+      "rf_fin_leases_fx",
+      "rf_fin_leases_oci",
+      "rf_fin_leases_fair_value",
+      "rf_fin_leases_retained_earnings",
+      "rf_fin_dividends_payable_opening",
+      "rf_fin_dividends_payable_financing_cash_movements",
+      "rf_fin_dividends_payable_operating_cash_movements",
+      "rf_fin_dividends_payable_acquisitions_disposals",
+      "rf_fin_dividends_payable_fx",
+      "rf_fin_dividends_payable_oci",
+      "rf_fin_dividends_payable_fair_value",
+      "rf_fin_dividends_payable_retained_earnings",
+      "rf_fin_dividends_payable_other",
+      "rf_fin_dividends_payable_closing",
+      "rf_fin_own_share_repurchase_opening",
+      "rf_fin_own_share_repurchase_financing_cash_movements",
+      "rf_fin_own_share_repurchase_operating_cash_movements",
+      "rf_fin_own_share_repurchase_acquisitions_disposals",
+      "rf_fin_own_share_repurchase_fx",
+      "rf_fin_own_share_repurchase_oci",
+      "rf_fin_own_share_repurchase_fair_value",
+      "rf_fin_own_share_repurchase_retained_earnings",
+      "rf_fin_own_share_repurchase_other",
+      "rf_fin_own_share_repurchase_closing",
+      "rf_fin_nci_put_option_opening",
+      "rf_fin_nci_put_option_financing_cash_movements",
+      "rf_fin_nci_put_option_operating_cash_movements",
+      "rf_fin_nci_put_option_acquisitions_disposals",
+      "rf_fin_nci_put_option_fx",
+      "rf_fin_nci_put_option_oci",
+      "rf_fin_nci_put_option_fair_value",
+      "rf_fin_nci_put_option_retained_earnings",
+      "rf_fin_nci_put_option_other",
+      "rf_fin_nci_put_option_closing",
+      "rf_fin_common_control_acquisitions_opening",
+      "rf_fin_common_control_acquisitions_financing_cash_movements",
+      "rf_fin_common_control_acquisitions_operating_cash_movements",
+      "rf_fin_common_control_acquisitions_acquisitions_disposals",
+      "rf_fin_common_control_acquisitions_fx",
+      "rf_fin_common_control_acquisitions_oci",
+      "rf_fin_common_control_acquisitions_fair_value",
+      "rf_fin_common_control_acquisitions_retained_earnings",
+      "rf_fin_common_control_acquisitions_other",
+      "rf_fin_common_control_acquisitions_closing",
+      "rf_fin_derivatives_opening",
+      "rf_fin_derivatives_financing_cash_movements",
+      "rf_fin_derivatives_operating_cash_movements",
+      "rf_fin_derivatives_acquisitions_disposals",
+      "rf_fin_derivatives_fx",
+      "rf_fin_derivatives_oci",
+      "rf_fin_derivatives_fair_value",
+      "rf_fin_derivatives_retained_earnings",
+      "rf_fin_derivatives_other",
+      "rf_fin_derivatives_closing",
+      "rf_fin_other_financing_aggregate_opening",
+      "rf_fin_other_financing_aggregate_financing_cash_movements",
+      "rf_fin_other_financing_aggregate_operating_cash_movements",
+      "rf_fin_other_financing_aggregate_acquisitions_disposals",
+      "rf_fin_other_financing_aggregate_fx",
+      "rf_fin_other_financing_aggregate_oci",
+      "rf_fin_other_financing_aggregate_fair_value",
+      "rf_fin_other_financing_aggregate_retained_earnings",
+      "rf_fin_other_financing_aggregate_other",
+      "rf_fin_other_financing_aggregate_closing",
+      "rf_fin_repurchase_derivatives_combined_opening",
+      "rf_fin_repurchase_derivatives_combined_financing_cash_movements",
+      "rf_fin_repurchase_derivatives_combined_operating_cash_movements",
+      "rf_fin_repurchase_derivatives_combined_acquisitions_disposals",
+      "rf_fin_repurchase_derivatives_combined_fx",
+      "rf_fin_repurchase_derivatives_combined_oci",
+      "rf_fin_repurchase_derivatives_combined_fair_value",
+      "rf_fin_repurchase_derivatives_combined_retained_earnings",
+      "rf_fin_repurchase_derivatives_combined_other",
+      "rf_fin_repurchase_derivatives_combined_closing",
+      "rf_fin_total_operating_cash_movements",
+      "rf_fin_total_acquisitions_disposals",
+      "rf_fin_total_fx",
+      "rf_fin_total_oci",
+      "rf_fin_total_fair_value",
+      "rf_fin_total_retained_earnings"
+    ]
+  },
+  "number_format": "Explicit comma_grouped_dot_decimal_native_spacing allows native whitespace inside a complete comma-grouped numeral; source text/raw token/digits/sign remain unchanged. Other formats are unchanged.",
+  "code_publication": {
+    "branch": "codex/multiline-financing-source-captions-20261212",
+    "commit": "135795e892ab68c4168c5bd85cad46745fb00cf4",
+    "local_commit": "135795e892ab68c4168c5bd85cad46745fb00cf4",
+    "git_tree_sha": "7b24dc0c7a2b1f336a4125a8852d1ace9fe437b0",
+    "tree_verified": true,
+    "original_main_unchanged": true
+  },
+  "source_reference_sha256": "fae73aaba4fc90d85c3e7a6650df6e4c581a59b69ade0ef9db0c07dbffd55254",
+  "model_calls_before_reference": 0,
+  "preflight": {
+    "cases": [
+      {
+        "source_year": 2021,
+        "year": 2021,
+        "region": "financing-note-26-p72-l7-34",
+        "numeric_positions": 44,
+        "missing_positions": 46,
+        "checks": {
+          "недостаточно_данных": 18,
+          "пройдено": 1
+        },
+        "factorized_source_rows": 9,
+        "factorized_columns": 10,
+        "canonical_pairs": 90,
+        "model_calls": 0
+      },
+      {
+        "source_year": 2021,
+        "year": 2020,
+        "region": "financing-note-26-p73-l6-32",
+        "numeric_positions": 46,
+        "missing_positions": 44,
+        "checks": {
+          "недостаточно_данных": 17,
+          "пройдено": 2
+        },
+        "factorized_source_rows": 9,
+        "factorized_columns": 10,
+        "canonical_pairs": 90,
+        "model_calls": 0
+      },
+      {
+        "source_year": 2022,
+        "year": 2022,
+        "region": "financing-note-25-p70-l7-23",
+        "numeric_positions": 39,
+        "missing_positions": 31,
+        "checks": {
+          "недостаточно_данных": 17
+        },
+        "factorized_source_rows": 7,
+        "factorized_columns": 10,
+        "canonical_pairs": 70,
+        "model_calls": 0
+      },
+      {
+        "source_year": 2022,
+        "year": 2021,
+        "region": "financing-note-25-p70-l24-45",
+        "numeric_positions": 44,
+        "missing_positions": 46,
+        "checks": {
+          "недостаточно_данных": 18,
+          "пройдено": 1
+        },
+        "factorized_source_rows": 9,
+        "factorized_columns": 10,
+        "canonical_pairs": 90,
+        "model_calls": 0
+      },
+      {
+        "source_year": 2023,
+        "year": 2023,
+        "region": "financing-note-25-p67-l7-28",
+        "numeric_positions": 41,
+        "missing_positions": 31,
+        "checks": {
+          "недостаточно_данных": 15,
+          "пройдено": 2
+        },
+        "factorized_source_rows": 8,
+        "factorized_columns": 9,
+        "canonical_pairs": 72,
+        "model_calls": 0
+      },
+      {
+        "source_year": 2023,
+        "year": 2022,
+        "region": "financing-note-25-p67-l29-48",
+        "numeric_positions": 39,
+        "missing_positions": 24,
+        "checks": {
+          "недостаточно_данных": 15,
+          "пройдено": 1
+        },
+        "factorized_source_rows": 7,
+        "factorized_columns": 9,
+        "canonical_pairs": 63,
+        "model_calls": 0
+      },
+      {
+        "source_year": 2024,
+        "year": 2023,
+        "region": "financing-note-25-p60-l7-24",
+        "numeric_positions": 41,
+        "missing_positions": 31,
+        "checks": {
+          "недостаточно_данных": 15,
+          "пройдено": 2
+        },
+        "factorized_source_rows": 8,
+        "factorized_columns": 9,
+        "canonical_pairs": 72,
+        "model_calls": 0
+      },
+      {
+        "source_year": 2024,
+        "year": 2024,
+        "region": "financing-note-25-p60-l25-43",
+        "numeric_positions": 40,
+        "missing_positions": 32,
+        "checks": {
+          "недостаточно_данных": 15,
+          "пройдено": 2
+        },
+        "factorized_source_rows": 8,
+        "factorized_columns": 9,
+        "canonical_pairs": 72,
+        "model_calls": 0
+      },
+      {
+        "source_year": 2025,
+        "year": 2025,
+        "region": "financing-note-25-p57-l7-24",
+        "numeric_positions": 41,
+        "missing_positions": 31,
+        "checks": {
+          "недостаточно_данных": 15,
+          "пройдено": 2
+        },
+        "factorized_source_rows": 8,
+        "factorized_columns": 9,
+        "canonical_pairs": 72,
+        "model_calls": 0
+      },
+      {
+        "source_year": 2025,
+        "year": 2024,
+        "region": "financing-note-25-p57-l25-44",
+        "numeric_positions": 40,
+        "missing_positions": 32,
+        "checks": {
+          "недостаточно_данных": 15,
+          "пройдено": 2
+        },
+        "factorized_source_rows": 8,
+        "factorized_columns": 9,
+        "canonical_pairs": 72,
+        "model_calls": 0
+      }
+    ],
+    "reference_sha256": "fae73aaba4fc90d85c3e7a6650df6e4c581a59b69ade0ef9db0c07dbffd55254",
+    "model_calls": 0,
+    "source_numbers_modified": false,
+    "not_model_responses_or_imports": true
+  },
+  "fresh_run": {
+    "id": 49003508346,
+    "head_sha": "135795e892ab68c4168c5bd85cad46745fb00cf4",
+    "status": "completed",
+    "conclusion": "success",
+    "html_url": "https://github.com/AndreyDylevich/Agent_FI_analyst/actions/runs/49003508346",
+    "display_title": "История MTSS / rollforward_native_batch",
+    "requested_year": 2021,
+    "requested_topics": "ten fresh native multiline tables and two independent factorized classifier passes; manual reference frozen before model calls"
+  },
+  "fresh_provider_counts": {
+    "source_initial_unconstrained_caption_v8": {
+      "provider_calls": 20,
+      "tokens": 117889
+    },
+    "source_v8": {
+      "provider_calls": 10,
+      "tokens": 71602
+    },
+    "classifier_v8": {
+      "provider_calls": 20,
+      "tokens": 35282
+    }
+  },
+  "fresh_stages": [
+    {
+      "kind": "source_initial_unconstrained_caption_v8",
+      "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/multiline-financing-20261212/first-run/fresh-batch/rollforward_batch/2021/financing/rollforward_inventory/inventory/rollforward_inventory_check.json",
+      "sha256": "cbd54885e28948a6a73f6319e68b0dfeffd73dc0f9b5d1ee9b29e9b8e206a2c3",
+      "batches": [
+        {
+          "table": "financing-note-26-p72-l7-34",
+          "attempt": 1,
+          "contract_sha256": "a6fd35d0cef4c90c1878436bb771907d374c01485765d95a2c498a39582865fd",
+          "accepted": false,
+          "tokens": 8221,
+          "model": "GigaChat-2-Max:2.0.30.01",
+          "file": "financing-note-26-p72-l7-34-attempt-1.json",
+          "response_sha256": "eef2de86056538a4a0c0defbb3395b0621520564d28f29750e4a043e2f978ec4",
+          "error": "Нужна полная собственная подпись колонки"
+        },
+        {
+          "table": "financing-note-26-p72-l7-34",
+          "attempt": 2,
+          "contract_sha256": "a6fd35d0cef4c90c1878436bb771907d374c01485765d95a2c498a39582865fd",
+          "accepted": false,
+          "tokens": 8119,
+          "model": "GigaChat-2-Max:2.0.30.01",
+          "file": "financing-note-26-p72-l7-34-attempt-2.json",
+          "response_sha256": "f5dbb49409ea0484dcf0f718078dc47c2fbc011b0b8575e6c94c3cc1d05c642d",
+          "error": "Нужна полная собственная подпись колонки"
+        },
+        {
+          "table": "financing-note-26-p73-l6-32",
+          "attempt": 1,
+          "contract_sha256": "078aa98d94a020f34bb2409df60882ffd593a5bfbc3685993d46286baff7e83b",
+          "accepted": false,
+          "tokens": 7501,
+          "model": "GigaChat-2-Max:2.0.30.01",
+          "file": "financing-note-26-p73-l6-32-attempt-1.json",
+          "response_sha256": "9b682611fd5a4010aa2f1d296561761fc2bff8db43e1b2dc0889ddb65dd1ffb8",
+          "error": "Нужна полная собственная подпись колонки"
+        },
+        {
+          "table": "financing-note-26-p73-l6-32",
+          "attempt": 2,
+          "contract_sha256": "078aa98d94a020f34bb2409df60882ffd593a5bfbc3685993d46286baff7e83b",
+          "accepted": false,
+          "tokens": 8116,
+          "model": "GigaChat-2-Max:2.0.30.01",
+          "file": "financing-note-26-p73-l6-32-attempt-2.json",
+          "response_sha256": "9b682611fd5a4010aa2f1d296561761fc2bff8db43e1b2dc0889ddb65dd1ffb8",
+          "error": "Нужна полная собственная подпись колонки"
+        }
+      ]
+    },
+    {
+      "kind": "source_initial_unconstrained_caption_v8",
+      "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/multiline-financing-20261212/first-run/fresh-batch/rollforward_batch/2022/financing/rollforward_inventory/inventory/rollforward_inventory_check.json",
+      "sha256": "b088aad6e58994c33d0967707ad3e9ef105e49611b8a3caf90218524fcefe274",
+      "batches": [
+        {
+          "table": "financing-note-25-p70-l7-23",
+          "attempt": 1,
+          "contract_sha256": "8de598a47e7b4489d007ac9526869248e895d5b6639752df6ba264b1fc5b3eb1",
+          "accepted": false,
+          "tokens": 6130,
+          "model": "GigaChat-2-Max:2.0.30.01",
+          "file": "financing-note-25-p70-l7-23-attempt-1.json",
+          "response_sha256": "bc607d9df76c952b923d456ffc1683bf0d01111c47f1bfe26ca1708a029ca6fc",
+          "error": "Нужна полная собственная подпись колонки"
+        },
+        {
+          "table": "financing-note-25-p70-l7-23",
+          "attempt": 2,
+          "contract_sha256": "8de598a47e7b4489d007ac9526869248e895d5b6639752df6ba264b1fc5b3eb1",
+          "accepted": false,
+          "tokens": 2266,
+          "model": "GigaChat-2-Max:2.0.30.01",
+          "file": "financing-note-25-p70-l7-23-attempt-2.json",
+          "response_sha256": "1f3ea2aa99b70739edcfc15bfbfc9d97634e4a4f8a65d4b36f94eaaa7dd5e7c7",
+          "error": "Нужна полная собственная подпись колонки"
+        },
+        {
+          "table": "financing-note-25-p70-l24-45",
+          "attempt": 1,
+          "contract_sha256": "3325ae098e802364c89e085b2057cda6bf2cfe6852b298fd195fd1749c12620e",
+          "accepted": false,
+          "tokens": 7123,
+          "model": "GigaChat-2-Max:2.0.30.01",
+          "file": "financing-note-25-p70-l24-45-attempt-1.json",
+          "response_sha256": "512e893433f1222e2a8a014e67d99e96b5961cfb8a80d8aeeb1ddddf00b4cd5b",
+          "error": "Нужна полная собственная подпись колонки"
+        },
+        {
+          "table": "financing-note-25-p70-l24-45",
+          "attempt": 2,
+          "contract_sha256": "3325ae098e802364c89e085b2057cda6bf2cfe6852b298fd195fd1749c12620e",
+          "accepted": false,
+          "tokens": 7142,
+          "model": "GigaChat-2-Max:2.0.30.01",
+          "file": "financing-note-25-p70-l24-45-attempt-2.json",
+          "response_sha256": "9aa0f60615d250b9048b160725cc5e4c0a1aa8a93c01065c98b539708f9590dc",
+          "error": "Нужна полная собственная подпись колонки"
+        }
+      ]
+    },
+    {
+      "kind": "source_initial_unconstrained_caption_v8",
+      "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/multiline-financing-20261212/first-run/fresh-batch/rollforward_batch/2023/financing/rollforward_inventory/inventory/rollforward_inventory_check.json",
+      "sha256": "bce85bf88e40c31884dbc1a8ac7804eaed17e7fbbe34ff33395999a3999a70d1",
+      "batches": [
+        {
+          "table": "financing-note-25-p67-l7-28",
+          "attempt": 1,
+          "contract_sha256": "d4b06b498d9fc36825b2e4ecc27ec169c9fe08c1818cdba30d4355bed79310ef",
+          "accepted": false,
+          "tokens": 6282,
+          "model": "GigaChat-2-Max:2.0.30.01",
+          "file": "financing-note-25-p67-l7-28-attempt-1.json",
+          "response_sha256": "88e47bcb0f839344dfbb8eafdf24ab039ed83b0097245dba3997f10cd4af97a7",
+          "error": "Нужна полная собственная подпись колонки"
+        },
+        {
+          "table": "financing-note-25-p67-l7-28",
+          "attempt": 2,
+          "contract_sha256": "d4b06b498d9fc36825b2e4ecc27ec169c9fe08c1818cdba30d4355bed79310ef",
+          "accepted": false,
+          "tokens": 6308,
+          "model": "GigaChat-2-Max:2.0.30.01",
+          "file": "financing-note-25-p67-l7-28-attempt-2.json",
+          "response_sha256": "88e47bcb0f839344dfbb8eafdf24ab039ed83b0097245dba3997f10cd4af97a7",
+          "error": "Нужна полная собственная подпись колонки"
+        },
+        {
+          "table": "financing-note-25-p67-l29-48",
+          "attempt": 1,
+          "contract_sha256": "3d8e6cad8fa5fccd799277f1ffecfcbfd9ec234e5cfee71149412b2867e59888",
+          "accepted": false,
+          "tokens": 5801,
+          "model": "GigaChat-2-Max:2.0.30.01",
+          "file": "financing-note-25-p67-l29-48-attempt-1.json",
+          "response_sha256": "66efbaf5b1c03f97d4d511fe07546bf8f36ced5c22ad5543c6203f67a34d9939",
+          "error": "Нужна полная собственная подпись колонки"
+        },
+        {
+          "table": "financing-note-25-p67-l29-48",
+          "attempt": 2,
+          "contract_sha256": "3d8e6cad8fa5fccd799277f1ffecfcbfd9ec234e5cfee71149412b2867e59888",
+          "accepted": false,
+          "tokens": 1971,
+          "model": "GigaChat-2-Max:2.0.30.01",
+          "file": "financing-note-25-p67-l29-48-attempt-2.json",
+          "response_sha256": "66efbaf5b1c03f97d4d511fe07546bf8f36ced5c22ad5543c6203f67a34d9939",
+          "error": "Нужна полная собственная подпись колонки"
+        }
+      ]
+    },
+    {
+      "kind": "source_initial_unconstrained_caption_v8",
+      "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/multiline-financing-20261212/first-run/fresh-batch/rollforward_batch/2024/financing/rollforward_inventory/inventory/rollforward_inventory_check.json",
+      "sha256": "2439b57119fc5d091a1c81f2a4eb64c49d601191d9d1acbf9d961b6db1aec5c2",
+      "batches": [
+        {
+          "table": "financing-note-25-p60-l7-24",
+          "attempt": 1,
+          "contract_sha256": "cf8428b5c01c8e621340099569960aaebe44d1168e5958db3d1f0c82c76565ea",
+          "accepted": false,
+          "tokens": 6182,
+          "model": "GigaChat-2-Max:2.0.30.01",
+          "file": "financing-note-25-p60-l7-24-attempt-1.json",
+          "response_sha256": "19d6236ed519201570886cfe18722b8f845443ff02710cb0970a79a067f07319",
+          "error": "Нужна полная собственная подпись колонки"
+        },
+        {
+          "table": "financing-note-25-p60-l7-24",
+          "attempt": 2,
+          "contract_sha256": "cf8428b5c01c8e621340099569960aaebe44d1168e5958db3d1f0c82c76565ea",
+          "accepted": false,
+          "tokens": 2342,
+          "model": "GigaChat-2-Max:2.0.30.01",
+          "file": "financing-note-25-p60-l7-24-attempt-2.json",
+          "response_sha256": "19d6236ed519201570886cfe18722b8f845443ff02710cb0970a79a067f07319",
+          "error": "Нужна полная собственная подпись колонки"
+        },
+        {
+          "table": "financing-note-25-p60-l25-43",
+          "attempt": 1,
+          "contract_sha256": "88cc6e0318d28494fa58020412c7910650856bf546d53d2ff6755a05040479c8",
+          "accepted": false,
+          "tokens": 6754,
+          "model": "GigaChat-2-Max:2.0.30.01",
+          "file": "financing-note-25-p60-l25-43-attempt-1.json",
+          "response_sha256": "a439005bd2c91a4ebb1ed8683aa32693a6d73cc2fa67623e7149f3b6a0260e76",
+          "error": "Нужна полная собственная подпись колонки"
+        },
+        {
+          "table": "financing-note-25-p60-l25-43",
+          "attempt": 2,
+          "contract_sha256": "88cc6e0318d28494fa58020412c7910650856bf546d53d2ff6755a05040479c8",
+          "accepted": false,
+          "tokens": 6503,
+          "model": "GigaChat-2-Max:2.0.30.01",
+          "file": "financing-note-25-p60-l25-43-attempt-2.json",
+          "response_sha256": "0578e50c96f28cd1948fa2869968fd0ec603f41d565cd23bb686816a6dfe9497",
+          "error": "Нужна полная собственная подпись колонки"
+        }
+      ]
+    },
+    {
+      "kind": "source_initial_unconstrained_caption_v8",
+      "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/multiline-financing-20261212/first-run/fresh-batch/rollforward_batch/2025/financing/rollforward_inventory/inventory/rollforward_inventory_check.json",
+      "sha256": "25395fee9b1b300984d7ee1a4bcdbba221291a8eecb7158b7ff7640a612f2598",
+      "batches": [
+        {
+          "table": "financing-note-25-p57-l7-24",
+          "attempt": 1,
+          "contract_sha256": "9a96c6289dd8ff433c151e430f66fb2a7b408ea3ccd201e50a78436155f296c1",
+          "accepted": false,
+          "tokens": 6084,
+          "model": "GigaChat-2-Max:2.0.30.01",
+          "file": "financing-note-25-p57-l7-24-attempt-1.json",
+          "response_sha256": "a9521c3f7c31cf65a5c29299ef8fd4c9819c72a7964dfcceb88169667fe85e12",
+          "error": "Нужна полная собственная подпись колонки"
+        },
+        {
+          "table": "financing-note-25-p57-l7-24",
+          "attempt": 2,
+          "contract_sha256": "9a96c6289dd8ff433c151e430f66fb2a7b408ea3ccd201e50a78436155f296c1",
+          "accepted": false,
+          "tokens": 6115,
+          "model": "GigaChat-2-Max:2.0.30.01",
+          "file": "financing-note-25-p57-l7-24-attempt-2.json",
+          "response_sha256": "a9521c3f7c31cf65a5c29299ef8fd4c9819c72a7964dfcceb88169667fe85e12",
+          "error": "Нужна полная собственная подпись колонки"
+        },
+        {
+          "table": "financing-note-25-p57-l25-44",
+          "attempt": 1,
+          "contract_sha256": "a1dbeb049c05aacc42a8955269648d10551f4ee644c5a31a122bfbe657f359d1",
+          "accepted": false,
+          "tokens": 6168,
+          "model": "GigaChat-2-Max:2.0.30.01",
+          "file": "financing-note-25-p57-l25-44-attempt-1.json",
+          "response_sha256": "0c2a297fcbc928e499b6d9978fad548a6a363bbe85150782ca0f2942ba62d7dc",
+          "error": "Нужна полная собственная подпись колонки"
+        },
+        {
+          "table": "financing-note-25-p57-l25-44",
+          "attempt": 2,
+          "contract_sha256": "a1dbeb049c05aacc42a8955269648d10551f4ee644c5a31a122bfbe657f359d1",
+          "accepted": false,
+          "tokens": 2761,
+          "model": "GigaChat-2-Max:2.0.30.01",
+          "file": "financing-note-25-p57-l25-44-attempt-2.json",
+          "response_sha256": "4468779a0cb02d2f81b840f45fbc991d4e33e158347b0585039103e160fdb0ef",
+          "error": "Нужна полная собственная подпись колонки"
+        }
+      ]
+    },
+    {
+      "kind": "source_v8",
+      "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/multiline-financing-20261212/fresh-batch/rollforward_batch/2021/financing/rollforward_inventory/inventory/rollforward_inventory_check.json",
+      "sha256": "a49501c189afc744168c1873e4055a6d8e689d90a74b120adec0c80c0525c7b7",
+      "batches": [
+        {
+          "table": "financing-note-26-p72-l7-34",
+          "attempt": 1,
+          "contract_sha256": "3efcf9c039aa58bf23b3421dcf11907dd8ba73a5b81852e6c260097077218b5f",
+          "accepted": true,
+          "tokens": 8691,
+          "model": "GigaChat-2-Max:2.0.30.01",
+          "file": "financing-note-26-p72-l7-34-attempt-1.json",
+          "response_sha256": "a4a6183140b8cdf7a310974892d404a544c549d58a4c824bb9cd72e7a0608027"
+        },
+        {
+          "table": "financing-note-26-p73-l6-32",
+          "attempt": 1,
+          "contract_sha256": "d2f993309dd4083e787bd8e47d146496923793bc2fe3865cc2ccf27bcfd62bed",
+          "accepted": true,
+          "tokens": 8344,
+          "model": "GigaChat-2-Max:2.0.30.01",
+          "file": "financing-note-26-p73-l6-32-attempt-1.json",
+          "response_sha256": "b45db5f28026f8305f1454775eaa5372cf68aaeebd8823ae7557121f3d5425db"
+        }
+      ]
+    },
+    {
+      "kind": "source_v8",
+      "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/multiline-financing-20261212/fresh-batch/rollforward_batch/2022/financing/rollforward_inventory/inventory/rollforward_inventory_check.json",
+      "sha256": "a332741fe08fea44a43121b0933e709069b099a2774f2b47ea879ef9004e3548",
+      "batches": [
+        {
+          "table": "financing-note-25-p70-l7-23",
+          "attempt": 1,
+          "contract_sha256": "8fc22ab88c3e5924b13cc100aaf3bb4646853037ba948382697028ecf78e62ba",
+          "accepted": true,
+          "tokens": 6636,
+          "model": "GigaChat-2-Max:2.0.30.01",
+          "file": "financing-note-25-p70-l7-23-attempt-1.json",
+          "response_sha256": "2db230ec93ac0e2fe48a3d8b1b692cdf9b889cbf0240d133b84818ab8782297e"
+        },
+        {
+          "table": "financing-note-25-p70-l24-45",
+          "attempt": 1,
+          "contract_sha256": "184a5007ffb80a992e6fbd59ca39a1a7b856a6c63725d1cf85767b77eb9e4745",
+          "accepted": true,
+          "tokens": 8203,
+          "model": "GigaChat-2-Max:2.0.30.01",
+          "file": "financing-note-25-p70-l24-45-attempt-1.json",
+          "response_sha256": "a6c4fc07f8f411971bd5b9bf090c72b47b3e4cb9e9fb1b572fa40eae31ba767d"
+        }
+      ]
+    },
+    {
+      "kind": "source_v8",
+      "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/multiline-financing-20261212/fresh-batch/rollforward_batch/2023/financing/rollforward_inventory/inventory/rollforward_inventory_check.json",
+      "sha256": "e56d35dce5259e32670451200255933881d6fc02e012621b2abd4a0390ed8863",
+      "batches": [
+        {
+          "table": "financing-note-25-p67-l7-28",
+          "attempt": 1,
+          "contract_sha256": "8f875684ec91bffd63dbc8902b51b20d0d9cc0279809592c795c005710e4bc37",
+          "accepted": true,
+          "tokens": 6831,
+          "model": "GigaChat-2-Max:2.0.30.01",
+          "file": "financing-note-25-p67-l7-28-attempt-1.json",
+          "response_sha256": "5aeedc7df0fa56c9cbab9061d10bc15c1fc95b4869ce84ca15d4d40346c5c4ce"
+        },
+        {
+          "table": "financing-note-25-p67-l29-48",
+          "attempt": 1,
+          "contract_sha256": "6dffa81d0846ed7a0e10c79e57b23705c2855d5b52a7caea3693dca68ab238e6",
+          "accepted": true,
+          "tokens": 6258,
+          "model": "GigaChat-2-Max:2.0.30.01",
+          "file": "financing-note-25-p67-l29-48-attempt-1.json",
+          "response_sha256": "45ad756b6f970f101b34f4d1c4ede593085110c67339146a613096dd35e873f0"
+        }
+      ]
+    },
+    {
+      "kind": "source_v8",
+      "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/multiline-financing-20261212/fresh-batch/rollforward_batch/2024/financing/rollforward_inventory/inventory/rollforward_inventory_check.json",
+      "sha256": "e7331be30394294916c939b05f15c67b968c8b2532be61c056df2f6a8fed2883",
+      "batches": [
+        {
+          "table": "financing-note-25-p60-l7-24",
+          "attempt": 1,
+          "contract_sha256": "d9e7d6776931ced549c9e367a40c7859758d061d5f74c9cd4f149ed5acf2db2d",
+          "accepted": true,
+          "tokens": 6655,
+          "model": "GigaChat-2-Max:2.0.30.01",
+          "file": "financing-note-25-p60-l7-24-attempt-1.json",
+          "response_sha256": "9bf63595a921b6d28fc98916437f4fcd5b7e9976282470f2115a07a2e33dd6e6"
+        },
+        {
+          "table": "financing-note-25-p60-l25-43",
+          "attempt": 1,
+          "contract_sha256": "0958bbdebdaecaaeab1097710cd207d467992b7dadb9c6f84df7e0177064cdce",
+          "accepted": true,
+          "tokens": 6767,
+          "model": "GigaChat-2-Max:2.0.30.01",
+          "file": "financing-note-25-p60-l25-43-attempt-1.json",
+          "response_sha256": "603d7f8447655e15300f6d875aa20326235d2bac6455001550bf09e10126cb3a"
+        }
+      ]
+    },
+    {
+      "kind": "source_v8",
+      "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/multiline-financing-20261212/fresh-batch/rollforward_batch/2025/financing/rollforward_inventory/inventory/rollforward_inventory_check.json",
+      "sha256": "4e79afda38b9d523c0ab6027dbe52169884bc7ed7ba9a72b18db3d7e8034ae86",
+      "batches": [
+        {
+          "table": "financing-note-25-p57-l7-24",
+          "attempt": 1,
+          "contract_sha256": "11ff293898761990d95670872f7c1e7622e42dd0b265da42ff732783da8f8542",
+          "accepted": true,
+          "tokens": 6563,
+          "model": "GigaChat-2-Max:2.0.30.01",
+          "file": "financing-note-25-p57-l7-24-attempt-1.json",
+          "response_sha256": "1b59d3f16305b20a754dbabbfcbd236c1fb0ace19a688427712512cc75cfc7d5"
+        },
+        {
+          "table": "financing-note-25-p57-l25-44",
+          "attempt": 1,
+          "contract_sha256": "a1379351a96c2cc2e708d12834e1de1ebec4a1f4d1bb0c8f63cba5b8c9fa5aaf",
+          "accepted": true,
+          "tokens": 6654,
+          "model": "GigaChat-2-Max:2.0.30.01",
+          "file": "financing-note-25-p57-l25-44-attempt-1.json",
+          "response_sha256": "0b8b0eea064ae6611a3e40d506c5c1a943434b04db9fb8f4a4c3f9a5a5a323cf"
+        }
+      ]
+    },
+    {
+      "kind": "classifier_v8",
+      "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/multiline-financing-20261212/fresh-batch/rollforward_batch/2021/financing/rollforward_mapping/mapping/rollforward_mapping_check.json",
+      "sha256": "2f6ab779b4597821eb856887edce50a3b6076abf91394db32956dc81aca5a469",
+      "batches": [
+        {
+          "table": "financing-note-26-p72-l7-34",
+          "attempt": 1,
+          "contract_sha256": "ae79348af2d9898c123e2280a85d364e9a125413b85683f11c61625deef0de50",
+          "accepted": true,
+          "model": "GigaChat-2-Max:2.0.30.01",
+          "tokens": 2272,
+          "file": "financing-note-26-p72-l7-34-mapping-attempt-1.json",
+          "response_sha256": "a041fcf136a0235cad8aa1cb1d46c81bd5c5293e9e430dd84cd0f2a21126d7f6"
+        },
+        {
+          "table": "financing-note-26-p73-l6-32",
+          "attempt": 1,
+          "contract_sha256": "f65e9b9bcc7db3b291f8a0462ad43769f010b86967503f2172f4e89f7868435a",
+          "accepted": true,
+          "model": "GigaChat-2-Max:2.0.30.01",
+          "tokens": 2269,
+          "file": "financing-note-26-p73-l6-32-mapping-attempt-1.json",
+          "response_sha256": "175e4ee6297a14149e7170f2f9d92d39dbbec1fa51efd5bea3bf523170fd2960"
+        }
+      ]
+    },
+    {
+      "kind": "classifier_v8",
+      "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/multiline-financing-20261212/fresh-batch/rollforward_batch/2021/financing/rollforward_mapping_pass2/mapping/rollforward_mapping_check.json",
+      "sha256": "478043f76397ba9598693a37ad1bf5230a55dcecdd1c1ac06b32e52b031e97c5",
+      "batches": [
+        {
+          "table": "financing-note-26-p72-l7-34",
+          "attempt": 1,
+          "contract_sha256": "ae79348af2d9898c123e2280a85d364e9a125413b85683f11c61625deef0de50",
+          "accepted": true,
+          "model": "GigaChat-2-Max:2.0.30.01",
+          "tokens": 1045,
+          "file": "financing-note-26-p72-l7-34-mapping-attempt-1.json",
+          "response_sha256": "9cc71227be65de9ff6d3d47e8f1d559cd29fff060186f2c5cda8240b65541fee"
+        },
+        {
+          "table": "financing-note-26-p73-l6-32",
+          "attempt": 1,
+          "contract_sha256": "f65e9b9bcc7db3b291f8a0462ad43769f010b86967503f2172f4e89f7868435a",
+          "accepted": true,
+          "model": "GigaChat-2-Max:2.0.30.01",
+          "tokens": 2373,
+          "file": "financing-note-26-p73-l6-32-mapping-attempt-1.json",
+          "response_sha256": "18f4eccc4281ff5c8c0c8a88c6f4b91d7a5f9ebd6d6df58066fd809641b2bf29"
+        }
+      ]
+    },
+    {
+      "kind": "classifier_v8",
+      "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/multiline-financing-20261212/fresh-batch/rollforward_batch/2022/financing/rollforward_mapping/mapping/rollforward_mapping_check.json",
+      "sha256": "bb27b9a20a72507cb74b50b3f8ba44224df88030bfe93dfa88e6425bbc13786a",
+      "batches": [
+        {
+          "table": "financing-note-25-p70-l7-23",
+          "attempt": 1,
+          "contract_sha256": "08df9127dd43abca66825f54cd31d8f6f4d3db4be731e8c8955697e54d532f59",
+          "accepted": true,
+          "model": "GigaChat-2-Max:2.0.30.01",
+          "tokens": 1801,
+          "file": "financing-note-25-p70-l7-23-mapping-attempt-1.json",
+          "response_sha256": "fdbb820a4ce8d8509461aa459d638a7e2e687196633722689844171d97767c6f"
+        },
+        {
+          "table": "financing-note-25-p70-l24-45",
+          "attempt": 1,
+          "contract_sha256": "78dcd1ac21907588918e2b2b59c9e0839a3570a4966a07f5f627b255660a11a4",
+          "accepted": true,
+          "model": "GigaChat-2-Max:2.0.30.01",
+          "tokens": 2024,
+          "file": "financing-note-25-p70-l24-45-mapping-attempt-1.json",
+          "response_sha256": "8f0eb92910e2e137ee0c255877fd6a1696177fc77191e57ae175eef38d47fe7b"
+        }
+      ]
+    },
+    {
+      "kind": "classifier_v8",
+      "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/multiline-financing-20261212/fresh-batch/rollforward_batch/2022/financing/rollforward_mapping_pass2/mapping/rollforward_mapping_check.json",
+      "sha256": "d1c385bd9001cb8c620e3e0bd2e52fe2ab63dc9e6b23dadaa262cde1afe38190",
+      "batches": [
+        {
+          "table": "financing-note-25-p70-l7-23",
+          "attempt": 1,
+          "contract_sha256": "08df9127dd43abca66825f54cd31d8f6f4d3db4be731e8c8955697e54d532f59",
+          "accepted": true,
+          "model": "GigaChat-2-Max:2.0.30.01",
+          "tokens": 1768,
+          "file": "financing-note-25-p70-l7-23-mapping-attempt-1.json",
+          "response_sha256": "1d710dd139181f501de4b1ef547b3aa51d123353031c5643a7d2158bbae0c250"
+        },
+        {
+          "table": "financing-note-25-p70-l24-45",
+          "attempt": 1,
+          "contract_sha256": "78dcd1ac21907588918e2b2b59c9e0839a3570a4966a07f5f627b255660a11a4",
+          "accepted": true,
+          "model": "GigaChat-2-Max:2.0.30.01",
+          "tokens": 849,
+          "file": "financing-note-25-p70-l24-45-mapping-attempt-1.json",
+          "response_sha256": "ccedd437eef564d92460a08be6e319330345cbc969d0f116d789015c75a594aa"
+        }
+      ]
+    },
+    {
+      "kind": "classifier_v8",
+      "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/multiline-financing-20261212/fresh-batch/rollforward_batch/2023/financing/rollforward_mapping/mapping/rollforward_mapping_check.json",
+      "sha256": "a7b16560a78c603ac6deb31e3c96a3eba1fd5ee75424673250c9dfbfe8af1014",
+      "batches": [
+        {
+          "table": "financing-note-25-p67-l7-28",
+          "attempt": 1,
+          "contract_sha256": "330d4ec5eb3789ca8843906688aa04c83d5bb8680b10425247d2940f396cb238",
+          "accepted": true,
+          "model": "GigaChat-2-Max:2.0.30.01",
+          "tokens": 1947,
+          "file": "financing-note-25-p67-l7-28-mapping-attempt-1.json",
+          "response_sha256": "76f637de340081017cbf7eebeec5c3a70c9581280e5216c1ffb11aed44d2bf18"
+        },
+        {
+          "table": "financing-note-25-p67-l29-48",
+          "attempt": 1,
+          "contract_sha256": "1c2c2e56ce49235a61fe55a900ed90130ca28471c229dbf3846b7be6f6e042a7",
+          "accepted": true,
+          "model": "GigaChat-2-Max:2.0.30.01",
+          "tokens": 1779,
+          "file": "financing-note-25-p67-l29-48-mapping-attempt-1.json",
+          "response_sha256": "ec4c7172a2891d9910e63d259c25cda0020d6ddddbb79c2887bb858b1558dcbd"
+        }
+      ]
+    },
+    {
+      "kind": "classifier_v8",
+      "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/multiline-financing-20261212/fresh-batch/rollforward_batch/2023/financing/rollforward_mapping_pass2/mapping/rollforward_mapping_check.json",
+      "sha256": "54f39fb8d46db7919fa4c7ed198e37878d657e48fd726246fcf00e5a0d15bf1e",
+      "batches": [
+        {
+          "table": "financing-note-25-p67-l7-28",
+          "attempt": 1,
+          "contract_sha256": "330d4ec5eb3789ca8843906688aa04c83d5bb8680b10425247d2940f396cb238",
+          "accepted": true,
+          "model": "GigaChat-2-Max:2.0.30.01",
+          "tokens": 739,
+          "file": "financing-note-25-p67-l7-28-mapping-attempt-1.json",
+          "response_sha256": "5ff979a0d81b08ac3612ec063485e0ad4b94ac8e8768e275801940394a323067"
+        },
+        {
+          "table": "financing-note-25-p67-l29-48",
+          "attempt": 1,
+          "contract_sha256": "1c2c2e56ce49235a61fe55a900ed90130ca28471c229dbf3846b7be6f6e042a7",
+          "accepted": true,
+          "model": "GigaChat-2-Max:2.0.30.01",
+          "tokens": 1793,
+          "file": "financing-note-25-p67-l29-48-mapping-attempt-1.json",
+          "response_sha256": "223cad5ee270602ff58563c5c691bac008f325281dfa60e52022ae2de2a0d04c"
+        }
+      ]
+    },
+    {
+      "kind": "classifier_v8",
+      "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/multiline-financing-20261212/fresh-batch/rollforward_batch/2024/financing/rollforward_mapping/mapping/rollforward_mapping_check.json",
+      "sha256": "feb42da32d639d5283b654d91c38d76c2cc2e835dfc1d0b76aff8b07e9663551",
+      "batches": [
+        {
+          "table": "financing-note-25-p60-l7-24",
+          "attempt": 1,
+          "contract_sha256": "bdd2ca92fbd28fa14e4264db1a952000be89241aa3938af6d7f539fd1040b9a4",
+          "accepted": true,
+          "model": "GigaChat-2-Max:2.0.30.01",
+          "tokens": 1746,
+          "file": "financing-note-25-p60-l7-24-mapping-attempt-1.json",
+          "response_sha256": "b7442dea68417f03b85fa41ba772925eb449e44c9013bf4a65fb38efbe0758c6"
+        },
+        {
+          "table": "financing-note-25-p60-l25-43",
+          "attempt": 1,
+          "contract_sha256": "235706c6d26e546dde220516690bf576176b0d23dc60e2206a92a53cf43e3703",
+          "accepted": true,
+          "model": "GigaChat-2-Max:2.0.30.01",
+          "tokens": 1780,
+          "file": "financing-note-25-p60-l25-43-mapping-attempt-1.json",
+          "response_sha256": "d5fae802d1a2bbe07cf102ff458bc056dc50405a5bfa8fdd9b792ee6632e5494"
+        }
+      ]
+    },
+    {
+      "kind": "classifier_v8",
+      "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/multiline-financing-20261212/fresh-batch/rollforward_batch/2024/financing/rollforward_mapping_pass2/mapping/rollforward_mapping_check.json",
+      "sha256": "9b59a402cd9b7f7ec3c75fe8ce7e9ebe8605ffe64f6a6bd80cb47be330eddaab",
+      "batches": [
+        {
+          "table": "financing-note-25-p60-l7-24",
+          "attempt": 1,
+          "contract_sha256": "bdd2ca92fbd28fa14e4264db1a952000be89241aa3938af6d7f539fd1040b9a4",
+          "accepted": true,
+          "model": "GigaChat-2-Max:2.0.30.01",
+          "tokens": 1704,
+          "file": "financing-note-25-p60-l7-24-mapping-attempt-1.json",
+          "response_sha256": "69bcc050f2559c0ed2f3309a4cc81ead5f40e1688aade5bcf8df484bc3c930f9"
+        },
+        {
+          "table": "financing-note-25-p60-l25-43",
+          "attempt": 1,
+          "contract_sha256": "235706c6d26e546dde220516690bf576176b0d23dc60e2206a92a53cf43e3703",
+          "accepted": true,
+          "model": "GigaChat-2-Max:2.0.30.01",
+          "tokens": 1803,
+          "file": "financing-note-25-p60-l25-43-mapping-attempt-1.json",
+          "response_sha256": "451ba6e476982a7d29ae8e3db31831bdcabcc5ae6338616a3ce8b058b98d6967"
+        }
+      ]
+    },
+    {
+      "kind": "classifier_v8",
+      "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/multiline-financing-20261212/fresh-batch/rollforward_batch/2025/financing/rollforward_mapping/mapping/rollforward_mapping_check.json",
+      "sha256": "7d57b288656b4ab0148cab1c252e74cdd7e780897445c23be48c5f708f90f2b0",
+      "batches": [
+        {
+          "table": "financing-note-25-p57-l7-24",
+          "attempt": 1,
+          "contract_sha256": "a5764e84b64a72eb4c6ea1f016e9e670116b25d14977914c9e3c2cd1b8c6f787",
+          "accepted": true,
+          "model": "GigaChat-2-Max:2.0.30.01",
+          "tokens": 1900,
+          "file": "financing-note-25-p57-l7-24-mapping-attempt-1.json",
+          "response_sha256": "7dab210e67fd5177ada9c4e1d76cbf7ec20d120c94c29acc3d1bc260159d122b"
+        },
+        {
+          "table": "financing-note-25-p57-l25-44",
+          "attempt": 1,
+          "contract_sha256": "ceaaec9a4879c0ca02588039175f1c0df9ff527f282fd59b7c33150bdaa93fdc",
+          "accepted": true,
+          "model": "GigaChat-2-Max:2.0.30.01",
+          "tokens": 1852,
+          "file": "financing-note-25-p57-l25-44-mapping-attempt-1.json",
+          "response_sha256": "2dc1061126825d4ccd8e733a71854d37c5976cfa55bc29d7ba0f1f0877d8c59a"
+        }
+      ]
+    },
+    {
+      "kind": "classifier_v8",
+      "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/multiline-financing-20261212/fresh-batch/rollforward_batch/2025/financing/rollforward_mapping_pass2/mapping/rollforward_mapping_check.json",
+      "sha256": "e07e0915871e277108b234bb167edd0baf741c92b9133bcc9e945bcff19e5e41",
+      "batches": [
+        {
+          "table": "financing-note-25-p57-l7-24",
+          "attempt": 1,
+          "contract_sha256": "a5764e84b64a72eb4c6ea1f016e9e670116b25d14977914c9e3c2cd1b8c6f787",
+          "accepted": true,
+          "model": "GigaChat-2-Max:2.0.30.01",
+          "tokens": 1956,
+          "file": "financing-note-25-p57-l7-24-mapping-attempt-1.json",
+          "response_sha256": "a288e2dc9cf9891d5986a42209603e2bee3cb74e24b628ae9f063bf8ea70cac0"
+        },
+        {
+          "table": "financing-note-25-p57-l25-44",
+          "attempt": 1,
+          "contract_sha256": "ceaaec9a4879c0ca02588039175f1c0df9ff527f282fd59b7c33150bdaa93fdc",
+          "accepted": true,
+          "model": "GigaChat-2-Max:2.0.30.01",
+          "tokens": 1882,
+          "file": "financing-note-25-p57-l25-44-mapping-attempt-1.json",
+          "response_sha256": "6e5e3b33c4b7ce8d276ec099cb30b37479569a8db09bd2a1868bdb52e501bff0"
+        }
+      ]
+    }
+  ],
+  "source_validation": {
+    "cases": [
+      {
+        "year": 2021,
+        "numeric_positions": 90,
+        "missing_positions": 90,
+        "selected_candidates": 90,
+        "stable_selected_candidates": 90,
+        "unselected_numeric_positions": 0,
+        "selection_differences_between_passes": [],
+        "all_selected_values_and_own_definitions_match_reference": true,
+        "source_checks": {
+          "недостаточно_данных": 35,
+          "пройдено": 3
+        },
+        "native_import_version": 1,
+        "cached_replay_model_calls": 0,
+        "fresh_classifier_passes": 2
+      },
+      {
+        "year": 2022,
+        "numeric_positions": 83,
+        "missing_positions": 77,
+        "selected_candidates": 83,
+        "stable_selected_candidates": 83,
+        "unselected_numeric_positions": 0,
+        "selection_differences_between_passes": [],
+        "all_selected_values_and_own_definitions_match_reference": true,
+        "source_checks": {
+          "недостаточно_данных": 35,
+          "пройдено": 1
+        },
+        "native_import_version": 1,
+        "cached_replay_model_calls": 0,
+        "fresh_classifier_passes": 2
+      },
+      {
+        "year": 2023,
+        "numeric_positions": 80,
+        "missing_positions": 55,
+        "selected_candidates": 80,
+        "stable_selected_candidates": 80,
+        "unselected_numeric_positions": 0,
+        "selection_differences_between_passes": [],
+        "all_selected_values_and_own_definitions_match_reference": true,
+        "source_checks": {
+          "недостаточно_данных": 30,
+          "пройдено": 3
+        },
+        "native_import_version": 1,
+        "cached_replay_model_calls": 0,
+        "fresh_classifier_passes": 2
+      },
+      {
+        "year": 2024,
+        "numeric_positions": 81,
+        "missing_positions": 63,
+        "selected_candidates": 81,
+        "stable_selected_candidates": 81,
+        "unselected_numeric_positions": 0,
+        "selection_differences_between_passes": [],
+        "all_selected_values_and_own_definitions_match_reference": true,
+        "source_checks": {
+          "недостаточно_данных": 30,
+          "пройдено": 4
+        },
+        "native_import_version": 1,
+        "cached_replay_model_calls": 0,
+        "fresh_classifier_passes": 2
+      },
+      {
+        "year": 2025,
+        "numeric_positions": 81,
+        "missing_positions": 63,
+        "selected_candidates": 81,
+        "stable_selected_candidates": 81,
+        "unselected_numeric_positions": 0,
+        "selection_differences_between_passes": [],
+        "all_selected_values_and_own_definitions_match_reference": true,
+        "source_checks": {
+          "недостаточно_данных": 30,
+          "пройдено": 4
+        },
+        "native_import_version": 1,
+        "cached_replay_model_calls": 0,
+        "fresh_classifier_passes": 2
+      }
+    ],
+    "numeric_positions": 415,
+    "missing_positions": 348,
+    "selected_candidates": 415,
+    "source_checks": {
+      "недостаточно_данных": 160,
+      "пройдено": 15
+    },
+    "source_numbers_modified": false,
+    "model_calls_in_review": 0,
+    "fresh_classifier_passes": 2,
+    "mapping_version": 8
+  },
+  "fresh_classifier_passes": 2,
+  "selection_differences_between_passes": 0,
+  "numeric_selection_differences": 0,
+  "financial_admission": {
+    "ticker": "MTSS",
+    "source_years": [
+      2021,
+      2022,
+      2023,
+      2024,
+      2025
+    ],
+    "source_tables": 10,
+    "cases": [
+      {
+        "year": 2021,
+        "selected_observations": 90,
+        "numeric_source_positions": 90,
+        "source_missing": 90,
+        "financial_checks": {
+          "недостаточно_данных": 35,
+          "пройдено": 3
+        },
+        "raw_database": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/multiline-financing-20261212/2021/imported.db",
+        "raw_sha256": "0e9147788c25c8c10bc2535e3b6a7472f10ae1c6df310094560746ca4c158657",
+        "reviewed_database": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/multiline-financing-20261212/2021/reviewed.db",
+        "reviewed_sha256": "2f602d274c706ea1a26622c25b7be83f8b3cd4955857e6a798cdcaaaa29ffe59",
+        "basis": "ifrs_annual",
+        "policy_record": {
+          "meta_key": "ifrs_document_policy:1:f4c819683b0ef89a3312b26199697118a517ac2c5bc3539bb364c1ffd3c9e07a",
+          "policy": {
+            "version": 1,
+            "pdf_sha256": "3c60892d36b2d90d3b6de49be1b0eb1e50ec29d809edf491a2f5f7d2e5a4ccee",
+            "ticker": "MTSS",
+            "period_start": "2021-01-01",
+            "period_end": "2021-12-31",
+            "period_type": "FY",
+            "review_scope": [
+              "financial_reporting_basis",
+              "lease_payment_caption"
+            ],
+            "profile_sha256": "7c3719b0a295e0122cc3e704d0228d14657b9e97a5d7719bbd7eb129f2a77b09",
+            "reviewer": "Codex: проверка исходных титулов/заявленной основы и подписей арендных платежей, 28.11.2026",
+            "reason": "Ограниченный обзор: подтверждены указанная основа годового выпуска и собственная подпись арендного платежа. Отсутствие записей в остальных массивах не означает отсутствия изменений политик/периметра. Полная сопоставимость не одобрена.",
+            "evidence": {
+              "annual_title": {
+                "topic": "accounting_basis",
+                "page": 1,
+                "quote": "Консолидированная финансовая отчетность\nна 31 декабря 2021 и 2020 годов и\nза 2021, 2020 и 2019 годы и\nаудиторское заключение независимого аудитора",
+                "start_line": 7,
+                "end_line": 10,
+                "text_method": "native"
+              },
+              "basis_standard": {
+                "topic": "accounting_basis",
+                "page": 3,
+                "quote": "2021 года, в соответствии с Международными стандартами финансовой отчетности",
+                "start_line": 24,
+                "end_line": 24,
+                "text_method": "native"
+              },
+              "lease_caption": {
+                "topic": "ifrs16",
+                "page": 18,
+                "quote": "Погашение основной суммы обязательств по аренде                                     (16,516)             (15,054)             (15,154)",
+                "start_line": 13,
+                "end_line": 13,
+                "text_method": "native"
+              }
+            },
+            "financial_reporting_basis": {
+              "kind": "ifrs_annual",
+              "evidence_ids": [
+                "annual_title",
+                "basis_standard"
+              ]
+            },
+            "policy_changes": [],
+            "perimeter_events": [],
+            "comparative_presentation": [],
+            "ifrs16": {
+              "lease_payment_definition": "principal_explicit",
+              "evidence_ids": [
+                "lease_caption"
+              ]
+            },
+            "ifrs18": {
+              "adoption": "not_disclosed_in_reviewed_notes",
+              "evidence_ids": [],
+              "transition_bridge_reviewed": false
+            },
+            "cash_flow_classifications": [],
+            "source_numbers_modified": false,
+            "source_financial_statuses_modified": false,
+            "comparability_approved": false,
+            "limitation": "Просмотренные раскрытия подтверждают только явно описанные свойства конкретного выпуска. Не подтверждают постоянный периметр всех сравнительных периодов, полноту финансовых проверок или автоматическую сопоставимость.",
+            "document_id": 1
+          },
+          "policy_sha256": "f4c819683b0ef89a3312b26199697118a517ac2c5bc3539bb364c1ffd3c9e07a",
+          "source_numbers_modified": false,
+          "source_financial_statuses_modified": false,
+          "comparability_approved": false
+        },
+        "idempotent_import_and_financial_review_bytewise_unchanged": true,
+        "selector_gate_checked_before_and_after": true,
+        "source_numbers_signs_dates_units_and_other_fields_preserved": true,
+        "metric_values_created": 0
+      },
+      {
+        "year": 2022,
+        "selected_observations": 83,
+        "numeric_source_positions": 83,
+        "source_missing": 77,
+        "financial_checks": {
+          "недостаточно_данных": 35,
+          "пройдено": 1
+        },
+        "raw_database": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/multiline-financing-20261212/2022/imported.db",
+        "raw_sha256": "d37007ff527aefdaa49763356dfd6ca56b3a0ecfedc7e691414ffd7cce169f2c",
+        "reviewed_database": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/multiline-financing-20261212/2022/reviewed.db",
+        "reviewed_sha256": "abb0ce35383343e774878dfd72d3582de7b932bbfc0606610cfba1b08004162f",
+        "basis": "ifrs_annual",
+        "policy_record": {
+          "meta_key": "ifrs_document_policy:1:c103c753bb9a83b98f2a4430a9da26c7e4c8fbc14b771ede6da5f3a1e199fdfd",
+          "policy": {
+            "version": 1,
+            "pdf_sha256": "ae2da2e15ca9706cc9888b17403bd2337c80b152078fa74b17b600757edb3251",
+            "ticker": "MTSS",
+            "period_start": "2022-01-01",
+            "period_end": "2022-12-31",
+            "period_type": "FY",
+            "review_scope": [
+              "financial_reporting_basis",
+              "lease_payment_caption"
+            ],
+            "profile_sha256": "f637598dc8a571627ab0fc983f6f2371c02ffb32c97d87122b183e5f85aa2f5c",
+            "reviewer": "Codex — визуальный просмотр оригинала 12.12.2026",
+            "reason": "Ограниченный обзор титула, аудиторского утверждения об основе и собственной подписи арендного платежа. Платёж из ОДДС не подставляется в матрицу финансирования. Политики, периметр и сопоставимость не одобрены.",
+            "evidence": {
+              "annual_title": {
+                "topic": "accounting_basis",
+                "page": 1,
+                "quote": "Консолидированная финансовая отчетность\nна 31 декабря 2022 и 2021 годов и\nза 2022, 2021 и 2020 годы и\nаудиторское заключение независимого аудитора",
+                "start_line": 7,
+                "end_line": 10,
+                "text_method": "native"
+              },
+              "basis_standard": {
+                "topic": "accounting_basis",
+                "page": 3,
+                "quote": "из трех лет в периоде, завершившемся 31 декабря 2022           года, в соответствии\nс Международными стандартами финансовой отчетности («МСФО»).",
+                "start_line": 22,
+                "end_line": 23,
+                "text_method": "native"
+              },
+              "lease_caption": {
+                "topic": "ifrs16",
+                "page": 18,
+                "quote": "Погашение основной суммы обязательств по аренде                                   (16,443)            (16,516)             (15,054)",
+                "start_line": 15,
+                "end_line": 15,
+                "text_method": "native"
+              }
+            },
+            "financial_reporting_basis": {
+              "kind": "ifrs_annual",
+              "evidence_ids": [
+                "annual_title",
+                "basis_standard"
+              ]
+            },
+            "policy_changes": [],
+            "perimeter_events": [],
+            "comparative_presentation": [],
+            "ifrs16": {
+              "lease_payment_definition": "principal_explicit",
+              "evidence_ids": [
+                "lease_caption"
+              ]
+            },
+            "ifrs18": {
+              "adoption": "not_disclosed_in_reviewed_notes",
+              "evidence_ids": [],
+              "transition_bridge_reviewed": false
+            },
+            "cash_flow_classifications": [],
+            "source_numbers_modified": false,
+            "source_financial_statuses_modified": false,
+            "comparability_approved": false,
+            "limitation": "Просмотренные раскрытия подтверждают только явно описанные свойства конкретного выпуска. Не подтверждают постоянный периметр всех сравнительных периодов, полноту финансовых проверок или автоматическую сопоставимость.",
+            "document_id": 1
+          },
+          "policy_sha256": "c103c753bb9a83b98f2a4430a9da26c7e4c8fbc14b771ede6da5f3a1e199fdfd",
+          "source_numbers_modified": false,
+          "source_financial_statuses_modified": false,
+          "comparability_approved": false
+        },
+        "idempotent_import_and_financial_review_bytewise_unchanged": true,
+        "selector_gate_checked_before_and_after": true,
+        "source_numbers_signs_dates_units_and_other_fields_preserved": true,
+        "metric_values_created": 0
+      },
+      {
+        "year": 2023,
+        "selected_observations": 80,
+        "numeric_source_positions": 80,
+        "source_missing": 55,
+        "financial_checks": {
+          "недостаточно_данных": 30,
+          "пройдено": 3
+        },
+        "raw_database": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/multiline-financing-20261212/2023/imported.db",
+        "raw_sha256": "d5fdd1ee635a6a283f23bb6809288a54211f4937d4c8f52725a8e2c43677ee94",
+        "reviewed_database": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/multiline-financing-20261212/2023/reviewed.db",
+        "reviewed_sha256": "63f73793fc9070e72f1ac0681200ccd8f840f7aeae4f4e80a174417759925280",
+        "basis": "ifrs_annual",
+        "policy_record": {
+          "meta_key": "ifrs_document_policy:1:cce3199d903cfde45bf5c63eab4c7f3a7df39b81d11466465c5e6a26be65ede3",
+          "policy": {
+            "version": 1,
+            "pdf_sha256": "8b631a3f90574c2a9b4f4b621b304969cd9e888f37f0c912d34255ec45dfb563",
+            "ticker": "MTSS",
+            "period_start": "2023-01-01",
+            "period_end": "2023-12-31",
+            "period_type": "FY",
+            "review_scope": [
+              "financial_reporting_basis",
+              "lease_payment_caption"
+            ],
+            "profile_sha256": "ff253ec692acfdc1c23a1053f3eb9b892fafa207c46f9c92f601ce1337eed9b3",
+            "reviewer": "Codex: проверка исходных титулов/заявленной основы и подписей арендных платежей, 28.11.2026",
+            "reason": "Ограниченный обзор: подтверждены указанная основа годового выпуска и собственная подпись арендного платежа. Отсутствие записей в остальных массивах не означает отсутствия изменений политик/периметра. Полная сопоставимость не одобрена.",
+            "evidence": {
+              "annual_title": {
+                "topic": "accounting_basis",
+                "page": 1,
+                "quote": "Консолидированная финансовая отчетность\nна 31 декабря 2023 и 2022 годов и\nза 2023, 2022 и 2021 годы и\nаудиторское заключение независимого аудитора",
+                "start_line": 7,
+                "end_line": 10,
+                "text_method": "native"
+              },
+              "basis_standard": {
+                "topic": "accounting_basis",
+                "page": 3,
+                "quote": "2023 года, в соответствии с Международными стандартами финансовой отчетности",
+                "start_line": 23,
+                "end_line": 23,
+                "text_method": "native"
+              },
+              "lease_caption": {
+                "topic": "ifrs16",
+                "page": 18,
+                "quote": "Погашение основной суммы обязательств по аренде                              (19,785)                (16,443)                (16,516)",
+                "start_line": 13,
+                "end_line": 13,
+                "text_method": "native"
+              }
+            },
+            "financial_reporting_basis": {
+              "kind": "ifrs_annual",
+              "evidence_ids": [
+                "annual_title",
+                "basis_standard"
+              ]
+            },
+            "policy_changes": [],
+            "perimeter_events": [],
+            "comparative_presentation": [],
+            "ifrs16": {
+              "lease_payment_definition": "principal_explicit",
+              "evidence_ids": [
+                "lease_caption"
+              ]
+            },
+            "ifrs18": {
+              "adoption": "not_disclosed_in_reviewed_notes",
+              "evidence_ids": [],
+              "transition_bridge_reviewed": false
+            },
+            "cash_flow_classifications": [],
+            "source_numbers_modified": false,
+            "source_financial_statuses_modified": false,
+            "comparability_approved": false,
+            "limitation": "Просмотренные раскрытия подтверждают только явно описанные свойства конкретного выпуска. Не подтверждают постоянный периметр всех сравнительных периодов, полноту финансовых проверок или автоматическую сопоставимость.",
+            "document_id": 1
+          },
+          "policy_sha256": "cce3199d903cfde45bf5c63eab4c7f3a7df39b81d11466465c5e6a26be65ede3",
+          "source_numbers_modified": false,
+          "source_financial_statuses_modified": false,
+          "comparability_approved": false
+        },
+        "idempotent_import_and_financial_review_bytewise_unchanged": true,
+        "selector_gate_checked_before_and_after": true,
+        "source_numbers_signs_dates_units_and_other_fields_preserved": true,
+        "metric_values_created": 0
+      },
+      {
+        "year": 2024,
+        "selected_observations": 81,
+        "numeric_source_positions": 81,
+        "source_missing": 63,
+        "financial_checks": {
+          "недостаточно_данных": 30,
+          "пройдено": 4
+        },
+        "raw_database": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/multiline-financing-20261212/2024/imported.db",
+        "raw_sha256": "0636d140fa522a952f72ca64bc73dfca31bbb1e38cdb468173bc9b60b14ef351",
+        "reviewed_database": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/multiline-financing-20261212/2024/reviewed.db",
+        "reviewed_sha256": "000f0ecbaff888a09c98edd586f9c5c28d91b562fbff61be57ca0028dcaff8f9",
+        "basis": "ifrs_annual",
+        "policy_record": {
+          "meta_key": "ifrs_document_policy:1:43b321e07cbe911588a8f3fecbbdde3ea200bf4b4541202f66ffc91d135e657d",
+          "policy": {
+            "version": 1,
+            "pdf_sha256": "3df7e0bf53631d326d041eeb7693c7c5b8166c43c76aca62161575e20ae32870",
+            "ticker": "MTSS",
+            "period_start": "2024-01-01",
+            "period_end": "2024-12-31",
+            "period_type": "FY",
+            "review_scope": [
+              "financial_reporting_basis",
+              "lease_payment_caption"
+            ],
+            "profile_sha256": "5d38d560502a8660483e71f0c18ae4282703350005efa0aedc2833956f4dc8ef",
+            "reviewer": "Codex — визуальный просмотр оригинала 12.12.2026",
+            "reason": "Ограниченный обзор титула, аудиторского утверждения об основе и собственной подписи арендного платежа. Платёж из ОДДС не подставляется в матрицу финансирования. Политики, периметр и сопоставимость не одобрены.",
+            "evidence": {
+              "annual_title": {
+                "topic": "accounting_basis",
+                "page": 1,
+                "quote": "                    Консолидированная финансовая отчетность\n                    за 2024 год и\n                    аудиторское заключение независимого аудитора",
+                "start_line": 6,
+                "end_line": 8,
+                "text_method": "native"
+              },
+              "basis_standard": {
+                "topic": "accounting_basis",
+                "page": 3,
+                "quote": "денежных средств за 2024 год в соответствии с Международными стандартами\nфинансовой отчетности («МСФО»).",
+                "start_line": 21,
+                "end_line": 22,
+                "text_method": "native"
+              },
+              "lease_caption": {
+                "topic": "ifrs16",
+                "page": 16,
+                "quote": "Погашение основной суммы обязательств по аренде                                            (18,925)             (19,785)",
+                "start_line": 15,
+                "end_line": 15,
+                "text_method": "native"
+              }
+            },
+            "financial_reporting_basis": {
+              "kind": "ifrs_annual",
+              "evidence_ids": [
+                "annual_title",
+                "basis_standard"
+              ]
+            },
+            "policy_changes": [],
+            "perimeter_events": [],
+            "comparative_presentation": [],
+            "ifrs16": {
+              "lease_payment_definition": "principal_explicit",
+              "evidence_ids": [
+                "lease_caption"
+              ]
+            },
+            "ifrs18": {
+              "adoption": "not_disclosed_in_reviewed_notes",
+              "evidence_ids": [],
+              "transition_bridge_reviewed": false
+            },
+            "cash_flow_classifications": [],
+            "source_numbers_modified": false,
+            "source_financial_statuses_modified": false,
+            "comparability_approved": false,
+            "limitation": "Просмотренные раскрытия подтверждают только явно описанные свойства конкретного выпуска. Не подтверждают постоянный периметр всех сравнительных периодов, полноту финансовых проверок или автоматическую сопоставимость.",
+            "document_id": 1
+          },
+          "policy_sha256": "43b321e07cbe911588a8f3fecbbdde3ea200bf4b4541202f66ffc91d135e657d",
+          "source_numbers_modified": false,
+          "source_financial_statuses_modified": false,
+          "comparability_approved": false
+        },
+        "idempotent_import_and_financial_review_bytewise_unchanged": true,
+        "selector_gate_checked_before_and_after": true,
+        "source_numbers_signs_dates_units_and_other_fields_preserved": true,
+        "metric_values_created": 0
+      },
+      {
+        "year": 2025,
+        "selected_observations": 81,
+        "numeric_source_positions": 81,
+        "source_missing": 63,
+        "financial_checks": {
+          "недостаточно_данных": 30,
+          "пройдено": 4
+        },
+        "raw_database": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/multiline-financing-20261212/2025/imported.db",
+        "raw_sha256": "132485c3c0ff1364cc57ea08110a829eaf45712fa7fd011fdcac476cda3f1f28",
+        "reviewed_database": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/multiline-financing-20261212/2025/reviewed.db",
+        "reviewed_sha256": "55eea2ae54df37f0d9892e5323bf0eb6606de8a7ac90fb6bd319f4da4b80e17e",
+        "basis": "ifrs_annual",
+        "policy_record": {
+          "meta_key": "ifrs_document_policy:1:4d76f71a1cde4c93fcc2234bbb5f3ae865bd4eb48231e9db1a9bedf96513790c",
+          "policy": {
+            "version": 1,
+            "pdf_sha256": "b29c1eae526d930a9b2c8ce8da6749bad296cf0cf1ed6744c88139918b1bc357",
+            "ticker": "MTSS",
+            "period_start": "2025-01-01",
+            "period_end": "2025-12-31",
+            "period_type": "FY",
+            "review_scope": [
+              "financial_reporting_basis",
+              "lease_payment_caption"
+            ],
+            "profile_sha256": "379334c16ecdbd78c6d580a01613cbc67643f9e2cd83320049349d28b8d0f9c9",
+            "reviewer": "Codex: проверка исходных титулов/заявленной основы и подписей арендных платежей, 28.11.2026",
+            "reason": "Ограниченный обзор: подтверждены указанная основа годового выпуска и собственная подпись арендного платежа. Отсутствие записей в остальных массивах не означает отсутствия изменений политик/периметра. Полная сопоставимость не одобрена.",
+            "evidence": {
+              "annual_title": {
+                "topic": "accounting_basis",
+                "page": 1,
+                "quote": "Консолидированная финансовая отчетность\nза 2025 год и аудиторское заключение\nнезависимого аудитора",
+                "start_line": 7,
+                "end_line": 9,
+                "text_method": "native"
+              },
+              "basis_standard": {
+                "topic": "accounting_basis",
+                "page": 3,
+                "quote": "финансовой отчетности («МСФО»).",
+                "start_line": 21,
+                "end_line": 21,
+                "text_method": "native"
+              },
+              "lease_caption": {
+                "topic": "ifrs16",
+                "page": 15,
+                "quote": "Погашение основной суммы обязательств по аренде                                          (20,269)             (18,925)",
+                "start_line": 15,
+                "end_line": 15,
+                "text_method": "native"
+              }
+            },
+            "financial_reporting_basis": {
+              "kind": "ifrs_annual",
+              "evidence_ids": [
+                "annual_title",
+                "basis_standard"
+              ]
+            },
+            "policy_changes": [],
+            "perimeter_events": [],
+            "comparative_presentation": [],
+            "ifrs16": {
+              "lease_payment_definition": "principal_explicit",
+              "evidence_ids": [
+                "lease_caption"
+              ]
+            },
+            "ifrs18": {
+              "adoption": "not_disclosed_in_reviewed_notes",
+              "evidence_ids": [],
+              "transition_bridge_reviewed": false
+            },
+            "cash_flow_classifications": [],
+            "source_numbers_modified": false,
+            "source_financial_statuses_modified": false,
+            "comparability_approved": false,
+            "limitation": "Просмотренные раскрытия подтверждают только явно описанные свойства конкретного выпуска. Не подтверждают постоянный периметр всех сравнительных периодов, полноту финансовых проверок или автоматическую сопоставимость.",
+            "document_id": 1
+          },
+          "policy_sha256": "4d76f71a1cde4c93fcc2234bbb5f3ae865bd4eb48231e9db1a9bedf96513790c",
+          "source_numbers_modified": false,
+          "source_financial_statuses_modified": false,
+          "comparability_approved": false
+        },
+        "idempotent_import_and_financial_review_bytewise_unchanged": true,
+        "selector_gate_checked_before_and_after": true,
+        "source_numbers_signs_dates_units_and_other_fields_preserved": true,
+        "metric_values_created": 0
+      }
+    ],
+    "numeric_source_positions": 415,
+    "source_missing_positions": 348,
+    "selected_observations": 415,
+    "financial_checks": {
+      "недостаточно_данных": 160,
+      "пройдено": 15
+    },
+    "native_import_version": 1,
+    "native_financial_review_version": 10,
+    "new_databases": 10,
+    "source_digits_signs_dates_units_unmodified": true,
+    "comparability_approved": false,
+    "financial_audit_complete": false,
+    "stage4_complete": false,
+    "model_calls_in_import_or_review": 0
+  },
+  "preservation": {
+    "all_preexisting_databases_bytewise_unchanged": 205,
+    "new_validation_databases": [
+      "validation/multiline-financing-20261212/2021/imported.db",
+      "validation/multiline-financing-20261212/2021/reviewed.db",
+      "validation/multiline-financing-20261212/2022/imported.db",
+      "validation/multiline-financing-20261212/2022/reviewed.db",
+      "validation/multiline-financing-20261212/2023/imported.db",
+      "validation/multiline-financing-20261212/2023/reviewed.db",
+      "validation/multiline-financing-20261212/2024/imported.db",
+      "validation/multiline-financing-20261212/2024/reviewed.db",
+      "validation/multiline-financing-20261212/2025/imported.db",
+      "validation/multiline-financing-20261212/2025/reviewed.db"
+    ],
+    "root_main_and_index_unchanged": true,
+    "all_runtime_files_match_tested_checkout": 354,
+    "all_58_previous_dictionary_definitions_unchanged": true,
+    "all_previous_dictionary_entries_unchanged": 454,
+    "new_source_only_definitions": 94,
+    "legacy_financing_dictionary_through_v7_unchanged": 26,
+    "v6_mapping_system_sha256_preserved": "631a76fb46432d5728cac95961c68529278a3089d10b4c17e4b4eb58572c89e3",
+    "inventory_v1_v7_mapping_v1_v7_native_and_ocr_import_review_preserved": true,
+    "legacy_stored_observations": 858,
+    "legacy_database_copies": 32,
+    "prior_24_metric_values_and_states_unchanged": true,
+    "source_pdfs_reference_and_images_unmodified": true,
+    "native_text_or_source_numbers_modified": false,
+    "company_or_pdf_extraction_profiles_added": false,
+    "fresh_response_hashes_verified": [
+      {
+        "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/multiline-financing-20261212/fresh-batch/rollforward_batch/2022/financing/rollforward_inventory/inventory/rollforward_inventory_check.json",
+        "sha256": "2db230ec93ac0e2fe48a3d8b1b692cdf9b889cbf0240d133b84818ab8782297e",
+        "accepted": true
+      },
+      {
+        "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/multiline-financing-20261212/fresh-batch/rollforward_batch/2022/financing/rollforward_inventory/inventory/rollforward_inventory_check.json",
+        "sha256": "a6c4fc07f8f411971bd5b9bf090c72b47b3e4cb9e9fb1b572fa40eae31ba767d",
+        "accepted": true
+      },
+      {
+        "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/multiline-financing-20261212/fresh-batch/rollforward_batch/2022/financing/rollforward_mapping/source_revalidation/rollforward_inventory_check.json",
+        "sha256": "2db230ec93ac0e2fe48a3d8b1b692cdf9b889cbf0240d133b84818ab8782297e",
+        "accepted": true
+      },
+      {
+        "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/multiline-financing-20261212/fresh-batch/rollforward_batch/2022/financing/rollforward_mapping/source_revalidation/rollforward_inventory_check.json",
+        "sha256": "a6c4fc07f8f411971bd5b9bf090c72b47b3e4cb9e9fb1b572fa40eae31ba767d",
+        "accepted": true
+      },
+      {
+        "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/multiline-financing-20261212/fresh-batch/rollforward_batch/2022/financing/rollforward_mapping_pass2/source_revalidation/rollforward_inventory_check.json",
+        "sha256": "2db230ec93ac0e2fe48a3d8b1b692cdf9b889cbf0240d133b84818ab8782297e",
+        "accepted": true
+      },
+      {
+        "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/multiline-financing-20261212/fresh-batch/rollforward_batch/2022/financing/rollforward_mapping_pass2/source_revalidation/rollforward_inventory_check.json",
+        "sha256": "a6c4fc07f8f411971bd5b9bf090c72b47b3e4cb9e9fb1b572fa40eae31ba767d",
+        "accepted": true
+      },
+      {
+        "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/multiline-financing-20261212/fresh-batch/rollforward_batch/2025/financing/rollforward_inventory/inventory/rollforward_inventory_check.json",
+        "sha256": "1b59d3f16305b20a754dbabbfcbd236c1fb0ace19a688427712512cc75cfc7d5",
+        "accepted": true
+      },
+      {
+        "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/multiline-financing-20261212/fresh-batch/rollforward_batch/2025/financing/rollforward_inventory/inventory/rollforward_inventory_check.json",
+        "sha256": "0b8b0eea064ae6611a3e40d506c5c1a943434b04db9fb8f4a4c3f9a5a5a323cf",
+        "accepted": true
+      },
+      {
+        "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/multiline-financing-20261212/fresh-batch/rollforward_batch/2025/financing/rollforward_mapping/source_revalidation/rollforward_inventory_check.json",
+        "sha256": "1b59d3f16305b20a754dbabbfcbd236c1fb0ace19a688427712512cc75cfc7d5",
+        "accepted": true
+      },
+      {
+        "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/multiline-financing-20261212/fresh-batch/rollforward_batch/2025/financing/rollforward_mapping/source_revalidation/rollforward_inventory_check.json",
+        "sha256": "0b8b0eea064ae6611a3e40d506c5c1a943434b04db9fb8f4a4c3f9a5a5a323cf",
+        "accepted": true
+      },
+      {
+        "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/multiline-financing-20261212/fresh-batch/rollforward_batch/2025/financing/rollforward_mapping_pass2/source_revalidation/rollforward_inventory_check.json",
+        "sha256": "1b59d3f16305b20a754dbabbfcbd236c1fb0ace19a688427712512cc75cfc7d5",
+        "accepted": true
+      },
+      {
+        "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/multiline-financing-20261212/fresh-batch/rollforward_batch/2025/financing/rollforward_mapping_pass2/source_revalidation/rollforward_inventory_check.json",
+        "sha256": "0b8b0eea064ae6611a3e40d506c5c1a943434b04db9fb8f4a4c3f9a5a5a323cf",
+        "accepted": true
+      },
+      {
+        "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/multiline-financing-20261212/fresh-batch/rollforward_batch/2024/financing/rollforward_inventory/inventory/rollforward_inventory_check.json",
+        "sha256": "9bf63595a921b6d28fc98916437f4fcd5b7e9976282470f2115a07a2e33dd6e6",
+        "accepted": true
+      },
+      {
+        "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/multiline-financing-20261212/fresh-batch/rollforward_batch/2024/financing/rollforward_inventory/inventory/rollforward_inventory_check.json",
+        "sha256": "603d7f8447655e15300f6d875aa20326235d2bac6455001550bf09e10126cb3a",
+        "accepted": true
+      },
+      {
+        "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/multiline-financing-20261212/fresh-batch/rollforward_batch/2024/financing/rollforward_mapping/source_revalidation/rollforward_inventory_check.json",
+        "sha256": "9bf63595a921b6d28fc98916437f4fcd5b7e9976282470f2115a07a2e33dd6e6",
+        "accepted": true
+      },
+      {
+        "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/multiline-financing-20261212/fresh-batch/rollforward_batch/2024/financing/rollforward_mapping/source_revalidation/rollforward_inventory_check.json",
+        "sha256": "603d7f8447655e15300f6d875aa20326235d2bac6455001550bf09e10126cb3a",
+        "accepted": true
+      },
+      {
+        "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/multiline-financing-20261212/fresh-batch/rollforward_batch/2024/financing/rollforward_mapping_pass2/source_revalidation/rollforward_inventory_check.json",
+        "sha256": "9bf63595a921b6d28fc98916437f4fcd5b7e9976282470f2115a07a2e33dd6e6",
+        "accepted": true
+      },
+      {
+        "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/multiline-financing-20261212/fresh-batch/rollforward_batch/2024/financing/rollforward_mapping_pass2/source_revalidation/rollforward_inventory_check.json",
+        "sha256": "603d7f8447655e15300f6d875aa20326235d2bac6455001550bf09e10126cb3a",
+        "accepted": true
+      },
+      {
+        "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/multiline-financing-20261212/fresh-batch/rollforward_batch/2023/financing/rollforward_inventory/inventory/rollforward_inventory_check.json",
+        "sha256": "5aeedc7df0fa56c9cbab9061d10bc15c1fc95b4869ce84ca15d4d40346c5c4ce",
+        "accepted": true
+      },
+      {
+        "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/multiline-financing-20261212/fresh-batch/rollforward_batch/2023/financing/rollforward_inventory/inventory/rollforward_inventory_check.json",
+        "sha256": "45ad756b6f970f101b34f4d1c4ede593085110c67339146a613096dd35e873f0",
+        "accepted": true
+      },
+      {
+        "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/multiline-financing-20261212/fresh-batch/rollforward_batch/2023/financing/rollforward_mapping/source_revalidation/rollforward_inventory_check.json",
+        "sha256": "5aeedc7df0fa56c9cbab9061d10bc15c1fc95b4869ce84ca15d4d40346c5c4ce",
+        "accepted": true
+      },
+      {
+        "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/multiline-financing-20261212/fresh-batch/rollforward_batch/2023/financing/rollforward_mapping/source_revalidation/rollforward_inventory_check.json",
+        "sha256": "45ad756b6f970f101b34f4d1c4ede593085110c67339146a613096dd35e873f0",
+        "accepted": true
+      },
+      {
+        "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/multiline-financing-20261212/fresh-batch/rollforward_batch/2023/financing/rollforward_mapping_pass2/source_revalidation/rollforward_inventory_check.json",
+        "sha256": "5aeedc7df0fa56c9cbab9061d10bc15c1fc95b4869ce84ca15d4d40346c5c4ce",
+        "accepted": true
+      },
+      {
+        "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/multiline-financing-20261212/fresh-batch/rollforward_batch/2023/financing/rollforward_mapping_pass2/source_revalidation/rollforward_inventory_check.json",
+        "sha256": "45ad756b6f970f101b34f4d1c4ede593085110c67339146a613096dd35e873f0",
+        "accepted": true
+      },
+      {
+        "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/multiline-financing-20261212/fresh-batch/rollforward_batch/2021/financing/rollforward_inventory/inventory/rollforward_inventory_check.json",
+        "sha256": "a4a6183140b8cdf7a310974892d404a544c549d58a4c824bb9cd72e7a0608027",
+        "accepted": true
+      },
+      {
+        "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/multiline-financing-20261212/fresh-batch/rollforward_batch/2021/financing/rollforward_inventory/inventory/rollforward_inventory_check.json",
+        "sha256": "b45db5f28026f8305f1454775eaa5372cf68aaeebd8823ae7557121f3d5425db",
+        "accepted": true
+      },
+      {
+        "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/multiline-financing-20261212/fresh-batch/rollforward_batch/2021/financing/rollforward_mapping/source_revalidation/rollforward_inventory_check.json",
+        "sha256": "a4a6183140b8cdf7a310974892d404a544c549d58a4c824bb9cd72e7a0608027",
+        "accepted": true
+      },
+      {
+        "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/multiline-financing-20261212/fresh-batch/rollforward_batch/2021/financing/rollforward_mapping/source_revalidation/rollforward_inventory_check.json",
+        "sha256": "b45db5f28026f8305f1454775eaa5372cf68aaeebd8823ae7557121f3d5425db",
+        "accepted": true
+      },
+      {
+        "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/multiline-financing-20261212/fresh-batch/rollforward_batch/2021/financing/rollforward_mapping_pass2/source_revalidation/rollforward_inventory_check.json",
+        "sha256": "a4a6183140b8cdf7a310974892d404a544c549d58a4c824bb9cd72e7a0608027",
+        "accepted": true
+      },
+      {
+        "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/multiline-financing-20261212/fresh-batch/rollforward_batch/2021/financing/rollforward_mapping_pass2/source_revalidation/rollforward_inventory_check.json",
+        "sha256": "b45db5f28026f8305f1454775eaa5372cf68aaeebd8823ae7557121f3d5425db",
+        "accepted": true
+      },
+      {
+        "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/multiline-financing-20261212/first-run/fresh-batch/rollforward_batch/2022/financing/rollforward_inventory/inventory/rollforward_inventory_check.json",
+        "sha256": "bc607d9df76c952b923d456ffc1683bf0d01111c47f1bfe26ca1708a029ca6fc",
+        "accepted": false
+      },
+      {
+        "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/multiline-financing-20261212/first-run/fresh-batch/rollforward_batch/2022/financing/rollforward_inventory/inventory/rollforward_inventory_check.json",
+        "sha256": "1f3ea2aa99b70739edcfc15bfbfc9d97634e4a4f8a65d4b36f94eaaa7dd5e7c7",
+        "accepted": false
+      },
+      {
+        "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/multiline-financing-20261212/first-run/fresh-batch/rollforward_batch/2022/financing/rollforward_inventory/inventory/rollforward_inventory_check.json",
+        "sha256": "512e893433f1222e2a8a014e67d99e96b5961cfb8a80d8aeeb1ddddf00b4cd5b",
+        "accepted": false
+      },
+      {
+        "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/multiline-financing-20261212/first-run/fresh-batch/rollforward_batch/2022/financing/rollforward_inventory/inventory/rollforward_inventory_check.json",
+        "sha256": "9aa0f60615d250b9048b160725cc5e4c0a1aa8a93c01065c98b539708f9590dc",
+        "accepted": false
+      },
+      {
+        "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/multiline-financing-20261212/first-run/fresh-batch/rollforward_batch/2025/financing/rollforward_inventory/inventory/rollforward_inventory_check.json",
+        "sha256": "a9521c3f7c31cf65a5c29299ef8fd4c9819c72a7964dfcceb88169667fe85e12",
+        "accepted": false
+      },
+      {
+        "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/multiline-financing-20261212/first-run/fresh-batch/rollforward_batch/2025/financing/rollforward_inventory/inventory/rollforward_inventory_check.json",
+        "sha256": "a9521c3f7c31cf65a5c29299ef8fd4c9819c72a7964dfcceb88169667fe85e12",
+        "accepted": false
+      },
+      {
+        "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/multiline-financing-20261212/first-run/fresh-batch/rollforward_batch/2025/financing/rollforward_inventory/inventory/rollforward_inventory_check.json",
+        "sha256": "0c2a297fcbc928e499b6d9978fad548a6a363bbe85150782ca0f2942ba62d7dc",
+        "accepted": false
+      },
+      {
+        "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/multiline-financing-20261212/first-run/fresh-batch/rollforward_batch/2025/financing/rollforward_inventory/inventory/rollforward_inventory_check.json",
+        "sha256": "4468779a0cb02d2f81b840f45fbc991d4e33e158347b0585039103e160fdb0ef",
+        "accepted": false
+      },
+      {
+        "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/multiline-financing-20261212/first-run/fresh-batch/rollforward_batch/2024/financing/rollforward_inventory/inventory/rollforward_inventory_check.json",
+        "sha256": "19d6236ed519201570886cfe18722b8f845443ff02710cb0970a79a067f07319",
+        "accepted": false
+      },
+      {
+        "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/multiline-financing-20261212/first-run/fresh-batch/rollforward_batch/2024/financing/rollforward_inventory/inventory/rollforward_inventory_check.json",
+        "sha256": "19d6236ed519201570886cfe18722b8f845443ff02710cb0970a79a067f07319",
+        "accepted": false
+      },
+      {
+        "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/multiline-financing-20261212/first-run/fresh-batch/rollforward_batch/2024/financing/rollforward_inventory/inventory/rollforward_inventory_check.json",
+        "sha256": "a439005bd2c91a4ebb1ed8683aa32693a6d73cc2fa67623e7149f3b6a0260e76",
+        "accepted": false
+      },
+      {
+        "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/multiline-financing-20261212/first-run/fresh-batch/rollforward_batch/2024/financing/rollforward_inventory/inventory/rollforward_inventory_check.json",
+        "sha256": "0578e50c96f28cd1948fa2869968fd0ec603f41d565cd23bb686816a6dfe9497",
+        "accepted": false
+      },
+      {
+        "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/multiline-financing-20261212/first-run/fresh-batch/rollforward_batch/2023/financing/rollforward_inventory/inventory/rollforward_inventory_check.json",
+        "sha256": "88e47bcb0f839344dfbb8eafdf24ab039ed83b0097245dba3997f10cd4af97a7",
+        "accepted": false
+      },
+      {
+        "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/multiline-financing-20261212/first-run/fresh-batch/rollforward_batch/2023/financing/rollforward_inventory/inventory/rollforward_inventory_check.json",
+        "sha256": "88e47bcb0f839344dfbb8eafdf24ab039ed83b0097245dba3997f10cd4af97a7",
+        "accepted": false
+      },
+      {
+        "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/multiline-financing-20261212/first-run/fresh-batch/rollforward_batch/2023/financing/rollforward_inventory/inventory/rollforward_inventory_check.json",
+        "sha256": "66efbaf5b1c03f97d4d511fe07546bf8f36ced5c22ad5543c6203f67a34d9939",
+        "accepted": false
+      },
+      {
+        "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/multiline-financing-20261212/first-run/fresh-batch/rollforward_batch/2023/financing/rollforward_inventory/inventory/rollforward_inventory_check.json",
+        "sha256": "66efbaf5b1c03f97d4d511fe07546bf8f36ced5c22ad5543c6203f67a34d9939",
+        "accepted": false
+      },
+      {
+        "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/multiline-financing-20261212/first-run/fresh-batch/rollforward_batch/2021/financing/rollforward_inventory/inventory/rollforward_inventory_check.json",
+        "sha256": "eef2de86056538a4a0c0defbb3395b0621520564d28f29750e4a043e2f978ec4",
+        "accepted": false
+      },
+      {
+        "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/multiline-financing-20261212/first-run/fresh-batch/rollforward_batch/2021/financing/rollforward_inventory/inventory/rollforward_inventory_check.json",
+        "sha256": "f5dbb49409ea0484dcf0f718078dc47c2fbc011b0b8575e6c94c3cc1d05c642d",
+        "accepted": false
+      },
+      {
+        "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/multiline-financing-20261212/first-run/fresh-batch/rollforward_batch/2021/financing/rollforward_inventory/inventory/rollforward_inventory_check.json",
+        "sha256": "9b682611fd5a4010aa2f1d296561761fc2bff8db43e1b2dc0889ddb65dd1ffb8",
+        "accepted": false
+      },
+      {
+        "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/multiline-financing-20261212/first-run/fresh-batch/rollforward_batch/2021/financing/rollforward_inventory/inventory/rollforward_inventory_check.json",
+        "sha256": "9b682611fd5a4010aa2f1d296561761fc2bff8db43e1b2dc0889ddb65dd1ffb8",
+        "accepted": false
+      },
+      {
+        "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/multiline-financing-20261212/fresh-batch/rollforward_batch/2022/financing/rollforward_mapping/mapping/rollforward_mapping_check.json",
+        "sha256": "fdbb820a4ce8d8509461aa459d638a7e2e687196633722689844171d97767c6f",
+        "accepted": true
+      },
+      {
+        "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/multiline-financing-20261212/fresh-batch/rollforward_batch/2022/financing/rollforward_mapping/mapping/rollforward_mapping_check.json",
+        "sha256": "8f0eb92910e2e137ee0c255877fd6a1696177fc77191e57ae175eef38d47fe7b",
+        "accepted": true
+      },
+      {
+        "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/multiline-financing-20261212/fresh-batch/rollforward_batch/2022/financing/rollforward_mapping_pass2/mapping/rollforward_mapping_check.json",
+        "sha256": "1d710dd139181f501de4b1ef547b3aa51d123353031c5643a7d2158bbae0c250",
+        "accepted": true
+      },
+      {
+        "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/multiline-financing-20261212/fresh-batch/rollforward_batch/2022/financing/rollforward_mapping_pass2/mapping/rollforward_mapping_check.json",
+        "sha256": "ccedd437eef564d92460a08be6e319330345cbc969d0f116d789015c75a594aa",
+        "accepted": true
+      },
+      {
+        "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/multiline-financing-20261212/fresh-batch/rollforward_batch/2025/financing/rollforward_mapping/mapping/rollforward_mapping_check.json",
+        "sha256": "7dab210e67fd5177ada9c4e1d76cbf7ec20d120c94c29acc3d1bc260159d122b",
+        "accepted": true
+      },
+      {
+        "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/multiline-financing-20261212/fresh-batch/rollforward_batch/2025/financing/rollforward_mapping/mapping/rollforward_mapping_check.json",
+        "sha256": "2dc1061126825d4ccd8e733a71854d37c5976cfa55bc29d7ba0f1f0877d8c59a",
+        "accepted": true
+      },
+      {
+        "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/multiline-financing-20261212/fresh-batch/rollforward_batch/2025/financing/rollforward_mapping_pass2/mapping/rollforward_mapping_check.json",
+        "sha256": "a288e2dc9cf9891d5986a42209603e2bee3cb74e24b628ae9f063bf8ea70cac0",
+        "accepted": true
+      },
+      {
+        "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/multiline-financing-20261212/fresh-batch/rollforward_batch/2025/financing/rollforward_mapping_pass2/mapping/rollforward_mapping_check.json",
+        "sha256": "6e5e3b33c4b7ce8d276ec099cb30b37479569a8db09bd2a1868bdb52e501bff0",
+        "accepted": true
+      },
+      {
+        "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/multiline-financing-20261212/fresh-batch/rollforward_batch/2024/financing/rollforward_mapping/mapping/rollforward_mapping_check.json",
+        "sha256": "b7442dea68417f03b85fa41ba772925eb449e44c9013bf4a65fb38efbe0758c6",
+        "accepted": true
+      },
+      {
+        "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/multiline-financing-20261212/fresh-batch/rollforward_batch/2024/financing/rollforward_mapping/mapping/rollforward_mapping_check.json",
+        "sha256": "d5fae802d1a2bbe07cf102ff458bc056dc50405a5bfa8fdd9b792ee6632e5494",
+        "accepted": true
+      },
+      {
+        "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/multiline-financing-20261212/fresh-batch/rollforward_batch/2024/financing/rollforward_mapping_pass2/mapping/rollforward_mapping_check.json",
+        "sha256": "69bcc050f2559c0ed2f3309a4cc81ead5f40e1688aade5bcf8df484bc3c930f9",
+        "accepted": true
+      },
+      {
+        "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/multiline-financing-20261212/fresh-batch/rollforward_batch/2024/financing/rollforward_mapping_pass2/mapping/rollforward_mapping_check.json",
+        "sha256": "451ba6e476982a7d29ae8e3db31831bdcabcc5ae6338616a3ce8b058b98d6967",
+        "accepted": true
+      },
+      {
+        "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/multiline-financing-20261212/fresh-batch/rollforward_batch/2023/financing/rollforward_mapping/mapping/rollforward_mapping_check.json",
+        "sha256": "76f637de340081017cbf7eebeec5c3a70c9581280e5216c1ffb11aed44d2bf18",
+        "accepted": true
+      },
+      {
+        "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/multiline-financing-20261212/fresh-batch/rollforward_batch/2023/financing/rollforward_mapping/mapping/rollforward_mapping_check.json",
+        "sha256": "ec4c7172a2891d9910e63d259c25cda0020d6ddddbb79c2887bb858b1558dcbd",
+        "accepted": true
+      },
+      {
+        "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/multiline-financing-20261212/fresh-batch/rollforward_batch/2023/financing/rollforward_mapping_pass2/mapping/rollforward_mapping_check.json",
+        "sha256": "5ff979a0d81b08ac3612ec063485e0ad4b94ac8e8768e275801940394a323067",
+        "accepted": true
+      },
+      {
+        "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/multiline-financing-20261212/fresh-batch/rollforward_batch/2023/financing/rollforward_mapping_pass2/mapping/rollforward_mapping_check.json",
+        "sha256": "223cad5ee270602ff58563c5c691bac008f325281dfa60e52022ae2de2a0d04c",
+        "accepted": true
+      },
+      {
+        "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/multiline-financing-20261212/fresh-batch/rollforward_batch/2021/financing/rollforward_mapping/mapping/rollforward_mapping_check.json",
+        "sha256": "a041fcf136a0235cad8aa1cb1d46c81bd5c5293e9e430dd84cd0f2a21126d7f6",
+        "accepted": true
+      },
+      {
+        "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/multiline-financing-20261212/fresh-batch/rollforward_batch/2021/financing/rollforward_mapping/mapping/rollforward_mapping_check.json",
+        "sha256": "175e4ee6297a14149e7170f2f9d92d39dbbec1fa51efd5bea3bf523170fd2960",
+        "accepted": true
+      },
+      {
+        "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/multiline-financing-20261212/fresh-batch/rollforward_batch/2021/financing/rollforward_mapping_pass2/mapping/rollforward_mapping_check.json",
+        "sha256": "9cc71227be65de9ff6d3d47e8f1d559cd29fff060186f2c5cda8240b65541fee",
+        "accepted": true
+      },
+      {
+        "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/multiline-financing-20261212/fresh-batch/rollforward_batch/2021/financing/rollforward_mapping_pass2/mapping/rollforward_mapping_check.json",
+        "sha256": "18f4eccc4281ff5c8c0c8a88c6f4b91d7a5f9ebd6d6df58066fd809641b2bf29",
+        "accepted": true
+      }
+    ],
+    "canonical_prompt_version_unchanged": 52,
+    "canonical_schema_version_unchanged": 16,
+    "sqlite_schema_version_unchanged": 3
+  },
+  "tests": {
+    "full_passed": 1754,
+    "full_seconds": 1295.25,
+    "targeted": {
+      "source_mapping_native_legacy_passed": 98,
+      "latest_batch_passed": 18,
+      "literal_source_contract_passed": 50,
+      "targeted_overlaps_full": true
+    }
+  },
+  "source_numbers_signs_dates_units_modified": false,
+  "native_pages_disguised_as_ocr": false,
+  "company_or_pdf_extraction_profiles_added": false,
+  "financial_audit_complete": false,
+  "global_classification_stability_accepted": false,
+  "comparability_approved": false,
+  "stage4_complete": false,
+  "next_coverage_discovery": {
+    "path": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/multiline-financing-20261212/next-coverage/addresses.json",
+    "sha256": "9ebb3dbb0f8cbc63582b50c609e95fa38d34dc2f8f856aae9cf8988657f61b78",
+    "documents": 13,
+    "locator_candidates_only": true,
+    "financial_admission": false,
+    "priority_gaps": {
+      "discovery_only": true,
+      "new_model_calls": 0,
+      "financial_admission": false,
+      "items": [
+        {
+          "ticker": "MVID",
+          "year": 2023,
+          "pdf_sha256": "9f5c4cddbf21bfa6ef686ece6dc94f43cb181f4b49c1e061e4d08ea2de785914",
+          "state": "supplementary_non_ifrs_scope_detected_by_source_text",
+          "primary_candidates": {
+            "balance": [
+              9
+            ],
+            "income": [
+              10
+            ],
+            "cash_flow": [
+              12,
+              13
+            ]
+          },
+          "additional_candidates_with_distinct_header": [
+            71,
+            72,
+            73
+          ],
+          "source_header": "ДОПОЛНИТЕЛЬНАЯ ИНФОРМАЦИЯ О ВЛИЯНИИ СТАНДАРТА МСФО 16",
+          "evidence_path": "validation/multiline-financing-20261212/next-coverage/mvid2023-duplicate-form-headings.txt",
+          "evidence_sha256": "f04e80c888a276a885868809b89c804f48a2b840407e40e24d4058ff7dadfa3a",
+          "next_check": "Bind the primary-form scope before general coverage/extraction; inspect the preceding accounting principles for the separate IFRS16 supplement. Do not select or exclude observations by equal amounts.",
+          "supplement_principles_evidence": {
+            "path": "validation/multiline-financing-20261212/next-coverage/mvid2023-supplement-principles-p70.txt",
+            "sha256": "b639dfb6a910c72ed60148934169964efd32d55999423cf4da3c3c35b33f7597",
+            "page": 70,
+            "start_line": 5,
+            "end_line": 18
+          },
+          "source_principles": "Source explicitly states IAS17 lease principles instead of IFRS16 and says the supplement is not IFRS reporting. Primary and supplementary data must retain separate presentation scopes; existing accepted facts were not changed."
+        },
+        {
+          "ticker": "MVID",
+          "year": 2025,
+          "pdf_sha256": "2111cfe78d10e4d26fc123db2d333f91c3a542f2d5ff9146a23063b31e0f3833",
+          "state": "native_only_locator_insufficient",
+          "low_native_text_physical_pages": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46,
+            47,
+            48,
+            49,
+            50,
+            51,
+            52,
+            53,
+            54,
+            55,
+            56,
+            57,
+            58,
+            59,
+            60,
+            61,
+            62,
+            63,
+            64,
+            65,
+            66,
+            67,
+            68
+          ],
+          "source_absence_not_inferred": true,
+          "next_check": "Use the pinned 68-page raw OCR v5/400dpi snapshot and its geometry to verify generic primary coverage; the native-only locator is insufficient. New OCR and numerical admission were not performed.",
+          "verified_raw_ocr_discovery": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/multiline-financing-20261212/next-coverage/mvid2025-cached-ocr-addresses.json",
+          "raw_ocr_snapshot_sha256": "3bd5b349b60d2156f9b968a158fd746df9760ccef853373020695d4b4a605330",
+          "ocr_primary_locator_candidates": {
+            "balance": [
+              8
+            ],
+            "income": [
+              9
+            ],
+            "cash_flow": [
+              11,
+              12
+            ],
+            "equity": [
+              10
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "report": {
+    "path": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/multiline-financing-20261212/report/report.html",
+    "sha256": "8579e7ab216d517e6ddb413e8726393d808a8701344bb390b4a17f0f7b9b11eb"
+  }
+}
