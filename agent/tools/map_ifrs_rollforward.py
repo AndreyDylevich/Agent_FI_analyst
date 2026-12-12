@@ -35,7 +35,7 @@ def main(argv=None):
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--cached-only', action='store_true')
     parser.add_argument('--reuse-from', type=Path)
-    parser.add_argument('--mapping-version',type=int,choices=[1,2,3,4,5,6,7])
+    parser.add_argument('--mapping-version',type=int,choices=[1,2,3,4,5,6,7,8])
     args = parser.parse_args(argv)
     if args.output.exists() and any(args.output.iterdir()): parser.error('Нужен новый каталог сопоставления')
     if args.cached_only and not args.reuse_from: parser.error('cached-only требует reuse-from классификации')

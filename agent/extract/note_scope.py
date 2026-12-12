@@ -8,7 +8,7 @@ from agent.extract.pdf_text import HEADINGS, PDFText, Page
 from agent.extract.schemas import check_year_column, year_columns, normalized_text
 
 VERSION = 6
-SUPPORTED_VERSIONS = (1, 2, 3, 4, 5, 6)
+SUPPORTED_VERSIONS = (1, 2, 3, 4, 5, 6, 7)
 
 
 def feedback_summary(error: Exception) -> str:
@@ -78,6 +78,7 @@ def note_spans(pdf: PDFText, *, version: int = VERSION) -> tuple[NoteSpan, ...]:
     if version==4:
         topics['operating_expenses']=r'себестоимость реализован|коммерческие и управленческие расходы|прочие операционные доходы|операционные расходы|cost of sales|selling and administrative|other operating income|operating expenses'
     if version>=3:topics['debt']='(?:'+topics['debt']+r'|облигаци|\bbonds\b)'
+    if version>=7:topics['financing']=r'(?:движени|сверк).{0,55}обязательств.{0,55}финансов.{0,15}деятельност|(?:reconcil|movement).{0,65}liabilit.{0,65}financing'
     for page in pdf.pages:
         prefix=header_end(page)
         if (page.method=='unreadable' or not prefix or re.search(r'содержание|table of contents',page.text[:200],re.I)):

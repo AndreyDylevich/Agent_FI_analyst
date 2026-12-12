@@ -32,6 +32,10 @@ on:
         description: ID описи; для rollforward_mapping_pair — JSON с ID запусков debt и leases
         required: false
         default: ''
+      multiline_financing:
+        description: Native multiline financing matrices, inventory/mapping v8
+        type: boolean
+        default: false
       rollforward_cases:
         description: JSON-массив year/topic для rollforward_native_batch (до шести окон)
         type: string
@@ -79,6 +83,7 @@ jobs:
       HISTORY_REFERENCE: ${{ inputs.reference_mode }}
       HISTORY_INVENTORY_RUN: ${{ inputs.inventory_run_id }}
       HISTORY_ROLLFORWARD_CASES: ${{ inputs.rollforward_cases }}
+      HISTORY_MULTILINE: ${{ inputs.multiline_financing }}
       HISTORY_MAPPING_PASSES: ${{ inputs.rollforward_mapping_passes }}
       HISTORY_ANALYSIS_DPI: ${{ inputs.ocr_dpi || '320' }}
       HISTORY_OCR_REVIEW: ${{ inputs.ocr_review_path }}
@@ -96,7 +101,7 @@ jobs:
           tests/test_cash_inventory.py
           tests/test_cash_mapping.py tests/test_ifrs_debt_movement.py tests/test_ebitda_notes.py
           tests/test_maturity_inventory.py tests/test_rollforward_mapping.py tests/test_rollforward_import.py
-          tests/test_horizontal_rollforward.py tests/test_rollforward_ocr.py tests/test_financing_matrix.py tests/test_rollforward_batch.py
+          tests/test_horizontal_rollforward.py tests/test_rollforward_ocr.py tests/test_financing_matrix.py tests/test_multiline_financing.py tests/test_rollforward_batch.py
           tests/test_ifrs_archive_analysis.py
           tests/test_general_ocr_source_review.py tests/test_ocr_caption.py
           tests/test_analysis_ocr_review.py
@@ -165,8 +170,10 @@ jobs:
               fi
               archive_args=(--inventory-archive validation/source-inventory/rollforward_batch)
             fi
+            contract_args=(--mapping-version 7)
+            if [ "$HISTORY_MULTILINE" = true ]; then contract_args=(--inventory-version 8 --mapping-version 8); fi
             python -m agent.tools.extract_ifrs_rollforward_batch --ticker "$HISTORY_TICKER" \
-              --cases "$HISTORY_ROLLFORWARD_CASES" --mapping-passes "$HISTORY_MAPPING_PASSES" --mapping-version 7 \
+              --cases "$HISTORY_ROLLFORWARD_CASES" --mapping-passes "$HISTORY_MAPPING_PASSES" "${contract_args[@]}" \
               --output validation/history/rollforward_batch "${archive_args[@]}"
             exit $?
           fi

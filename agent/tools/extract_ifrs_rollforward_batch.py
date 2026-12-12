@@ -72,14 +72,17 @@ def main(argv=None):
     source.add_argument('--inventory-archive', type=Path,
                         help='Каталог <year>/<topic>/rollforward_inventory с исходными описями/PDF')
     parser.add_argument('--mapping-passes', type=int, choices=[1, 2, 3], default=1)
-    parser.add_argument('--mapping-version',type=int,choices=[6,7])
+    parser.add_argument('--mapping-version',type=int,choices=[6,7,8])
+    parser.add_argument('--inventory-version',type=int,choices=[7,8])
     parser.add_argument('--output', type=Path, required=True)
     args = parser.parse_args(argv)
     try:
         cases = selected_cases(args.cases, args.ticker)
     except (ValueError, TypeError) as error:
         parser.error(str(error))
-    if args.mapping_passes > 1 and args.inventory_archive is None:
+    if args.mapping_version==8 and (any(c['topic']!='financing' for c in cases) or not args.inventory_archive and args.inventory_version!=8):
+        parser.error('Типизация v8 требует тему financing и опись v8')
+    if args.mapping_passes > 1 and args.inventory_archive is None and not (args.inventory_version==8 and args.mapping_version==8):
         parser.error('Повторная классификация требует проверяемые сохранённые описи')
     if len(cases) * args.mapping_passes > 12:
         parser.error('Пакет ограничен двенадцатью заданиями классификации')
@@ -89,9 +92,13 @@ def main(argv=None):
         saved = verified_saved_sources(args.inventory_archive, args.ticker, cases) if args.inventory_archive else {}
     except (ValueError, OSError, KeyError, TypeError) as error:
         parser.error(str(error))
+    if args.mapping_version==8 and saved:
+        for root in saved.values():
+            inventory=json.loads((root/'inventory/rollforward_inventory_check.json').read_text())
+            if inventory['version']!=8 or any(t.get('matrix_row_binding_version')!=3 for t in inventory['tables']):parser.error('Архив не содержит многострочные матрицы v8')
     args.output.mkdir(parents=True, exist_ok=True)
     report = {'ok': False, 'complete': False, 'ticker': args.ticker, 'cases': [],
-              'mode': 'sequential_general_native_inventory_mapping', 'source_numbers_modified': False,
+              'mode': 'sequential_general_native_inventory_mapping', 'mapping_passes':args.mapping_passes, 'source_numbers_modified': False,
               'financial_statuses_promoted': False, 'comparability_approved': False, 'stage4_complete': False}
     if args.inventory_archive:
         report.update(mode='sequential_general_native_mapping_from_verified_inventory',
@@ -108,7 +115,7 @@ def main(argv=None):
         inventory = saved.get((case['year'], case['topic']), root / 'rollforward_inventory')
         common = ['--ticker', args.ticker, '--year', str(case['year']), '--topic', case['topic']]
         command = [sys.executable, '-m', 'agent.tools.check_ifrs_rollforward', *common,
-                   '--output', str(inventory)]
+                   '--output', str(inventory), *(['--inventory-version',str(args.inventory_version)] if args.inventory_version is not None else [])]
         if args.archive is not None:
             command += ['--archive', str(args.archive)]
         source_code = 0 if args.inventory_archive else subprocess.run(command, check=False).returncode

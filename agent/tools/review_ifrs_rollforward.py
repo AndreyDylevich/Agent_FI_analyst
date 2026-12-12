@@ -18,7 +18,7 @@ def main(argv=None):
     conn=None
     try:
         pdf=read_pdf(args.pdf,use_ocr=False);reference=json.loads(args.reference.read_text());review=json.loads(args.review.read_text())
-        if review.get('version') not in (6,7,8,9):raise ValueError('Нужно явное решение о составе и определениях движения версии 6/7/8/9')
+        if review.get('version') not in (6,7,8,9,10):raise ValueError('Нужно явное решение о составе и определениях движения версии 6/7/8/9/10')
         conn=sqlite3.connect(args.db);conn.row_factory=sqlite3.Row;conn.execute('PRAGMA foreign_keys=ON')
         if review['version'] in (7,8):
             from agent.extract.rollforward_import import document_source_text

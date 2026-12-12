@@ -27,6 +27,7 @@ def main(argv=None):
     parser.add_argument('--output',type=Path,required=True)
     parser.add_argument('--cached-only',action='store_true')
     parser.add_argument('--reuse-from',type=Path)
+    parser.add_argument('--inventory-version',type=int,choices=[1,2,3,4,5,6,7,8])
     ocr=parser.add_mutually_exclusive_group()
     ocr.add_argument('--ocr-pages',type=Path,help='Неизменённый исходный снимок OCR закреплённого PDF')
     ocr.add_argument('--ocr-archive',type=Path,help='Архив с единственным ocr_original_pages.json этого PDF')
@@ -59,9 +60,10 @@ def main(argv=None):
         if (title.doc_type!='ifrs' or title.standard!='IFRS' or title.period_type!='FY' or title.period_end!=f'{args.year}-12-31'
             or title.needs_review or title.basis!='pdf_first_page'):raise ValueError('Тип/год не подтверждены оригинальным титулом')
         period=Period(date(args.year,1,1),date(args.year,12,31),'FY')
-        regions,_=find_regions(pdf,args.topic,period)
+        from agent.extract.rollforward_inventory import VERSION
+        regions,_=find_regions(pdf,args.topic,period,version=args.inventory_version or VERSION)
         options={'ticker':args.ticker,'entity_token':company.get('document_identity_token',company['legal_name']),
-            'period':period,'topic':args.topic,'output':args.output/'inventory','reuse_from':args.reuse_from,'cached_only':args.cached_only}
+            'period':period,'topic':args.topic,'output':args.output/'inventory','reuse_from':args.reuse_from,'cached_only':args.cached_only,'inventory_version':args.inventory_version}
         if args.cached_only or not regions:result=run_rollforward_inventory(pdf,NoProvider(),**options)
         else:
             with GigaChatProvider.from_env() as provider:result=run_rollforward_inventory(pdf,provider,**options)

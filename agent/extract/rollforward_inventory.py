@@ -20,7 +20,7 @@ from agent.metrics.data import UNIT_MULTIPLIERS
 from agent.metrics.engine import Period
 
 VERSION=7
-SUPPORTED_VERSIONS=(1,2,3,4,5,6,7)
+SUPPORTED_VERSIONS=(1,2,3,4,5,6,7,8)
 TOPICS=('debt','leases','financing')
 
 class RollforwardCacheError(ValueError):
@@ -94,12 +94,17 @@ def region_from_dict(data):
     return RollforwardRegion(**data)
 
 
-def find_regions(pdf:PDFText,topic:str,period:Period,*,note_scope_version:int=note_scope.VERSION,version=VERSION):
+def find_regions(pdf:PDFText,topic:str,period:Period,*,note_scope_version:int|None=None,version=VERSION):
     supported_version(version)
+    note_scope_version=(7 if version>=8 else note_scope.VERSION) if note_scope_version is None else note_scope_version
+    if version>=8 and note_scope_version<7:raise ValueError('Многострочная опись v8 требует границы v7')
     if topic not in TOPICS:raise ValueError('Неизвестная тема движения остатков')
     if period.kind!='FY':raise ValueError('Опись v1 требует годовой период')
     if topic=='financing':
         if version<6:raise ValueError('Сверка финансирования требует опись v6')
+        if version>=8:
+            from agent.extract.multiline_financing import find_regions as matrices
+            return matrices(pdf,period,note_scope_version=note_scope_version)
         from agent.extract.financing_matrix import find_regions as matrices
         return matrices(pdf,period,note_scope_version=note_scope_version,inventory_version=version)
     years={period.end.year,period.end.year-1};regions=[];issues=[]
@@ -159,6 +164,9 @@ def validate_inventory(content,pdf,region,*,ticker,entity_token,period,context,v
     supported_version(version)
     if getattr(region,'layout',None)=='financing_matrix':
         if version<6:raise ValueError('Матрица финансирования требует v6')
+        if version>=8:
+            from agent.extract.multiline_financing import validate
+            return validate(content,pdf,region,ticker=ticker,entity_token=entity_token,period=period,context=context)
         from agent.extract.financing_matrix import validate
         return validate(content,pdf,region,ticker=ticker,entity_token=entity_token,period=period,context=context,inventory_version=version)
     if getattr(region,'layout',None)=='movements_in_columns':
@@ -281,9 +289,13 @@ def validate_inventory(content,pdf,region,*,ticker,entity_token,period,context,v
         **({'source_bindings':bindings} if bindings else {})}
 
 
-def _contract(pdf,region,period,*,note_scope_version=note_scope.VERSION,version=VERSION):
+def _contract(pdf,region,period,*,note_scope_version=None,version=VERSION):
+    note_scope_version=(7 if version>=8 else note_scope.VERSION) if note_scope_version is None else note_scope_version
     if getattr(region,'layout',None)=='financing_matrix':
         if version<6:raise ValueError('Матрица финансирования требует v6')
+        if version>=8:
+            from agent.extract.multiline_financing import contract
+            return contract(pdf,region,period,note_scope_version=note_scope_version)
         from agent.extract.financing_matrix import contract
         return contract(pdf,region,period,note_scope_version=note_scope_version,inventory_version=version)
     if getattr(region,'layout',None)=='movements_in_columns':
@@ -318,7 +330,7 @@ def run_rollforward_inventory(pdf,provider,*,ticker,entity_token,period,topic,ou
         if version<5:raise ValueError('OCR требует отдельную версию описи 5')
         from agent.extract.rollforward_ocr import descriptor
         source_text=descriptor(pdf)
-    scope_version=old.get('note_scope_version') if old and cached_only else note_scope.VERSION
+    scope_version=old.get('note_scope_version') if old and cached_only else 7 if version>=8 else note_scope.VERSION
     if type(scope_version) is not int or scope_version not in note_scope.SUPPORTED_VERSIONS:raise ValueError('Неизвестная версия границ исходной описи')
     if old and (old.get('version') not in SUPPORTED_VERSIONS or old.get('note_scope_version')!=scope_version or old.get('pdf_sha256')!=pdf.sha256 or old.get('period')!=expected_period
         or old.get('ticker')!=ticker or old.get('topic')!=topic or old.get('extraction_mode')!='general'):
@@ -344,6 +356,8 @@ def run_rollforward_inventory(pdf,provider,*,ticker,entity_token,period,topic,ou
                     if getattr(region,'layout',None)=='financing_matrix':
                         from agent.extract.financing_matrix import system_prompt as matrix_prompt
                         prompt=matrix_prompt(pdf.pages[region.page-1].method)
+                        if version>=8:
+                            from agent.extract.multiline_financing import SYSTEM as prompt
                     if getattr(region,'layout',None)=='movements_in_columns':
                         from agent.extract.horizontal_rollforward import SYSTEM as prompt
                     completion=provider.extract(prompt,json.dumps(request,ensure_ascii=False)+feedback,schema);content=completion.content

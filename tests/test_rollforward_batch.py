@@ -109,5 +109,24 @@ def test_explicit_atomic_mapping_version_is_forwarded_without_reinterpreting_sou
  monkeypatch.setattr(batch.subprocess,'run',lambda cmd,**kw:(calls.append(cmd) or SimpleNamespace(returncode=0)))
  assert batch.main(['--ticker','MVID','--cases','[{"year":2024,"topic":"financing"}]','--mapping-version','7','--output',str(tmp_path/'new')])==0
  assert '--mapping-version' not in calls[0] and calls[1][calls[1].index('--mapping-version')+1]=='7'
- with pytest.raises(SystemExit):batch.main(['--ticker','MVID','--cases','[{"year":2024,"topic":"financing"}]','--mapping-version','8','--output',str(tmp_path/'bad')])
+ with pytest.raises(SystemExit):batch.main(['--ticker','MVID','--cases','[{"year":2024,"topic":"financing"}]','--mapping-version','9','--output',str(tmp_path/'bad')])
  assert len(calls)==2
+
+
+def test_multiline_mode_is_explicit_and_cannot_start_paid_legacy_source(tmp_path,monkeypatch):
+ calls=[]
+ monkeypatch.setattr(batch.subprocess,'run',lambda cmd,**kw:(calls.append(cmd) or SimpleNamespace(returncode=0)))
+ cases='[{"year":2024,"topic":"financing"}]'
+ with pytest.raises(SystemExit):batch.main(['--ticker','MTSS','--cases',cases,'--mapping-version','8','--output',str(tmp_path/'bad')])
+ assert not calls
+ assert batch.main(['--ticker','MTSS','--cases',cases,'--inventory-version','8','--mapping-version','8','--output',str(tmp_path/'new')])==0
+ assert calls[0][calls[0].index('--inventory-version')+1]=='8' and calls[1][calls[1].index('--mapping-version')+1]=='8'
+
+
+def test_multiline_two_fresh_classifiers_reuse_one_new_source_inventory(tmp_path,monkeypatch):
+ calls=[]
+ monkeypatch.setattr(batch.subprocess,'run',lambda cmd,**kw:(calls.append(cmd) or SimpleNamespace(returncode=0)))
+ assert batch.main(['--ticker','MTSS','--cases','[{"year":2024,"topic":"financing"}]','--inventory-version','8','--mapping-version','8','--mapping-passes','2','--output',str(tmp_path/'new')])==0
+ assert [c[2] for c in calls]==['agent.tools.check_ifrs_rollforward','agent.tools.map_ifrs_rollforward','agent.tools.map_ifrs_rollforward']
+ assert calls[1][calls[1].index('--inventory')+1]==calls[2][calls[2].index('--inventory')+1]
+ assert calls[1][calls[1].index('--output')+1]!=calls[2][calls[2].index('--output')+1]

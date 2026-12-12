@@ -300,7 +300,7 @@ def test_legacy_mapping_replay_preserves_pinned_contract_and_cannot_upgrade_labe
     with pytest.raises(ValueError):mapping.verify_saved_mapping(old,folder,pdf=pdf,**kwargs)
 
 
-@pytest.mark.parametrize('version',[0,8,True,'2',None])
+@pytest.mark.parametrize('version',[0,9,True,'2',None])
 def test_unknown_or_noninteger_mapping_version_is_rejected(version):
     with pytest.raises(ValueError):mapping.mapping_items('debt',version)
     with pytest.raises(ValueError):mapping.system_prompt(version)

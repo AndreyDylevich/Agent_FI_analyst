@@ -208,6 +208,14 @@ def parse_amount(raw: str, number_format: str = 'space_grouped_decimal') -> Deci
     text = normalized_text(raw).replace('−', '-')
     if text.startswith('(') and text.endswith(')'):
         text = '-'+text[1:-1].strip()
+    if number_format == 'comma_grouped_dot_decimal_native_spacing':
+        # Только объявленный новый формат native-ячейки; исходный raw не меняется.
+        if ' ' in text and (',' not in text or re.search(r'(?<!\d) | (?!\d)',text)):
+            raise ValueError('Неоднозначные пробелы в native-числе с запятыми тысяч')
+        text=text.replace(' ','')
+        if not re.fullmatch(r'[+-]?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?',text):
+            raise ValueError('Native-запись не соответствует полным группам тысяч')
+        return Decimal(text.replace(',',''))
     if number_format == 'comma_grouped_dot_decimal':
         if not re.fullmatch(r'[+-]?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?', text):
             raise ValueError('Число не соответствует заявленному формату с запятыми тысяч')

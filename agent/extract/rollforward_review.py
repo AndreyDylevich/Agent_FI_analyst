@@ -36,17 +36,18 @@ def validate_scope_review(conn,pdf,reference,review,document_id):
     for signature,(identity,candidate) in candidates.items():required.setdefault((identity,candidate['table']),{})[candidate['source_row_id']]=candidate['item_id']
     basis=[];seen=set()
     for scope in scopes:
-        _keys(scope,{'import_fingerprint','table','aggregate_scope','composition_reason','definitions','evidence','usage','limitations'}|({'matrix_aggregates'} if review['version'] in (8,9) else set()))
+        _keys(scope,{'import_fingerprint','table','aggregate_scope','composition_reason','definitions','evidence','usage','limitations'}|({'matrix_aggregates'} if review['version'] in (8,9,10) else set()))
         key=(scope['import_fingerprint'],scope['table'])
         if key in seen or key not in required:raise ValueError('Лишняя, чужая или повторная область финансового допуска')
         seen.add(key);run=runs[key[0]];bundle=run[imported.PROVENANCE];report,inventory,_,_=imported.verify_envelope(bundle)
         table=next(t for t in inventory['tables'] if mapping.table_key(t)==key[1]);region=table['region']
         expected_scope={'debt':'disclosed_borrowings','leases':'lease_liabilities','financing':'disclosed_financing_reconciliation'}[bundle['topic']]
         matrix_basis=None
+        if (table.get('matrix_row_binding_version')==3)!=(review['version']==10):raise ValueError('Многострочная матрица требует отдельный допуск v10')
         if table.get('layout')=='financing_matrix':
-            if review['version'] not in (8,9):raise ValueError('Матрица требует отдельного решения v8/v9')
-            matrix_basis=validate_matrix_composition(scope,table,report)
-        elif review['version'] in (8,9):raise ValueError('v8/v9 предназначены для матрицы финансирования')
+            if review['version'] not in (8,9,10):raise ValueError('Матрица требует отдельного решения v8/v9')
+            matrix_basis=validate_matrix_composition(scope,table,report,version=review['version'])
+        elif review['version'] in (8,9,10):raise ValueError('v8/v9 предназначены для матрицы финансирования')
         if (scope['aggregate_scope']!=expected_scope or scope['usage']!='source_rollforward_only'
             or not isinstance(scope['composition_reason'],str) or not scope['composition_reason'].strip()
             or not isinstance(scope['limitations'],list) or not scope['limitations']
@@ -63,7 +64,7 @@ def validate_scope_review(conn,pdf,reference,review,document_id):
         if not isinstance(evidence,list) or not evidence:raise ValueError('Нужны цитаты состава, заголовка и полной таблицы движения')
         if pdf is not None:
             from agent.extract.note_scope import note_spans
-            spans=[s for s in note_spans(pdf,version=inventory['note_scope_version']) if s.note_number==region['note_number'] and (bundle['topic'] in s.topics or bundle['topic']=='financing' and {'debt','leases'}&set(s.topics))]
+            spans=[s for s in note_spans(pdf,version=inventory['note_scope_version']) if s.note_number==region['note_number'] and (bundle['topic'] in s.topics or bundle['topic']=='financing' and {'debt','leases','financing'}&set(s.topics))]
         for proof in evidence:
             _keys(proof,{'page','start_line','end_line','quote'})
             if (not all(type(proof[k]) is int for k in ('page','start_line','end_line')) or not 1<=proof['start_line']<=proof['end_line']
@@ -88,14 +89,16 @@ def validate_scope_review(conn,pdf,reference,review,document_id):
     return basis
 
 
-def validate_matrix_composition(scope,table,report):
+def validate_matrix_composition(scope,table,report,*,version=9):
     entries=scope['matrix_aggregates']
     if not isinstance(entries,list) or len(entries)!=len(table['source_data_rows']):raise ValueError('Нужно явное решение по всем компонентам и итогу')
     choices={}
+    from agent.extract.financing_axes import FAMILIES
+    allowed=(*FAMILIES,'unmapped') if version==10 else ('borrowings','bonds','leases','total','unmapped')
     for entry,source in zip(entries,table['source_data_rows'],strict=True):
         _keys(entry,{'data_line','source_caption','role','family','component_rows'})
-        if (entry['data_line']!=source['evidence']['start_line'] or entry['source_caption']!=source['original_name'] or entry['role']!=source['role']
-            or entry['component_rows']!=source['children'] or entry['family'] not in ('borrowings','bonds','leases','total','unmapped')
+        if (entry['data_line']!=source['evidence']['end_line' if version==10 else 'start_line'] or entry['source_caption']!=source['original_name'] or entry['role']!=source['role']
+            or entry['component_rows']!=source['children'] or entry['family'] not in allowed
             or (entry['family']=='total')!=(source['role']=='total')):raise ValueError('Состав решения изменяет исходные строки или печатный итог')
         choices[entry['data_line']]=entry['family']
     items=config.line_items();source_rows=mapping.money_rows(table)
@@ -125,7 +128,7 @@ def source_review_issue(conn,row,*,cache=None):
         record=json.loads(saved['value'])
         if not any(c['source_id']==row['id'] for c in record['changes']):continue
         decision=record['review']
-        if decision.get('version') not in (6,7,8,9):continue
+        if decision.get('version') not in (6,7,8,9,10):continue
         prefix='ifrs_ocr_review:' if decision['version'] in (7,8) else 'ifrs_source_review:'
         fact=run['facts'][location['fact_index']]
         if fact['from_ocr']!=(decision['version'] in (7,8)):raise ValueError('Способ распознавания не соответствует финансовому решению')
