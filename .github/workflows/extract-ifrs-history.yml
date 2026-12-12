@@ -114,7 +114,6 @@ jobs:
           tests/test_rollforward_batch.py tests/test_ifrs_notes.py
           tests/test_general_ocr_source_review.py tests/test_pdf_text.py
       - name: Проверить выбранные эталонные структуры
-        if: inputs.forms_profile != 'rollforward_native_batch' || inputs.multiline_financing != true
         if: inputs.reference_mode
         run: pytest -q tests/test_native_history_forms.py tests/test_history_financing.py tests/test_mvid_history_forms.py
       - name: Установить OCR для сканов
