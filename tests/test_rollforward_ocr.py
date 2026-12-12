@@ -26,7 +26,7 @@ def bundle(tmp_path,literal=False):
     original,pdf,payload,kwargs=inputs(literal);root=tmp_path/'source'
     class Source:
         def extract(self,*a):return Completion(json.dumps(payload),'synthetic-only-source',1)
-    inventory=inv.run_rollforward_inventory(pdf,Source(),output=root/'source_revalidation',**kwargs)
+    inventory=inv.run_rollforward_inventory(pdf,Source(),output=root/'source_revalidation',inventory_version=6,**kwargs)
     assert inventory['ok'] and inventory['version']==6
     ids=iter(('rf_debt_opening_at_period_start' if literal else 'rf_debt_opening','rf_debt_proceeds','rf_debt_fx','rf_debt_closing'))
     choices={k:{'item_id':next(ids),'relation':'exact','reason':'Точная роль/подпись'} for k in mapping.money_rows(inventory['tables'][0])}

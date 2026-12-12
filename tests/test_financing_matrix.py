@@ -12,7 +12,7 @@ from agent.extract.pdf_text import PDFText,Page
 from agent.extract.schemas import source_context
 from agent.extract.llm import Completion
 from agent.extract.ocr_review import reference_sha256
-from agent.extract.ocr_source_review import apply_ocr_source_review
+from agent.extract.ocr_source_review import apply_ocr_source_review,apply_native_source_review
 from agent.extract.rollforward_review import audit_rollforwards
 from agent.checks.document import load_document
 from agent.metrics.engine import Period
@@ -82,8 +82,12 @@ def test_definitions_distinguish_aggregate_and_cash_accrual_expense():
  assert all(row['aggregate_role']=='total' for row in request['source_rows'] if row['aggregate_caption']=='')
  assert not any(v.get('rollforward_only') is False for v in items.values())
 
-def test_matrix_portable_import_and_visual_composition_are_separate_from_arithmetic(tmp_path):
+@pytest.mark.parametrize('recognition',['ocr','native'])
+def test_matrix_portable_import_and_visual_composition_are_separate_from_arithmetic(tmp_path,recognition):
  pdf,base,r,data,kwargs,values=sample();root=tmp_path/'portable'
+ if recognition=='native':
+  pdf=replace(pdf,pages=tuple(replace(p,method='native',layout_text=None) for p in pdf.pages),processing={});base=pdf
+ apply=apply_native_source_review if recognition=='native' else apply_ocr_source_review
  class Source:
   def extract(self,*a):return Completion(json.dumps(data),'synthetic-only-source',1)
  inventory=inv.run_rollforward_inventory(pdf,Source(),output=root/'source_revalidation',**kwargs);assert inventory['ok']
@@ -93,7 +97,8 @@ def test_matrix_portable_import_and_visual_composition_are_separate_from_arithme
  report=mapping.run_mapping(root/'source_revalidation',Classifier(),pdf=pdf,output=root/'mapping',**kwargs);assert report['ok'] and len(report['candidate_facts'])==26 and not report['blocked_candidates']
  bundle=imported.load_bundle(root,source_url='https://example.test/annual.pdf',**kwargs);conn=db.init_db(tmp_path/'new.db')
  with conn:receipt=imported.store_rollforward_mapping(conn,base,bundle,name='Тест',local_path='synthetic.pdf')
- assert receipt['inserted']==26
+ assert receipt['inserted']==26 and bundle['version']==(1 if recognition=='native' else 2)
+ assert all(c['fact']['from_ocr']==(recognition=='ocr') for c in report['candidate_facts'])
  options={'company_id':receipt['company_id'],'standard':'IFRS','scope':'group','segment_name':None,'line_items':config.line_items()}
  assert all(f.source_issue for f in load_facts(conn,**options))
  rows=[]
@@ -102,23 +107,26 @@ def test_matrix_portable_import_and_visual_composition_are_separate_from_arithme
   rows.append({**{k:fact[k] for k in ('item_id','statement','cash_flow_section','original_name','raw_value','column_header','start','end')},'value':value,'normalized_value':str(Decimal(value)*1000000),'status':'не_проверено',**{k:{f:fact[k][f] for f in ('page','start_line','end_line')} for k in ('evidence','unit_evidence')}})
  rows=json.loads(json.dumps(rows,default=str))
  reference={'pdf_sha256':pdf.sha256,'source_url':bundle['source_url'],'unit':'млн руб.','rows':rows};proof=lambda a,z:{'page':2,'start_line':a,'end_line':z,'quote':'\n'.join(pdf.pages[1].text.splitlines()[a-1:z])}
- review={'version':8,'ticker':'TEST','reviewer':'Независимый синтетический тест','reason':'Только исходные агрегаты и колонки, не общий долг/ОДДС','pdf_sha256':pdf.sha256,'reference_sha256':reference_sha256(reference),'reviewed_pages':[1,2],'visual_review_confirmed':True,'standard':'IFRS','scope':'group','selected_observations':[{k:v[k] for k in ('item_id','statement','start','end')} for v in rows],
+ review={'version':9 if recognition=='native' else 8,'ticker':'TEST','reviewer':'Независимый синтетический тест','reason':'Только исходные агрегаты и колонки, не общий долг/ОДДС','pdf_sha256':pdf.sha256,'reference_sha256':reference_sha256(reference),'reviewed_pages':[1,2],('source_context_reviewed' if recognition=='native' else 'visual_review_confirmed'):True,'standard':'IFRS','scope':'group','selected_observations':[{k:v[k] for k in ('item_id','statement','start','end')} for v in rows],
   'rollforward_scopes':[{'import_fingerprint':imported.import_fingerprint(bundle),'table':mapping.table_key(table),'aggregate_scope':'disclosed_financing_reconciliation','composition_reason':'Только три исходные строки и их печатный итог, не все обязательства','usage':'source_rollforward_only','limitations':['Нет алиасов к общему долгу и ОДДС; пропуски не нули'],'evidence':[proof(3,4),proof(r.start_line,r.end_line)],
    'definitions':[{'source_row_id':k,'item_id':v['item_id'],'reason':'Полная собственная подпись'} for k,v in selected.items() if v['relation']=='exact'],
    'matrix_aggregates':[{'data_line':src['evidence']['start_line'],'source_caption':src['original_name'],'role':src['role'],'family':family,'component_rows':src['children']} for src,family in zip(data['rows'],('borrowings','bonds','leases','total'))]}]}
  bad=deepcopy(review);bad['rollforward_scopes'][0]['matrix_aggregates'][0]['family']='bonds'
  with pytest.raises(ValueError):
-  with conn:apply_ocr_source_review(conn,pdf,reference,bad)
- weak=deepcopy(review);weak['version']=7;weak['rollforward_scopes'][0].pop('matrix_aggregates')
+  with conn:apply(conn,pdf,reference,bad)
+ weak=deepcopy(review);weak['version']=6 if recognition=='native' else 7;weak['rollforward_scopes'][0].pop('matrix_aggregates')
  with pytest.raises(ValueError):
-  with conn:apply_ocr_source_review(conn,pdf,reference,weak)
- with conn:accepted=apply_ocr_source_review(conn,pdf,reference,review)
+  with conn:apply(conn,pdf,reference,weak)
+ wrong=deepcopy(review);wrong['version']=8 if recognition=='native' else 9
+ with pytest.raises(ValueError):
+  with conn:apply(conn,pdf,reference,wrong)
+ with conn:accepted=apply(conn,pdf,reference,review)
  assert all(f.source_issue is None for f in load_facts(conn,**options))
  assert audit_rollforwards(conn,base,'TEST')['summary']=={'пройдено':8,'недостаточно_данных':3}
  shutil.rmtree(root);assert len(load_document(conn,base,'TEST')[1])==26
  snapshot='\n'.join(conn.iterdump())
  with conn:assert imported.store_rollforward_mapping(conn,base,bundle,name='Тест',local_path='synthetic.pdf')['repeated']
- with conn:assert apply_ocr_source_review(conn,pdf,reference,review)==accepted
+ with conn:assert apply(conn,pdf,reference,review)==accepted
  assert '\n'.join(conn.iterdump())==snapshot
  conn.close()
 
@@ -135,3 +143,21 @@ def test_source_contract_keeps_literal_geometric_cells_and_rejects_empty_number(
  data['rows'][0]['values']['c1']=''
  with pytest.raises(ValueError,match='L8/c1'):
   checked(pdf,r,data,kwargs)
+
+
+def test_native_matrix_requires_version7_and_keeps_literal_cells():
+ pdf,_,r,data,kwargs,_=sample()
+ pdf=replace(pdf,pages=tuple(replace(p,method='native',layout_text=None) for p in pdf.pages),processing={})
+ assert not inv.find_regions(pdf,'financing',kwargs['period'],version=6)[0]
+ with pytest.raises(ValueError,match='v7'):
+  matrix.contract(pdf,r,kwargs['period'],note_scope_version=inv.note_scope.VERSION)
+ request,_,_=inv._contract(pdf,r,kwargs['period'])
+ assert 'source_cells' in request and 'ocr_cells' not in request and request['inventory_version']==7
+ assert request['source_cells'][0]['cells']['c4'].strip()=='-'
+ table=checked(pdf,r,data,kwargs)
+ assert table['source_recognition']=='native'
+ # A blank formatting row between components must not hide the printed total.
+ page=pdf.pages[1];lines=page.text.splitlines();lines.insert(9,'')
+ spaced=replace(pdf,pages=(pdf.pages[0],replace(page,text='\n'.join(lines))))
+ regions,issues=inv.find_regions(spaced,'financing',kwargs['period'])
+ assert len(regions)==1 and not issues and regions[0].end_line==12

@@ -28,6 +28,15 @@ ocr_cells — буквальные фрагменты тех же строк п�
 Каждый cN содержит только свою исходную ячейку; не сдвигай записи между колонками
 из-за пустот в соседней строке. Проверяй values по ocr_cells, не по сжатому тексту.
 Год движения задан граничными датами заголовка; не меняй даты ради равенства.'''
+NATIVE_SYSTEM=SYSTEM.replace('ocr_cells','source_cells')
+
+def system_prompt(recognition):
+    return NATIVE_SYSTEM if recognition=='native' else SYSTEM
+
+def source_page(page,inventory_version):
+    if page.method=='native' and inventory_version>=7:return page
+    if page.method=='ocr':return column_page(page)
+    raise ValueError('Native-матрица требует опись v7; OCR требует исходную геометрию')
 
 @dataclass(frozen=True)
 class MatrixRegion:
@@ -69,13 +78,12 @@ def _gutters(cols,lines,start,end):
     if any(not any(s[c['data_left']:c['data_right']].strip() for s in lines[start-1:end]) for c in result):return None
     return result
 
-def find_regions(pdf,period,*,note_scope_version):
+def find_regions(pdf,period,*,note_scope_version,inventory_version=6):
     found=[];issues=[]
     for span in note_scope.note_spans(pdf,version=note_scope_version):
         if not {'debt','leases'}&set(span.topics):continue
         page=next(p for p in pdf.pages if p.number==span.page)
-        if page.method!='ocr':continue
-        try:lines=column_page(page).text.splitlines()
+        try:lines=source_page(page,inventory_version).text.splitlines()
         except ValueError:continue
         intro=normalized_text(' '.join(page.text.splitlines()[span.start_line-1:span.end_line]))
         if not (re.search(r'обязательств|liabilit',intro,re.I) and re.search(r'финансов.{0,15}деятельност|financing activit',intro,re.I)):continue
@@ -100,6 +108,7 @@ def find_regions(pdf,period,*,note_scope_version):
                 end=None;components=0
                 for n in range(start,min(span.end_line,start+14)+1):
                     s=lines[n-1];prefix=s[:left].strip()
+                    if inventory_version>=7 and not s.strip():continue
                     if prefix and not re.search(r'^(?:итого|total)\b',prefix,re.I):components+=1;continue
                     if components>=2 and s.strip():end=n
                     break
@@ -121,21 +130,21 @@ def schema(region):
       'rows':{'type':'array','minItems':3,'maxItems':15,'items':_object({'original_name':{'type':'string'},'role':{'type':'string','enum':['component','total']},'evidence':address,
        'children':{'type':'array','items':{'type':'integer','minimum':region.data_start,'maximum':region.end_line-1},'uniqueItems':True},'values':_object({key:{'type':['string','null']} for key in ids})})}})
 
-def contract(pdf,region,period,*,note_scope_version):
-    page=next(p for p in pdf.pages if p.number==region.page);view=column_page(page);visible=set(range(1,note_scope.header_end(page)+1))|set(range(region.start_line,region.end_line+1))
-    req={'inventory_version':6,'topic':'financing','note_scope_version':note_scope_version,'region':asdict(region),
+def contract(pdf,region,period,*,note_scope_version,inventory_version=6):
+    page=next(p for p in pdf.pages if p.number==region.page);view=source_page(page,inventory_version);visible=set(range(1,note_scope.header_end(page)+1))|set(range(region.start_line,region.end_line+1))
+    req={'inventory_version':inventory_version,'topic':'financing','note_scope_version':note_scope_version,'region':asdict(region),
       'text':'\n'.join(f'L{n:03d}|{s}' for n,s in enumerate(page.text.splitlines(),1) if n in visible),
-      'ocr_column_layout':'\n'.join(f'L{n:03d}|{s}' for n,s in enumerate(view.text.splitlines(),1) if n in visible),
-      'ocr_cells':[{'page':region.page,'line':n,'row_label_text':line[:region.columns[0]['data_left']],
+      'native_column_layout' if page.method=='native' else 'ocr_column_layout':'\n'.join(f'L{n:03d}|{s}' for n,s in enumerate(view.text.splitlines(),1) if n in visible),
+      'source_cells' if page.method=='native' else 'ocr_cells':[{'page':region.page,'line':n,'row_label_text':line[:region.columns[0]['data_left']],
         'cells':{col['id']:line[col['data_left']:col['data_right']] for col in region.columns}}
         for n,line in enumerate(view.text.splitlines(),1) if region.data_start<=n<=region.end_line]}
-    output=schema(region);digest=hashlib.sha256(json.dumps({'system':SYSTEM,'request':req,'schema':output},ensure_ascii=False,sort_keys=True).encode()).hexdigest()
+    output=schema(region);digest=hashlib.sha256(json.dumps({'system':system_prompt(page.method),'request':req,'schema':output},ensure_ascii=False,sort_keys=True).encode()).hexdigest()
     return req,output,digest
 
-def validate(content,pdf,region,*,ticker,entity_token,period,context):
+def validate(content,pdf,region,*,ticker,entity_token,period,context,inventory_version=6):
     data=json.loads(content,object_pairs_hook=_unique_object);_keys(data,{'number_format','unit','unit_evidence','columns','rows'});ids=[c['id'] for c in region.columns];_keys(data['columns'],set(ids))
     if data['number_format'] not in ('space_grouped_decimal','comma_grouped_dot_decimal') or data['unit'] not in UNIT_MULTIPLIERS:raise ValueError('Неизвестный формат/масштаб')
-    pages={p.number:p for p in pdf.pages};page=pages[region.page];lines=column_page(page).text.splitlines();unit=citation(data['unit_evidence'],pages)
+    pages={p.number:p for p in pdf.pages};page=pages[region.page];lines=source_page(page,inventory_version).text.splitlines();unit=citation(data['unit_evidence'],pages)
     pattern={'руб.':r'рубл|rouble|ruble','тыс. руб.':r'тыс|thousand','млн руб.':r'миллион|млн|million'}[data['unit']]
     if unit.page!=region.page or unit.end_line>note_scope.header_end(page) or not re.search(pattern,unit.quote,re.I) or not re.search(r'руб|rouble|ruble',unit.quote,re.I) or data['unit']=='руб.' and re.search(r'тыс|миллион|млн|thousand|million',unit.quote,re.I):raise ValueError('Масштаб не подтверждён заголовком')
     for i,col in enumerate(region.columns):
@@ -183,7 +192,8 @@ def validate(content,pdf,region,*,ticker,entity_token,period,context):
     for j in range(len(ids)):check('column_sum',by_data[total][j],[by_data[n][j] for n in components])
     status='расхождение' if any(c['status']=='расхождение' for c in checks) else 'недостаточно_данных' if any(c['status']!='пройдено' for c in checks) else 'пройдено'
     return {'region':asdict(region),'layout':LAYOUT,'number_format':data['number_format'],'unit':data['unit'],'unit_evidence':data['unit_evidence'],'source_unit_quote':unit.quote,
-      'rows':rows,'checks':checks,'year_summary':[{'year':year,'status':status}],'source_coverage_verified':True,'source_data_rows':body,'source_columns':data['columns']}
+      'rows':rows,'checks':checks,'year_summary':[{'year':year,'status':status}],'source_coverage_verified':True,'source_data_rows':body,'source_columns':data['columns'],
+      **({'source_recognition':page.method} if inventory_version>=7 else {})}
 
 def fact(table,row,obs,item,item_id):
     if table.get('layout')!=LAYOUT or not obs.get('source_cell_binding') or item['statement']!='notes' or not item.get('rollforward_only') or item['rollforward_match']['topic']!='financing':raise ValueError('Нет проверенной ячейки/определения сверки финансирования')
@@ -192,7 +202,7 @@ def fact(table,row,obs,item,item_id):
     value=parse_amount(obs['raw_value'],table['number_format']);norm=normalize_money(str(value),table['unit'],item['sign'])
     if norm!=Decimal(obs['normalized']):raise ValueError('Нормализация ячейки изменилась')
     ev=Citation(**{**row['evidence'],'quote':row['source_quote']});u=table['unit_evidence'];ue=Citation(u['page'],table['source_unit_quote'],u['start_line'],u['end_line'])
-    return ExtractedFact(item_id,row['source_caption'],obs['raw_value'],table['number_format'],value,norm,table['unit'],start,end,'FY','notes',ev,ue,str(year),None,True)
+    return ExtractedFact(item_id,row['source_caption'],obs['raw_value'],table['number_format'],value,norm,table['unit'],start,end,'FY','notes',ev,ue,str(year),None,table.get('source_recognition','ocr')=='ocr')
 
 def validate_definition(row,rule):
     label=row.get('aggregate_caption');kind=row.get('aggregate_role')

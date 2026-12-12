@@ -19,8 +19,8 @@ from agent.extract.table_dates import rollforward_boundary
 from agent.metrics.data import UNIT_MULTIPLIERS
 from agent.metrics.engine import Period
 
-VERSION=6
-SUPPORTED_VERSIONS=(1,2,3,4,5,6)
+VERSION=7
+SUPPORTED_VERSIONS=(1,2,3,4,5,6,7)
 TOPICS=('debt','leases','financing')
 
 class RollforwardCacheError(ValueError):
@@ -101,7 +101,7 @@ def find_regions(pdf:PDFText,topic:str,period:Period,*,note_scope_version:int=no
     if topic=='financing':
         if version<6:raise ValueError('Сверка финансирования требует опись v6')
         from agent.extract.financing_matrix import find_regions as matrices
-        return matrices(pdf,period,note_scope_version=note_scope_version)
+        return matrices(pdf,period,note_scope_version=note_scope_version,inventory_version=version)
     years={period.end.year,period.end.year-1};regions=[];issues=[]
     for span in note_scope.note_spans(pdf,version=note_scope_version):
         if topic not in span.topics:continue
@@ -160,7 +160,7 @@ def validate_inventory(content,pdf,region,*,ticker,entity_token,period,context,v
     if getattr(region,'layout',None)=='financing_matrix':
         if version<6:raise ValueError('Матрица финансирования требует v6')
         from agent.extract.financing_matrix import validate
-        return validate(content,pdf,region,ticker=ticker,entity_token=entity_token,period=period,context=context)
+        return validate(content,pdf,region,ticker=ticker,entity_token=entity_token,period=period,context=context,inventory_version=version)
     if getattr(region,'layout',None)=='movements_in_columns':
         if version<4:raise ValueError('Горизонтальный макет требует версию описи 4')
         from agent.extract.horizontal_rollforward import validate
@@ -285,7 +285,7 @@ def _contract(pdf,region,period,*,note_scope_version=note_scope.VERSION,version=
     if getattr(region,'layout',None)=='financing_matrix':
         if version<6:raise ValueError('Матрица финансирования требует v6')
         from agent.extract.financing_matrix import contract
-        return contract(pdf,region,period,note_scope_version=note_scope_version)
+        return contract(pdf,region,period,note_scope_version=note_scope_version,inventory_version=version)
     if getattr(region,'layout',None)=='movements_in_columns':
         if supported_version(version)<4:raise ValueError('Горизонтальный макет требует версию описи 4')
         from agent.extract.horizontal_rollforward import contract
@@ -342,7 +342,8 @@ def run_rollforward_inventory(pdf,provider,*,ticker,entity_token,period,topic,ou
                     if cached_only:raise ProviderError('Нет точного ответа в кэше; API отключён')
                     prompt=system_prompt(version)
                     if getattr(region,'layout',None)=='financing_matrix':
-                        from agent.extract.financing_matrix import SYSTEM as prompt
+                        from agent.extract.financing_matrix import system_prompt as matrix_prompt
+                        prompt=matrix_prompt(pdf.pages[region.page-1].method)
                     if getattr(region,'layout',None)=='movements_in_columns':
                         from agent.extract.horizontal_rollforward import SYSTEM as prompt
                     completion=provider.extract(prompt,json.dumps(request,ensure_ascii=False)+feedback,schema);content=completion.content

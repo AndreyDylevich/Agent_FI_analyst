@@ -9,7 +9,7 @@ from agent.tools import extract_ifrs_rollforward_batch as batch
 @pytest.mark.parametrize('content', [
     '[]', '{}', '[{"year":true,"topic":"debt"}]',
     '[{"year":2023,"topic":"debt","db":"main.db"}]',
-    '[{"year":2023,"topic":"financing"}]',
+    '[{"year":2023,"topic":"unknown"}]',
     '[{"year":2099,"topic":"debt"}]',
     '[{"year":2023,"topic":"debt"},{"year":2023,"topic":"debt"}]',
     '[{"year":2023,"year":2024,"topic":"debt"}]',
@@ -94,3 +94,11 @@ def test_mapping_replay_budget_and_ambiguous_source_fail_before_any_calls(extra,
     with pytest.raises(SystemExit) as error:
         batch.main(['--ticker', 'SGZH', '--cases', json.dumps(cases), '--output', str(output), *extra])
     assert error.value.code == 2 and not output.exists()
+
+
+def test_native_financing_cases_use_general_pipeline_without_ocr(tmp_path,monkeypatch):
+ calls=[]
+ monkeypatch.setattr(batch.subprocess,'run',lambda cmd,**kw:(calls.append(cmd) or SimpleNamespace(returncode=0)))
+ assert batch.main(['--ticker','MVID','--cases','[{"year":2023,"topic":"financing"},{"year":2024,"topic":"financing"}]','--output',str(tmp_path/'new')])==0
+ assert len(calls)==4
+ assert all(cmd[cmd.index('--topic')+1]=='financing' and '--ocr-archive' not in cmd for cmd in calls)

@@ -26,8 +26,8 @@ def selected_cases(content, ticker):
     seen = set()
     for case in cases:
         if (not isinstance(case, dict) or set(case) != {'year', 'topic'}
-                or type(case['year']) is not int or case['topic'] not in ('debt', 'leases')):
-            raise ValueError('Окно требует целый год и тему debt/leases')
+                or type(case['year']) is not int or case['topic'] not in ('debt', 'leases', 'financing')):
+            raise ValueError('Окно требует целый год и тему debt/leases/financing')
         identity = case['year'], case['topic']
         if identity in seen:
             raise ValueError('Повтор выбранного окна')

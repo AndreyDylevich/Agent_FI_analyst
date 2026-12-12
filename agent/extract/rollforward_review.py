@@ -36,7 +36,7 @@ def validate_scope_review(conn,pdf,reference,review,document_id):
     for signature,(identity,candidate) in candidates.items():required.setdefault((identity,candidate['table']),{})[candidate['source_row_id']]=candidate['item_id']
     basis=[];seen=set()
     for scope in scopes:
-        _keys(scope,{'import_fingerprint','table','aggregate_scope','composition_reason','definitions','evidence','usage','limitations'}|({'matrix_aggregates'} if review['version']==8 else set()))
+        _keys(scope,{'import_fingerprint','table','aggregate_scope','composition_reason','definitions','evidence','usage','limitations'}|({'matrix_aggregates'} if review['version'] in (8,9) else set()))
         key=(scope['import_fingerprint'],scope['table'])
         if key in seen or key not in required:raise ValueError('Лишняя, чужая или повторная область финансового допуска')
         seen.add(key);run=runs[key[0]];bundle=run[imported.PROVENANCE];report,inventory,_,_=imported.verify_envelope(bundle)
@@ -44,9 +44,9 @@ def validate_scope_review(conn,pdf,reference,review,document_id):
         expected_scope={'debt':'disclosed_borrowings','leases':'lease_liabilities','financing':'disclosed_financing_reconciliation'}[bundle['topic']]
         matrix_basis=None
         if table.get('layout')=='financing_matrix':
-            if review['version']!=8:raise ValueError('Матрица требует отдельного решения v8')
+            if review['version'] not in (8,9):raise ValueError('Матрица требует отдельного решения v8/v9')
             matrix_basis=validate_matrix_composition(scope,table,report)
-        elif review['version']==8:raise ValueError('v8 предназначен для матрицы финансирования')
+        elif review['version'] in (8,9):raise ValueError('v8/v9 предназначены для матрицы финансирования')
         if (scope['aggregate_scope']!=expected_scope or scope['usage']!='source_rollforward_only'
             or not isinstance(scope['composition_reason'],str) or not scope['composition_reason'].strip()
             or not isinstance(scope['limitations'],list) or not scope['limitations']
@@ -125,7 +125,7 @@ def source_review_issue(conn,row,*,cache=None):
         record=json.loads(saved['value'])
         if not any(c['source_id']==row['id'] for c in record['changes']):continue
         decision=record['review']
-        if decision.get('version') not in (6,7,8):continue
+        if decision.get('version') not in (6,7,8,9):continue
         prefix='ifrs_ocr_review:' if decision['version'] in (7,8) else 'ifrs_source_review:'
         fact=run['facts'][location['fact_index']]
         if fact['from_ocr']!=(decision['version'] in (7,8)):raise ValueError('Способ распознавания не соответствует финансовому решению')
