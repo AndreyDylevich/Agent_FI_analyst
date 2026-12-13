@@ -48,6 +48,7 @@ def main(argv=None):
     parser.add_argument('--output',type=Path,required=True)
     parser.add_argument('--sections',choices=list(HEADINGS),nargs='+',default=['balance'])
     parser.add_argument('--source-scope-version',type=int,choices=[1])
+    parser.add_argument('--note-scope-version',type=int,choices=[6,8])
     parser.add_argument('--item',choices=sorted(config.line_items()),action='append')
     parser.add_argument('--ocr',action=argparse.BooleanOptionalAction,default=True)
     parser.add_argument('--max-ocr-pages',type=int,default=12)
@@ -59,7 +60,7 @@ def main(argv=None):
     parser.add_argument('--prepare-text-only',action='store_true')
     parser.add_argument('--reference-mode',action='store_true',help='Явная проверка размеченных эталонов; обычное извлечение их не использует')
     args=parser.parse_args(argv)
-    if args.source_scope_version is not None and args.reference_mode:
+    if (args.source_scope_version is not None or args.note_scope_version==8) and args.reference_mode:
         parser.error('Область основного комплекта применяется только к общему извлечению')
     default_balance=not args.item and args.sections==['balance'] and args.forms_profile in (None,'balance')
     if args.forms_profile=='income_cash':
@@ -140,7 +141,10 @@ def main(argv=None):
             report['reviewed_structure_basis']=reviewed.basis
         if args.prepare_text_only:
             (args.output/'pages.json').write_text(json.dumps(asdict(pdf),ensure_ascii=False,indent=2)+'\n')
-            (args.output/'selection.json').write_text(json.dumps(asdict(find_sections(main_pdf)),ensure_ascii=False,indent=2)+'\n')
+            from agent.extract import note_scope
+            selection=note_scope.select_sections(main_pdf,version=args.note_scope_version) if args.note_scope_version else find_sections(main_pdf)
+            (args.output/'selection.json').write_text(json.dumps(asdict(selection),ensure_ascii=False,indent=2)+'\n')
+            if args.note_scope_version is not None:report['note_scope_version']=args.note_scope_version
             if presentation is not None:report['source_presentation_scope']=presentation
             report.update(text_preparation_ok=True,provider_requests=0,financial_values_verified=False)
             (args.output/'history_extraction_check.json').write_text(json.dumps(report,ensure_ascii=False,indent=2)+'\n')
@@ -158,6 +162,7 @@ def main(argv=None):
         for path in args.reuse_from or []:command.extend(['--reuse-from',str(path)])
         if args.cached_only:command.append('--cached-only')
         if args.source_scope_version is not None:command.extend(['--source-scope-version',str(args.source_scope_version)])
+        if args.note_scope_version is not None:command.extend(['--note-scope-version',str(args.note_scope_version)])
         # Общий путь использует тот же текст, по которому уже подтверждён контекст выпуска.
         # Это особенно важно для полного OCR: повторное распознавание не требуется.
         code=extract_main(command,prepared_pdf=pdf) if not args.reference_mode else extract_main(command)

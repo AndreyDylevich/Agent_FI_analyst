@@ -26,6 +26,8 @@ def original_status(conn,row,*,verification_cache=None):
     scope_key=('source_scope',row['document_id'],digest)
     if verification_cache is None or scope_key not in verification_cache:
         verify_saved_run(run)
+        from agent.extract.note_scope import verify_saved_note_envelope
+        verify_saved_note_envelope(run)
         if verification_cache is not None:verification_cache[scope_key]=True
     if run.get('protocol_kind'):
         from agent.extract.import_protocols import verify_saved_import

@@ -41,6 +41,7 @@ def main(argv: list[str] | None = None, *, prepared_pdf: PDFText | None = None) 
     parser.add_argument('--certificate', type=Path, default=CA_PATH)
     parser.add_argument('--sections', choices=list(HEADINGS), nargs='+')
     parser.add_argument('--source-scope-version',type=int,choices=[1],help='Отдельный контроль основного комплекта; старые протоколы не меняются')
+    parser.add_argument('--note-scope-version',type=int,choices=[6,8],help='Версия общих границ и тем нумерованных примечаний')
     parser.add_argument('--item', choices=sorted(items), action='append')
     parser.add_argument('--metric', choices=sorted(REGISTRY), action='append')
     parser.add_argument('--ocr', action=argparse.BooleanOptionalAction,default=True,help='OCR только для страниц без читаемого текста')
@@ -54,6 +55,8 @@ def main(argv: list[str] | None = None, *, prepared_pdf: PDFText | None = None) 
     parser.add_argument('--cached-only',action='store_true',help='Повторная проверка только сохранённых ответов, без ключа/API модели')
     args = parser.parse_args(argv)
     reference_mode=args.reference_mode or args.reviewed_tables or args.reviewed_catalog is not None
+    if reference_mode and (args.source_scope_version is not None or args.note_scope_version==8):
+        parser.error('Новые области источника/примечаний применяются только к общему извлечению')
     if args.cached_only and not args.reuse_from:
         parser.error('--cached-only требует --reuse-from')
     if args.output.exists() and any(args.output.iterdir()):
@@ -101,6 +104,7 @@ def main(argv: list[str] | None = None, *, prepared_pdf: PDFText | None = None) 
             if reviewed_catalog is not None:options['reviewed_catalog']=reviewed_catalog
             if reference_mode:options['reference_mode']=True
             if args.source_scope_version is not None:options['source_scope_version']=args.source_scope_version
+            if args.note_scope_version is not None:options['note_scope_version']=args.note_scope_version
             run = extract_pdf(text, provider, ticker=args.ticker, entity_token=entity_token, period=period,
                               line_items=items, output=args.output, **options)
         report.update(pdf_sha256=run.pdf_sha256, text_processing=run.text_processing, batches=run.batches, contexts=run.contexts,

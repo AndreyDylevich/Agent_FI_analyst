@@ -8,7 +8,7 @@ from agent.extract.pdf_text import HEADINGS, PDFText, Page
 from agent.extract.schemas import check_year_column, year_columns, normalized_text
 
 VERSION = 6
-SUPPORTED_VERSIONS = (1, 2, 3, 4, 5, 6, 7)
+SUPPORTED_VERSIONS = (1, 2, 3, 4, 5, 6, 7, 8)
 
 
 def feedback_summary(error: Exception) -> str:
@@ -64,21 +64,31 @@ def ocr_note_heading(page: Page, line_number: int, title: str) -> bool:
     return indent<=anchor+2
 
 
-def note_spans(pdf: PDFText, *, version: int = VERSION) -> tuple[NoteSpan, ...]:
-    """Продолжение переносится только между последовательными читаемыми страницами notes."""
+def topic_patterns(*, version: int = VERSION) -> dict[str, str]:
+    """Версия словаря заголовков не меняет исторические границы/договоры."""
     if type(version) is not int or version not in SUPPORTED_VERSIONS:raise ValueError('Неизвестная версия границ примечаний')
-    result=[];active=None;previous=None
-    title_pattern=r'\s*(\d{1,3})[.)]\s+([^\d].{3,180})\s*'
-    margins=[len(line)-len(line.lstrip()) for p in pdf.pages if p.method!='unreadable' and header_end(p)
-             and not (version>=6 and p.method=='ocr')
-             for line in p.text.splitlines()[header_end(p):] if re.fullmatch(title_pattern,line)]
-    margin=min(margins,default=0)
     topics={k:p for k,p in HEADINGS.items() if k not in ('balance','income','cash_flow','equity')
             and (version>=4 or k!='operating_expenses')}
     if version==4:
         topics['operating_expenses']=r'себестоимость реализован|коммерческие и управленческие расходы|прочие операционные доходы|операционные расходы|cost of sales|selling and administrative|other operating income|operating expenses'
     if version>=3:topics['debt']='(?:'+topics['debt']+r'|облигаци|\bbonds\b)'
     if version>=7:topics['financing']=r'(?:движени|сверк).{0,55}обязательств.{0,55}финансов.{0,15}деятельност|(?:reconcil|movement).{0,65}liabilit.{0,65}financing'
+    if version>=8:
+        topics['perimeter']=r'(?:приобретени|выбыти|продаж|объединени).{0,55}(?:дочерн.{0,20}(?:компан|предприяти|обществ)|бизнес)|(?:acquisit\w*|disposal\w*|sale).{0,45}(?:subsidiar\w*|business\w*|compan\w*|entit\w*)|business combinations'
+        topics['interest']=r'финансов\w*.{0,25}(?:доход|расход)|процентн\w*.{0,25}(?:доход|расход)|(?:finance|financial).{0,25}(?:income|costs?|expenses?)|interest.{0,20}(?:income|costs?|expenses?)'
+        topics['basis']='(?:'+topics['basis']+r'|учетн\w*.{0,15}политик|(?:material|significant) accounting polic)'
+    return topics
+
+
+def note_spans(pdf: PDFText, *, version: int = VERSION) -> tuple[NoteSpan, ...]:
+    """Продолжение переносится только между последовательными читаемыми страницами notes."""
+    topics=topic_patterns(version=version)
+    result=[];active=None;previous=None
+    title_pattern=r'\s*(\d{1,3})[.)]\s+([^\d].{3,180})\s*'
+    margins=[len(line)-len(line.lstrip()) for p in pdf.pages if p.method!='unreadable' and header_end(p)
+             and not (version>=6 and p.method=='ocr')
+             for line in p.text.splitlines()[header_end(p):] if re.fullmatch(title_pattern,line)]
+    margin=min(margins,default=0)
     for page in pdf.pages:
         prefix=header_end(page)
         if (page.method=='unreadable' or not prefix or re.search(r'содержание|table of contents',page.text[:200],re.I)):
@@ -111,6 +121,39 @@ def note_spans(pdf: PDFText, *, version: int = VERSION) -> tuple[NoteSpan, ...]:
             start=n
         append(len(lines))
     return tuple(result)
+
+
+def select_sections(pdf: PDFText, *, version: int = VERSION):
+    """В v8 страницы темы требуют нумерованного заголовка; проза не заменяет примечание."""
+    from agent.extract.pdf_text import find_sections,Selection
+    topic_patterns(version=version)
+    selected=find_sections(pdf)
+    if version<8:return selected
+    spans=note_spans(pdf,version=version)
+    groups={key:(tuple(sorted({s.page for s in spans if key in s.topics}))
+                 if key not in ('balance','income','cash_flow','equity') else pages)
+            for key,pages in selected.groups.items()}
+    return Selection(groups,selected.missing_forms)
+
+
+def context_mentions(pdf: PDFText, *, version: int = 8) -> list[dict]:
+    """Адреса упоминаний внутри иных примечаний; не расширяют числовую область извлечения."""
+    patterns=topic_patterns(version=version);pages={p.number:p for p in pdf.pages};result=[]
+    for span in note_spans(pdf,version=version):
+        lines=pages[span.page].text.splitlines()
+        for topic in ('perimeter','interest'):
+            if topic in span.topics:continue
+            previous_end=0
+            for n in range(span.start_line,span.end_line+1):
+                if n<=previous_end:continue
+                last=min(n+1,span.end_line)
+                quote='\n'.join(lines[n-1:last]);normalized=' '.join(quote.lower().replace('ё','е').split())
+                if not re.search(patterns[topic],normalized):continue
+                previous_end=last
+                result.append({'topic':topic,'note_number':span.note_number,'note_title':span.title,
+                    'evidence':{'page':span.page,'start_line':n,'end_line':last,'quote':quote},
+                    'context_only':True,'numeric_extraction_eligible':False})
+    return result
 
 
 def scoped_pages(pages: tuple[Page, ...], spans: tuple[NoteSpan, ...]) -> tuple[Page, ...]:
@@ -167,6 +210,7 @@ def verify_saved_note_run(run: dict, pdf: PDFText, items: dict):
     from datetime import date
     from types import SimpleNamespace
     from agent.extract.schemas import Citation
+    verify_saved_note_envelope(run,items)
     from agent.extract import source_scope
     presentation=source_scope.verify_saved_run(run,pdf)
     if presentation is not None:pdf=source_scope.primary_view(pdf,presentation)
@@ -186,6 +230,35 @@ def verify_saved_note_run(run: dict, pdf: PDFText, items: dict):
         fact=SimpleNamespace(**{**data,'end':date.fromisoformat(data['end']),
             'evidence':Citation(**data['evidence']),'unit_evidence':Citation(**data['unit_evidence'])})
         verify_note_facts((fact,),pdf,spans,items,version=version)
+
+
+def verify_saved_note_envelope(run: dict, items: dict | None = None):
+    """Для v8 границы обязательны и при чтении показателей без повторного открытия PDF."""
+    processing=run.get('text_processing',{});version=processing.get('note_scope_version')
+    marked=any(b.get('note_scope_version')==8 for b in run.get('batches',()))
+    if version!=8 and not marked:return  # Старые договоры не пересматриваются.
+    if type(version) is not int or version!=8:raise ValueError('Нет согласованной версии границ примечаний v8')
+    if items is None:
+        from agent import config
+        items=config.line_items()
+    declared=processing.get('source_note_regions')
+    if not isinstance(declared,list) or not declared:raise ValueError('Нет сохранённых границ примечаний v8')
+    bindings=[]
+    for batch in run.get('batches',()):
+        if not batch.get('accepted') or batch.get('note_scope_version') is None:continue
+        if batch['note_scope_version']!=8:raise ValueError('Версии границ примечаний не совпадают')
+        regions=batch.get('source_note_regions')
+        if not regions or any(r not in declared for r in regions):raise ValueError('Пакет не связан с сохранёнными границами примечания')
+        bindings.append((batch['item_ids'],regions))
+    for fact in run.get('facts',()):
+        if fact['statement']!='notes':continue
+        proof=fact['evidence'];first,last=proof.get('start_line'),proof.get('end_line')
+        topics=set(items.get(fact['item_id'],{}).get('source_topics',()))
+        if (type(first) is not int or type(last) is not int or not any(
+                fact['item_id'] in keys and any(r['page']==proof['page'] and
+                    r['start_line']<=first<=last<=r['end_line'] and topics.intersection(r['topics']) for r in regions)
+                for keys,regions in bindings)):
+            raise ValueError('Исходное значение находится вне сохранённых границ своей темы v8')
 
 
 from agent.extract.table_dates import dated_columns

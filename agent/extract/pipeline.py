@@ -170,12 +170,16 @@ def extract_pdf(pdf: PDFText, provider: ExtractionProvider, *, ticker: str, enti
                 sections: tuple[str, ...] = ('balance', 'income', 'cash_flow', 'equity', 'debt', 'leases', 'interest', 'segments'),
                 reuse_from: tuple[Path,...] = (), compact: bool = False, cached_only: bool = False,
                 reviewed_catalog: dict | None = None, reference_mode: bool = False,
-                source_scope_version: int | None = None) -> ExtractionRun:
+                source_scope_version: int | None = None,
+                note_scope_version: int = note_scope.VERSION) -> ExtractionRun:
     """На неудачную проверку пакета — один повтор. История обоих ответов остаётся в output.
 
     Неполное покрытие форм явно возвращается; успешный JSON не делает этап извлечения завершённым.
     """
     reference_mode = reference_mode or reviewed_catalog is not None
+    note_scope.topic_patterns(version=note_scope_version)
+    if reference_mode and note_scope_version!=note_scope.VERSION:
+        raise ValueError('Новые границы примечаний применяются только к общему извлечению')
     if source_scope_version is not None and reference_mode:
         raise ValueError('Область основного комплекта применяется только к общему извлечению')
     original_pdf = pdf
@@ -195,8 +199,8 @@ def extract_pdf(pdf: PDFText, provider: ExtractionProvider, *, ticker: str, enti
     reviewed_document = compile_reviewed_tables(pdf, period, reviewed_catalog,
         line_items={**config.line_items(),**line_items}) if reference_mode and (reviewed_catalog is not None or any(item.get('reviewed_table') for item in line_items.values())) else None
     cache=ResponseCache(reuse_from,pdf.sha256,revalidate_rejected_notes=cached_only and not reference_mode)
-    selected = find_sections(pdf)
-    note_regions = note_scope.note_spans(pdf) if not reference_mode and any(
+    selected = note_scope.select_sections(pdf,version=note_scope_version) if note_scope_version>=8 else find_sections(pdf)
+    note_regions = note_scope.note_spans(pdf,version=note_scope_version) if not reference_mode and any(
         'notes' in source_forms(item) and set(item.get('source_topics',())).intersection(sections)
         for item in line_items.values()) else ()
     if set(sections) - set(selected.groups):
@@ -360,7 +364,7 @@ def extract_pdf(pdf: PDFText, provider: ExtractionProvider, *, ticker: str, enti
         scope_data=[asdict(r) for r in scoped_notes]
         # Отсутствующая OCR-геометрия не меняет прежние хеши native/старых OCR-страниц.
         page_data=[{k:v for k,v in asdict(p).items() if k!='layout_text' or v is not None} for p in pages]
-        hashed_pages={'pages':page_data,'note_scope_version':note_scope.VERSION,'source_note_regions':scope_data} if scoped_notes else page_data
+        hashed_pages={'pages':page_data,'note_scope_version':note_scope_version,'source_note_regions':scope_data} if scoped_notes else page_data
         if presentation is not None:
             hashed_pages={'pages':hashed_pages,'source_scope_sha256':presentation['sha256']}
         page_hash=hashlib.sha256(json.dumps(hashed_pages,ensure_ascii=False,sort_keys=True).encode()).hexdigest()
@@ -539,7 +543,7 @@ def extract_pdf(pdf: PDFText, provider: ExtractionProvider, *, ticker: str, enti
                 record.update(source_scope_version=presentation['version'],source_scope_sha256=presentation['sha256'])
             if not reference_mode:record['primary_definition_version']=primary_definitions.VERSION
             if coverage:record.update(source_coverage_version=observation_coverage.VERSION,source_coverage=coverage)
-            if scoped_notes:record.update(note_scope_version=note_scope.VERSION,source_note_regions=scope_data)
+            if scoped_notes:record.update(note_scope_version=note_scope_version,source_note_regions=scope_data)
             try:
                 reused=cache.take(target_set,set(subset),page_hash,any(p.method=='ocr' for p in pages),
                     general_only=not reference_mode,**({'require_exact_hash':True} if presentation is not None else {})) if attempt==1 else None
@@ -597,7 +601,7 @@ def extract_pdf(pdf: PDFText, provider: ExtractionProvider, *, ticker: str, enti
                 def verify_candidates(facts):
                     if presentation is not None:source_scope.verify_facts(facts,presentation)
                     if not reference_mode:primary_definitions.verify_primary_facts(facts,pdf)
-                    if scoped_notes:note_scope.verify_note_facts(facts,pdf,scoped_notes,subset)
+                    if scoped_notes:note_scope.verify_note_facts(facts,pdf,scoped_notes,subset,version=note_scope_version)
                 if is_compact_response and not reference_mode:
                     retried=attempt==2 or bool(reused and (reused.record.get('rejected_observations') or reused.record.get('accepted') is False))
                     accepted,rejected=parse_compact_facts(parse_content,pages,ticker=ticker,period=period,
@@ -745,7 +749,7 @@ def extract_pdf(pdf: PDFText, provider: ExtractionProvider, *, ticker: str, enti
     processing['extraction_mode']='reference' if reference_mode else 'general'
     if not reference_mode:processing['primary_definition_version']=primary_definitions.VERSION
     if note_regions:
-        processing['note_scope_version']=note_scope.VERSION
+        processing['note_scope_version']=note_scope_version
         processing['source_note_regions']=[asdict(r) for r in note_regions if set(r.topics).intersection(sections)]
     if reviewed_document:
         # A source-address profile may deliberately have no arithmetic identity.
