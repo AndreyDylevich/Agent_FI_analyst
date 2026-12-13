@@ -47,6 +47,7 @@ def main(argv=None):
     parser.add_argument('--db',type=Path,required=True)
     parser.add_argument('--output',type=Path,required=True)
     parser.add_argument('--sections',choices=list(HEADINGS),nargs='+',default=['balance'])
+    parser.add_argument('--source-scope-version',type=int,choices=[1])
     parser.add_argument('--item',choices=sorted(config.line_items()),action='append')
     parser.add_argument('--ocr',action=argparse.BooleanOptionalAction,default=True)
     parser.add_argument('--max-ocr-pages',type=int,default=12)
@@ -58,6 +59,8 @@ def main(argv=None):
     parser.add_argument('--prepare-text-only',action='store_true')
     parser.add_argument('--reference-mode',action='store_true',help='Явная проверка размеченных эталонов; обычное извлечение их не использует')
     args=parser.parse_args(argv)
+    if args.source_scope_version is not None and args.reference_mode:
+        parser.error('Область основного комплекта применяется только к общему извлечению')
     default_balance=not args.item and args.sections==['balance'] and args.forms_profile in (None,'balance')
     if args.forms_profile=='income_cash':
         if args.item or args.sections!=['balance']:parser.error('Профиль форм нельзя смешивать с --item/--sections')
@@ -118,7 +121,10 @@ def main(argv=None):
         if not (title.basis=='pdf_first_page' and title.doc_type=='ifrs' and title.standard=='IFRS'
                 and title.period_type=='FY' and title.period_end==str(period.end) and not title.needs_review):
             raise ValueError('Годовой период/тип не подтверждён по PDF')
-        context=source_context(pdf.pages,ticker=args.ticker,period=period,
+        from agent.extract import source_scope
+        presentation=source_scope.inventory(pdf,version=args.source_scope_version) if args.source_scope_version is not None else None
+        main_pdf=source_scope.primary_view(pdf,presentation) if presentation is not None else pdf
+        context=source_context(main_pdf.pages,ticker=args.ticker,period=period,
             entity_token=company.get('document_identity_token',company['legal_name']),line_items=config.line_items())
         if not context:raise ValueError('Контекст компании/МСФО/группы/RUB/периода не подтверждён')
         report.update(pdf_sha256=pdf.sha256,source_context=context)
@@ -134,7 +140,8 @@ def main(argv=None):
             report['reviewed_structure_basis']=reviewed.basis
         if args.prepare_text_only:
             (args.output/'pages.json').write_text(json.dumps(asdict(pdf),ensure_ascii=False,indent=2)+'\n')
-            (args.output/'selection.json').write_text(json.dumps(asdict(find_sections(pdf)),ensure_ascii=False,indent=2)+'\n')
+            (args.output/'selection.json').write_text(json.dumps(asdict(find_sections(main_pdf)),ensure_ascii=False,indent=2)+'\n')
+            if presentation is not None:report['source_presentation_scope']=presentation
             report.update(text_preparation_ok=True,provider_requests=0,financial_values_verified=False)
             (args.output/'history_extraction_check.json').write_text(json.dumps(report,ensure_ascii=False,indent=2)+'\n')
             print(f'{args.ticker} FY{args.year}: подготовлен текст; финансовая приёмка не выполнялась',flush=True)
@@ -150,6 +157,7 @@ def main(argv=None):
         command.extend(['--ocr' if args.ocr else '--no-ocr','--max-ocr-pages',str(args.max_ocr_pages),'--ocr-dpi',str(args.ocr_dpi)])
         for path in args.reuse_from or []:command.extend(['--reuse-from',str(path)])
         if args.cached_only:command.append('--cached-only')
+        if args.source_scope_version is not None:command.extend(['--source-scope-version',str(args.source_scope_version)])
         # Общий путь использует тот же текст, по которому уже подтверждён контекст выпуска.
         # Это особенно важно для полного OCR: повторное распознавание не требуется.
         code=extract_main(command,prepared_pdf=pdf) if not args.reference_mode else extract_main(command)

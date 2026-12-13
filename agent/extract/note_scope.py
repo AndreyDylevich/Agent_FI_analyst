@@ -167,6 +167,9 @@ def verify_saved_note_run(run: dict, pdf: PDFText, items: dict):
     from datetime import date
     from types import SimpleNamespace
     from agent.extract.schemas import Citation
+    from agent.extract import source_scope
+    presentation=source_scope.verify_saved_run(run,pdf)
+    if presentation is not None:pdf=source_scope.primary_view(pdf,presentation)
     version=run.get('text_processing',{}).get('note_scope_version')
     if version is None:return
     if type(version) is not int or version not in SUPPORTED_VERSIONS:raise ValueError('Неизвестная версия границ примечаний')

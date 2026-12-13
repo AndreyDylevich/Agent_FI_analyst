@@ -48,7 +48,8 @@ class ResponseCache:
                 item_ids=frozenset(record['item_ids']) if record.get('item_ids') else frozenset(row['item_id'] for row in data['facts'])
                 self.entries.append(CachedResponse(Completion(content,record['model'],0),record,str(path),item_ids))
 
-    def take(self, target_pages: set[int], item_ids: set[str], page_hash: str, has_ocr: bool, *, general_only: bool = False):
+    def take(self, target_pages: set[int], item_ids: set[str], page_hash: str, has_ocr: bool, *, general_only: bool = False,
+             require_exact_hash: bool = False):
         """Совпадение целевых страниц/статей; OCR без точного хеша текста повторно не используется."""
         for index,entry in enumerate(self.entries):
             if general_only and entry.record.get('extraction_mode')!='general':
@@ -56,6 +57,7 @@ class ResponseCache:
             if set(entry.record['target_pages'])!=target_pages or entry.item_ids!=item_ids:
                 continue
             previous_hash=entry.record.get('page_text_sha256')
+            if require_exact_hash and previous_hash!=page_hash:continue
             if previous_hash and previous_hash!=page_hash or has_ocr and not previous_hash:
                 continue
             return self.entries.pop(index)

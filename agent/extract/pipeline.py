@@ -21,7 +21,7 @@ from agent.extract.cache import ResponseCache
 from agent.extract import compact as compact_contract
 from agent.extract import observation_coverage
 from agent.extract.cash_observations import cash_stock_hints, cash_change_hints
-from agent.extract import note_scope, primary_definitions
+from agent.extract import note_scope, primary_definitions, source_scope
 from agent.extract.pdf_text import PDFText, Page, find_sections, page_batches
 from agent.extract.schemas import Citation, Extraction, ExtractedFact, extraction_schema, parse_extraction, parse_compact_facts, source_context, date_is_cited, dated_row_label, year_columns, cash_change_basis
 from agent.metrics.engine import Period
@@ -169,16 +169,23 @@ def extract_pdf(pdf: PDFText, provider: ExtractionProvider, *, ticker: str, enti
                 period: Period, line_items: dict, output: Path,
                 sections: tuple[str, ...] = ('balance', 'income', 'cash_flow', 'equity', 'debt', 'leases', 'interest', 'segments'),
                 reuse_from: tuple[Path,...] = (), compact: bool = False, cached_only: bool = False,
-                reviewed_catalog: dict | None = None, reference_mode: bool = False) -> ExtractionRun:
+                reviewed_catalog: dict | None = None, reference_mode: bool = False,
+                source_scope_version: int | None = None) -> ExtractionRun:
     """На неудачную проверку пакета — один повтор. История обоих ответов остаётся в output.
 
     Неполное покрытие форм явно возвращается; успешный JSON не делает этап извлечения завершённым.
     """
+    reference_mode = reference_mode or reviewed_catalog is not None
+    if source_scope_version is not None and reference_mode:
+        raise ValueError('Область основного комплекта применяется только к общему извлечению')
+    original_pdf = pdf
+    presentation = source_scope.inventory(pdf, version=source_scope_version) if source_scope_version is not None else None
+    if presentation is not None:
+        pdf = source_scope.primary_view(pdf, presentation)
     if output.exists() and any(output.iterdir()):
         raise ValueError('Каталог извлечения уже содержит файлы; история не перезаписывается')
     output.mkdir(parents=True, exist_ok=True)
-    (output/'pages.json').write_text(json.dumps(asdict(pdf),ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
-    reference_mode = reference_mode or reviewed_catalog is not None
+    (output/'pages.json').write_text(json.dumps(asdict(original_pdf),ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
     equity_plans = compile_plans(pdf, period) if reference_mode and 'equity' in sections else ()
     cash_plans = compile_cash_sections(pdf,period) if reference_mode and 'cash_flow' in sections else ()
     focus_cash = bool(cash_plans) and any(item.get('cash_component') for item in line_items.values())
@@ -354,6 +361,8 @@ def extract_pdf(pdf: PDFText, provider: ExtractionProvider, *, ticker: str, enti
         # Отсутствующая OCR-геометрия не меняет прежние хеши native/старых OCR-страниц.
         page_data=[{k:v for k,v in asdict(p).items() if k!='layout_text' or v is not None} for p in pages]
         hashed_pages={'pages':page_data,'note_scope_version':note_scope.VERSION,'source_note_regions':scope_data} if scoped_notes else page_data
+        if presentation is not None:
+            hashed_pages={'pages':hashed_pages,'source_scope_sha256':presentation['sha256']}
         page_hash=hashlib.sha256(json.dumps(hashed_pages,ensure_ascii=False,sort_keys=True).encode()).hexdigest()
         model_pages={p.number:p for p in note_scope.scoped_pages(target,scoped_notes)} if scoped_notes else {}
         request = {'ticker': ticker, 'expected_entity_token': entity_token, 'scope': 'group',
@@ -477,6 +486,11 @@ def extract_pdf(pdf: PDFText, provider: ExtractionProvider, *, ticker: str, enti
                         focused.append({**page,'text':'\n'.join(f'L{n:03d}|{original[n-1]}' for n in sorted(keep))})
                     model_request['pages']=focused
                 if 'previous_facts' in request:model_request['previous_facts']=request['previous_facts']
+            if presentation is not None:
+                model_request['source_presentation_scope'] = {
+                    'version': presentation['version'], 'sha256': presentation['sha256'],
+                    'primary_regions': [r for r in source_scope.primary_regions(presentation)
+                                        if r['page'] in {p['page'] for p in model_request['pages']}]}
             request_text = json.dumps(model_request, ensure_ascii=False) + feedback
             schema = extraction_schema(
                 list(subset), stock_only=all(is_stock(item) for item in subset.values()),
@@ -491,6 +505,7 @@ def extract_pdf(pdf: PDFText, provider: ExtractionProvider, *, ticker: str, enti
             active_system=compact_contract.SYSTEM+instruction if use_compact else SYSTEM
             if scoped_notes:active_system+=note_scope.INSTRUCTION
             if not reference_mode:active_system+=primary_definitions.INSTRUCTION
+            if presentation is not None:active_system+=source_scope.INSTRUCTION
             if use_compact:
                 schema=compact_contract.schema(plan,sorted(target_set),
                     {key for key,item in subset.items() if item['statement']=='cash_flow' and not is_stock(item)})
@@ -512,18 +527,22 @@ def extract_pdf(pdf: PDFText, provider: ExtractionProvider, *, ticker: str, enti
                     schema['properties'][key]={**schema['properties'][key],'enum':[value]}
             record = {'batch': batch_index, 'attempt': attempt, 'target_pages': sorted(target_set),
                       'extraction_mode':'reference' if reference_mode else 'general',
-                      'context_pages': sorted(context_numbers), 'prompt_version': PROMPT_VERSION,
+                      'context_pages': sorted(context_numbers),
+                      'prompt_version': source_scope.PROMPT_VERSION if presentation is not None else PROMPT_VERSION,
                       'sent_pages':[p['page'] for p in model_request['pages']],
                       'request_sha256': hashlib.sha256(request_text.encode()).hexdigest(),
                       'page_text_sha256':page_hash,'pdf_sha256':pdf.sha256,'item_ids':sorted(subset),
                       'requested_contract':'compact_v1' if use_compact else 'legacy',
                       'contract_sha256':hashlib.sha256(json.dumps({'system':active_system,'text':request_text,'schema':schema},ensure_ascii=False,sort_keys=True).encode()).hexdigest()}
             batches.append(record)
+            if presentation is not None:
+                record.update(source_scope_version=presentation['version'],source_scope_sha256=presentation['sha256'])
             if not reference_mode:record['primary_definition_version']=primary_definitions.VERSION
             if coverage:record.update(source_coverage_version=observation_coverage.VERSION,source_coverage=coverage)
             if scoped_notes:record.update(note_scope_version=note_scope.VERSION,source_note_regions=scope_data)
             try:
-                reused=cache.take(target_set,set(subset),page_hash,any(p.method=='ocr' for p in pages),general_only=not reference_mode) if attempt==1 else None
+                reused=cache.take(target_set,set(subset),page_hash,any(p.method=='ocr' for p in pages),
+                    general_only=not reference_mode,**({'require_exact_hash':True} if presentation is not None else {})) if attempt==1 else None
                 if reused:
                     completion=reused.completion
                     record.update(reused_from=reused.source,original_tokens=reused.record.get('tokens'),
@@ -562,6 +581,8 @@ def extract_pdf(pdf: PDFText, provider: ExtractionProvider, *, ticker: str, enti
                 is_compact_response='observations' in response_data
                 record['response_contract']='compact_v1' if is_compact_response else 'legacy'
                 parse_content=compact_contract.expand(completion.content,plan=plan,context=verified_context,statement=form) if is_compact_response else completion.content
+                if presentation is not None:
+                    source_scope.verify_payload(json.loads(parse_content),presentation)
                 if use_compact and not is_compact_response and not reused:
                     raise ValueError('Ожидался компактный контракт observations')
                 # Схема направляет модель, но не заменяет проверку её ответа Python.
@@ -574,6 +595,7 @@ def extract_pdf(pdf: PDFText, provider: ExtractionProvider, *, ticker: str, enti
                 if verified_unit and any(response_data.get(key)!=value for key,value in verified_unit.items()):
                     raise ValueError('Повтор изменил подтверждённую единицу или её исходную цитату')
                 def verify_candidates(facts):
+                    if presentation is not None:source_scope.verify_facts(facts,presentation)
                     if not reference_mode:primary_definitions.verify_primary_facts(facts,pdf)
                     if scoped_notes:note_scope.verify_note_facts(facts,pdf,scoped_notes,subset)
                 if is_compact_response and not reference_mode:
@@ -718,7 +740,8 @@ def extract_pdf(pdf: PDFText, provider: ExtractionProvider, *, ticker: str, enti
                         ', '.join(f'{item}@{end}/{form}' for item,_,end,form in missing[:20])+
                         (f'; ещё {len(missing)-20}' if len(missing)>20 else ''))
     checks, statuses = validate_financials(all_facts,equity_plans=equity_plans,cash_plans=cash_plans,debt_plans=debt_plans,source_review=source_review,reviewed_document=reviewed_document)
-    processing={**pdf.processing}
+    processing={**original_pdf.processing}
+    if presentation is not None:processing['source_presentation_scope']=presentation
     processing['extraction_mode']='reference' if reference_mode else 'general'
     if not reference_mode:processing['primary_definition_version']=primary_definitions.VERSION
     if note_regions:

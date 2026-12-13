@@ -67,8 +67,11 @@ def store_extraction(conn: sqlite3.Connection, run: ExtractionRun, *, ticker: st
                               (company_id, source_url, run.pdf_sha256, name+' МСФО '+period.kind,
                                str(period.start), str(period.end), period.kind, local_path))
         document_id = cursor.lastrowid
-    payload = {'schema_version': VERSION, 'prompt_version': None if origin else PROMPT_VERSION, **asdict(run),
+    from agent.extract import source_scope
+    prompt_version=source_scope.PROMPT_VERSION if 'source_presentation_scope' in run.text_processing else PROMPT_VERSION
+    payload = {'schema_version': VERSION, 'prompt_version': None if origin else prompt_version, **asdict(run),
                'data_scope':scope, 'segment_name':segment_name, **origin}
+    source_scope.verify_saved_run(payload)
     serialized = json.dumps(payload, ensure_ascii=False, sort_keys=True, default=str)
     digest = hashlib.sha256(serialized.encode()).hexdigest()
     key = f'ifrs_extraction:{document_id}:{digest}'

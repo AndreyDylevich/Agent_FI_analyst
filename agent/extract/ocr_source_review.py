@@ -40,6 +40,8 @@ def _revalidate_general_fact(pdf: PDFText, run: dict, fact: dict, context: dict,
     """Повторяет общий валидатор колонки/знака/единицы/периода по оригинальному PDF."""
     if run['pdf_sha256']!=pdf.sha256:
         raise ValueError('Исходный протокол относится к другой версии PDF')
+    from agent.extract.source_scope import verify_saved_run as verify_presentation
+    verify_presentation(run,pdf)
     if any(fact[key]!=expected[key] for key in ('original_name','raw_value','column_header')):
         raise ValueError('Подпись, исходное число или колонка не совпадают с независимым эталоном')
     for field in ('evidence','unit_evidence'):

@@ -22,6 +22,11 @@ def original_status(conn,row,*,verification_cache=None):
     run=json.loads(saved['value'])
     if type(index) is not int or not 0<=index<len(run['facts']):
         raise ValueError('Некорректный адрес исходного факта')
+    from agent.extract.source_scope import verify_saved_run
+    scope_key=('source_scope',row['document_id'],digest)
+    if verification_cache is None or scope_key not in verification_cache:
+        verify_saved_run(run)
+        if verification_cache is not None:verification_cache[scope_key]=True
     if run.get('protocol_kind'):
         from agent.extract.import_protocols import verify_saved_import
         cache_key=(row['document_id'],digest)

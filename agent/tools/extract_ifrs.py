@@ -40,6 +40,7 @@ def main(argv: list[str] | None = None, *, prepared_pdf: PDFText | None = None) 
     parser.add_argument('--output', type=Path, required=True, help='Новый каталог ответов и протокола')
     parser.add_argument('--certificate', type=Path, default=CA_PATH)
     parser.add_argument('--sections', choices=list(HEADINGS), nargs='+')
+    parser.add_argument('--source-scope-version',type=int,choices=[1],help='Отдельный контроль основного комплекта; старые протоколы не меняются')
     parser.add_argument('--item', choices=sorted(items), action='append')
     parser.add_argument('--metric', choices=sorted(REGISTRY), action='append')
     parser.add_argument('--ocr', action=argparse.BooleanOptionalAction,default=True,help='OCR только для страниц без читаемого текста')
@@ -99,9 +100,10 @@ def main(argv: list[str] | None = None, *, prepared_pdf: PDFText | None = None) 
             if args.compact_contract:options['compact']=True
             if reviewed_catalog is not None:options['reviewed_catalog']=reviewed_catalog
             if reference_mode:options['reference_mode']=True
+            if args.source_scope_version is not None:options['source_scope_version']=args.source_scope_version
             run = extract_pdf(text, provider, ticker=args.ticker, entity_token=entity_token, period=period,
                               line_items=items, output=args.output, **options)
-        report.update(pdf_sha256=run.pdf_sha256, batches=run.batches, contexts=run.contexts,
+        report.update(pdf_sha256=run.pdf_sha256, text_processing=run.text_processing, batches=run.batches, contexts=run.contexts,
                       facts=[asdict(f) for f in run.facts], checks=[asdict(c) for c in run.checks],
                       statuses=run.statuses, warnings=run.warnings,
                       requested_observations_count=run.requested_observations_count,
