@@ -1,0 +1,328 @@
+{
+  "date": "2026-12-13",
+  "scope": "Prospective primary-presentation scope v1, 13-document address inventory, and six independently verified MVID FY2023 primary observations. Not complete table/report/history acceptance.",
+  "source_scope_version": 1,
+  "prompt_version_opt_in": 53,
+  "legacy_default_prompt_version": 52,
+  "schema_version": 16,
+  "sqlite_version": 3,
+  "company_or_pdf_profiles_added": false,
+  "code": {
+    "branch": "codex/primary-presentation-scope-20261213",
+    "commit": "2010d668d9040fb5023dd0ea9d7f873e3f62e932",
+    "git_tree_sha": "9fa1aeec0094ce85162681154f2afc8451690778"
+  },
+  "fresh_run": {
+    "id": 49089405983,
+    "head_sha": "2010d668d9040fb5023dd0ea9d7f873e3f62e932",
+    "status": "completed",
+    "conclusion": "success",
+    "html_url": "https://github.com/AndreyDylevich/Agent_FI_analyst/actions/runs/49089405983",
+    "display_title": "История MVID / primary_scope_probe",
+    "requested_year": 2023,
+    "requested_topics": "primary scope v1; six expected primary observations independently frozen before provider calls"
+  },
+  "initial_failed_run": {
+    "run_id": 49089134816,
+    "reason": "Archive artifact ifrs-history-download from run 44963506252 is no longer available. Failure before source extraction step.",
+    "provider_calls": 0,
+    "admitted_observations": 0,
+    "runtime_code_changed": false,
+    "next_attempt": "Same code and frozen reference; download pinned PDF directly from official source and verify SHA256 before provider."
+  },
+  "cloud_preflight": {
+    "run_id": 49089405983,
+    "head_sha": "2010d668d9040fb5023dd0ea9d7f873e3f62e932",
+    "conclusion": "success",
+    "preflight_passed": 187,
+    "preflight_seconds": 121.0,
+    "model_extraction_step_success": true
+  },
+  "model_calls": 3,
+  "tokens": 8423,
+  "classifier_calls": 0,
+  "rejected_provider_replies": 0,
+  "guard": {
+    "basis": "Explicit standalone supplementary headings, inherited across form titles and continuation pages. Contents, narrative references and numbered-note prose do not start a new presentation. Explicit non-IFRS negation is classified only within a separate supplement; unaudited alone is not non-IFRS.",
+    "same_page_boundaries": "Physical line ranges; excluded text/layout masked only in ephemeral model view. Raw PDF and snapshots preserved.",
+    "unknown_text": "After unreadable pages, presentation is unresolved. v1 does not infer a return to the primary presentation.",
+    "binding": "PDF SHA256, full physical page-text/method/layout digest, partition digest, prompt and batch markers. Exact cache hash required even for native.",
+    "saved_reads": "Envelope checks in metrics/original-status gate; complete re-inventory with original text in document read, note read and independent source review.",
+    "success_is_not_ifrs_compliance_or_financial_approval": true,
+    "opt_in": true
+  },
+  "mvid_2023_source": {
+    "pdf_sha256": "9f5c4cddbf21bfa6ef686ece6dc94f43cb181f4b49c1e061e4d08ea2de785914",
+    "primary_form_candidates": {
+      "balance": [
+        9
+      ],
+      "income": [
+        10
+      ],
+      "cash_flow": [
+        12,
+        13
+      ],
+      "equity": [
+        11
+      ]
+    },
+    "excluded_form_candidates": {
+      "balance": [
+        71
+      ],
+      "income": [
+        72
+      ],
+      "cash_flow": [
+        73
+      ]
+    },
+    "supplement_starts": {
+      "page": 70,
+      "start_line": 3
+    },
+    "source_basis_proof": "Page 70 explicitly says the following statements are not IFRS statements and do not replace the main presentation. Page 15 describes the main special-purpose IFRS-based preparation basis; this increment does not approve full IFRS compliance.",
+    "independently_transcribed_main_mln_rub": {
+      "total_assets": {
+        "2023": "359809",
+        "2022": "333991"
+      },
+      "net_profit_and_cash_flow_start": {
+        "2023": "-6613",
+        "2022": "-10299"
+      }
+    },
+    "separate_supplement_mln_rub": {
+      "total_assets": {
+        "2023": "308139",
+        "2022": "277575"
+      },
+      "net_profit_and_cash_flow_start": {
+        "2023": "-5236",
+        "2022": "-7552"
+      }
+    },
+    "supplement_values_not_imported": true
+  },
+  "independent_reference": {
+    "reference_path": "validation/source-scope-20261213/reference-before-api.json",
+    "file_sha256": "2a2a240a26155b0fe1d5f56ad9e36c0ade4c9a801930d266a17c0584b26f9097",
+    "reference_sha256": "7d226470238388b434608b95ac123015f26d0198981866bfb943525fcf0401b6",
+    "frozen_before_provider_dispatch": true,
+    "provider_calls_at_freeze": 0,
+    "transcription_source": "Original rendered pages 9, 10 and 12; manually read both columns. Separate appendix p71 assets 308139/277575 and p72/p73 net loss -5236/-7552 excluded.",
+    "stage4_complete": false
+  },
+  "independent_comparison": {
+    "observations": 6,
+    "reference_file_sha256": "2a2a240a26155b0fe1d5f56ad9e36c0ade4c9a801930d266a17c0584b26f9097",
+    "differences": [],
+    "source_numbers_modified": false,
+    "original_reference_unchanged": true
+  },
+  "source_review": {
+    "observations_matching_frozen_reference": 6,
+    "manual_changes": 2,
+    "arithmetic_verified_observations": 4,
+    "raw_statuses": {
+      "проверено_авто": 4,
+      "не_проверено": 2
+    },
+    "reviewed_statuses": {
+      "проверено_авто": 4,
+      "проверено_вручную": 2
+    },
+    "review_idempotent": true,
+    "all_source_fields_unchanged": true,
+    "raw_database_unchanged": true,
+    "raw_database_sha256": "4be352dd60b63b14dd060b40a1d54f72e8a3c21120686f5498d4011921acce39",
+    "reviewed_database_sha256": "00e3be03b88107453a88f765d888d8fc8bc0fcd79d3edf5ccea34830400d937f",
+    "saved_scope_revalidated_against_original_pdf": true,
+    "full_report_or_comparability_accepted": false
+  },
+  "financial_checks": {
+    "недостаточно_данных": 10,
+    "пройдено": 2
+  },
+  "real_source_negative_checks": {
+    "cases": [
+      {
+        "case": "supplement_value",
+        "rejected": true,
+        "error": "Цитата находится вне разрешённой области основного комплекта"
+      },
+      {
+        "case": "supplement_unit",
+        "rejected": true,
+        "error": "Цитата находится вне разрешённой области основного комплекта"
+      },
+      {
+        "case": "supplement_context",
+        "rejected": true,
+        "error": "Цитата находится вне разрешённой области основного комплекта"
+      },
+      {
+        "case": "missing_scope",
+        "rejected": true,
+        "error": "Нет сохранённой области источника нового протокола"
+      },
+      {
+        "case": "changed_anchor_text",
+        "rejected": true,
+        "error": "Область источника не соответствует исходному тексту PDF"
+      }
+    ],
+    "mutations_in_memory_only": true,
+    "original_pdf_db_snapshots_and_replies_unchanged": true,
+    "provider_calls": 0,
+    "financial_admission": false
+  },
+  "cached_replay": {
+    "facts_identical": 6,
+    "statuses_identical": true,
+    "reused_batches": 3,
+    "new_provider_calls": 0,
+    "new_tokens": 0,
+    "source_scope_recomputed": true,
+    "raw_model_response_hashes_unchanged": true
+  },
+  "coverage_inventory": {
+    "documents": 13,
+    "cells": 143,
+    "state_counts": {
+      "primary_form_candidate_located": 52,
+      "numbered_note_candidate_located": 76,
+      "locator_without_numbered_note": 8,
+      "not_located": 7
+    },
+    "all_four_primary_form_candidates_found_in_each_document": true,
+    "primary_form_cells": 52,
+    "primary_form_cells_accepted_by_this_inventory": 0,
+    "absence_in_source_confirmed_cells": 0,
+    "full_numeric_composition_confirmed_by_this_inventory": false,
+    "ledger": "docs/validation/stage4_source_coverage_20261213.json",
+    "next_gap_cells": 15,
+    "prose_discovery_for_all_gap_cells_saved": "validation/source-scope-20261213/priority-gaps.json"
+  },
+  "mvid_2025_cached_ocr": {
+    "pdf_sha256": "2111cfe78d10e4d26fc123db2d333f91c3a542f2d5ff9146a23063b31e0f3833",
+    "raw_snapshot_file_sha256": "3bd5b349b60d2156f9b968a158fd746df9760ccef853373020695d4b4a605330",
+    "physical_pages": 68,
+    "new_ocr_calls": 0,
+    "new_model_calls": 0,
+    "financial_admission_by_this_increment": false,
+    "source_report": "validation/source-scope-20261213/cli-cached-ocr-scope.json"
+  },
+  "preservation": {
+    "baseline_databases": 215,
+    "baseline_database_hashes_unchanged": true,
+    "new_isolated_databases": [
+      "validation/source-scope-20261213/cached-replay.db",
+      "validation/source-scope-20261213/fresh-probe/primary_scope.db",
+      "validation/source-scope-20261213/reviewed.db"
+    ],
+    "total_databases": 218,
+    "legacy_rollforward_copies": 42,
+    "legacy_stored_observations": 1688,
+    "legacy_financial_gates_unchanged": true,
+    "prior_metrics_with_identical_values_and_states": 24,
+    "main_and_index_unchanged": true,
+    "original_pdfs_unchanged": [
+      {
+        "ticker": "MTSS",
+        "year": 2021,
+        "pdf_sha256": "3c60892d36b2d90d3b6de49be1b0eb1e50ec29d809edf491a2f5f7d2e5a4ccee"
+      },
+      {
+        "ticker": "MTSS",
+        "year": 2022,
+        "pdf_sha256": "ae2da2e15ca9706cc9888b17403bd2337c80b152078fa74b17b600757edb3251"
+      },
+      {
+        "ticker": "MTSS",
+        "year": 2023,
+        "pdf_sha256": "8b631a3f90574c2a9b4f4b621b304969cd9e888f37f0c912d34255ec45dfb563"
+      },
+      {
+        "ticker": "MTSS",
+        "year": 2024,
+        "pdf_sha256": "3df7e0bf53631d326d041eeb7693c7c5b8166c43c76aca62161575e20ae32870"
+      },
+      {
+        "ticker": "MTSS",
+        "year": 2025,
+        "pdf_sha256": "b29c1eae526d930a9b2c8ce8da6749bad296cf0cf1ed6744c88139918b1bc357"
+      },
+      {
+        "ticker": "MVID",
+        "year": 2023,
+        "pdf_sha256": "9f5c4cddbf21bfa6ef686ece6dc94f43cb181f4b49c1e061e4d08ea2de785914"
+      },
+      {
+        "ticker": "MVID",
+        "year": 2024,
+        "pdf_sha256": "2e055eb0a75e2d4a5dfb192060255c605d814221455170f009803085eef0e056"
+      },
+      {
+        "ticker": "MVID",
+        "year": 2025,
+        "pdf_sha256": "2111cfe78d10e4d26fc123db2d333f91c3a542f2d5ff9146a23063b31e0f3833"
+      },
+      {
+        "ticker": "SGZH",
+        "year": 2021,
+        "pdf_sha256": "807aebac1cdbb8e759314bd1873567ad714988eae1da8b72cd983dea84e0de77"
+      },
+      {
+        "ticker": "SGZH",
+        "year": 2022,
+        "pdf_sha256": "5fdc407326433bea53855e1aeaaf6e569e483bfac65cf93903a5901e930dbf90"
+      },
+      {
+        "ticker": "SGZH",
+        "year": 2023,
+        "pdf_sha256": "03c6d58c3eab45dd06652ff73a5ff8fdb43b224b0991ae499cc423f7c6f9464a"
+      },
+      {
+        "ticker": "SGZH",
+        "year": 2024,
+        "pdf_sha256": "89a72bb9435f8cb1f288dc56568e1c5d724da23b9a1624c5ea2f79797cb520e6"
+      },
+      {
+        "ticker": "SGZH",
+        "year": 2025,
+        "pdf_sha256": "dfee1f58da6d1fe1468d0537aa7dbf0e52a4effceda76d69bb39d90050454664"
+      }
+    ],
+    "raw_cached_ocr_unchanged": true,
+    "all_357_runtime_hashes_match_published_code": true,
+    "source_numbers_modified": false
+  },
+  "tests": {
+    "full_passed": 1790,
+    "full_seconds": 1269.93,
+    "focused_passed": 206,
+    "focused_seconds": 76.41,
+    "new_scope_tests": 36,
+    "cloud_preflight_passed": 187,
+    "focused_overlaps_full": true,
+    "workflow_validation": {
+      "unique_yaml_keys": true,
+      "bash_syntax_checked_steps": 8
+    }
+  },
+  "stage4_complete": false,
+  "overall_completion_percent": null,
+  "comparability_approved": false,
+  "full_report_accepted": false,
+  "remaining": [
+    "Resolve 15 planned note cells: perimeter boundaries and interest headings; distinguish locator failure from actual source absence.",
+    "Verify complete numeric composition and definitions for the 52 located primary-form cells and the planned note disclosures. Located headings are not accepted financial coverage.",
+    "Further independent layouts/nested totals and classifier stability.",
+    "Separate preparation-basis, restatement, perimeter and policy decisions for comparable 3–5-year histories."
+  ],
+  "local_evidence": "validation/source-scope-20261213",
+  "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/source-scope-20261213/report.html"
+}
