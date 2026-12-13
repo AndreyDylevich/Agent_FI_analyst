@@ -458,6 +458,12 @@ def extract_pdf(pdf: PDFText, provider: ExtractionProvider, *, ticker: str, enti
             key = (observation['item_id'], observation['period_start'], observation['period_end'])
             if key in candidate_hints:
                 observation['numeric_source_candidates'] = candidate_hints[key]
+            if source_coverage_version==6 and form=='income':
+                row=next((r for r in coverage if (r['item_id'],r['period_start'],r['period_end'])==key
+                          and r.get('source_original_name') and r['source_state']=='numeric_candidate'),None)
+                if row:
+                    observation['original_name_hints']=[row['source_original_name']]
+                    observation['source_row_hints']=row['evidence']
             dated = next((row for row in coverage if (row['item_id'],row['period_start'],row['period_end'])==key
                           and row.get('column_context') and row['source_state']=='numeric_candidate'),None)
             if dated:
@@ -505,6 +511,7 @@ def extract_pdf(pdf: PDFText, provider: ExtractionProvider, *, ticker: str, enti
                                         if r['page'] in {p['page'] for p in model_request['pages']}]}
             if attribution is not None:
                 model_request['income_attribution_regions']=[r for r in attribution['regions'] if r['page'] in target_set]
+                model_request['source_income_unit_headers']=[u for u in attribution['unit_headers'] if u['page'] in target_set]
             request_text = json.dumps(model_request, ensure_ascii=False) + feedback
             schema = extraction_schema(
                 list(subset), stock_only=all(is_stock(item) for item in subset.values()),
@@ -539,6 +546,12 @@ def extract_pdf(pdf: PDFText, provider: ExtractionProvider, *, ticker: str, enti
                     schema['properties']['number_format']={'type':'string','enum':[number_format]}
                 for key,value in verified_unit.items():
                     schema['properties'][key]={**schema['properties'][key],'enum':[value]}
+            if attribution is not None and form=='income':
+                unit_refs=[{k:u[k] for k in ('page','start_line','end_line')} for u in attribution['unit_headers'] if u['page'] in target_set]
+                if unit_refs:schema['properties']['unit_evidence']['enum']=unit_refs
+                supported_units=[u for u in attribution['unit_candidates'] if u in compact_contract.UNIT_MULTIPLIERS]
+                if unit_refs and not supported_units:raise ValueError('Масштаб заголовка ОПУ пока не поддержан; числа не пересчитываются')
+                if supported_units:schema['properties']['unit']['enum']=supported_units
             record = {'batch': batch_index, 'attempt': attempt, 'target_pages': sorted(target_set),
                       'extraction_mode':'reference' if reference_mode else 'general',
                       'context_pages': sorted(context_numbers),

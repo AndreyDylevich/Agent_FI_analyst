@@ -142,3 +142,37 @@ def test_wrong_definition_is_rejected_even_with_identical_source_numbers(tmp_pat
 def test_new_mode_cannot_skip_primary_presentation_scope(tmp_path):
     with pytest.raises(ValueError,match='основного комплекта'):
         extract_pdf(document(),None,ticker='TEST',entity_token='Тест',period=PERIOD,line_items={},output=tmp_path,source_coverage_version=6)
+
+
+def test_per_share_currency_is_not_a_form_unit_header():
+    pdf=document();page=pdf.pages[0];pdf=replace(pdf,pages=(replace(page,text=page.text+'Прибыль на акцию, в российских рублях\n'),))
+    scope=attribution.inventory(pdf)
+    assert scope['unit_headers']==[{'page':1,'start_line':4,'end_line':4,'quote':'(в миллионах российских рублей)'}]
+    assert scope['unit_candidates']==['млн руб.']
+
+
+def test_scope_rejects_a_per_share_unit_even_for_correct_owner_number(tmp_path):
+    run,pdf,_=extract(tmp_path);saved=json.loads(json.dumps(asdict(run),default=str));saved['facts'][0]['unit_evidence'].update(start_line=10,end_line=10)
+    with pytest.raises(ValueError,match='Единица ОПУ'):attribution.verify_saved_run(saved)
+
+
+@pytest.mark.parametrize('label,expected',[
+ ('Чистая прибыль/(убыток)за год',True),('Чистый убыток за год от прекращенной деятельности',False),
+ ('Profit for the year',True),('Total comprehensive income',False)])
+def test_total_net_profit_caption_preserves_definition(label,expected):
+    assert attribution.total_profit_caption(label)==expected
+
+
+def test_unsupported_header_scale_stops_before_provider_call(tmp_path):
+    pdf=document();page=pdf.pages[0];pdf=replace(pdf,pages=(replace(page,text=page.text.replace('(в миллионах российских рублей)','(в миллиардах российских рублей)')),))
+    with pytest.raises(ValueError,match='Масштаб заголовка'):
+        extract_pdf(pdf,None,ticker='TEST',entity_token='Тест',period=PERIOD,
+            line_items={'net_profit_nci':config.line_items()['net_profit_nci']},output=tmp_path,
+            sections=('income',),source_scope_version=1,source_coverage_version=6,compact=True)
+
+
+def test_another_ruble_header_cannot_lend_its_scale_to_a_billion_header():
+    pdf=document();page=pdf.pages[0];pdf=replace(pdf,pages=(replace(page,text=page.text.replace('(в миллионах российских рублей)','(в миллиардах российских рублей)')+'(в российских рублях)\n'),));scope=attribution.inventory(pdf)
+    assert set(scope['unit_candidates'])=={'руб.','млрд руб.'}
+    fact=SimpleNamespace(item_id='net_profit_nci',statement='income',unit='руб.',original_name='Неконтролирующим долям участия',evidence=Citation(1,'x',7,7),unit_evidence=Citation(1,'(в миллиардах российских рублей)',4,4))
+    with pytest.raises(ValueError,match='Масштаб выбранного заголовка'):attribution.verify_facts([fact],scope)

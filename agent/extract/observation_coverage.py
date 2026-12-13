@@ -175,6 +175,7 @@ def source_coverage(pages, plan, items, *, form, pdf=None, version=VERSION):
                     matched.difference_update(income_attribution.ITEM_ROLES)
                     if income_region and income_region['kind']=='profit':
                         matched.update(k for k,r in income_attribution.ITEM_ROLES.items() if k in items and r==role)
+                    if 'net_profit' in items and income_attribution.total_profit_caption(caption):matched.add('net_profit')
                 region = balance_sections.at(section_regions,page.number,first,number) if form=='balance' else None
                 if region:
                     matched.update(set().union(*(scoped_aliases.get((name,region.section),set()) for name in names)))
@@ -206,6 +207,7 @@ def source_coverage(pages, plan, items, *, form, pdf=None, version=VERSION):
                             'ambiguous_definition': len(matched) != 1}
                         if income_region and item_id in income_attribution.ITEM_ROLES:
                             source['income_attribution_region']=income_region
+                        if version==6 and form=='income':source['source_original_name']=caption
                         if form=='balance':
                             if region and items[item_id].get('balance_binding'):
                                 source.update(region.metadata())
@@ -253,6 +255,8 @@ def source_coverage(pages, plan, items, *, form, pdf=None, version=VERSION):
                     record['binding_issue']+=': '+section_issue
         if form=='income' and version==6 and state=='numeric_candidate' and len(unique)==1 and found[0].get('income_attribution_region'):
             record['income_attribution_region']=found[0]['income_attribution_region']
+        if form=='income' and version==6 and state=='numeric_candidate' and len(unique)==1:
+            record['source_original_name']=found[0]['source_original_name']
         result.append(record)
     return result
 

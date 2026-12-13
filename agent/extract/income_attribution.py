@@ -32,11 +32,29 @@ def _digest(data):
     return hashlib.sha256(json.dumps(data,ensure_ascii=False,sort_keys=True).encode()).hexdigest()
 
 
+def total_profit_caption(label: str) -> bool:
+    text=' '.join(label.lower().replace('ё','е').split())
+    if owner_role(text) or re.search(r'совокупн|comprehensive|на акци|per share|до налогооблож|before tax|продолжающ|прекращен|continuing|discontinued',text):return False
+    return bool(re.match(r'^(?:чист\w*\s+(?:прибыл|убыт)|net profit|(?:прибыл\w*|убыт\w*|profit|loss).{0,30}(?:за год|за период|for the year|for the period))',text))
+
+
+def _unit_names(text):
+    result=set();text=text.lower()
+    for pattern,name in ((r'тысяч|\bтыс\b|thousands?','тыс. руб.'),(r'миллион|\bмлн\b|millions?','млн руб.'),(r'миллиард|\bмлрд\b|billions?','млрд руб.')):
+        if re.search(pattern,text):result.add(name)
+    return result or {'руб.'}
+
+
 def inventory(pdf: PDFText) -> dict:
-    selected=set(find_sections(pdf).groups['income']);pages=[p for p in pdf.pages if p.number in selected];regions=[]
+    selected=set(find_sections(pdf).groups['income']);pages=[p for p in pdf.pages if p.number in selected];regions=[];units=[]
     for page in pages:
         if page.method=='unreadable':continue
         lines=page.text.splitlines();markers=[];skip=0
+        for n,line in enumerate(lines[:12],1):
+            if (re.match(r'^\s*\(?\s*(?:в\s|in\s|RUB\b|тыс\b|млн\b|thousands?\b|millions?\b)',line,re.I) and
+                    re.search(r'руб|roubles?|rubles?|\bRUB\b',line,re.I) and
+                    re.search(r'тысяч|миллион|\bтыс\b|\bмлн\b|thousands?|millions?|^\s*\(?\s*(?:в\s|in\s)',line,re.I)):
+                units.append({'page':page.number,'start_line':n,'end_line':n,'quote':line})
         for n,line in enumerate(lines,1):
             if n<=skip or not line.strip():continue
             # Широкие пробелы бывают внутри заголовка; они не являются границей его смысла.
@@ -60,7 +78,10 @@ def inventory(pdf: PDFText) -> dict:
             if kind=='profit' and any(roles.count(role)>1 for role in ITEM_ROLES.values()):kind='ambiguous'
             regions.append({'page':page.number,'start_line':first,'end_line':end,'kind':kind,
                 'header_evidence':{'page':page.number,'start_line':first,'end_line':last,'quote':'\n'.join(lines[first-1:last])}})
-    scope={'version':VERSION,'pdf_sha256':pdf.sha256,'source_text_sha256':_digest([asdict(p) for p in pages]),'regions':regions}
+    unit_names=set()
+    for header in units:
+        unit_names.update(_unit_names(header['quote']))
+    scope={'version':VERSION,'pdf_sha256':pdf.sha256,'source_text_sha256':_digest([asdict(p) for p in pages]),'regions':regions,'unit_headers':units,'unit_candidates':sorted(unit_names)}
     return {**scope,'sha256':_digest(scope)}
 
 
@@ -71,6 +92,14 @@ def region_at(scope: dict, page: int, first: int, last: int) -> dict | None:
 
 def verify_facts(facts, scope: dict):
     for fact in facts:
+        if getattr(fact,'statement',None)=='income':
+            unit=fact.unit_evidence
+            matches=[u for u in scope['unit_headers'] if u['page']==unit.page and unit.start_line is not None and
+                    u['start_line']<=unit.start_line<=unit.end_line<=u['end_line']]
+            if not matches:
+                raise ValueError('Единица ОПУ должна происходить из заголовка формы; единица прибыли на акцию не заменяет денежный масштаб')
+            if not any(_unit_names(u['quote'])=={fact.unit} for u in matches):
+                raise ValueError('Масштаб выбранного заголовка не соответствует единице факта')
         role=ITEM_ROLES.get(fact.item_id)
         if role is None:continue
         proof=fact.evidence;first,last=proof.start_line,proof.end_line
@@ -94,7 +123,7 @@ def verify_saved_run(run: dict, pdf: PDFText | None = None):
             raise ValueError('Пакет не связан с областью распределения прибыли')
     from types import SimpleNamespace
     from agent.extract.schemas import Citation
-    verify_facts((SimpleNamespace(**{**f,'evidence':Citation(**f['evidence'])}) for f in run.get('facts',())),scope)
+    verify_facts((SimpleNamespace(**{**f,'evidence':Citation(**f['evidence']),'unit_evidence':Citation(**f['unit_evidence'])}) for f in run.get('facts',())),scope)
     if pdf is not None:
         from agent.extract import source_scope
         presentation=source_scope.verify_saved_run(run,pdf)
