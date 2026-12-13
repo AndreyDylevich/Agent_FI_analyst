@@ -62,6 +62,31 @@ def test_two_line_heading_keeps_physical_addresses():
     assert r['start_line']==6 and r['end_line']==8
 
 
+def test_wide_spaces_inside_heading_cannot_hide_comprehensive_income_scope():
+    pdf=document(comprehensive='Итого совокупный     доход, относящийся к:')
+    assert attribution.inventory(pdf)['regions'][-1]['kind']=='comprehensive'
+
+
+def test_duplicate_owner_rows_in_unresolved_block_are_not_assigned_by_matching_amount():
+    pdf=document(comprehensive='Неизвестный итог')
+    text=pdf.pages[0].text.replace('\n\nНеизвестный','\nНеизвестный')
+    scope=attribution.inventory(replace(pdf,pages=(replace(pdf.pages[0],text=text),)))
+    assert scope['regions'][0]['kind']=='ambiguous'
+
+
+@pytest.mark.parametrize('label',['Profit attributable to owners of the parent','Прибыль, принадлежащая акционерам Компании'])
+def test_complete_owner_row_has_its_own_scope_without_lending_it_to_another_row(label):
+    pdf=document('Неизвестный итог','Другой итог');lines=pdf.pages[0].text.splitlines();lines[6]=label+'                 100         90'
+    scope=attribution.inventory(replace(pdf,pages=(replace(pdf.pages[0],text='\n'.join(lines)),)))
+    assert scope['regions'][0]['start_line']==scope['regions'][0]['end_line']==7
+    assert attribution.region_at(scope,1,8,8) is None
+
+
+@pytest.mark.parametrize('label',['Profit from continuing operations attributable to:','Прибыль до налогообложения, относящаяся к:'])
+def test_partial_profit_scope_is_not_total_net_profit(label):
+    assert attribution.inventory(document(profit=label))['regions'][0]['kind']=='partial_profit'
+
+
 def test_new_coverage_resolves_equal_values_using_definition_instead_of_magnitude():
     pdf=document();items={'net_profit_nci':config.line_items()['net_profit_nci']};plan=observation_plan(items,PERIOD)
     old=observation_coverage.source_coverage(pdf.pages,plan,items,form='income',pdf=pdf)

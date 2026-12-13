@@ -20,9 +20,11 @@ def owner_role(label: str) -> str | None:
 
 def _kind(text):
     text=' '.join(text.lower().replace('ё','е').split())
-    if not re.search(r'относящ|приходящ|причитающ|attribut',text):return None
+    if re.match(r'^(?:(?:итого|проч\w*|total|other)\s+)?(?:совокупн|comprehensive)',text):return 'comprehensive'
+    if not re.search(r'относящ|приходящ|причитающ|принадлежащ|attribut',text):return None
     if re.search(r'совокупн|comprehensive',text):return 'comprehensive'
-    if re.search(r'прибыл|убыт|\bprofit\b|\bloss\b',text):return 'profit'
+    if re.search(r'прибыл|убыт|\bprofit\b|\bloss\b',text):
+        return ('partial_profit' if re.search(r'продолжающ|прекращен|continuing|discontinued|до налогооблож|before tax',text) else 'profit')
     return None
 
 
@@ -37,22 +39,25 @@ def inventory(pdf: PDFText) -> dict:
         lines=page.text.splitlines();markers=[];skip=0
         for n,line in enumerate(lines,1):
             if n<=skip or not line.strip():continue
-            label=re.split(r'\s{2,}',line.strip(),1)[0]
+            # Широкие пробелы бывают внутри заголовка; они не являются границей его смысла.
+            label=line.strip()
             kind=_kind(label);last=n
             if kind is None and re.match(r'^(?:чист\w* |итого |total |net )?(?:прибыл|убыт|profit|loss|совокупн|comprehensive)',label,re.I):
                 kind=_kind(label+' '+(lines[n].strip() if n<len(lines) else ''));last=n+1
             if kind is not None:
-                markers.append((n,last,kind));skip=last
-        for i,(first,last,kind) in enumerate(markers):
+                markers.append((n,last,kind,owner_role(label) is not None));skip=last
+        for i,(first,last,kind,atomic) in enumerate(markers):
             limit=markers[i+1][0]-1 if i+1<len(markers) else len(lines)
             started=False;end=last
-            for n in range(last+1,limit+1):
+            for n in (() if atomic else range(last+1,limit+1)):
                 line=lines[n-1]
                 if started and not line.strip():break
                 if re.search(r'на акци|earnings per share|прилагаемые примечания',line,re.I):break
                 if line.strip():started=True
                 end=n
-            if end<=last:continue
+            if end<=last and not atomic:continue
+            roles=[owner_role(re.split(r'\s{2,}',line.strip(),1)[0]) for line in lines[last:end] if line.strip()]
+            if kind=='profit' and any(roles.count(role)>1 for role in ITEM_ROLES.values()):kind='ambiguous'
             regions.append({'page':page.number,'start_line':first,'end_line':end,'kind':kind,
                 'header_evidence':{'page':page.number,'start_line':first,'end_line':last,'quote':'\n'.join(lines[first-1:last])}})
     scope={'version':VERSION,'pdf_sha256':pdf.sha256,'source_text_sha256':_digest([asdict(p) for p in pages]),'regions':regions}
