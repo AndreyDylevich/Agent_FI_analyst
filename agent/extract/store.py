@@ -72,6 +72,8 @@ def store_extraction(conn: sqlite3.Connection, run: ExtractionRun, *, ticker: st
     payload = {'schema_version': VERSION, 'prompt_version': None if origin else prompt_version, **asdict(run),
                'data_scope':scope, 'segment_name':segment_name, **origin}
     source_scope.verify_saved_run(payload)
+    from agent.extract import income_attribution
+    income_attribution.verify_saved_run(payload)
     serialized = json.dumps(payload, ensure_ascii=False, sort_keys=True, default=str)
     digest = hashlib.sha256(serialized.encode()).hexdigest()
     key = f'ifrs_extraction:{document_id}:{digest}'

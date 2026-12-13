@@ -98,13 +98,16 @@ def _cash_coverage(pages, plan, items, pdf):
     return result
 
 
-def source_coverage(pages, plan, items, *, form, pdf=None):
+def source_coverage(pages, plan, items, *, form, pdf=None, version=VERSION):
     """Native-формы с явными годовыми колонками и подтверждённой привязкой строки.
 
     ОПУ использует точные подписи; ОДДС — границы разделов и смысл остатков/FX.
     Отсутствие совпадения не доказывает отсутствия статьи. Компоненты, повторные
     строки и разные определения с одинаковой подписью не разрешаются по равенству сумм.
     """
+    if type(version) is not int or version not in (5,6):raise ValueError('Неизвестная версия контроля охвата')
+    from agent.extract import income_attribution
+    attribution=income_attribution.inventory(pdf) if version==6 and form=='income' and pdf else None
     if form == 'cash_flow':
         return _cash_coverage(pages, plan, items, pdf)
     if form not in ('income','balance'):
@@ -165,6 +168,13 @@ def source_coverage(pages, plan, items, *, form, pdf=None):
                 caption = ' '.join(text[:left].strip() for text in lines[first - 1:number])
                 names = {_label(caption), _label(re.sub(r'\s+\(?\d+(?:\s*[,;]\s*\d+)*\)?\s*$', '', caption))}
                 matched = set().union(*(aliases.get(name, set()) for name in names))
+                income_region=None
+                if attribution is not None:
+                    income_region=income_attribution.region_at(attribution,page.number,first,number)
+                    role=income_attribution.owner_role(caption)
+                    matched.difference_update(income_attribution.ITEM_ROLES)
+                    if income_region and income_region['kind']=='profit':
+                        matched.update(k for k,r in income_attribution.ITEM_ROLES.items() if k in items and r==role)
                 region = balance_sections.at(section_regions,page.number,first,number) if form=='balance' else None
                 if region:
                     matched.update(set().union(*(scoped_aliases.get((name,region.section),set()) for name in names)))
@@ -194,6 +204,8 @@ def source_coverage(pages, plan, items, *, form, pdf=None):
                         source = {'source_state': state,
                             'evidence': {'page': page.number, 'start_line': first, 'end_line': number},
                             'ambiguous_definition': len(matched) != 1}
+                        if income_region and item_id in income_attribution.ITEM_ROLES:
+                            source['income_attribution_region']=income_region
                         if form=='balance':
                             if region and items[item_id].get('balance_binding'):
                                 source.update(region.metadata())
@@ -239,6 +251,8 @@ def source_coverage(pages, plan, items, *, form, pdf=None):
                 record['binding_issue']='Не найдена однозначная строка с колонкой на требуемую полную дату'
                 if items[row['item_id']].get('balance_binding') and section_issue:
                     record['binding_issue']+=': '+section_issue
+        if form=='income' and version==6 and state=='numeric_candidate' and len(unique)==1 and found[0].get('income_attribution_region'):
+            record['income_attribution_region']=found[0]['income_attribution_region']
         result.append(record)
     return result
 

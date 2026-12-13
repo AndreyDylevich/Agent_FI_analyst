@@ -81,6 +81,8 @@ def verify_primary_facts(facts: Iterable[ExtractedFact], pdf: PDFText) -> None:
 
 def verify_saved_primary_run(run: dict, pdf: PDFText) -> None:
     """Новые протоколы повторяют контроль; отсутствие версии сохраняет договор прежних журналов."""
+    from agent.extract import income_attribution
+    income_attribution.verify_saved_run(run,pdf)
     version = run.get('text_processing', {}).get('primary_definition_version')
     if version is None:
         return

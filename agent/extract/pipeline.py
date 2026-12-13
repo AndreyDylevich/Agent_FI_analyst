@@ -21,7 +21,7 @@ from agent.extract.cache import ResponseCache
 from agent.extract import compact as compact_contract
 from agent.extract import observation_coverage
 from agent.extract.cash_observations import cash_stock_hints, cash_change_hints
-from agent.extract import note_scope, primary_definitions, source_scope
+from agent.extract import note_scope, primary_definitions, source_scope, income_attribution
 from agent.extract.pdf_text import PDFText, Page, find_sections, page_batches
 from agent.extract.schemas import Citation, Extraction, ExtractedFact, extraction_schema, parse_extraction, parse_compact_facts, source_context, date_is_cited, dated_row_label, year_columns, cash_change_basis
 from agent.metrics.engine import Period
@@ -171,12 +171,16 @@ def extract_pdf(pdf: PDFText, provider: ExtractionProvider, *, ticker: str, enti
                 reuse_from: tuple[Path,...] = (), compact: bool = False, cached_only: bool = False,
                 reviewed_catalog: dict | None = None, reference_mode: bool = False,
                 source_scope_version: int | None = None,
-                note_scope_version: int = note_scope.VERSION) -> ExtractionRun:
+                note_scope_version: int = note_scope.VERSION,
+                source_coverage_version: int = observation_coverage.VERSION) -> ExtractionRun:
     """На неудачную проверку пакета — один повтор. История обоих ответов остаётся в output.
 
     Неполное покрытие форм явно возвращается; успешный JSON не делает этап извлечения завершённым.
     """
     reference_mode = reference_mode or reviewed_catalog is not None
+    if type(source_coverage_version) is not int or source_coverage_version not in (5,6):raise ValueError('Неизвестная версия контроля охвата')
+    if source_coverage_version==6 and (reference_mode or source_scope_version!=1):
+        raise ValueError('Охват 6 требует общего извлечения с областью основного комплекта v1')
     note_scope.topic_patterns(version=note_scope_version)
     if reference_mode and note_scope_version!=note_scope.VERSION:
         raise ValueError('Новые границы примечаний применяются только к общему извлечению')
@@ -186,6 +190,7 @@ def extract_pdf(pdf: PDFText, provider: ExtractionProvider, *, ticker: str, enti
     presentation = source_scope.inventory(pdf, version=source_scope_version) if source_scope_version is not None else None
     if presentation is not None:
         pdf = source_scope.primary_view(pdf, presentation)
+    attribution=income_attribution.inventory(pdf) if source_coverage_version==6 else None
     if output.exists() and any(output.iterdir()):
         raise ValueError('Каталог извлечения уже содержит файлы; история не перезаписывается')
     output.mkdir(parents=True, exist_ok=True)
@@ -367,6 +372,8 @@ def extract_pdf(pdf: PDFText, provider: ExtractionProvider, *, ticker: str, enti
         hashed_pages={'pages':page_data,'note_scope_version':note_scope_version,'source_note_regions':scope_data} if scoped_notes else page_data
         if presentation is not None:
             hashed_pages={'pages':hashed_pages,'source_scope_sha256':presentation['sha256']}
+        if attribution is not None:
+            hashed_pages={'pages':hashed_pages,'source_coverage_version':6,'income_attribution_sha256':attribution['sha256']}
         page_hash=hashlib.sha256(json.dumps(hashed_pages,ensure_ascii=False,sort_keys=True).encode()).hexdigest()
         model_pages={p.number:p for p in note_scope.scoped_pages(target,scoped_notes)} if scoped_notes else {}
         request = {'ticker': ticker, 'expected_entity_token': entity_token, 'scope': 'group',
@@ -443,7 +450,8 @@ def extract_pdf(pdf: PDFText, provider: ExtractionProvider, *, ticker: str, enti
                          for n,line in enumerate(p.text.splitlines(),1) if dated_row_label(line,day)]
                 observation['dated_row_hints']=[{'page':page,'start_line':n,'end_line':n} for page,n,_ in matched]
                 observation['original_name_hints']=list(dict.fromkeys(label for _,_,label in matched))
-        coverage = observation_coverage.source_coverage(target, plan, line_items, form=form, pdf=pdf) if not reference_mode else []
+        coverage = observation_coverage.source_coverage(target, plan, line_items, form=form, pdf=pdf,
+            **({'version':6} if source_coverage_version==6 else {})) if not reference_mode else []
         candidate_hints = {(row['item_id'], row['period_start'], row['period_end']): row['evidence']
                            for row in coverage if row['source_state'] == 'numeric_candidate'}
         for observation in request['requested_observations']:
@@ -495,6 +503,8 @@ def extract_pdf(pdf: PDFText, provider: ExtractionProvider, *, ticker: str, enti
                     'version': presentation['version'], 'sha256': presentation['sha256'],
                     'primary_regions': [r for r in source_scope.primary_regions(presentation)
                                         if r['page'] in {p['page'] for p in model_request['pages']}]}
+            if attribution is not None:
+                model_request['income_attribution_regions']=[r for r in attribution['regions'] if r['page'] in target_set]
             request_text = json.dumps(model_request, ensure_ascii=False) + feedback
             schema = extraction_schema(
                 list(subset), stock_only=all(is_stock(item) for item in subset.values()),
@@ -542,7 +552,8 @@ def extract_pdf(pdf: PDFText, provider: ExtractionProvider, *, ticker: str, enti
             if presentation is not None:
                 record.update(source_scope_version=presentation['version'],source_scope_sha256=presentation['sha256'])
             if not reference_mode:record['primary_definition_version']=primary_definitions.VERSION
-            if coverage:record.update(source_coverage_version=observation_coverage.VERSION,source_coverage=coverage)
+            if coverage:record.update(source_coverage_version=source_coverage_version,source_coverage=coverage)
+            if attribution is not None:record.update(source_coverage_version=6,income_attribution_sha256=attribution['sha256'])
             if scoped_notes:record.update(note_scope_version=note_scope_version,source_note_regions=scope_data)
             try:
                 reused=cache.take(target_set,set(subset),page_hash,any(p.method=='ocr' for p in pages),
@@ -600,6 +611,7 @@ def extract_pdf(pdf: PDFText, provider: ExtractionProvider, *, ticker: str, enti
                     raise ValueError('Повтор изменил подтверждённую единицу или её исходную цитату')
                 def verify_candidates(facts):
                     if presentation is not None:source_scope.verify_facts(facts,presentation)
+                    if attribution is not None:income_attribution.verify_facts(facts,attribution)
                     if not reference_mode:primary_definitions.verify_primary_facts(facts,pdf)
                     if scoped_notes:note_scope.verify_note_facts(facts,pdf,scoped_notes,subset,version=note_scope_version)
                 if is_compact_response and not reference_mode:
@@ -745,6 +757,7 @@ def extract_pdf(pdf: PDFText, provider: ExtractionProvider, *, ticker: str, enti
                         (f'; ещё {len(missing)-20}' if len(missing)>20 else ''))
     checks, statuses = validate_financials(all_facts,equity_plans=equity_plans,cash_plans=cash_plans,debt_plans=debt_plans,source_review=source_review,reviewed_document=reviewed_document)
     processing={**original_pdf.processing}
+    if attribution is not None:processing.update(source_coverage_version=6,income_attribution_scope=attribution)
     if presentation is not None:processing['source_presentation_scope']=presentation
     processing['extraction_mode']='reference' if reference_mode else 'general'
     if not reference_mode:processing['primary_definition_version']=primary_definitions.VERSION

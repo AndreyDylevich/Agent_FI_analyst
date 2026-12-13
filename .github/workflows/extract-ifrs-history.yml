@@ -23,7 +23,7 @@ on:
       forms_profile:
         description: Выбранные формы
         type: choice
-        options: [analysis, primary_scope_probe, note_scope_probe, balance, income_cash, balance_financing, interest_notes, lease_notes, debt_notes, ebitda_notes, cash_inventory, cash_mapping, debt_rollforward_inventory, lease_rollforward_inventory, maturity_inventory, debt_rollforward_mapping, lease_rollforward_mapping, debt_rollforward_pipeline, lease_rollforward_pipeline, rollforward_mapping_pair, debt_rollforward_ocr_pipeline, lease_rollforward_ocr_pipeline, financing_rollforward_ocr_pipeline, rollforward_native_batch]
+        options: [analysis, primary_scope_probe, note_scope_probe, income_attribution_probe, balance, income_cash, balance_financing, interest_notes, lease_notes, debt_notes, ebitda_notes, cash_inventory, cash_mapping, debt_rollforward_inventory, lease_rollforward_inventory, maturity_inventory, debt_rollforward_mapping, lease_rollforward_mapping, debt_rollforward_pipeline, lease_rollforward_pipeline, rollforward_mapping_pair, debt_rollforward_ocr_pipeline, lease_rollforward_ocr_pipeline, financing_rollforward_ocr_pipeline, rollforward_native_batch]
         default: balance
       years:
         description: Необязательный явный список закреплённых лет через запятую
@@ -94,7 +94,7 @@ jobs:
           python-version: '3.12'
       - run: pip install -r requirements.txt
       - name: Проверить общий путь извлечения
-        if: inputs.forms_profile != 'primary_scope_probe' && inputs.forms_profile != 'note_scope_probe' && (inputs.forms_profile != 'rollforward_native_batch' || inputs.multiline_financing != true)
+        if: inputs.forms_profile != 'primary_scope_probe' && inputs.forms_profile != 'note_scope_probe' && inputs.forms_profile != 'income_attribution_probe' && (inputs.forms_profile != 'rollforward_native_batch' || inputs.multiline_financing != true)
         run: >-
           pytest -q tests/test_extraction_schema.py tests/test_ifrs_pipeline.py
           tests/test_ifrs_compact.py tests/test_ifrs_cache.py tests/test_ifrs_extraction_cli.py
@@ -107,9 +107,9 @@ jobs:
           tests/test_general_ocr_source_review.py tests/test_ocr_caption.py
           tests/test_analysis_ocr_review.py
       - name: Проверить область основного комплекта и повторное чтение
-        if: inputs.forms_profile == 'primary_scope_probe' || inputs.forms_profile == 'note_scope_probe'
+        if: inputs.forms_profile == 'primary_scope_probe' || inputs.forms_profile == 'note_scope_probe' || inputs.forms_profile == 'income_attribution_probe'
         run: >-
-          pytest -q tests/test_source_scope.py tests/test_note_discovery.py tests/test_primary_definitions.py
+          pytest -q tests/test_source_scope.py tests/test_note_discovery.py tests/test_income_attribution.py tests/test_primary_definitions.py
           tests/test_ifrs_pipeline.py tests/test_ifrs_cache.py tests/test_ifrs_document.py
           tests/test_ifrs_extraction_cli.py tests/test_ifrs_history_extraction.py
       - name: Проверить native-матрицы, типизацию и финансовый допуск
@@ -172,6 +172,17 @@ jobs:
         run: |
           archive_args=()
           if [ -d validation/archive ]; then archive_args=(--archive validation/archive); fi
+          if [ "$HISTORY_PROFILE" = income_attribution_probe ]; then
+            if [ "$HISTORY_PREPARE" = true ] || [ "$HISTORY_REFERENCE" = true ] || [ "$HISTORY_ALL_YEARS" = true ] || [ -n "$HISTORY_YEARS" ] || [ -n "$HISTORY_INVENTORY_RUN" ]; then
+              echo 'Проверка распределения принимает один выпуск общего извлечения'
+              exit 1
+            fi
+            python -m agent.tools.extract_ifrs_history --ticker "$HISTORY_TICKER" --year "$HISTORY_YEAR" \
+              --sections income --item net_profit --item net_profit_parent --item net_profit_nci \
+              --source-scope-version 1 --source-coverage-version 6 --db validation/history/income_attribution.db \
+              --output validation/history/income_attribution --no-ocr "${archive_args[@]}"
+            exit 0
+          fi
           if [ "$HISTORY_PROFILE" = note_scope_probe ]; then
             if [ "$HISTORY_PREPARE" = true ] || [ "$HISTORY_REFERENCE" = true ] || [ "$HISTORY_ALL_YEARS" = true ] || [ -n "$HISTORY_YEARS" ] || [ -n "$HISTORY_INVENTORY_RUN" ]; then
               echo 'Проверка границ принимает один выпуск общего извлечения'
