@@ -1,0 +1,389 @@
+{
+  "date": "2026-12-13",
+  "scope": "General versioned note-heading discovery, source-scope preservation and four fresh own-source accrued-interest expense observations. The three issuers are test sources; issuer count is not fixed.",
+  "note_scope_version": 8,
+  "default_note_scope_version": 6,
+  "preserved_reader_versions": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "source_scope_version": 1,
+  "prompt_version_with_source_scope": 53,
+  "legacy_default_prompt_version": 52,
+  "schema_version": 16,
+  "sqlite_version": 3,
+  "issuer_count_limit": null,
+  "issuer_or_pdf_extraction_profiles_added": false,
+  "financial_definitions_dictionary_changed": false,
+  "code": {
+    "branch": "codex/general-note-discovery-20261213",
+    "commit": "ff0b8b328cfac6b9585abb0d2fd813f19fee76c8",
+    "git_tree_sha": "232f017230e047e64e4b0b97d1e844260968da71"
+  },
+  "fresh_run": {
+    "id": 49092455744,
+    "head_sha": "ff0b8b328cfac6b9585abb0d2fd813f19fee76c8",
+    "status": "completed",
+    "conclusion": "success",
+    "html_url": "https://github.com/AndreyDylevich/Agent_FI_analyst/actions/runs/49092455744",
+    "display_title": "История SGZH / note_scope_probe",
+    "requested_year": 2025,
+    "requested_topics": "note scope v8; four source accrual expense observations frozen before provider calls"
+  },
+  "model_calls": 1,
+  "tokens": 3703,
+  "rejected_replies": 0,
+  "classifier_calls": 0,
+  "general_rules": [
+    "Acquisition/disposal of subsidiaries or businesses and finance/interest income/expense heading families, Russian and English.",
+    "Only numbered-note title matches route numeric extraction. Literal mentions in another note remain context candidates with numeric_extraction_eligible=false.",
+    "An unreadable page breaks note continuation; another numbered note ends the permitted range.",
+    "Versioned ranges are part of the cache digest. v8 envelope validation also runs in metrics reads without PDF; full saved reads recheck ranges against original PDF."
+  ],
+  "source_address_inventory": {
+    "documents": 13,
+    "cells": 143,
+    "state_counts": {
+      "primary_form_candidate_located": 52,
+      "numbered_note_candidate_located": 84,
+      "context_in_other_note": 7
+    },
+    "previous_bounded_note_cells": 76,
+    "current_bounded_note_cells": 84,
+    "new_bounded_cells": [
+      {
+        "ticker": "MTSS",
+        "release_year": 2021,
+        "topic": "perimeter",
+        "before": "locator_without_numbered_note",
+        "pages": [
+          26,
+          27,
+          28,
+          29,
+          30,
+          31,
+          32
+        ],
+        "note_titles": [
+          "ПРИОБРЕТЕНИЕ И ВЫБЫТИЕ ДОЧЕРНИХ КОМПАНИЙ"
+        ]
+      },
+      {
+        "ticker": "MTSS",
+        "release_year": 2022,
+        "topic": "perimeter",
+        "before": "not_located",
+        "pages": [
+          26,
+          27,
+          28,
+          29,
+          30,
+          31,
+          32
+        ],
+        "note_titles": [
+          "ПРИОБРЕТЕНИЕ И ВЫБЫТИЕ ДОЧЕРНИХ КОМПАНИЙ"
+        ]
+      },
+      {
+        "ticker": "MTSS",
+        "release_year": 2023,
+        "topic": "perimeter",
+        "before": "locator_without_numbered_note",
+        "pages": [
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31
+        ],
+        "note_titles": [
+          "ПРИОБРЕТЕНИЕ И ВЫБЫТИЕ ДОЧЕРНИХ КОМПАНИЙ"
+        ]
+      },
+      {
+        "ticker": "MTSS",
+        "release_year": 2024,
+        "topic": "perimeter",
+        "before": "not_located",
+        "pages": [
+          23,
+          24,
+          25,
+          26,
+          27,
+          28
+        ],
+        "note_titles": [
+          "ПРИОБРЕТЕНИЕ И ВЫБЫТИЕ ДОЧЕРНИХ КОМПАНИЙ"
+        ]
+      },
+      {
+        "ticker": "MTSS",
+        "release_year": 2025,
+        "topic": "perimeter",
+        "before": "locator_without_numbered_note",
+        "pages": [
+          23,
+          24,
+          25,
+          26,
+          27
+        ],
+        "note_titles": [
+          "ПРИОБРЕТЕНИЕ И ВЫБЫТИЕ ДОЧЕРНИХ КОМПАНИЙ"
+        ]
+      },
+      {
+        "ticker": "SGZH",
+        "release_year": 2021,
+        "topic": "perimeter",
+        "before": "locator_without_numbered_note",
+        "pages": [
+          25,
+          26,
+          27,
+          28,
+          29
+        ],
+        "note_titles": [
+          "ПРИОБРЕТЕНИЕ БИЗНЕСА"
+        ]
+      },
+      {
+        "ticker": "SGZH",
+        "release_year": 2022,
+        "topic": "perimeter",
+        "before": "locator_without_numbered_note",
+        "pages": [
+          23,
+          24,
+          25,
+          26
+        ],
+        "note_titles": [
+          "ПРИОБРЕТЕНИЕ БИЗНЕСА"
+        ]
+      },
+      {
+        "ticker": "SGZH",
+        "release_year": 2025,
+        "topic": "interest",
+        "before": "not_located",
+        "pages": [
+          21
+        ],
+        "note_titles": [
+          "ФИНАНСОВЫЕ ДОХОДЫ/(РАСХОДЫ) И РЕЗЕРВЫ, НЕТТО"
+        ]
+      }
+    ],
+    "remaining_context_only_cells": 7,
+    "source_absence_confirmed_cells": 0,
+    "primary_form_candidates_unchanged": 52,
+    "full_numeric_composition_accepted": false,
+    "ledger": "docs/validation/stage4_source_coverage_20261213_notes.json"
+  },
+  "fresh_scope": {
+    "ticker": "SGZH",
+    "release_year": 2025,
+    "physical_page": 21,
+    "note_number": 9,
+    "source_range": [
+      29,
+      50
+    ],
+    "two_item_ids": [
+      "note_interest_borrowings",
+      "note_interest_leases"
+    ],
+    "fiscal_columns": [
+      2025,
+      2024
+    ],
+    "basis": "Special-purpose release; full IFRS compliance and comparable history not approved. Own-source accrual expense rows only, not cash paid or full finance expense.",
+    "expected_signed_values_mln_rub": {
+      "borrowings": [
+        "-19059",
+        "-23640"
+      ],
+      "leases": [
+        "-2749",
+        "-2556"
+      ]
+    }
+  },
+  "cloud_preflight": {
+    "run_id": 49092455744,
+    "head_sha": "ff0b8b328cfac6b9585abb0d2fd813f19fee76c8",
+    "conclusion": "success",
+    "preflight_passed": 227,
+    "preflight_seconds": 138.12
+  },
+  "independent_reference": {
+    "file_sha256": "a7a4188b3600e60bb72a54a3cc53757dd9c606e2e291d397abb0752525da8173",
+    "reference_sha256": "d11dd2c88d2a5dba509ea42024fd9d7aae106d218b5b6b621ea5ae2b3ad4a742",
+    "frozen_before_provider_dispatch": true,
+    "provider_calls_at_freeze": 0,
+    "visually_read_original_page": 21,
+    "scope": "Own-source accrual expense rows in the special-purpose release, not cash paid, all finance expense, financial completeness or comparable history."
+  },
+  "independent_comparison": {
+    "observations": 4,
+    "reference_file_sha256": "a7a4188b3600e60bb72a54a3cc53757dd9c606e2e291d397abb0752525da8173",
+    "differences": [],
+    "source_numbers_modified": false,
+    "original_reference_unchanged": true
+  },
+  "source_review": {
+    "observations_matching_frozen_reference": 4,
+    "manual_changes": 4,
+    "arithmetic_verified_observations": 0,
+    "raw_statuses": {
+      "не_проверено": 4
+    },
+    "reviewed_statuses": {
+      "проверено_вручную": 4
+    },
+    "review_idempotent": true,
+    "all_source_fields_unchanged": true,
+    "raw_database_unchanged": true,
+    "raw_database_sha256": "50f66f43c2b069936b293a80916daf6b1425514a3c7ba8885919c8ca6f13749a",
+    "reviewed_database_sha256": "28d9eb05b1af2a5e6f965d5df871bc7167c2f48523f34cceb227bf11b3f30b08",
+    "saved_scope_revalidated_against_original_pdf": true,
+    "full_report_or_comparability_accepted": false
+  },
+  "cached_replay": {
+    "facts_identical": 4,
+    "statuses_identical": true,
+    "reused_batches": 1,
+    "new_provider_calls": 0,
+    "new_tokens": 0,
+    "note_scope_version": 8,
+    "request_sha256_identical": true,
+    "raw_model_response_hashes_unchanged": true
+  },
+  "negative_checks": {
+    "cases": [
+      {
+        "case": "previous_note_value",
+        "rejected": true,
+        "error": "Исходное значение находится вне сохранённых границ своей темы v8"
+      },
+      {
+        "case": "next_note_value",
+        "rejected": true,
+        "error": "Исходное значение находится вне сохранённых границ своей темы v8"
+      },
+      {
+        "case": "other_note_unit",
+        "rejected": true,
+        "error": "note_interest_borrowings: единица взята вне заголовка/выбранного примечания"
+      },
+      {
+        "case": "missing_version",
+        "rejected": true,
+        "error": "Нет согласованной версии границ примечаний v8"
+      },
+      {
+        "case": "missing_regions",
+        "rejected": true,
+        "error": "Нет сохранённых границ примечаний v8"
+      },
+      {
+        "case": "enlarged_region",
+        "rejected": true,
+        "error": "Пакет не связан с сохранёнными границами примечания"
+      }
+    ],
+    "mutations_in_memory_only": true,
+    "original_files_unchanged": true,
+    "adjacent_notes_masked_in_target_view": true,
+    "provider_calls": 0,
+    "financial_admission": false
+  },
+  "metrics_gate_negative_checks": {
+    "cases": [
+      {
+        "case": "missing_version",
+        "metrics_original_status_gate_rejected": true,
+        "error": "Нет согласованной версии границ примечаний v8"
+      },
+      {
+        "case": "outside_note",
+        "metrics_original_status_gate_rejected": true,
+        "error": "Исходное значение находится вне сохранённых границ своей темы v8"
+      }
+    ],
+    "mutations_in_memory_only": true,
+    "reviewed_database_hash_unchanged": true,
+    "provider_calls": 0
+  },
+  "financial_checks": {
+    "недостаточно_данных": 2
+  },
+  "tests": {
+    "full_passed": 1830,
+    "full_seconds": 1281.86,
+    "focused_passed": 218,
+    "focused_seconds": 65.18,
+    "new_generic_tests": 40,
+    "focused_overlaps_full": true,
+    "workflow_validation": {
+      "unique_yaml_keys": true,
+      "bash_syntax_checked_steps": 8
+    }
+  },
+  "preservation": {
+    "baseline_databases": 218,
+    "baseline_hashes_unchanged": true,
+    "new_isolated_databases": [
+      "validation/note-discovery-20261213/cached-replay.db",
+      "validation/note-discovery-20261213/fresh-probe/note_scope.db",
+      "validation/note-discovery-20261213/reviewed.db"
+    ],
+    "total_databases": 221,
+    "legacy_rollforward_copies": 42,
+    "legacy_stored_observations": 1688,
+    "prior_metrics_with_identical_values_and_states": 24,
+    "legacy_financial_gates_unchanged": true,
+    "legacy_v7_spans_on_all_13_documents_unchanged": true,
+    "previous_primary_scope_probe_databases_unchanged": true,
+    "main_and_index_unchanged": true,
+    "source_numbers_modified": false
+  },
+  "stage4_complete": false,
+  "overall_completion_percent": null,
+  "full_report_accepted": false,
+  "comparability_approved": false,
+  "remaining": [
+    "Review seven context-only topic cells semantically; do not treat them as complete numeric disclosures or confirmed absence.",
+    "Verify complete numeric composition and definitions for the 52 located primary-form cells and the planned note disclosures.",
+    "Broader independent document/layout holdouts, nested totals and classification stability.",
+    "Separate preparation-basis, perimeter, restatement and policy decisions for comparable 3–5-year histories."
+  ],
+  "next_primary_numeric_workplan": {
+    "path": "validation/note-discovery-20261213/primary-numeric-workplan.json",
+    "form_cells": 52,
+    "candidate_states": {
+      "numeric_candidate": 357,
+      "unresolved": 1350,
+      "coverage_reader_unsupported": 260,
+      "ambiguous": 8,
+      "blank": 1
+    },
+    "inventory_only": true,
+    "not_all_candidate_definitions_must_exist_in_every_pdf": true
+  },
+  "local_evidence": "validation/note-discovery-20261213"
+}
