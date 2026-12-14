@@ -179,7 +179,7 @@ def extract_pdf(pdf: PDFText, provider: ExtractionProvider, *, ticker: str, enti
     Неполное покрытие форм явно возвращается; успешный JSON не делает этап извлечения завершённым.
     """
     reference_mode = reference_mode or reviewed_catalog is not None
-    if equity_scope_version is not None and (type(equity_scope_version) is not int or equity_scope_version != 2 or
+    if equity_scope_version is not None and (type(equity_scope_version) is not int or equity_scope_version not in (2,3) or
             reference_mode or source_scope_version != 1 or not compact or 'equity' not in sections):
         raise ValueError('Equity scope v2 requires general compact extraction, primary scope v1 and equity section')
     if type(source_coverage_version) is not int or source_coverage_version not in (5,6):raise ValueError('Неизвестная версия контроля охвата')
@@ -195,7 +195,7 @@ def extract_pdf(pdf: PDFText, provider: ExtractionProvider, *, ticker: str, enti
     if presentation is not None:
         pdf = source_scope.primary_view(pdf, presentation)
     attribution=income_attribution.inventory(pdf) if source_coverage_version==6 else None
-    equity_scope = equity_coverage.inventory(original_pdf, version=2) if equity_scope_version is not None else None
+    equity_scope = equity_coverage.inventory(original_pdf, version=equity_scope_version) if equity_scope_version is not None else None
     if output.exists() and any(output.iterdir()):
         raise ValueError('Каталог извлечения уже содержит файлы; история не перезаписывается')
     output.mkdir(parents=True, exist_ok=True)
@@ -380,7 +380,7 @@ def extract_pdf(pdf: PDFText, provider: ExtractionProvider, *, ticker: str, enti
         if attribution is not None:
             hashed_pages={'pages':hashed_pages,'source_coverage_version':6,'income_attribution_sha256':attribution['sha256']}
         if equity_scope is not None:
-            hashed_pages={'pages':hashed_pages,'equity_scope_version':2,'equity_scope_sha256':equity_scope['sha256'],
+            hashed_pages={'pages':hashed_pages,'equity_scope_version':equity_scope['version'],'equity_scope_sha256':equity_scope['sha256'],
                           'equity_requested_observations':plan}
         page_hash=hashlib.sha256(json.dumps(hashed_pages,ensure_ascii=False,sort_keys=True).encode()).hexdigest()
         model_pages={p.number:p for p in note_scope.scoped_pages(target,scoped_notes)} if scoped_notes else {}
@@ -557,7 +557,9 @@ def extract_pdf(pdf: PDFText, provider: ExtractionProvider, *, ticker: str, enti
             if scoped_notes:active_system+=note_scope.INSTRUCTION
             if not reference_mode:active_system+=primary_definitions.INSTRUCTION
             if presentation is not None:active_system+=source_scope.INSTRUCTION
-            if equity_scope is not None:active_system+=equity_coverage.INSTRUCTION
+            if equity_scope is not None:
+                active_system+=equity_coverage.INSTRUCTION
+                if equity_scope_version==3:active_system+=equity_coverage.CALENDAR_INSTRUCTION
             if use_compact:
                 schema=compact_contract.schema(plan,sorted(target_set),
                     {key for key,item in subset.items() if item['statement']=='cash_flow' and not is_stock(item)})
@@ -607,7 +609,7 @@ def extract_pdf(pdf: PDFText, provider: ExtractionProvider, *, ticker: str, enti
             if not reference_mode:record['primary_definition_version']=primary_definitions.VERSION
             if coverage:record.update(source_coverage_version=source_coverage_version,source_coverage=coverage)
             if attribution is not None:record.update(source_coverage_version=6,income_attribution_sha256=attribution['sha256'])
-            if equity_scope is not None:record.update(equity_scope_version=2,equity_scope_sha256=equity_scope['sha256'])
+            if equity_scope is not None:record.update(equity_scope_version=equity_scope['version'],equity_scope_sha256=equity_scope['sha256'])
             if scoped_notes:record.update(note_scope_version=note_scope_version,source_note_regions=scope_data)
             try:
                 reused=cache.take(target_set,set(subset),page_hash,any(p.method=='ocr' for p in pages),
@@ -674,7 +676,8 @@ def extract_pdf(pdf: PDFText, provider: ExtractionProvider, *, ticker: str, enti
                     accepted,rejected=parse_compact_facts(parse_content,pages,ticker=ticker,period=period,
                         entity_token=entity_token,line_items=subset,
                         allow_partial=retried and disputed_candidate is None,allow_empty=bool(scoped_notes) or bool(coverage),
-                        validate_facts=verify_candidates)
+                        validate_facts=verify_candidates,
+                        **({'source_observation_validator':equity_coverage.schema_validator(equity_scope,period)} if equity_scope_version==3 else {}))
                     if rejected:record['rejected_observations']=rejected
                 else:
                     accepted = parse_extraction(parse_content, pages, ticker=ticker, period=period,
@@ -813,7 +816,7 @@ def extract_pdf(pdf: PDFText, provider: ExtractionProvider, *, ticker: str, enti
     checks, statuses = validate_financials(all_facts,equity_plans=equity_plans,cash_plans=cash_plans,debt_plans=debt_plans,source_review=source_review,reviewed_document=reviewed_document)
     processing={**original_pdf.processing}
     if attribution is not None:processing.update(source_coverage_version=6,income_attribution_scope=attribution)
-    if equity_scope is not None:processing.update(equity_scope_version=2,equity_source_scope=equity_scope,
+    if equity_scope is not None:processing.update(equity_scope_version=equity_scope['version'],equity_source_scope=equity_scope,
         equity_scope_period={'start':str(period.start),'end':str(period.end),'kind':period.kind})
     if presentation is not None:processing['source_presentation_scope']=presentation
     processing['extraction_mode']='reference' if reference_mode else 'general'

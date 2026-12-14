@@ -16,7 +16,7 @@ def main(argv=None):
     parser.add_argument('--pdf', type=Path, required=True)
     parser.add_argument('--ocr-snapshot', type=Path)
     parser.add_argument('--year', type=int, required=True)
-    parser.add_argument('--version', type=int, choices=[1, 2], default=1)
+    parser.add_argument('--version', type=int, choices=[1, 2, 3], default=1)
     parser.add_argument('--period', choices=['FY', 'H1', 'Q1', '9M'], default='FY')
     parser.add_argument('--output', type=Path, required=True)
     args = parser.parse_args(argv)

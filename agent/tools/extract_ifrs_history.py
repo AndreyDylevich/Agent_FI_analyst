@@ -50,7 +50,7 @@ def main(argv=None):
     parser.add_argument('--source-scope-version',type=int,choices=[1])
     parser.add_argument('--note-scope-version',type=int,choices=[6,8])
     parser.add_argument('--source-coverage-version',type=int,choices=[5,6])
-    parser.add_argument('--equity-scope-version',type=int,choices=[2])
+    parser.add_argument('--equity-scope-version',type=int,choices=[2,3])
     parser.add_argument('--item',choices=sorted(config.line_items()),action='append')
     parser.add_argument('--ocr',action=argparse.BooleanOptionalAction,default=True)
     parser.add_argument('--max-ocr-pages',type=int,default=12)

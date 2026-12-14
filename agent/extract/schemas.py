@@ -364,7 +364,8 @@ def ocr_caption_is_cited(name: str, quote: str) -> bool:
 
 
 def parse_extraction(content: str, pages: tuple[Page, ...], *, ticker: str, period: Period,
-                     entity_token: str, line_items: dict, unlabelled_sources: tuple[dict, ...] = ()) -> Extraction:
+                     entity_token: str, line_items: dict, unlabelled_sources: tuple[dict, ...] = (),
+                     source_observation_validator=None) -> Extraction:
     """Проверяет структуру, источники и периоды. Совпадение цитаты не доказывает выбор колонки."""
     def reject_float(value):
         raise ValueError('JSON float/NaN запрещены')
@@ -425,10 +426,12 @@ def parse_extraction(content: str, pages: tuple[Page, ...], *, ticker: str, peri
                 raise ValueError(f'{item_id}: положение строки до/после валютного эффекта не подтверждает определение статьи; '
                                  'выбери правильную статью, не вычисляй новый итог и не включай валютную строку в ту же evidence')
         name, raw, unit = row['original_name'], row['raw_value'], row['unit']
+        source_bound = bool(source_observation_validator and source_observation_validator(row,evidence))
         amount_evidence=evidence.quote
         if row['statement']=='equity' and item.get('date_role') in ('period_opening','period_closing'):
             expected_date=date.fromisoformat(row['period_end'])
             dated_lines=[line for line in evidence.quote.splitlines() if date_is_cited(line,expected_date)]
+            if not dated_lines and source_bound:dated_lines=evidence.quote.splitlines()
             if not dated_lines:
                 raise ValueError(f'{item_id}: цитата должна содержать строку САЛЬДО на дату {expected_date}; начало и конец разных годовых блоков нельзя подменять')
             # Чужая строка внутри широкого диапазона цитаты не доказывает число нужной даты.
@@ -483,7 +486,7 @@ def parse_extraction(content: str, pages: tuple[Page, ...], *, ticker: str, peri
             continue
         if normalized_text(raw) not in tokens:
             raise ValueError(f'{item_id}: подпись/число {raw!r} отсутствуют в цитате строки; скопируй исходную запись целиком')
-        if normalized_text(row['column_header']).casefold() not in normalized_text(by_number[evidence.page].text).casefold():
+        if not source_bound and normalized_text(row['column_header']).casefold() not in normalized_text(by_number[evidence.page].text).casefold():
             raise ValueError(f"{item_id}: фрагмент заголовка колонки не найден; используй дословный фрагмент с годом, например '2025', не собирай дату из разнесённых строк")
         if unit not in units or not re.search(units[unit], unit_evidence.quote, re.I):
             raise ValueError('Единица не подтверждена цитатой')
