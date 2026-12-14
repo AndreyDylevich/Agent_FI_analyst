@@ -1,0 +1,370 @@
+{
+  "date": "2026-12-14",
+  "scope": "General OCR layout-to-raw token addresses, read-only equity inventory v4.",
+  "stage4_complete": false,
+  "overall_completion_percent": null,
+  "issuer_count_limit": null,
+  "issuer_or_pdf_profiles_added": false,
+  "default_equity_inventory_version": 1,
+  "read_only_equity_inventory_version": 4,
+  "financial_equity_scope_versions": [
+    2,
+    3
+  ],
+  "financial_dictionary_changed": false,
+  "schema_version": 16,
+  "sqlite_version": 3,
+  "code": {
+    "branch": "codex/general-ocr-cell-addresses-20261214",
+    "commit": "5226bafd9c155f517d4b973bc238385889770d68",
+    "git_tree_sha": "fe88c77a64f4091be5222e9397316de794e5d373"
+  },
+  "entry_point": "python -m agent.tools.check_ifrs_equity_coverage --pdf ORIGINAL.pdf --ocr-snapshot RAW_PAGES.json --year YEAR --version 4 --output NEW_REPORT.json",
+  "general_rules": [
+    "Validate exact physical line count and ordered raw/layout tokens before any address is bound.",
+    "Calibrate columns from separated raw groups in a complete dated anchor row. Validate lexical spelling; never compare amounts to choose columns.",
+    "Bind complete layout regions back to independent original raw character spans. Never slice raw text using layout coordinates.",
+    "Reject boundaries through words or raw groups, including the spaces inside a grouped monetary token.",
+    "Require an explicit owner header wholly inside its source slot; component captions, equal amounts and absent NCI never imply a parent column.",
+    "Retain exact raw/layout page and line hashes, token indices and source offsets. Recompute inventory against the full original PDF/OCR scope.",
+    "Preserve blank, dash, invalid token and unresolved definition as separate conditions. Never repair OCR braces or infer zero.",
+    "Keep literal source dates and same-page role windows. January 1 is not relabelled December 31.",
+    "Inventory v4 cannot enter financial extraction, schema calendar exception, storage or metrics admission; financial contracts remain v2/v3."
+  ],
+  "corpus": {
+    "documents": [
+      {
+        "ticker": "MTSS",
+        "year": 2021,
+        "pdf_sha256": "3c60892d36b2d90d3b6de49be1b0eb1e50ec29d809edf491a2f5f7d2e5a4ccee",
+        "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/equity-ocr-cells-20261214/MTSS-2021-equity.json",
+        "state_counts": {
+          "numeric_candidate": 20
+        },
+        "deterministic_replay": true
+      },
+      {
+        "ticker": "MTSS",
+        "year": 2022,
+        "pdf_sha256": "ae2da2e15ca9706cc9888b17403bd2337c80b152078fa74b17b600757edb3251",
+        "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/equity-ocr-cells-20261214/MTSS-2022-equity.json",
+        "state_counts": {
+          "numeric_candidate": 20
+        },
+        "deterministic_replay": true
+      },
+      {
+        "ticker": "MTSS",
+        "year": 2023,
+        "pdf_sha256": "8b631a3f90574c2a9b4f4b621b304969cd9e888f37f0c912d34255ec45dfb563",
+        "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/equity-ocr-cells-20261214/MTSS-2023-equity.json",
+        "state_counts": {
+          "numeric_candidate": 20
+        },
+        "deterministic_replay": true
+      },
+      {
+        "ticker": "MTSS",
+        "year": 2024,
+        "pdf_sha256": "3df7e0bf53631d326d041eeb7693c7c5b8166c43c76aca62161575e20ae32870",
+        "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/equity-ocr-cells-20261214/MTSS-2024-equity.json",
+        "state_counts": {
+          "numeric_candidate": 20
+        },
+        "deterministic_replay": true
+      },
+      {
+        "ticker": "MTSS",
+        "year": 2025,
+        "pdf_sha256": "b29c1eae526d930a9b2c8ce8da6749bad296cf0cf1ed6744c88139918b1bc357",
+        "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/equity-ocr-cells-20261214/MTSS-2025-equity.json",
+        "state_counts": {
+          "numeric_candidate": 20
+        },
+        "deterministic_replay": true
+      },
+      {
+        "ticker": "MVID",
+        "year": 2023,
+        "pdf_sha256": "9f5c4cddbf21bfa6ef686ece6dc94f43cb181f4b49c1e061e4d08ea2de785914",
+        "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/equity-ocr-cells-20261214/MVID-2023-equity.json",
+        "state_counts": {
+          "numeric_candidate": 5,
+          "unresolved": 15
+        },
+        "deterministic_replay": true
+      },
+      {
+        "ticker": "MVID",
+        "year": 2024,
+        "pdf_sha256": "2e055eb0a75e2d4a5dfb192060255c605d814221455170f009803085eef0e056",
+        "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/equity-ocr-cells-20261214/MVID-2024-equity.json",
+        "state_counts": {
+          "numeric_candidate": 5,
+          "unresolved": 15
+        },
+        "deterministic_replay": true
+      },
+      {
+        "ticker": "MVID",
+        "year": 2025,
+        "pdf_sha256": "2111cfe78d10e4d26fc123db2d333f91c3a542f2d5ff9146a23063b31e0f3833",
+        "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/equity-ocr-cells-20261214/MVID-2025-equity.json",
+        "state_counts": {
+          "numeric_candidate": 6,
+          "unresolved": 14
+        },
+        "deterministic_replay": true
+      },
+      {
+        "ticker": "SGZH",
+        "year": 2021,
+        "pdf_sha256": "807aebac1cdbb8e759314bd1873567ad714988eae1da8b72cd983dea84e0de77",
+        "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/equity-ocr-cells-20261214/SGZH-2021-equity.json",
+        "state_counts": {
+          "numeric_candidate": 20
+        },
+        "deterministic_replay": true
+      },
+      {
+        "ticker": "SGZH",
+        "year": 2022,
+        "pdf_sha256": "5fdc407326433bea53855e1aeaaf6e569e483bfac65cf93903a5901e930dbf90",
+        "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/equity-ocr-cells-20261214/SGZH-2022-equity.json",
+        "state_counts": {
+          "numeric_candidate": 20
+        },
+        "deterministic_replay": true
+      },
+      {
+        "ticker": "SGZH",
+        "year": 2023,
+        "pdf_sha256": "03c6d58c3eab45dd06652ff73a5ff8fdb43b224b0991ae499cc423f7c6f9464a",
+        "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/equity-ocr-cells-20261214/SGZH-2023-equity.json",
+        "state_counts": {
+          "numeric_candidate": 20
+        },
+        "deterministic_replay": true
+      },
+      {
+        "ticker": "SGZH",
+        "year": 2024,
+        "pdf_sha256": "89a72bb9435f8cb1f288dc56568e1c5d724da23b9a1624c5ea2f79797cb520e6",
+        "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/equity-ocr-cells-20261214/SGZH-2024-equity.json",
+        "state_counts": {
+          "numeric_candidate": 20
+        },
+        "deterministic_replay": true
+      },
+      {
+        "ticker": "SGZH",
+        "year": 2025,
+        "pdf_sha256": "dfee1f58da6d1fe1468d0537aa7dbf0e52a4effceda76d69bb39d90050454664",
+        "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/equity-ocr-cells-20261214/SGZH-2025-equity.json",
+        "state_counts": {
+          "numeric_candidate": 12,
+          "unresolved": 8
+        },
+        "deterministic_replay": true
+      }
+    ],
+    "state_counts": {
+      "numeric_candidate": 208,
+      "unresolved": 52
+    },
+    "candidate_observations": 260,
+    "previous_state_counts": {
+      "numeric_candidate": 202,
+      "unresolved": 58
+    },
+    "legacy_v1_v2_v3_identical_all_13": true,
+    "financial_admission": false,
+    "provider_calls": 0,
+    "new_ocr_calls": 0,
+    "issuer_profiles_added": false,
+    "source_numbers_modified": false
+  },
+  "original_page_cell_review": {
+    "candidate_observations": 6,
+    "unique_source_cells": 5,
+    "cells": [
+      {
+        "item_id": "eq_opening_total",
+        "period_end": "2024-12-31",
+        "line": 15,
+        "raw_token": "(20 354)",
+        "raw_start": 210,
+        "raw_end": 218,
+        "matches_independent_visual_reference": true
+      },
+      {
+        "item_id": "eq_closing_total",
+        "period_end": "2025-12-31",
+        "line": 20,
+        "raw_token": "(45 596)",
+        "raw_start": 206,
+        "raw_end": 214,
+        "matches_independent_visual_reference": true
+      },
+      {
+        "item_id": "eq_closing_total",
+        "period_end": "2024-12-31",
+        "line": 15,
+        "raw_token": "(20 354)",
+        "raw_start": 210,
+        "raw_end": 218,
+        "matches_independent_visual_reference": true
+      },
+      {
+        "item_id": "eq_profit_total",
+        "period_end": "2025-12-31",
+        "line": 16,
+        "raw_token": "(63 638)",
+        "raw_start": 231,
+        "raw_end": 239,
+        "matches_independent_visual_reference": true
+      },
+      {
+        "item_id": "eq_comprehensive_total",
+        "period_end": "2025-12-31",
+        "line": 18,
+        "raw_token": "(56 885)",
+        "raw_start": 223,
+        "raw_end": 231,
+        "matches_independent_visual_reference": true
+      },
+      {
+        "item_id": "eq_comprehensive_total",
+        "period_end": "2024-12-31",
+        "line": 14,
+        "raw_token": "(20 121)",
+        "raw_start": 205,
+        "raw_end": 213,
+        "matches_independent_visual_reference": true
+      }
+    ],
+    "negative_cases": [
+      {
+        "case": "raw_layout_disagree",
+        "state_counts": {
+          "unresolved": 20
+        },
+        "rejected_as_expected": true
+      },
+      {
+        "case": "component_header",
+        "state_counts": {
+          "unresolved": 20
+        },
+        "rejected_as_expected": true
+      },
+      {
+        "case": "shift_header",
+        "state_counts": {
+          "unresolved": 20
+        },
+        "rejected_as_expected": true
+      },
+      {
+        "case": "bad_selected_bracket",
+        "state_counts": {
+          "numeric_candidate": 5,
+          "unresolved": 15
+        },
+        "rejected_as_expected": true
+      },
+      {
+        "case": "qualified_date",
+        "state_counts": {
+          "unresolved": 20
+        },
+        "rejected_as_expected": true
+      },
+      {
+        "case": "changed_saved_raw_span",
+        "rejected_as_expected": true
+      }
+    ],
+    "raw_ocr_sha256": "3bd5b349b60d2156f9b968a158fd746df9760ccef853373020695d4b4a605330",
+    "raw_ocr_and_original_pdf_unchanged": true,
+    "ocr_repair_performed": false,
+    "financial_admission": false,
+    "provider_calls": 0,
+    "new_ocr_calls": 0
+  },
+  "primary_form_candidate_states": {
+    "numeric_candidate": 595,
+    "unresolved": 1380,
+    "blank": 1
+  },
+  "equity_candidate_states_before": {
+    "numeric_candidate": 202,
+    "unresolved": 58
+  },
+  "equity_candidate_states_after": {
+    "numeric_candidate": 208,
+    "unresolved": 52
+  },
+  "new_candidate_observations": 6,
+  "new_unique_ocr_cell_addresses": 5,
+  "remaining_equity_candidates": {
+    "MVID_2025": {
+      "unresolved": 14,
+      "reason": "No explicit parent/NCI columns; comparative opening literal date differs and comparative profit is not separately bound."
+    },
+    "SGZH_2025": {
+      "unresolved": 8,
+      "reason": "Combined profit/comprehensive definitions are not split."
+    },
+    "MVID_2023_2024": {
+      "unresolved": 30,
+      "reason": "No exact owner/definition/date binding; absence is not inferred."
+    }
+  },
+  "preservation": {
+    "baseline_databases_unchanged": 228,
+    "new_databases": 0,
+    "old_import_database_copies_reloaded": 42,
+    "old_stored_observations_rechecked": 1688,
+    "old_native_metric_values_and_states_unchanged": 24,
+    "old_equity_inventories_v1_v2_v3_identical_all_13": true,
+    "original_pdf_files_checked": 13,
+    "original_raw_ocr_snapshots_checked": 1,
+    "main_and_index_unchanged": true
+  },
+  "tests": {
+    "full_passed": 2032,
+    "full_seconds": 516.17,
+    "all_collected_nodes_covered_once": true,
+    "full_suite_groups": 4,
+    "focused_passed": 169,
+    "focused_overlaps_full": true,
+    "new_generic_tests": 32,
+    "original_source_negative_cases": 6,
+    "workflow": {
+      "yaml_loads": true,
+      "bash_steps_syntax_checked": 9,
+      "test_file_added_to_existing_preflight": "tests/test_ocr_cells.py",
+      "new_financial_route": false,
+      "cloud_or_model_run": false
+    }
+  },
+  "provider_calls": 0,
+  "new_ocr_calls": 0,
+  "new_source_values_stored": 0,
+  "source_text_changed": false,
+  "financial_admission": false,
+  "source_absence_inferred": false,
+  "limitations": [
+    "Saved layout offsets are character coordinates, not pixel bounding boxes or independent OCR accuracy certification.",
+    "Header/cell crossings, missing geometry and malformed anchors stay unresolved. No automatic word, punctuation or amount repair.",
+    "The v4 address inventory does not provide an OCR monetary model contract, unit admission, financial identity or full equity bridge.",
+    "Thirteen pinned releases and synthetic geometry variations are test evidence, not support guarantees for every future layout.",
+    "History preparation basis, perimeter, restatements, policy and comparability remain separate decisions."
+  ],
+  "next_actions": [
+    "Create the general OCR monetary contract using validated raw spans, explicit unit evidence, separate cache/source checks and independent original-page financial review.",
+    "Complete equity movement composition and resolve other definitions only with explicit source evidence.",
+    "Expand independent layout holdouts and primary/note coverage; decide historical comparability separately."
+  ]
+}
