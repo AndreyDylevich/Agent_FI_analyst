@@ -21,7 +21,7 @@ from agent.extract.cache import ResponseCache
 from agent.extract import compact as compact_contract
 from agent.extract import observation_coverage
 from agent.extract.cash_observations import cash_stock_hints, cash_change_hints
-from agent.extract import note_scope, primary_definitions, source_scope, income_attribution
+from agent.extract import note_scope, primary_definitions, source_scope, income_attribution, equity_coverage
 from agent.extract.pdf_text import PDFText, Page, find_sections, page_batches
 from agent.extract.schemas import Citation, Extraction, ExtractedFact, extraction_schema, parse_extraction, parse_compact_facts, source_context, date_is_cited, dated_row_label, year_columns, cash_change_basis
 from agent.metrics.engine import Period
@@ -172,12 +172,16 @@ def extract_pdf(pdf: PDFText, provider: ExtractionProvider, *, ticker: str, enti
                 reviewed_catalog: dict | None = None, reference_mode: bool = False,
                 source_scope_version: int | None = None,
                 note_scope_version: int = note_scope.VERSION,
-                source_coverage_version: int = observation_coverage.VERSION) -> ExtractionRun:
+                source_coverage_version: int = observation_coverage.VERSION,
+                equity_scope_version: int | None = None) -> ExtractionRun:
     """На неудачную проверку пакета — один повтор. История обоих ответов остаётся в output.
 
     Неполное покрытие форм явно возвращается; успешный JSON не делает этап извлечения завершённым.
     """
     reference_mode = reference_mode or reviewed_catalog is not None
+    if equity_scope_version is not None and (type(equity_scope_version) is not int or equity_scope_version != 2 or
+            reference_mode or source_scope_version != 1 or not compact or 'equity' not in sections):
+        raise ValueError('Equity scope v2 requires general compact extraction, primary scope v1 and equity section')
     if type(source_coverage_version) is not int or source_coverage_version not in (5,6):raise ValueError('Неизвестная версия контроля охвата')
     if source_coverage_version==6 and (reference_mode or source_scope_version!=1):
         raise ValueError('Охват 6 требует общего извлечения с областью основного комплекта v1')
@@ -191,6 +195,7 @@ def extract_pdf(pdf: PDFText, provider: ExtractionProvider, *, ticker: str, enti
     if presentation is not None:
         pdf = source_scope.primary_view(pdf, presentation)
     attribution=income_attribution.inventory(pdf) if source_coverage_version==6 else None
+    equity_scope = equity_coverage.inventory(original_pdf, version=2) if equity_scope_version is not None else None
     if output.exists() and any(output.iterdir()):
         raise ValueError('Каталог извлечения уже содержит файлы; история не перезаписывается')
     output.mkdir(parents=True, exist_ok=True)
@@ -374,6 +379,9 @@ def extract_pdf(pdf: PDFText, provider: ExtractionProvider, *, ticker: str, enti
             hashed_pages={'pages':hashed_pages,'source_scope_sha256':presentation['sha256']}
         if attribution is not None:
             hashed_pages={'pages':hashed_pages,'source_coverage_version':6,'income_attribution_sha256':attribution['sha256']}
+        if equity_scope is not None:
+            hashed_pages={'pages':hashed_pages,'equity_scope_version':2,'equity_scope_sha256':equity_scope['sha256'],
+                          'equity_requested_observations':plan}
         page_hash=hashlib.sha256(json.dumps(hashed_pages,ensure_ascii=False,sort_keys=True).encode()).hexdigest()
         model_pages={p.number:p for p in note_scope.scoped_pages(target,scoped_notes)} if scoped_notes else {}
         request = {'ticker': ticker, 'expected_entity_token': entity_token, 'scope': 'group',
@@ -452,12 +460,30 @@ def extract_pdf(pdf: PDFText, provider: ExtractionProvider, *, ticker: str, enti
                 observation['original_name_hints']=list(dict.fromkeys(label for _,_,label in matched))
         coverage = observation_coverage.source_coverage(target, plan, line_items, form=form, pdf=pdf,
             **({'version':6} if source_coverage_version==6 else {})) if not reference_mode else []
+        if equity_scope is not None and form == 'equity':
+            coverage = equity_coverage.source_coverage(equity_scope, plan, period=period)
+            for row in coverage:
+                if row['source_state'] == 'numeric_candidate' and row['evidence'][0]['page'] not in target_set:
+                    row.update(source_state='unresolved', binding_issue='Bound equity row is outside the current page batch')
         candidate_hints = {(row['item_id'], row['period_start'], row['period_end']): row['evidence']
                            for row in coverage if row['source_state'] == 'numeric_candidate'}
         for observation in request['requested_observations']:
             key = (observation['item_id'], observation['period_start'], observation['period_end'])
             if key in candidate_hints:
                 observation['numeric_source_candidates'] = candidate_hints[key]
+            if equity_scope is not None and form == 'equity':
+                bound = next(r for r in coverage if (r['item_id'], r['period_start'], r['period_end']) == key)
+                observation['equity_binding_state'] = bound['source_state']
+                if bound['source_state'] == 'numeric_candidate':
+                    observation['original_name_hints'] = [bound['source_original_name']]
+                    observation['source_row_hints'] = bound['evidence']
+                    if is_stock(subset[observation['item_id']]):observation['dated_row_hints'] = bound['evidence']
+                    observation['equity_source_binding'] = bound
+                    ref = bound['evidence'][0];column = bound['owner_column']
+                    line = by_number[ref['page']].text.splitlines()[ref['start_line']-1]
+                    first, last = column['left'], column['right'] if column['right'] is not None else len(line)
+                    observation['equity_column_context'] = {**ref, 'owner':column['owner'],
+                        'text':line[:first]+' <SELECTED_COLUMN> '+line[first:last]+' </SELECTED_COLUMN> '+line[last:]}
             if source_coverage_version==6 and form=='income':
                 row=next((r for r in coverage if (r['item_id'],r['period_start'],r['period_end'])==key
                           and r.get('source_original_name') and r['source_state']=='numeric_candidate'),None)
@@ -475,6 +501,8 @@ def extract_pdf(pdf: PDFText, provider: ExtractionProvider, *, ticker: str, enti
                     observation['source_row_hints']=dated['evidence']
         feedback = ''
         verified_context = source_context(pages,ticker=ticker,period=period,entity_token=entity_token,line_items=subset)
+        if equity_scope is not None and not verified_context:
+            raise ValueError('Equity scope v2 requires a verified compact source context')
         if verified_context:
             request['verified_context'] = verified_context
         accepted = None
@@ -512,6 +540,8 @@ def extract_pdf(pdf: PDFText, provider: ExtractionProvider, *, ticker: str, enti
             if attribution is not None:
                 model_request['income_attribution_regions']=[r for r in attribution['regions'] if r['page'] in target_set]
                 model_request['source_income_unit_headers']=[u for u in attribution['unit_headers'] if u['page'] in target_set]
+            if equity_scope is not None and form == 'equity':
+                model_request['source_equity_unit_headers'] = [u for u in equity_scope['unit_headers'] if u['page'] in target_set]
             request_text = json.dumps(model_request, ensure_ascii=False) + feedback
             schema = extraction_schema(
                 list(subset), stock_only=all(is_stock(item) for item in subset.values()),
@@ -527,6 +557,7 @@ def extract_pdf(pdf: PDFText, provider: ExtractionProvider, *, ticker: str, enti
             if scoped_notes:active_system+=note_scope.INSTRUCTION
             if not reference_mode:active_system+=primary_definitions.INSTRUCTION
             if presentation is not None:active_system+=source_scope.INSTRUCTION
+            if equity_scope is not None:active_system+=equity_coverage.INSTRUCTION
             if use_compact:
                 schema=compact_contract.schema(plan,sorted(target_set),
                     {key for key,item in subset.items() if item['statement']=='cash_flow' and not is_stock(item)})
@@ -552,6 +583,15 @@ def extract_pdf(pdf: PDFText, provider: ExtractionProvider, *, ticker: str, enti
                 supported_units=[u for u in attribution['unit_candidates'] if u in compact_contract.UNIT_MULTIPLIERS]
                 if unit_refs and not supported_units:raise ValueError('Масштаб заголовка ОПУ пока не поддержан; числа не пересчитываются')
                 if supported_units:schema['properties']['unit']['enum']=supported_units
+            if equity_scope is not None and form == 'equity':
+                headers = [u for u in equity_scope['unit_headers'] if u['page'] in target_set]
+                units = sorted({name for u in headers for name in u['units'] if name in compact_contract.UNIT_MULTIPLIERS})
+                if not headers or not units:raise ValueError('Equity form monetary header/scale is not supported; no model request sent')
+                schema['properties']['unit_evidence']['enum'] = [{k:u[k] for k in ('page','start_line','end_line')} for u in headers]
+                schema['properties']['unit']['enum'] = units
+                for row in plan:
+                    if row['equity_binding_state'] != 'numeric_candidate':
+                        schema['properties']['observations'][compact_contract.observation_key(row)] = {'type':'null'}
             record = {'batch': batch_index, 'attempt': attempt, 'target_pages': sorted(target_set),
                       'extraction_mode':'reference' if reference_mode else 'general',
                       'context_pages': sorted(context_numbers),
@@ -567,6 +607,7 @@ def extract_pdf(pdf: PDFText, provider: ExtractionProvider, *, ticker: str, enti
             if not reference_mode:record['primary_definition_version']=primary_definitions.VERSION
             if coverage:record.update(source_coverage_version=source_coverage_version,source_coverage=coverage)
             if attribution is not None:record.update(source_coverage_version=6,income_attribution_sha256=attribution['sha256'])
+            if equity_scope is not None:record.update(equity_scope_version=2,equity_scope_sha256=equity_scope['sha256'])
             if scoped_notes:record.update(note_scope_version=note_scope_version,source_note_regions=scope_data)
             try:
                 reused=cache.take(target_set,set(subset),page_hash,any(p.method=='ocr' for p in pages),
@@ -625,6 +666,7 @@ def extract_pdf(pdf: PDFText, provider: ExtractionProvider, *, ticker: str, enti
                 def verify_candidates(facts):
                     if presentation is not None:source_scope.verify_facts(facts,presentation)
                     if attribution is not None:income_attribution.verify_facts(facts,attribution)
+                    if equity_scope is not None:equity_coverage.verify_facts(facts,equity_scope,period)
                     if not reference_mode:primary_definitions.verify_primary_facts(facts,pdf)
                     if scoped_notes:note_scope.verify_note_facts(facts,pdf,scoped_notes,subset,version=note_scope_version)
                 if is_compact_response and not reference_mode:
@@ -771,6 +813,8 @@ def extract_pdf(pdf: PDFText, provider: ExtractionProvider, *, ticker: str, enti
     checks, statuses = validate_financials(all_facts,equity_plans=equity_plans,cash_plans=cash_plans,debt_plans=debt_plans,source_review=source_review,reviewed_document=reviewed_document)
     processing={**original_pdf.processing}
     if attribution is not None:processing.update(source_coverage_version=6,income_attribution_scope=attribution)
+    if equity_scope is not None:processing.update(equity_scope_version=2,equity_source_scope=equity_scope,
+        equity_scope_period={'start':str(period.start),'end':str(period.end),'kind':period.kind})
     if presentation is not None:processing['source_presentation_scope']=presentation
     processing['extraction_mode']='reference' if reference_mode else 'general'
     if not reference_mode:processing['primary_definition_version']=primary_definitions.VERSION

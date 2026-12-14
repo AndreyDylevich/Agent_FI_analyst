@@ -161,8 +161,10 @@ def _cell_states(line, columns):
     return result
 
 
-def inventory(pdf):
+def inventory(pdf, *, version=VERSION):
     """Native geometry only. Same-page date blocks; raw amounts never leave this function."""
+    if type(version) is not int or version not in (1, 2):
+        raise ValueError('Unknown equity inventory version')
     presentation = source_scope.inventory(pdf)
     primary = source_scope.primary_view(pdf, presentation)
     selected = set(find_sections(primary).groups['equity'])
@@ -204,6 +206,8 @@ def inventory(pdf):
                 continue
             proof = {'page': page.number, 'start_line': number, 'end_line': number}
             row = {'kind': kind, 'original_name': label, 'evidence': proof, 'cells': {}}
+            if version == 2:
+                row['source_line_sha256'] = hashlib.sha256(line.encode()).hexdigest()
             if boundary:
                 row['literal_date'] = str(boundary)
                 boundaries.append(row)
@@ -211,6 +215,16 @@ def inventory(pdf):
             table['rows'].append(row)
         if any(a['literal_date'] > b['literal_date'] for a, b in zip(boundaries, boundaries[1:])):
             table['issues'].append('Non-monotonic balance dates in the same table')
+        if version == 2:
+            for opening, closing in zip(boundaries, boundaries[1:]):
+                day = date.fromisoformat(opening['literal_date'])
+                start = day + timedelta(days=1) if (day.month, day.day) == (12, 31) else day
+                end = date.fromisoformat(closing['literal_date'])
+                if (start.month, start.day) == (1, 1) and start < end and start.year == end.year:
+                    window = {'start': str(start), 'end': str(end),
+                              'date_evidence': [opening['evidence'], closing['evidence']]}
+                    opening.setdefault('opening_windows', []).append(window)
+                    closing.setdefault('closing_windows', []).append(window)
         for row in table['rows']:
             if row['kind'] == 'balance':
                 continue
@@ -224,19 +238,35 @@ def inventory(pdf):
                 if (start.month, start.day) == (1, 1) and start < end and start.year == end.year:
                     row.update(period_start=str(start), period_end=str(end),
                                date_evidence=[opening['evidence'], closing['evidence']])
-    body = {'version': VERSION, 'pdf_sha256': pdf.sha256,
+    body = {'version': version, 'pdf_sha256': pdf.sha256,
             'presentation_scope_sha256': presentation['sha256'],
             'source_pages': [{'page': p.number, 'method': p.method,
                               'text_sha256': hashlib.sha256(p.text.encode()).hexdigest()} for p in pages],
             'tables': tables, 'financial_admission': False, 'source_absence_inferred': False}
+    if version == 2:
+        from agent.extract.income_attribution import _unit_names
+        units = []
+        for page in pages:
+            if page.method != 'native':
+                continue
+            for n, line in enumerate(page.text.splitlines()[:12], 1):
+                if (re.match(r'^\s*\(?\s*(?:в\s|in\s|RUB\b|тыс\b|млн\b|thousands?\b|millions?\b)', line, re.I)
+                        and re.search(r'руб|roubles?|rubles?|\bRUB\b', line, re.I)
+                        and not re.search(r'на акци|per share|сотнях|hundreds?', line, re.I)):
+                    units.append({'page': page.number, 'start_line': n, 'end_line': n,
+                                  'quote': line, 'units': sorted(_unit_names(line))})
+        body['unit_headers'] = units
     return {**body, 'sha256': _digest(body)}
 
 
-def source_coverage(ledger, plan):
+def source_coverage(ledger, plan, *, period=None):
     """Address inventory only; no amount, zero, financial check or new source value."""
     body = {k: v for k, v in ledger.items() if k != 'sha256'}
-    if type(ledger.get('version')) is not int or ledger['version'] != VERSION or _digest(body) != ledger.get('sha256'):
+    version = ledger.get('version')
+    if type(version) is not int or version not in (1, 2) or _digest(body) != ledger.get('sha256'):
         raise ValueError('Invalid equity coverage inventory version or digest')
+    if version == 2 and period is None and plan:
+        raise ValueError('Equity coverage v2 requires the exact report period')
     result = []
     incomplete = any(table['issues'] for table in ledger['tables'])
     for observation in plan:
@@ -244,7 +274,7 @@ def source_coverage(ledger, plan):
         role = item.rsplit('_', 1)[-1]
         kind = 'balance' if item.startswith(('eq_opening_', 'eq_closing_')) else 'profit' if item.startswith('eq_profit_') else 'comprehensive' if item == 'eq_comprehensive_total' else None
         record = {k: observation[k] for k in ('item_id', 'period_start', 'period_end', 'column_header')}
-        record.update(statement='equity', source_state='unresolved', evidence=[], equity_coverage_version=VERSION)
+        record.update(statement='equity', source_state='unresolved', evidence=[], equity_coverage_version=version)
         candidates = []
         issues = []
         for table in ledger['tables']:
@@ -261,13 +291,23 @@ def source_coverage(ledger, plan):
                     row.get('literal_date') == observation['period_end'] if kind == 'balance' else
                     (row.get('period_start'), row.get('period_end')) ==
                     (observation['period_start'], observation['period_end']))
+                window = None
+                if matches and version == 2 and kind == 'balance':
+                    windows = [w for w in (period, period.shift_years(-1)) if str(w.end.year) == observation['column_header']]
+                    role_windows = row.get('opening_windows' if item.startswith('eq_opening_') else 'closing_windows', [])
+                    found = [w for w in role_windows if len(windows) == 1 and
+                             (w['start'], w['end']) == (str(windows[0].start), str(windows[0].end))]
+                    matches = len(found) == 1
+                    window = found[0] if matches else None
                 if matches and column['id'] in row['cells']:
                     candidates.append({'source_state': row['cells'][column['id']], 'evidence': row['evidence'],
                         'source_original_name': row['original_name'], 'owner_column': column,
                         'header_evidence': table['header_evidence'],
                         'column_geometry_evidence': table['column_geometry_evidence'],
                         **({'literal_date': row['literal_date']} if kind == 'balance' else
-                           {'date_evidence': row['date_evidence']})})
+                           {'date_evidence': row['date_evidence']}),
+                        **({'source_line_sha256': row['source_line_sha256']} if version == 2 else {}),
+                        **({'balance_window': window} if window else {})})
         if incomplete:
             record['binding_issue'] = 'The complete primary equity table scope is unresolved: ' + '; '.join(dict.fromkeys(issues))
         elif len(candidates) == 1:
@@ -282,15 +322,93 @@ def source_coverage(ledger, plan):
 
 def verify_inventory(ledger, pdf):
     source_coverage(ledger, [])
-    if ledger != inventory(pdf):
+    if ledger != inventory(pdf, version=ledger['version']):
         raise ValueError('Equity inventory does not match the original PDF text and presentation scope')
 
 
-def audit(pdf, period, items):
+def audit(pdf, period, items, *, version=VERSION):
     from agent.extract.pipeline import observation_plan
-    ledger = inventory(pdf)
-    rows = source_coverage(ledger, observation_plan(items, period))
-    return {'version': VERSION, 'pdf_sha256': pdf.sha256, 'inventory': ledger, 'observations': rows,
+    ledger = inventory(pdf, version=version)
+    rows = source_coverage(ledger, observation_plan(items, period), period=period)
+    return {'version': version, 'pdf_sha256': pdf.sha256, 'inventory': ledger, 'observations': rows,
             'state_counts': dict(Counter(r['source_state'] for r in rows)),
             'candidate_addresses_only': True, 'financial_admission': False,
             'source_absence_inferred': False, 'provider_calls': 0, 'new_ocr_calls': 0}
+
+
+INSTRUCTION = '''
+Включена область капитала v2. equity_source_binding задаёт единственную исходную
+строку, собственную колонку владельца и буквальное окно дат. Используй её evidence
+и original_name_hints. equity_column_context помечает нужную денежную ячейку
+<SELECTED_COLUMN>...</SELECTED_COLUMN>; маркеры не входят в raw_value.
+Повторные остатки разных окон не взаимозаменяемы даже при одинаковых суммах.
+Неподтверждённая привязка требует null; отсутствие не доказано. Единица берётся только
+из source_equity_unit_headers. Не вычисляй суммы, не превращай прочерк/пустоту в ноль.
+'''
+
+
+def verify_facts(facts, ledger, period):
+    """Check the model-selected raw token against the bound owner/date cell, never select values."""
+    from agent import config
+    from agent.extract.pipeline import observation_plan
+    from agent.extract.schemas import normalized_text
+    if ledger.get('version') != 2:
+        raise ValueError('Monetary equity binding requires inventory v2')
+    items = {k: v for k, v in config.extraction_items().items() if 'equity' in config.source_forms(v)}
+    rows = source_coverage(ledger, observation_plan(items, period), period=period)
+    bindings = {(r['item_id'], r['period_start'], r['period_end']): r for r in rows}
+    for fact in facts:
+        if fact.statement != 'equity':
+            continue
+        key = fact.item_id, str(fact.start) if fact.start else None, str(fact.end)
+        row = bindings.get(key)
+        if not row or row['source_state'] != 'numeric_candidate' or fact.column_header != row['column_header']:
+            raise ValueError('Equity fact has no unique numeric owner/date binding')
+        proof = fact.evidence
+        address = {'page': proof.page, 'start_line': proof.start_line, 'end_line': proof.end_line}
+        if address not in row['evidence'] or hashlib.sha256(proof.quote.encode()).hexdigest() != row['source_line_sha256']:
+            raise ValueError('Equity fact must cite the exact source row for its window role')
+        column = row['owner_column']
+        raw = proof.quote[column['left']:column['right']].strip()
+        if normalized_text(raw) != normalized_text(fact.raw_value):
+            raise ValueError('Equity raw value is outside the selected owner column or has a changed sign/token')
+        if fact.original_name != row['source_original_name']:
+            raise ValueError('Equity fact must preserve the complete literal source caption')
+        unit = fact.unit_evidence
+        headers = [u for u in ledger['unit_headers'] if (u['page'], u['start_line'], u['end_line'], u['quote']) ==
+                   (unit.page, unit.start_line, unit.end_line, unit.quote) and u['units'] == [fact.unit]]
+        if not headers:
+            raise ValueError('Equity monetary scale must come from the explicit source form header')
+
+
+def verify_saved_run(run, pdf=None):
+    """Optional v2 envelope, source row hashes and owner windows also checked without PDF at metrics read."""
+    processing = run.get('text_processing', {})
+    marked = any('equity_scope_version' in b or 'equity_scope_sha256' in b for b in run.get('batches', ()))
+    if not marked and not any(k in processing for k in ('equity_scope_version', 'equity_source_scope', 'equity_scope_period')):
+        return
+    version = processing.get('equity_scope_version')
+    if type(version) is not int or version != 2:
+        raise ValueError('Missing or inconsistent equity scope version')
+    ledger = processing.get('equity_source_scope')
+    if not isinstance(ledger, dict) or type(ledger.get('version')) is not int or ledger['version'] != 2 or ledger.get('pdf_sha256') != run['pdf_sha256']:
+        raise ValueError('Missing PDF-bound equity source scope')
+    source_coverage(ledger, [])
+    presentation = source_scope.verify_saved_run(run, pdf)
+    if presentation is None or ledger.get('presentation_scope_sha256') != presentation['sha256']:
+        raise ValueError('Equity scope must belong to primary presentation scope v1')
+    if any(type(b.get('equity_scope_version')) is not int or b['equity_scope_version'] != 2 or b.get('equity_scope_sha256') != ledger['sha256'] for b in run.get('batches', ())):
+        raise ValueError('Batch does not belong to the saved equity scope')
+    from agent.metrics.engine import Period
+    data = processing.get('equity_scope_period')
+    if not isinstance(data, dict) or set(data) != {'start', 'end', 'kind'}:
+        raise ValueError('Missing exact equity report period')
+    period = Period(date.fromisoformat(data['start']), date.fromisoformat(data['end']), data['kind'])
+    contexts = run.get('contexts', ())
+    if not contexts or any((c.get('period_start'), c.get('period_end'), c.get('period_type')) !=
+                           (data['start'], data['end'], data['kind']) for c in contexts):
+        raise ValueError('Equity source period differs from verified report context')
+    from agent.checks.document import _fact
+    verify_facts((_fact(f) for f in run.get('facts', ())), ledger, period)
+    if pdf is not None:
+        verify_inventory(ledger, pdf)

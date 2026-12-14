@@ -16,6 +16,7 @@ def main(argv=None):
     parser.add_argument('--pdf', type=Path, required=True)
     parser.add_argument('--ocr-snapshot', type=Path)
     parser.add_argument('--year', type=int, required=True)
+    parser.add_argument('--version', type=int, choices=[1, 2], default=1)
     parser.add_argument('--period', choices=['FY', 'H1', 'Q1', '9M'], default='FY')
     parser.add_argument('--output', type=Path, required=True)
     args = parser.parse_args(argv)
@@ -27,7 +28,7 @@ def main(argv=None):
     month, day = {'FY': (12, 31), 'H1': (6, 30), 'Q1': (3, 31), '9M': (9, 30)}[args.period]
     period = Period(date(args.year, 1, 1), date(args.year, month, day), args.period)
     items = {k: v for k, v in config.extraction_items().items() if 'equity' in config.source_forms(v)}
-    report = equity_coverage.audit(pdf, period, items)
+    report = equity_coverage.audit(pdf, period, items, version=args.version)
     report['source'] = {'pdf': str(args.pdf), 'pdf_sha256': hashlib.sha256(args.pdf.read_bytes()).hexdigest()}
     if args.ocr_snapshot:
         report['source'].update(raw_ocr_snapshot=str(args.ocr_snapshot),
