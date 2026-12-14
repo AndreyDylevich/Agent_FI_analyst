@@ -1,0 +1,492 @@
+{
+  "date": "2026-12-14",
+  "scope": "General distinction between profit attribution and comprehensive-income attribution, including identical owner labels and amounts. Six fresh own-source observations independently checked; no complete-report/history approval.",
+  "source_coverage_version": 6,
+  "default_source_coverage_version": 5,
+  "income_attribution_scope_version": 1,
+  "source_scope_version": 1,
+  "schema_version": 16,
+  "sqlite_version": 3,
+  "prompt_version_with_source_scope": 53,
+  "legacy_default_prompt_version": 52,
+  "primary_definition_version": 1,
+  "issuer_count_limit": null,
+  "issuer_or_pdf_profiles_added": false,
+  "financial_dictionary_changed": false,
+  "code": {
+    "branch": "codex/income-attribution-source-labels-20261213",
+    "commit": "9933a94dde6e345fed4e14e583af65c8cf52b928",
+    "git_tree_sha": "f047ca0e87413b210ef26f92c2791aa85e6f122f"
+  },
+  "preliminary_code": {
+    "commit": "e5fea87f32ede7823d6b4e8fcdb0fd05c819cc62",
+    "superseded_before_dispatch": true,
+    "provider_calls": 0,
+    "reason": "Generic wide-space heading and repeated-owner safety refinement found by the 13-document audit."
+  },
+  "fresh_run": {
+    "id": 49098089409,
+    "head_sha": "9933a94dde6e345fed4e14e583af65c8cf52b928",
+    "status": "completed",
+    "conclusion": "success",
+    "html_url": "https://github.com/AndreyDylevich/Agent_FI_analyst/actions/runs/49098089409",
+    "display_title": "История SGZH / income_attribution_probe",
+    "requested_year": 2021,
+    "requested_topics": "income attribution v1 / coverage v6; six profit and owner observations frozen before API"
+  },
+  "cloud_preflight": {
+    "run_id": 49098089409,
+    "head_sha": "9933a94dde6e345fed4e14e583af65c8cf52b928",
+    "conclusion": "success",
+    "preflight_passed": 275,
+    "preflight_seconds": 81.27
+  },
+  "model_calls": 1,
+  "tokens": 5309,
+  "rejected_replies": 0,
+  "classifier_calls": 0,
+  "first_failed_run": {
+    "run_id": 49095887913,
+    "code_commit": "096e0287f0cb2b7593b7182571645305f58e559e",
+    "provider_calls": 2,
+    "tokens": 6457,
+    "financial_facts_admitted": 0,
+    "raw_replies_preserved": true,
+    "source_numbers_modified": false,
+    "reason": "Model chose the per-share currency unit instead of the form scale. An existing broad parent-name hint forced a caption absent from the selected owner row. All facts rejected. New source-derived header and full-caption constraints require fresh replies; no old reply correction."
+  },
+  "general_rules": [
+    "Explicit profit/comprehensive-income allocation headings, Russian and English; company legal names do not select the block.",
+    "Full heading text retains wide spaces; duplicate owner roles in an unresolved block are not resolved by matching numbers.",
+    "Direct fully qualified owner rows have atomic scope; before-tax and continuing/discontinued-operation profits do not become total net profit.",
+    "Owner facts require the correct profit region and owner role. Coinciding values in the comprehensive-income block remain ineligible.",
+    "Source-bound metadata and version enter the cache digest; store, metrics reads and full saved-PDF/source reviews repeat the gate."
+  ],
+  "source_caption_and_unit_constraints": "Full literal captions come from the uniquely bound source row, not a broad alias. The unit citation is constrained to an explicit monetary form header, excluding per-share captions.",
+  "limits": [
+    "Conservative same-page continuous attribution scopes; unsupported/bare or unresolved headings remain unresolved, not source absence.",
+    "The legacy v5 reader and previously saved decisions are not rewritten. v6 is explicit opt-in together with primary presentation scope v1.",
+    "Equity coverage inventory and unrelated primary-form gaps are not claimed fixed."
+  ],
+  "corpus": {
+    "documents": 13,
+    "old_v5_rows_identical": true,
+    "before_income_counts": {
+      "numeric_candidate": 118,
+      "unresolved": 290,
+      "ambiguous": 8
+    },
+    "after_income_counts": {
+      "numeric_candidate": 148,
+      "unresolved": 268
+    },
+    "old_ambiguous_positions": 8,
+    "current_ambiguous_positions": 0,
+    "state_changes": [
+      {
+        "ticker": "MTSS",
+        "year": 2021,
+        "item": "net_profit_nci",
+        "end": "2021-12-31",
+        "before": "unresolved",
+        "after": "numeric_candidate"
+      },
+      {
+        "ticker": "MTSS",
+        "year": 2021,
+        "item": "net_profit_nci",
+        "end": "2020-12-31",
+        "before": "unresolved",
+        "after": "numeric_candidate"
+      },
+      {
+        "ticker": "MTSS",
+        "year": 2022,
+        "item": "net_profit_nci",
+        "end": "2022-12-31",
+        "before": "unresolved",
+        "after": "numeric_candidate"
+      },
+      {
+        "ticker": "MTSS",
+        "year": 2022,
+        "item": "net_profit_nci",
+        "end": "2021-12-31",
+        "before": "unresolved",
+        "after": "numeric_candidate"
+      },
+      {
+        "ticker": "MTSS",
+        "year": 2023,
+        "item": "net_profit_nci",
+        "end": "2023-12-31",
+        "before": "unresolved",
+        "after": "numeric_candidate"
+      },
+      {
+        "ticker": "MTSS",
+        "year": 2023,
+        "item": "net_profit_nci",
+        "end": "2022-12-31",
+        "before": "unresolved",
+        "after": "numeric_candidate"
+      },
+      {
+        "ticker": "MTSS",
+        "year": 2024,
+        "item": "net_profit_nci",
+        "end": "2024-12-31",
+        "before": "unresolved",
+        "after": "numeric_candidate"
+      },
+      {
+        "ticker": "MTSS",
+        "year": 2024,
+        "item": "net_profit_nci",
+        "end": "2023-12-31",
+        "before": "unresolved",
+        "after": "numeric_candidate"
+      },
+      {
+        "ticker": "MTSS",
+        "year": 2025,
+        "item": "net_profit_nci",
+        "end": "2025-12-31",
+        "before": "unresolved",
+        "after": "numeric_candidate"
+      },
+      {
+        "ticker": "MTSS",
+        "year": 2025,
+        "item": "net_profit_nci",
+        "end": "2024-12-31",
+        "before": "unresolved",
+        "after": "numeric_candidate"
+      },
+      {
+        "ticker": "SGZH",
+        "year": 2021,
+        "item": "net_profit",
+        "end": "2021-12-31",
+        "before": "unresolved",
+        "after": "numeric_candidate"
+      },
+      {
+        "ticker": "SGZH",
+        "year": 2021,
+        "item": "net_profit",
+        "end": "2020-12-31",
+        "before": "unresolved",
+        "after": "numeric_candidate"
+      },
+      {
+        "ticker": "SGZH",
+        "year": 2021,
+        "item": "net_profit_parent",
+        "end": "2021-12-31",
+        "before": "unresolved",
+        "after": "numeric_candidate"
+      },
+      {
+        "ticker": "SGZH",
+        "year": 2021,
+        "item": "net_profit_parent",
+        "end": "2020-12-31",
+        "before": "unresolved",
+        "after": "numeric_candidate"
+      },
+      {
+        "ticker": "SGZH",
+        "year": 2021,
+        "item": "net_profit_nci",
+        "end": "2021-12-31",
+        "before": "ambiguous",
+        "after": "numeric_candidate"
+      },
+      {
+        "ticker": "SGZH",
+        "year": 2021,
+        "item": "net_profit_nci",
+        "end": "2020-12-31",
+        "before": "ambiguous",
+        "after": "numeric_candidate"
+      },
+      {
+        "ticker": "SGZH",
+        "year": 2022,
+        "item": "net_profit",
+        "end": "2022-12-31",
+        "before": "unresolved",
+        "after": "numeric_candidate"
+      },
+      {
+        "ticker": "SGZH",
+        "year": 2022,
+        "item": "net_profit",
+        "end": "2021-12-31",
+        "before": "unresolved",
+        "after": "numeric_candidate"
+      },
+      {
+        "ticker": "SGZH",
+        "year": 2022,
+        "item": "net_profit_parent",
+        "end": "2022-12-31",
+        "before": "unresolved",
+        "after": "numeric_candidate"
+      },
+      {
+        "ticker": "SGZH",
+        "year": 2022,
+        "item": "net_profit_parent",
+        "end": "2021-12-31",
+        "before": "unresolved",
+        "after": "numeric_candidate"
+      },
+      {
+        "ticker": "SGZH",
+        "year": 2022,
+        "item": "net_profit_nci",
+        "end": "2022-12-31",
+        "before": "ambiguous",
+        "after": "numeric_candidate"
+      },
+      {
+        "ticker": "SGZH",
+        "year": 2022,
+        "item": "net_profit_nci",
+        "end": "2021-12-31",
+        "before": "ambiguous",
+        "after": "numeric_candidate"
+      },
+      {
+        "ticker": "SGZH",
+        "year": 2023,
+        "item": "net_profit_parent",
+        "end": "2023-12-31",
+        "before": "unresolved",
+        "after": "numeric_candidate"
+      },
+      {
+        "ticker": "SGZH",
+        "year": 2023,
+        "item": "net_profit_parent",
+        "end": "2022-12-31",
+        "before": "unresolved",
+        "after": "numeric_candidate"
+      },
+      {
+        "ticker": "SGZH",
+        "year": 2023,
+        "item": "net_profit_nci",
+        "end": "2023-12-31",
+        "before": "ambiguous",
+        "after": "numeric_candidate"
+      },
+      {
+        "ticker": "SGZH",
+        "year": 2023,
+        "item": "net_profit_nci",
+        "end": "2022-12-31",
+        "before": "ambiguous",
+        "after": "numeric_candidate"
+      },
+      {
+        "ticker": "SGZH",
+        "year": 2024,
+        "item": "net_profit",
+        "end": "2024-12-31",
+        "before": "unresolved",
+        "after": "numeric_candidate"
+      },
+      {
+        "ticker": "SGZH",
+        "year": 2024,
+        "item": "net_profit",
+        "end": "2023-12-31",
+        "before": "unresolved",
+        "after": "numeric_candidate"
+      },
+      {
+        "ticker": "SGZH",
+        "year": 2024,
+        "item": "net_profit_parent",
+        "end": "2024-12-31",
+        "before": "unresolved",
+        "after": "numeric_candidate"
+      },
+      {
+        "ticker": "SGZH",
+        "year": 2024,
+        "item": "net_profit_parent",
+        "end": "2023-12-31",
+        "before": "unresolved",
+        "after": "numeric_candidate"
+      },
+      {
+        "ticker": "SGZH",
+        "year": 2024,
+        "item": "net_profit_nci",
+        "end": "2024-12-31",
+        "before": "ambiguous",
+        "after": "numeric_candidate"
+      },
+      {
+        "ticker": "SGZH",
+        "year": 2024,
+        "item": "net_profit_nci",
+        "end": "2023-12-31",
+        "before": "ambiguous",
+        "after": "numeric_candidate"
+      },
+      {
+        "ticker": "SGZH",
+        "year": 2025,
+        "item": "net_profit_nci",
+        "end": "2025-12-31",
+        "before": "numeric_candidate",
+        "after": "unresolved"
+      },
+      {
+        "ticker": "SGZH",
+        "year": 2025,
+        "item": "net_profit_nci",
+        "end": "2024-12-31",
+        "before": "numeric_candidate",
+        "after": "unresolved"
+      }
+    ],
+    "financial_admission_by_inventory": false
+  },
+  "independent_reference": {
+    "file_sha256": "3f229968ba4159dab0f4dc72ec0bc2d768c8baa217aef3e693a49796ff359fe7",
+    "frozen_before_provider_dispatch": true,
+    "provider_calls_at_freeze": 0,
+    "visually_read_original_page": 11,
+    "scope": "Total net profit and its parent/NCI attribution. Comprehensive-income owner rows explicitly excluded even when NCI numbers coincide."
+  },
+  "independent_comparison": {
+    "observations": 6,
+    "differences": [],
+    "reference_unchanged": true,
+    "source_numbers_modified": false
+  },
+  "source_review": {
+    "observations_matching_frozen_reference": 6,
+    "arithmetic_verified_observations": 6,
+    "manual_status_changes": 0,
+    "raw_statuses": {
+      "проверено_авто": 6
+    },
+    "raw_database_sha256": "a1bec44c6588250f08406b88437349c12c8441a8608d3f305d36a14b8f2f38db",
+    "raw_database_unchanged": true,
+    "definition_scope_revalidated_against_original_pdf": true,
+    "all_source_fields_unchanged": true,
+    "independent_visual_reference_confirmed": true,
+    "full_report_or_comparability_accepted": false
+  },
+  "financial_checks": {
+    "пройдено": 2,
+    "недостаточно_данных": 8
+  },
+  "cached_replay": {
+    "facts_identical": 6,
+    "statuses_identical": true,
+    "reused_batches": 1,
+    "new_provider_calls": 0,
+    "new_tokens": 0,
+    "source_coverage_version": 6,
+    "request_sha256_identical": true,
+    "raw_model_response_hashes_unchanged": true
+  },
+  "negative_checks": {
+    "cases": [
+      {
+        "case": "same_amount_oci_owner",
+        "rejected": true,
+        "error": "net_profit_nci: нужна доля чистой прибыли в явном блоке её распределения; совокупный доход и совпадение сумм не заменяют определение"
+      },
+      {
+        "case": "wrong_unit_region",
+        "rejected": true,
+        "error": "Единица ОПУ должна происходить из заголовка формы; единица прибыли на акцию не заменяет денежный масштаб"
+      },
+      {
+        "case": "wrong_unit_scale",
+        "rejected": true,
+        "error": "Масштаб выбранного заголовка не соответствует единице факта"
+      },
+      {
+        "case": "missing_version",
+        "rejected": true,
+        "error": "Нет согласованной версии охвата 6"
+      },
+      {
+        "case": "missing_scope",
+        "rejected": true,
+        "error": "Нет согласованной области распределения прибыли"
+      }
+    ],
+    "mutations_in_memory_only": true,
+    "original_files_unchanged": true,
+    "provider_calls": 0,
+    "financial_admission": false
+  },
+  "metrics_read_negatives": {
+    "cases": [
+      {
+        "case": "same_amount_oci_owner",
+        "rejected_without_pdf": true,
+        "error": "net_profit_nci: нужна доля чистой прибыли в явном блоке её распределения; совокупный доход и совпадение сумм не заменяют определение"
+      },
+      {
+        "case": "missing_scope",
+        "rejected_without_pdf": true,
+        "error": "Нет согласованной области распределения прибыли"
+      }
+    ],
+    "mutations_in_memory_only": true,
+    "raw_database_hash_unchanged": true,
+    "provider_calls": 0
+  },
+  "preservation": {
+    "baseline_databases": 221,
+    "baseline_hashes_unchanged": true,
+    "new_isolated_databases": [
+      "validation/income-attribution-20261213/cached-replay.db",
+      "validation/income-attribution-20261213/fresh-probe/income_attribution.db"
+    ],
+    "total_databases": 223,
+    "legacy_rollforward_copies": 42,
+    "legacy_stored_observations": 1688,
+    "prior_metrics_unchanged": 24,
+    "legacy_financial_gates_unchanged": true,
+    "v5_income_coverage_on_13_documents_identical": true,
+    "main_and_index_unchanged": true,
+    "source_numbers_modified": false
+  },
+  "tests": {
+    "full_passed": 1878,
+    "full_seconds": 1408.45,
+    "focused_passed": 254,
+    "focused_seconds": 79.66,
+    "new_generic_tests": 48,
+    "focused_overlaps_full": true,
+    "workflow_validation": {
+      "unique_yaml_keys": true,
+      "bash_syntax_checked_steps": 8
+    }
+  },
+  "primary_numeric_workplan": "docs/validation/stage4_primary_numeric_workplan_20261213_v6.json",
+  "stage4_complete": false,
+  "overall_completion_percent": null,
+  "full_report_accepted": false,
+  "comparability_approved": false,
+  "next_actions": [
+    "Add general coverage validation for equity statement owner columns and date blocks: 260 inventory-unsupported candidate observations in the current finite corpus. This is an inventory limitation, not proof extraction is impossible.",
+    "Resolve other primary-form candidates by source definition, exact period, unit and composition; alternative dictionary definitions are not mandatory disclosures in every report.",
+    "Review the seven context-only note cells; preserve unsupported source meanings and absence uncertainty.",
+    "Independent layout holdouts and separate preparation-basis/perimeter/restatement/policy decisions for 3–5-year history."
+  ],
+  "local_evidence": "validation/income-attribution-20261213"
+}
