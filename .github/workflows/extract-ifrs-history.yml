@@ -128,7 +128,7 @@ jobs:
         if: inputs.forms_profile != 'cash_inventory' && inputs.forms_profile != 'cash_mapping' && inputs.forms_profile != 'debt_rollforward_inventory' && inputs.forms_profile != 'lease_rollforward_inventory' && inputs.forms_profile != 'maturity_inventory' && inputs.forms_profile != 'debt_rollforward_mapping' && inputs.forms_profile != 'lease_rollforward_mapping' && inputs.forms_profile != 'debt_rollforward_pipeline' && inputs.forms_profile != 'lease_rollforward_pipeline' && inputs.forms_profile != 'rollforward_mapping_pair' && inputs.forms_profile != 'debt_rollforward_ocr_pipeline' && inputs.forms_profile != 'lease_rollforward_ocr_pipeline' && inputs.forms_profile != 'financing_rollforward_ocr_pipeline' && inputs.forms_profile != 'rollforward_native_batch' && inputs.forms_profile != 'equity_ocr_probe'
         run: sudo apt-get update -qq && sudo apt-get install -y poppler-utils tesseract-ocr tesseract-ocr-rus tesseract-ocr-eng
       - name: Получить ранее скачанный архив
-        if: inputs.archive_run_id != '' && inputs.forms_profile != 'cash_mapping' && inputs.forms_profile != 'debt_rollforward_mapping' && inputs.forms_profile != 'lease_rollforward_mapping' && inputs.forms_profile != 'rollforward_mapping_pair' && inputs.forms_profile != 'debt_rollforward_ocr_pipeline' && inputs.forms_profile != 'lease_rollforward_ocr_pipeline' && inputs.forms_profile != 'financing_rollforward_ocr_pipeline' && inputs.forms_profile != 'equity_ocr_probe'
+        if: inputs.archive_run_id != '' && inputs.forms_profile != 'cash_mapping' && inputs.forms_profile != 'debt_rollforward_mapping' && inputs.forms_profile != 'lease_rollforward_mapping' && inputs.forms_profile != 'rollforward_mapping_pair' && inputs.forms_profile != 'debt_rollforward_ocr_pipeline' && inputs.forms_profile != 'lease_rollforward_ocr_pipeline' && inputs.forms_profile != 'financing_rollforward_ocr_pipeline'
         uses: actions/download-artifact@v4
         with:
           name: ifrs-history-download
@@ -183,7 +183,7 @@ jobs:
               --sections equity --item eq_opening_total --item eq_closing_total \
               --item eq_profit_total --item eq_comprehensive_total \
               --source-scope-version 1 --equity-scope-version 5 \
-              --archive validation/source-ocr --ocr-archive validation/source-ocr \
+              --ocr-archive validation/source-ocr "${archive_args[@]}" \
               --db validation/history/equity_ocr.db --output validation/history/equity_ocr
             exit $?
           fi
