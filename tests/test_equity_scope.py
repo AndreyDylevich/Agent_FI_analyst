@@ -122,6 +122,12 @@ def test_legacy_run_without_new_markers_retains_old_contract():
     scope.verify_saved_run({'facts':[],'text_processing':{},'batches':[]})
 
 
+def test_store_payload_dates_and_saved_json_share_the_same_contract(accepted):
+    run, _ = accepted
+    scope.verify_saved_run(asdict(run))
+    scope.verify_saved_run(payload(run))
+
+
 @pytest.mark.parametrize('options', [{'equity_scope_version':1}, {'equity_scope_version':True},
                                    {'source_scope_version':None}, {'reference_mode':True}, {'compact':False}])
 def test_invalid_opt_in_fails_before_provider_or_output(tmp_path, options):

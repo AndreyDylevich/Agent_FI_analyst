@@ -409,6 +409,8 @@ def verify_saved_run(run, pdf=None):
                            (data['start'], data['end'], data['kind']) for c in contexts):
         raise ValueError('Equity source period differs from verified report context')
     from agent.checks.document import _fact
-    verify_facts((_fact(f) for f in run.get('facts', ())), ledger, period)
+    # Store checks the dataclass payload before JSON serialization; readers see ISO strings.
+    verify_facts((_fact({**f, 'start': str(f['start']) if f['start'] else None, 'end': str(f['end'])})
+                  for f in run.get('facts', ())), ledger, period)
     if pdf is not None:
         verify_inventory(ledger, pdf)
