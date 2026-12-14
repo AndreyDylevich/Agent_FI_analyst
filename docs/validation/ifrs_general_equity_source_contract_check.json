@@ -1,0 +1,458 @@
+{
+  "date": "2026-12-14",
+  "scope": "General optional equity owner/date monetary contract v2, window roles for repeated native balances and unchanged-response cache recovery. Not full equity bridge, report or history approval.",
+  "equity_scope_version": 2,
+  "default_equity_inventory_version": 1,
+  "source_scope_version": 1,
+  "default_source_coverage_version": 5,
+  "schema_version": 16,
+  "sqlite_version": 3,
+  "prompt_version_with_primary_scope": 53,
+  "legacy_default_prompt_version": 52,
+  "financial_dictionary_changed": false,
+  "issuer_count_limit": null,
+  "issuer_or_pdf_profiles_added": false,
+  "code": {
+    "branch": "codex/equity-monetary-unit-scope-20261214",
+    "commit": "2808a579102d2586eacca1acf9203cf6693e274d",
+    "git_tree_sha": "418e33936e6fbac4d0bd7d1de87913a6441463fd"
+  },
+  "source_model_code": {
+    "branch": "codex/general-equity-source-contract-20261214",
+    "commit": "10c66954c8bb150b41bcd6d25271c68b5c30ab5a",
+    "local_commit": "10c66954c8bb150b41bcd6d25271c68b5c30ab5a",
+    "git_tree_sha": "41fb39d79efbf9ac948eed7164fba4a7ece72228",
+    "tree_verified": true,
+    "original_main_unchanged": true
+  },
+  "entry_point": "--source-scope-version 1 --equity-scope-version 2 --compact-contract",
+  "general_rules": [
+    "A stock row is selected by its opening/closing role in an explicit adjacent literal date window. Equal amounts never choose a presentation, and different prior closing/current opening amounts do not cause relabelling or comparability approval.",
+    "The requested owner column, complete source caption, exact row address, source row hash and monetary unit header are checked. Wrong owner, wrong window, sign or scale cannot pass because arithmetic happens to match.",
+    "The source scope and requested observation window enter cache hashes. Unresolved, repeated same-role, blank and dash positions require null, not an inferred zero or proof of absence.",
+    "Store checks before JSON and readers after serialization share one source contract. Date conversion changes no monetary value, label or citation.",
+    "A page containing multiple primary forms cannot supply an equity scale from another form; the binding remains unresolved.",
+    "New saved protocols repeat the guard in SQLite storage, metric reads without PDF and full original-PDF source review. Legacy default contracts remain unchanged."
+  ],
+  "corpus": {
+    "documents": [
+      {
+        "ticker": "MTSS",
+        "year": 2021,
+        "pdf_sha256": "3c60892d36b2d90d3b6de49be1b0eb1e50ec29d809edf491a2f5f7d2e5a4ccee",
+        "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/equity-extraction-20261214/MTSS-2021-equity.json",
+        "state_counts": {
+          "numeric_candidate": 20
+        },
+        "deterministic_replay": true
+      },
+      {
+        "ticker": "MTSS",
+        "year": 2022,
+        "pdf_sha256": "ae2da2e15ca9706cc9888b17403bd2337c80b152078fa74b17b600757edb3251",
+        "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/equity-extraction-20261214/MTSS-2022-equity.json",
+        "state_counts": {
+          "numeric_candidate": 20
+        },
+        "deterministic_replay": true
+      },
+      {
+        "ticker": "MTSS",
+        "year": 2023,
+        "pdf_sha256": "8b631a3f90574c2a9b4f4b621b304969cd9e888f37f0c912d34255ec45dfb563",
+        "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/equity-extraction-20261214/MTSS-2023-equity.json",
+        "state_counts": {
+          "numeric_candidate": 20
+        },
+        "deterministic_replay": true
+      },
+      {
+        "ticker": "MTSS",
+        "year": 2024,
+        "pdf_sha256": "3df7e0bf53631d326d041eeb7693c7c5b8166c43c76aca62161575e20ae32870",
+        "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/equity-extraction-20261214/MTSS-2024-equity.json",
+        "state_counts": {
+          "numeric_candidate": 20
+        },
+        "deterministic_replay": true
+      },
+      {
+        "ticker": "MTSS",
+        "year": 2025,
+        "pdf_sha256": "b29c1eae526d930a9b2c8ce8da6749bad296cf0cf1ed6744c88139918b1bc357",
+        "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/equity-extraction-20261214/MTSS-2025-equity.json",
+        "state_counts": {
+          "unresolved": 20
+        },
+        "deterministic_replay": true
+      },
+      {
+        "ticker": "MVID",
+        "year": 2023,
+        "pdf_sha256": "9f5c4cddbf21bfa6ef686ece6dc94f43cb181f4b49c1e061e4d08ea2de785914",
+        "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/equity-extraction-20261214/MVID-2023-equity.json",
+        "state_counts": {
+          "numeric_candidate": 5,
+          "unresolved": 15
+        },
+        "deterministic_replay": true
+      },
+      {
+        "ticker": "MVID",
+        "year": 2024,
+        "pdf_sha256": "2e055eb0a75e2d4a5dfb192060255c605d814221455170f009803085eef0e056",
+        "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/equity-extraction-20261214/MVID-2024-equity.json",
+        "state_counts": {
+          "numeric_candidate": 5,
+          "unresolved": 15
+        },
+        "deterministic_replay": true
+      },
+      {
+        "ticker": "MVID",
+        "year": 2025,
+        "pdf_sha256": "2111cfe78d10e4d26fc123db2d333f91c3a542f2d5ff9146a23063b31e0f3833",
+        "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/equity-extraction-20261214/MVID-2025-equity.json",
+        "state_counts": {
+          "unresolved": 20
+        },
+        "deterministic_replay": true
+      },
+      {
+        "ticker": "SGZH",
+        "year": 2021,
+        "pdf_sha256": "807aebac1cdbb8e759314bd1873567ad714988eae1da8b72cd983dea84e0de77",
+        "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/equity-extraction-20261214/SGZH-2021-equity.json",
+        "state_counts": {
+          "numeric_candidate": 20
+        },
+        "deterministic_replay": true
+      },
+      {
+        "ticker": "SGZH",
+        "year": 2022,
+        "pdf_sha256": "5fdc407326433bea53855e1aeaaf6e569e483bfac65cf93903a5901e930dbf90",
+        "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/equity-extraction-20261214/SGZH-2022-equity.json",
+        "state_counts": {
+          "numeric_candidate": 20
+        },
+        "deterministic_replay": true
+      },
+      {
+        "ticker": "SGZH",
+        "year": 2023,
+        "pdf_sha256": "03c6d58c3eab45dd06652ff73a5ff8fdb43b224b0991ae499cc423f7c6f9464a",
+        "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/equity-extraction-20261214/SGZH-2023-equity.json",
+        "state_counts": {
+          "numeric_candidate": 20
+        },
+        "deterministic_replay": true
+      },
+      {
+        "ticker": "SGZH",
+        "year": 2024,
+        "pdf_sha256": "89a72bb9435f8cb1f288dc56568e1c5d724da23b9a1624c5ea2f79797cb520e6",
+        "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/equity-extraction-20261214/SGZH-2024-equity.json",
+        "state_counts": {
+          "numeric_candidate": 20
+        },
+        "deterministic_replay": true
+      },
+      {
+        "ticker": "SGZH",
+        "year": 2025,
+        "pdf_sha256": "dfee1f58da6d1fe1468d0537aa7dbf0e52a4effceda76d69bb39d90050454664",
+        "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/equity-extraction-20261214/SGZH-2025-equity.json",
+        "state_counts": {
+          "unresolved": 20
+        },
+        "deterministic_replay": true
+      }
+    ],
+    "state_counts": {
+      "numeric_candidate": 170,
+      "unresolved": 90
+    },
+    "candidate_observations": 260,
+    "previous_state_counts": {
+      "numeric_candidate": 155,
+      "ambiguous": 15,
+      "unresolved": 90
+    },
+    "legacy_v1_identical_all_13": true,
+    "financial_admission": false,
+    "provider_calls": 0,
+    "new_ocr_calls": 0,
+    "issuer_profiles_added": false,
+    "source_numbers_modified": false
+  },
+  "different_amounts_window_check": {
+    "role_and_evidence_selection_identical_when_opening_and_prior_closing_amounts_differ": true,
+    "value_equality_used": false,
+    "mutations_in_memory_only": true,
+    "provider_calls": 0,
+    "financial_admission": false,
+    "comparability_approved": false
+  },
+  "independent_reference": {
+    "file_sha256": "bf1ba3cfea53495f48b347b1fec819bce37fd5ed5d97b183bc461c53dc10a25e",
+    "frozen_before_provider_dispatch": true,
+    "provider_calls_at_freeze": 0,
+    "visually_read_original_pages": [
+      15,
+      16
+    ],
+    "observations": 20,
+    "monetary_reference_never_sent_to_model": true
+  },
+  "independent_comparison": {
+    "observations": 20,
+    "differences": [],
+    "reference_unchanged": true,
+    "source_numbers_modified": false,
+    "financial_statuses_changed": false
+  },
+  "source_model_run": {
+    "id": 49261985038,
+    "head_sha": "10c66954c8bb150b41bcd6d25271c68b5c30ab5a",
+    "status": "completed",
+    "conclusion": "failure",
+    "html_url": "https://github.com/AndreyDylevich/Agent_FI_analyst/actions/runs/49261985038",
+    "display_title": "История MTSS / equity_scope_probe",
+    "requested_year": 2021,
+    "requested_topics": "equity owner/date scope v2; twenty observations frozen before API"
+  },
+  "source_model_review": {
+    "observations_matching_frozen_reference": 20,
+    "raw_statuses": {
+      "проверено_авто": 18,
+      "не_проверено": 2
+    },
+    "original_store_facts_admitted": 0,
+    "raw_failed_database_values": 0,
+    "source_model_run_store_failed": true,
+    "manual_status_changes": 0,
+    "raw_database_sha256": "bb584d85248453edf3675887cbd98fda27451a0d3f934dd4c81c1f856225b68a",
+    "raw_database_unchanged": true,
+    "definition_scope_revalidated_against_original_pdf": true,
+    "independent_visual_reference_confirmed": true,
+    "full_equity_bridge_or_comparability_accepted": false,
+    "financial_checks": {
+      "пройдено": 6,
+      "недостаточно_данных": 18
+    },
+    "model_calls": 4,
+    "tokens": 30936
+  },
+  "cloud_preflight_on_source_model_code": {
+    "run_id": 49261985038,
+    "head_sha": "10c66954c8bb150b41bcd6d25271c68b5c30ab5a",
+    "conclusion": "failure",
+    "preflight_passed": 358,
+    "preflight_seconds": 112.93
+  },
+  "store_failure_and_recovery": {
+    "initial_store_failure": "TypeError: fromisoformat: argument must be str",
+    "initial_financial_values_admitted": 0,
+    "original_responses_and_empty_database_preserved": true,
+    "fix": "Verify in-memory date objects and ISO-serialized dates with the same source contract.",
+    "recovery": "Revalidate unchanged original model responses through cached-only; model request, response and contract hashes identical.",
+    "additional_model_calls": 0,
+    "additional_model_tokens": 0
+  },
+  "model_calls": 4,
+  "model_tokens": 30936,
+  "source_review": {
+    "observations_matching_frozen_reference": 20,
+    "raw_statuses": {
+      "проверено_авто": 18,
+      "не_проверено": 2
+    },
+    "manual_status_changes": 0,
+    "saved_pdf_and_metrics_source_contract_revalidated": true,
+    "raw_database_hash_unchanged": true,
+    "source_model_responses_unchanged": true,
+    "model_contract_hashes_identical_after_store_fix": true,
+    "additional_provider_calls": 0,
+    "full_equity_bridge_or_comparability_accepted": false,
+    "final_mixed_form_guard_revalidated_against_original_pdf": true,
+    "final_code_commit": "2808a579102d2586eacca1acf9203cf6693e274d"
+  },
+  "validated_import": {
+    "facts_identical": 20,
+    "statuses_identical": true,
+    "reused_batches": 4,
+    "new_provider_calls": 0,
+    "new_tokens": 0,
+    "equity_scope_version": 2,
+    "request_sha256_identical": true,
+    "raw_model_response_hashes_unchanged": true
+  },
+  "cached_replay": {
+    "facts_identical": 20,
+    "statuses_identical": true,
+    "reused_batches": 4,
+    "new_provider_calls": 0,
+    "new_tokens": 0,
+    "equity_scope_version": 2,
+    "request_sha256_identical": true,
+    "raw_model_response_hashes_unchanged": true
+  },
+  "negative_source_checks": {
+    "cases": [
+      {
+        "case": "same_amount_other_window_role",
+        "rejected": true,
+        "error": "Equity fact must cite the exact source row for its window role"
+      },
+      {
+        "case": "wrong_owner_token",
+        "rejected": true,
+        "error": "Equity raw value is outside the selected owner column or has a changed sign/token"
+      },
+      {
+        "case": "wrong_unit_scale",
+        "rejected": true,
+        "error": "Equity monetary scale must come from the explicit source form header"
+      },
+      {
+        "case": "wrong_unit_region",
+        "rejected": true,
+        "error": "Equity monetary scale must come from the explicit source form header"
+      },
+      {
+        "case": "missing_scope",
+        "rejected": true,
+        "error": "Missing PDF-bound equity source scope"
+      },
+      {
+        "case": "missing_version",
+        "rejected": true,
+        "error": "Missing or inconsistent equity scope version"
+      },
+      {
+        "case": "changed_period",
+        "rejected": true,
+        "error": "Несогласованный календарный период: 2021-01-01 — 2021-06-30 (FY)"
+      }
+    ],
+    "same_amount_wrong_window_role_rejected": true,
+    "mutations_in_memory_only": true,
+    "provider_calls": 0,
+    "raw_source_values_modified": false
+  },
+  "negative_metrics_read_checks": {
+    "cases": [
+      {
+        "case": "same_amount_other_window_role",
+        "rejected_without_pdf": true,
+        "error": "Equity fact must cite the exact source row for its window role"
+      },
+      {
+        "case": "missing_scope",
+        "rejected_without_pdf": true,
+        "error": "Missing PDF-bound equity source scope"
+      }
+    ],
+    "mutations_in_memory_only": true,
+    "validated_database_hash_unchanged": true,
+    "provider_calls": 0
+  },
+  "financial_checks": {
+    "пройдено": 6,
+    "недостаточно_данных": 18
+  },
+  "selected_financial_statuses": {
+    "проверено_авто": 18,
+    "не_проверено": 2
+  },
+  "full_equity_bridge_approved": false,
+  "full_report_accepted": false,
+  "comparability_approved": false,
+  "limits": [
+    "Native same-page date-window proofs only. Same-role repeated tables remain ambiguous, rather than choosing an identical amount.",
+    "Literal January 1 stocks are not relabelled December 31. Damaged native dates, unsupported OCR and combined source definitions remain unresolved.",
+    "Two comprehensive-income totals match the independent source but remain не_проверено by arithmetic checks; no manual promotion was performed.",
+    "The 13-release corpus is a test set, not an issuer-count limit or proof all layouts are supported."
+  ],
+  "preservation": {
+    "baseline_databases_unchanged": 223,
+    "new_databases": [
+      "validation/equity-extraction-20261214/cached-replay.db",
+      "validation/equity-extraction-20261214/fresh-probe/equity_scope.db",
+      "validation/equity-extraction-20261214/validated-import.db"
+    ],
+    "total_databases": 226,
+    "source_model_failed_store_database_values": 0,
+    "validated_import_values": 20,
+    "cached_replay_values": 20,
+    "distinct_new_source_observations": 20,
+    "legacy_rollforward_copies": 42,
+    "legacy_stored_observations": 1688,
+    "old_metric_values_and_states_unchanged": 24,
+    "main_and_index_unchanged": true,
+    "source_numbers_modified": false,
+    "old_equity_inventory_v1_on_all_13_identical": true
+  },
+  "tests": {
+    "full_passed": 1963,
+    "full_seconds": 1150.7,
+    "focused_passed": 405,
+    "focused_seconds": 98.37,
+    "focused_overlaps_full": true,
+    "new_generic_tests": 29,
+    "prior_equity_v1_tests": 56,
+    "workflow": {
+      "yaml_loads": true,
+      "bash_steps_syntax_checked": 9,
+      "new_route": "equity_scope_probe",
+      "issuer_or_pdf_hardcodes_added": false
+    },
+    "full_suite_execution": {
+      "mode": "four disjoint pytest file groups; full collection verified",
+      "collected_files": 87,
+      "all_collection_nodes_covered_once": true,
+      "collected_node_ids_sha256": "dbeb6841511ec5617bedc114152323a36cd3e65386f9799f79c741ba1c7b3c13",
+      "groups": [
+        {
+          "group": 0,
+          "passed": 491,
+          "returncode": 0,
+          "log": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/equity-extraction-20261214/full-shard-0.log",
+          "junit": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/equity-extraction-20261214/full-shard-0.xml"
+        },
+        {
+          "group": 1,
+          "passed": 492,
+          "returncode": 0,
+          "log": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/equity-extraction-20261214/full-shard-1.log",
+          "junit": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/equity-extraction-20261214/full-shard-1.xml"
+        },
+        {
+          "group": 2,
+          "passed": 490,
+          "returncode": 0,
+          "log": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/equity-extraction-20261214/full-shard-2.log",
+          "junit": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/equity-extraction-20261214/full-shard-2.xml"
+        },
+        {
+          "group": 3,
+          "passed": 490,
+          "returncode": 0,
+          "log": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/equity-extraction-20261214/full-shard-3.log",
+          "junit": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/equity-extraction-20261214/full-shard-3.xml"
+        }
+      ]
+    }
+  },
+  "stage4_complete": false,
+  "overall_completion_percent": null,
+  "primary_numeric_workplan": "docs/validation/stage4_primary_numeric_workplan_20261214_equity_v2.json",
+  "next_actions": [
+    "Resolve native damaged date captions and OCR with general source geometry/calendar proofs, preserving raw source text and uncertainty.",
+    "Review the complete source composition of equity movements: owner transactions, transfers and OCI. Six owner attribution identities do not prove a complete equity rollforward.",
+    "Continue primary-form definition gaps and the seven context-only note topics; no missing candidate is automatically source absence.",
+    "Independent layout holdouts and separate preparation basis, perimeter, restatement and policy decisions for 3–5-year comparability."
+  ],
+  "local_evidence": "validation/equity-extraction-20261214"
+}
