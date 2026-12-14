@@ -179,6 +179,7 @@ jobs:
               echo 'OCR-проверка капитала принимает один выпуск и исходный OCR-архив без режима эталона'
               exit 1
             fi
+            if [ ${#archive_args[@]} -eq 0 ]; then archive_args=(--archive validation/source-ocr); fi
             python -m agent.tools.extract_ifrs_history --ticker "$HISTORY_TICKER" --year "$HISTORY_YEAR" \
               --sections equity --item eq_opening_total --item eq_closing_total \
               --item eq_profit_total --item eq_comprehensive_total \

@@ -151,14 +151,17 @@ def test_history_snapshot_mode_rejects_incompatible_source_modes(tmp_path,mode):
         '--output',str(tmp_path/'out'),'--ocr-archive',str(tmp_path/'ocr'),*extra])
 
 
-def test_history_reuses_pinned_ocr_without_new_recognition(monkeypatch,tmp_path):
+@pytest.mark.parametrize('layout',['flat','nested','duplicate'])
+def test_history_reuses_pinned_ocr_without_new_recognition(monkeypatch,tmp_path,layout):
     from agent.tools import extract_ifrs_history as tool
     from agent.extract import rollforward_ocr
     from agent.extract.pdf_text import PDFText,Page
     entry=next(r for r in json.loads(tool.MANIFEST.read_text())['documents'] if r['ticker']=='SGZH' and r['expected_year']==2025)
     sha=hashlib.sha256(SOURCE_BYTES).hexdigest();entry={**entry,'pdf_sha256':sha}
     manifest=tmp_path/'manifest.json';manifest.write_text(json.dumps({'documents':[entry]}));monkeypatch.setattr(tool,'MANIFEST',manifest)
-    archive=tmp_path/'archive';(archive/'pdf').mkdir(parents=True);(archive/'pdf'/f'{sha}.pdf').write_bytes(SOURCE_BYTES)
+    archive=tmp_path/'archive';pdf_folder=archive/('pdf' if layout=='flat' else 'reports/anonymous/pdf');pdf_folder.mkdir(parents=True);(pdf_folder/f'{sha}.pdf').write_bytes(SOURCE_BYTES)
+    if layout=='duplicate':
+        (archive/'other').mkdir();(archive/'other'/f'{sha}.pdf').write_bytes(SOURCE_BYTES)
     source=PDFText(sha,(Page(1,'ПАО СЕГЕЖА. Консолидированная финансовая отчетность по МСФО за 2025 год. В миллионах российских рублей',
         'ocr'),),(),scanned().processing)
     calls=[]
@@ -173,9 +176,13 @@ def test_history_reuses_pinned_ocr_without_new_recognition(monkeypatch,tmp_path)
         assert args[args.index('--equity-scope-version')+1]=='5'
         folder=tmp_path/'out/extraction';folder.mkdir();(folder/'extraction_check.json').write_text(json.dumps({'facts':[],'statuses':[]}));return 0
     monkeypatch.setattr(tool,'extract_main',extracted)
-    assert tool.main(['--ticker','SGZH','--year','2025','--db',str(tmp_path/'db'),'--output',str(tmp_path/'out'),
+    result=tool.main(['--ticker','SGZH','--year','2025','--db',str(tmp_path/'db'),'--output',str(tmp_path/'out'),
         '--archive',str(archive),'--ocr-archive',str(archive),'--sections','equity','--item','eq_closing_total',
-        '--source-scope-version','1','--equity-scope-version','5'])==0
+        '--source-scope-version','1','--equity-scope-version','5'])
+    if layout=='duplicate':
+        assert result==1 and calls==[] and not (tmp_path/'db').exists()
+        return
+    assert result==0
     assert calls==['native_read']
     assert json.loads((tmp_path/'out/history_extraction_check.json').read_text())['original_ocr_reused']['raw_ocr_only']
 

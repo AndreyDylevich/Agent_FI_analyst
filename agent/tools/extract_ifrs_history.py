@@ -111,7 +111,13 @@ def main(argv=None):
         source=next(page for page in company['ir_pages'] if page['url']==entry['source_page'])
         checked_url(entry['source_url'],set(source['allowed_hosts']))
         if args.archive:
-            original=args.archive/'pdf'/f'{expected_sha}.pdf'
+            if args.ocr_archive:
+                originals=sorted(args.archive.rglob(f'{expected_sha}.pdf'))
+                if len(originals)!=1:
+                    raise ValueError('OCR-архив должен содержать единственный PDF закреплённого SHA256')
+                original=originals[0]
+            else:
+                original=args.archive/'pdf'/f'{expected_sha}.pdf'
             if original.stat().st_size>MAX_PDF_BYTES or hashlib.sha256(original.read_bytes()).hexdigest()!=expected_sha:
                 raise ValueError('SHA256/размер архивного PDF не соответствует закреплённой версии')
             target=args.output/'pdf'/original.name;target.parent.mkdir(parents=True,exist_ok=True)
