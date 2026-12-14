@@ -167,12 +167,17 @@ def inventory(pdf, *, version=VERSION):
         raise ValueError('Unknown equity inventory version')
     presentation = source_scope.inventory(pdf)
     primary = source_scope.primary_view(pdf, presentation)
-    selected = set(find_sections(primary).groups['equity'])
+    selection = find_sections(primary)
+    selected = set(selection.groups['equity'])
+    other_forms = {n for form in ('balance', 'income', 'cash_flow') for n in selection.groups[form]}
     pages = [p for p in primary.pages if p.number in selected]
     tables = []
     for page in pages:
         table = {'page': page.number, 'method': page.method, 'columns': [], 'rows': [], 'issues': []}
         tables.append(table)
+        if version == 2 and page.number in other_forms:
+            table['issues'].append('Multiple primary forms on one page; monetary header ownership is unresolved')
+            continue
         if page.method != 'native':
             table['issues'].append('Native geometry required; OCR is not accepted by this inventory version')
             continue

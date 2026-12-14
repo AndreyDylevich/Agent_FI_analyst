@@ -143,6 +143,15 @@ def test_unsupported_unit_stops_before_provider(tmp_path):
     assert not provider.requests
 
 
+def test_another_primary_form_cannot_supply_the_equity_monetary_scale():
+    source=pdf();page=source.pages[1]
+    text='CONSOLIDATED STATEMENT OF PROFIT OR LOSS\n(in thousands of Russian rubles)\n\n'+page.text
+    source=replace(source,pages=(source.pages[0],replace(page,text=text)))
+    report=scope.audit(source,PERIOD,ITEMS,version=2)
+    assert report['state_counts']=={'unresolved':20}
+    assert 'Multiple primary forms' in report['inventory']['tables'][0]['issues'][0]
+
+
 def test_cache_date_tasks_cannot_share_a_hash_even_with_same_items_and_pages(tmp_path):
     provider=Provider();run=extract(tmp_path,provider=provider,items={k:v for k,v in ITEMS.items() if k.startswith('eq_closing_')})
     assert len(run.batches)==2 and len({b['page_text_sha256'] for b in run.batches})==2
