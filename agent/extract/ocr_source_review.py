@@ -36,7 +36,8 @@ def _general_reference(reference: dict) -> None:
 
 
 def _revalidate_general_fact(pdf: PDFText, run: dict, fact: dict, context: dict,
-                            period: Period, ticker: str, expected: dict, recognition: str, line_items=None) -> None:
+                            period: Period, ticker: str, expected: dict, recognition: str, line_items=None,
+                            verification_cache=None, source_run_key=None) -> None:
     """Повторяет общий валидатор колонки/знака/единицы/периода по оригинальному PDF."""
     if run['pdf_sha256']!=pdf.sha256:
         raise ValueError('Исходный протокол относится к другой версии PDF')
@@ -68,9 +69,19 @@ def _revalidate_general_fact(pdf: PDFText, run: dict, fact: dict, context: dict,
     row.update(period_start=fact['start'],period_end=fact['end'],
                evidence=_address(fact['evidence']),unit_evidence=_address(fact['unit_evidence']))
     from agent.extract.primary_definitions import verify_saved_primary_run
-    verify_saved_primary_run(run,pdf)
+    scoped_ocr=run.get('text_processing',{}).get('equity_scope_version')==5
+    cache_key=('general_ocr_equity_v5',source_run_key)
+    if scoped_ocr and verification_cache is not None and source_run_key and cache_key in verification_cache:
+        options=verification_cache[cache_key]
+    else:
+        verify_saved_primary_run(run,pdf)
+        options={}
+        if scoped_ocr:
+            from agent.extract.equity_coverage import schema_validator
+            options['source_observation_validator']=schema_validator(run['text_processing']['equity_source_scope'],period)
+            if verification_cache is not None and source_run_key:verification_cache[cache_key]=options
     parse_extraction(json.dumps({**payload,'facts':[row],'warnings':[]},ensure_ascii=False),pdf.pages,
-        ticker=ticker,period=period,entity_token=context['entity_name'],line_items=config.line_items() if line_items is None else line_items)
+        ticker=ticker,period=period,entity_token=context['entity_name'],line_items=config.line_items() if line_items is None else line_items,**options)
 
 
 def _apply_source_review(conn, pdf, reference, review, *, recognition, version, meta_prefix):
@@ -195,7 +206,8 @@ def _apply_source_review(conn, pdf, reference, review, *, recognition, version, 
                 if any(context.get(k)!=v for k,v in expected_context.items()):
                     raise ValueError('Метаданные исходного протокола не соответствуют выпуску')
                 if general:
-                    _revalidate_general_fact(pdf,run,fact,context,period,review['ticker'],expected,recognition,line_items=items)
+                    _revalidate_general_fact(pdf,run,fact,context,period,review['ticker'],expected,recognition,line_items=items,
+                        verification_cache=verification_cache,source_run_key=location['extraction_sha256'])
                 for field in ('identity_evidence','standard_evidence','scope_evidence','currency_evidence','period_evidence'):
                     proof=context[field]
                     address=({k:proof[k] for k in ('page','start_line','end_line')} if proof.get('start_line') is not None

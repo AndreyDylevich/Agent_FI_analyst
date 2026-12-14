@@ -50,7 +50,7 @@ def main(argv=None):
     parser.add_argument('--source-scope-version',type=int,choices=[1])
     parser.add_argument('--note-scope-version',type=int,choices=[6,8])
     parser.add_argument('--source-coverage-version',type=int,choices=[5,6])
-    parser.add_argument('--equity-scope-version',type=int,choices=[2,3])
+    parser.add_argument('--equity-scope-version',type=int,choices=[2,3,5])
     parser.add_argument('--item',choices=sorted(config.line_items()),action='append')
     parser.add_argument('--ocr',action=argparse.BooleanOptionalAction,default=True)
     parser.add_argument('--max-ocr-pages',type=int,default=12)
@@ -58,10 +58,13 @@ def main(argv=None):
     parser.add_argument('--reuse-from',type=Path,action='append')
     parser.add_argument('--cached-only',action='store_true')
     parser.add_argument('--archive',type=Path,help='Уже скачанный архив с pdf/<sha256>.pdf; файл обязательно сверяется')
+    parser.add_argument('--ocr-archive',type=Path,help='Повторно использовать единственный исходный OCR-снимок точного PDF; без нового распознавания')
     parser.add_argument('--forms-profile',choices=['balance','income_cash','balance_financing','interest_notes','lease_notes','debt_notes','ebitda_notes'])
     parser.add_argument('--prepare-text-only',action='store_true')
     parser.add_argument('--reference-mode',action='store_true',help='Явная проверка размеченных эталонов; обычное извлечение их не использует')
     args=parser.parse_args(argv)
+    if args.ocr_archive and (args.reference_mode or args.prepare_text_only or not args.ocr):
+        parser.error('Исходный OCR-архив требует общего извлечения с OCR, без эталона/подготовки')
     if args.equity_scope_version is not None and (args.reference_mode or args.source_scope_version!=1):
         parser.error('Капитал v2 требует общего извлечения с --source-scope-version 1')
     if args.source_coverage_version==6 and (args.reference_mode or args.source_scope_version!=1):parser.error('Охват 6 требует общего извлечения с --source-scope-version 1')
@@ -120,7 +123,12 @@ def main(argv=None):
             report['pdf_origin']='official_download'
         if downloaded.sha256!=expected_sha:
             raise ValueError('Версия годового PDF изменилась; требуется отдельная сверка, новый источник не отправлен в модель')
-        pdf=read_pdf(Path(downloaded.path),use_ocr=args.ocr,max_ocr_pages=args.max_ocr_pages,ocr_dpi=args.ocr_dpi)
+        pdf=read_pdf(Path(downloaded.path),use_ocr=False if args.ocr_archive else args.ocr,max_ocr_pages=args.max_ocr_pages,ocr_dpi=args.ocr_dpi)
+        if args.ocr_archive:
+            from agent.extract import rollforward_ocr
+            pdf=rollforward_ocr.from_archive(pdf,args.ocr_archive)
+            args.ocr_dpi=pdf.processing['ocr']['dpi'];args.max_ocr_pages=pdf.processing['ocr']['max_pages']
+            report['original_ocr_reused']=rollforward_ocr.descriptor(pdf)
         if pdf.sha256!=expected_sha:raise ValueError('SHA256 изменился при чтении PDF')
         title=classify_document(entry['discovery_hint'],pdf.pages[0].text,recognition='pdf_first_page')
         period=Period(date(args.year,1,1),date(args.year,12,31),'FY')

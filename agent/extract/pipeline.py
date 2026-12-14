@@ -179,7 +179,7 @@ def extract_pdf(pdf: PDFText, provider: ExtractionProvider, *, ticker: str, enti
     Неполное покрытие форм явно возвращается; успешный JSON не делает этап извлечения завершённым.
     """
     reference_mode = reference_mode or reviewed_catalog is not None
-    if equity_scope_version is not None and (type(equity_scope_version) is not int or equity_scope_version not in (2,3) or
+    if equity_scope_version is not None and (type(equity_scope_version) is not int or equity_scope_version not in (2,3,5) or
             reference_mode or source_scope_version != 1 or not compact or 'equity' not in sections):
         raise ValueError('Equity scope v2 requires general compact extraction, primary scope v1 and equity section')
     if type(source_coverage_version) is not int or source_coverage_version not in (5,6):raise ValueError('Неизвестная версия контроля охвата')
@@ -482,6 +482,8 @@ def extract_pdf(pdf: PDFText, provider: ExtractionProvider, *, ticker: str, enti
                     ref = bound['evidence'][0];column = bound['owner_column']
                     line = by_number[ref['page']].text.splitlines()[ref['start_line']-1]
                     first, last = column['left'], column['right'] if column['right'] is not None else len(line)
+                    if 'ocr_cell' in bound:
+                        first, last = bound['ocr_cell']['raw_start'], bound['ocr_cell']['raw_end']
                     observation['equity_column_context'] = {**ref, 'owner':column['owner'],
                         'text':line[:first]+' <SELECTED_COLUMN> '+line[first:last]+' </SELECTED_COLUMN> '+line[last:]}
             if source_coverage_version==6 and form=='income':
@@ -559,7 +561,8 @@ def extract_pdf(pdf: PDFText, provider: ExtractionProvider, *, ticker: str, enti
             if presentation is not None:active_system+=source_scope.INSTRUCTION
             if equity_scope is not None:
                 active_system+=equity_coverage.INSTRUCTION
-                if equity_scope_version==3:active_system+=equity_coverage.CALENDAR_INSTRUCTION
+                if equity_scope_version in (3,5):active_system+=equity_coverage.CALENDAR_INSTRUCTION
+                if equity_scope_version==5:active_system+=equity_coverage.OCR_INSTRUCTION
             if use_compact:
                 schema=compact_contract.schema(plan,sorted(target_set),
                     {key for key,item in subset.items() if item['statement']=='cash_flow' and not is_stock(item)})
@@ -589,6 +592,8 @@ def extract_pdf(pdf: PDFText, provider: ExtractionProvider, *, ticker: str, enti
                 headers = [u for u in equity_scope['unit_headers'] if u['page'] in target_set]
                 units = sorted({name for u in headers for name in u['units'] if name in compact_contract.UNIT_MULTIPLIERS})
                 if not headers or not units:raise ValueError('Equity form monetary header/scale is not supported; no model request sent')
+                if equity_scope_version==5 and (len(units)!=1 or any(len(u['units'])!=1 or u['units']!=units for u in headers)):
+                    raise ValueError('Equity v5 requires one unambiguous supported form monetary scale')
                 schema['properties']['unit_evidence']['enum'] = [{k:u[k] for k in ('page','start_line','end_line')} for u in headers]
                 schema['properties']['unit']['enum'] = units
                 for row in plan:
@@ -677,7 +682,7 @@ def extract_pdf(pdf: PDFText, provider: ExtractionProvider, *, ticker: str, enti
                         entity_token=entity_token,line_items=subset,
                         allow_partial=retried and disputed_candidate is None,allow_empty=bool(scoped_notes) or bool(coverage),
                         validate_facts=verify_candidates,
-                        **({'source_observation_validator':equity_coverage.schema_validator(equity_scope,period)} if equity_scope_version==3 else {}))
+                        **({'source_observation_validator':equity_coverage.schema_validator(equity_scope,period)} if equity_scope_version in (3,5) else {}))
                     if rejected:record['rejected_observations']=rejected
                 else:
                     accepted = parse_extraction(parse_content, pages, ticker=ticker, period=period,
