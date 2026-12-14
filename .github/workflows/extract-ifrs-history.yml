@@ -93,6 +93,8 @@ jobs:
         with:
           python-version: '3.12'
       - run: pip install -r requirements.txt
+      - name: Проверить общий охват колонок и дат капитала
+        run: pytest -q tests/test_equity_coverage.py
       - name: Проверить общий путь извлечения
         if: inputs.forms_profile != 'primary_scope_probe' && inputs.forms_profile != 'note_scope_probe' && inputs.forms_profile != 'income_attribution_probe' && (inputs.forms_profile != 'rollforward_native_batch' || inputs.multiline_financing != true)
         run: >-
