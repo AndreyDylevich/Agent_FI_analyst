@@ -165,9 +165,67 @@ def _cell_states(line, columns):
     return result
 
 
+def _ocr_header(page, first, *, version):
+    """Read-only OCR slots; captions and cells retain their independent raw addresses."""
+    from agent.extract import ocr_cells
+    lines = page.text.splitlines()
+    line = lines[first-1]
+    cut = next((m.end() for m in re.finditer(r'\s{2,}(?=[(\-−\d])', line)
+                if _boundary(line[:m.start()].strip(), version=version)), None)
+    if cut is None:
+        raise ValueError('No complete literal OCR anchor caption')
+    columns = ocr_cells.anchor_columns(page, first, cut)
+    last = first-2
+    while last >= 0 and not lines[last].strip():
+        last -= 1
+    start = last
+    while start > 0 and lines[start-1].strip():
+        start -= 1
+    if last < 0 or last-start > 12:
+        raise ValueError('OCR owner header block is unresolved')
+    for column in columns:
+        parts, proofs, issues = [], [], []
+        for n in range(start+1, last+2):
+            try:
+                proof = ocr_cells.region(page, n, column['left'], column['right'])
+                text = ocr_cells.source_text(page, proof)
+            except ValueError as error:
+                issues.append(f'L{n}: {error}')
+                continue
+            if text:
+                parts.append(text);proofs.append(proof)
+        caption = _compact(parts)
+        column.update(caption=caption, owner=None if issues else _owner(caption),
+                      ocr_header_regions=proofs, header_issues=issues)
+    return columns, {'start_line': start+1, 'end_line': last+1}
+
+
+def _ocr_row(page, number, columns):
+    from agent.extract import ocr_cells
+    label = ocr_cells.source_text(page, ocr_cells.region(page, number, 0, columns[0]['left']))
+    cells, proofs = {}, {}
+    for column in columns:
+        if not column['owner']:
+            continue
+        try:
+            proof = ocr_cells.region(page, number, column['left'], column['right'])
+            raw = ocr_cells.source_text(page, proof)
+            if not raw:
+                state = 'blank'
+            elif raw in ('-', '—', '–'):
+                state = 'dash'
+            else:
+                parse_amount(raw, 'comma_grouped_dot_decimal' if ',' in raw else 'space_grouped_decimal')
+                state = 'numeric_candidate'
+        except ValueError:
+            continue
+        cells[column['id']] = state;proofs[column['id']] = proof
+    return label, cells, proofs
+
+
 def inventory(pdf, *, version=VERSION):
-    """Native geometry only. Same-page date blocks; raw amounts never leave this function."""
-    if type(version) is not int or version not in (1, 2, 3):
+    """Source addresses only. Version 4 adds raw OCR regions without financial admission."""
+    if type(version) is not int or version not in (1, 2, 3, 4):
         raise ValueError('Unknown equity inventory version')
     presentation = source_scope.inventory(pdf)
     primary = source_scope.primary_view(pdf, presentation)
@@ -182,7 +240,8 @@ def inventory(pdf, *, version=VERSION):
         if version >= 2 and page.number in other_forms:
             table['issues'].append('Multiple primary forms on one page; monetary header ownership is unresolved')
             continue
-        if page.method != 'native':
+        is_ocr = version == 4 and page.method == 'ocr'
+        if page.method != 'native' and not is_ocr:
             if version >= 3 and page.method == 'ocr':
                 from agent.extract.calendar_parts import ocr_diagnostics
                 table['ocr_diagnostics'] = ocr_diagnostics(page)
@@ -194,22 +253,38 @@ def inventory(pdf, *, version=VERSION):
         if first is None:
             table['issues'].append('No literal dated balance row with separated columns')
             continue
-        columns, header = _header(lines, first)
+        if is_ocr:
+            try:
+                columns, header = _ocr_header(page, first, version=version)
+            except ValueError as error:
+                table['issues'].append(str(error))
+                continue
+        else:
+            columns, header = _header(lines, first)
         if not columns:
             table['issues'].append('Owner header geometry is unresolved')
             continue
         table.update(columns=columns, header_evidence={'page': page.number, **header})
-        if not _calibrate(lines[first-1], columns, version=version):
+        if not is_ocr and not _calibrate(lines[first-1], columns, version=version):
             table['issues'].append('Literal first balance and header-to-data column geometry are unresolved')
             continue
         table['column_geometry_evidence'] = {'page': page.number, 'start_line': first, 'end_line': first}
         left = columns[0]['left']
         boundaries = []
         for number, line in enumerate(lines[first-1:], first):
-            if (len(line)-len(line.lstrip()) >= left and
+            geometry_line = page.layout_text.splitlines()[number-1] if is_ocr else line
+            if (len(geometry_line)-len(geometry_line.lstrip()) >= left and
                     re.search(r'неконтролир|акционеров|non[ -]?controlling|total equity', line, re.I)):
                 table['issues'].append(f'L{number}: repeated or changed owner header on the same page')
-            label = line[:left].strip()
+            if is_ocr:
+                try:
+                    label, cells, cell_proofs = _ocr_row(page, number, columns)
+                except ValueError:
+                    if _balance_like(line):
+                        table['issues'].append(f'L{number}: OCR caption crosses a column boundary')
+                    continue
+            else:
+                label = line[:left].strip()
             boundary = _boundary(label, version=version)
             if _balance_like(label) and not boundary:
                 table['issues'].append(f'L{number}: ambiguous or qualified dated balance caption')
@@ -226,7 +301,9 @@ def inventory(pdf, *, version=VERSION):
                     from agent.extract.calendar_parts import proof
                     row['calendar_proof'] = proof(label)
                 boundaries.append(row)
-            row['cells'] = _cell_states(line, columns)
+            row['cells'] = cells if is_ocr else _cell_states(line, columns)
+            if is_ocr:
+                row['ocr_cells'] = cell_proofs
             table['rows'].append(row)
         if any(a['literal_date'] > b['literal_date'] for a, b in zip(boundaries, boundaries[1:])):
             table['issues'].append('Non-monotonic balance dates in the same table')
@@ -258,6 +335,15 @@ def inventory(pdf, *, version=VERSION):
             'source_pages': [{'page': p.number, 'method': p.method,
                               'text_sha256': hashlib.sha256(p.text.encode()).hexdigest()} for p in pages],
             'tables': tables, 'financial_admission': False, 'source_absence_inferred': False}
+    if version == 4:
+        body['ocr_cell_address_contract'] = {'version': 1, 'read_only': True,
+            'coordinates': 'zero-based half-open saved-layout character offsets',
+            'raw_spans': 'zero-based half-open original OCR character offsets',
+            'financial_admission': False}
+        for saved, page in zip(body['source_pages'], pages):
+            if page.method == 'ocr':
+                saved['layout_text_sha256'] = (hashlib.sha256(page.layout_text.encode()).hexdigest()
+                                                if page.layout_text is not None else None)
     if version >= 2:
         from agent.extract.income_attribution import _unit_names
         units = []
@@ -278,7 +364,7 @@ def source_coverage(ledger, plan, *, period=None):
     """Address inventory only; no amount, zero, financial check or new source value."""
     body = {k: v for k, v in ledger.items() if k != 'sha256'}
     version = ledger.get('version')
-    if type(version) is not int or version not in (1, 2, 3) or _digest(body) != ledger.get('sha256'):
+    if type(version) is not int or version not in (1, 2, 3, 4) or _digest(body) != ledger.get('sha256'):
         raise ValueError('Invalid equity coverage inventory version or digest')
     if version >= 2 and period is None and plan:
         raise ValueError('Equity coverage v2 requires the exact report period')
@@ -335,6 +421,7 @@ def source_coverage(ledger, plan, *, period=None):
                            {'date_evidence': row['date_evidence']}),
                         **({'source_line_sha256': row['source_line_sha256']} if version >= 2 else {}),
                         **({'calendar_proof': row.get('calendar_proof')} if version >= 3 and kind == 'balance' else {}),
+                        **({'ocr_cell': row['ocr_cells'][column['id']]} if 'ocr_cells' in row else {}),
                         **({'balance_window': window} if window else {})})
         if incomplete:
             record['binding_issue'] = 'The complete primary equity table scope is unresolved: ' + '; '.join(dict.fromkeys(issues))
