@@ -1,0 +1,924 @@
+{
+  "date": "2026-12-14",
+  "scope": "General equity owner-column and literal date-block coverage v1, read-only and independent of issuer count.",
+  "version": 1,
+  "code": {
+    "branch": "codex/general-equity-coverage-20261214",
+    "commit": "021b6d0cc6d901c763e08b1708f7a7c3d4a5c777",
+    "git_tree_sha": "bec37820c372b0fd9dc638deb48ee68e69429c8e"
+  },
+  "issuer_count_limit": null,
+  "issuer_or_pdf_profiles_added": false,
+  "entry_point": "python -m agent.tools.check_ifrs_equity_coverage --pdf REPORT.pdf --year YEAR --output NEW_REPORT.json",
+  "integration": "Standalone explicit inventory; source_coverage v5/v6 and financial extraction/store/metrics contracts are unchanged.",
+  "general_rules": [
+    "Primary presentation scope v1 is applied before locating equity statements; appendices do not supply owner columns or dates.",
+    "Headers retain source geometry and line addresses; component share capital is distinct from parent equity. Ordinary/preferred shareholder subclasses, subsidiary owners and transactions are not full owner totals.",
+    "Column separators come from an explicit dated source balance row, not amount equality. Boundaries cannot cut a monetary token. Output retains cell states, never monetary values.",
+    "Source PDF, full presentation scope, selected page text and inventory digest are bound; saved inventories can be revalidated against the original PDF.",
+    "Exact dates and explicit owner roles select candidates. Dashes, blank cells and printed zero remain different."
+  ],
+  "corpus": {
+    "documents": [
+      {
+        "ticker": "MTSS",
+        "year": 2021,
+        "pdf_sha256": "3c60892d36b2d90d3b6de49be1b0eb1e50ec29d809edf491a2f5f7d2e5a4ccee",
+        "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/equity-coverage-20261214/MTSS-2021-equity.json",
+        "state_counts": {
+          "ambiguous": 6,
+          "numeric_candidate": 14
+        },
+        "deterministic_replay": true
+      },
+      {
+        "ticker": "MTSS",
+        "year": 2022,
+        "pdf_sha256": "ae2da2e15ca9706cc9888b17403bd2337c80b152078fa74b17b600757edb3251",
+        "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/equity-coverage-20261214/MTSS-2022-equity.json",
+        "state_counts": {
+          "ambiguous": 6,
+          "numeric_candidate": 14
+        },
+        "deterministic_replay": true
+      },
+      {
+        "ticker": "MTSS",
+        "year": 2023,
+        "pdf_sha256": "8b631a3f90574c2a9b4f4b621b304969cd9e888f37f0c912d34255ec45dfb563",
+        "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/equity-coverage-20261214/MTSS-2023-equity.json",
+        "state_counts": {
+          "numeric_candidate": 17,
+          "ambiguous": 3
+        },
+        "deterministic_replay": true
+      },
+      {
+        "ticker": "MTSS",
+        "year": 2024,
+        "pdf_sha256": "3df7e0bf53631d326d041eeb7693c7c5b8166c43c76aca62161575e20ae32870",
+        "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/equity-coverage-20261214/MTSS-2024-equity.json",
+        "state_counts": {
+          "numeric_candidate": 20
+        },
+        "deterministic_replay": true
+      },
+      {
+        "ticker": "MTSS",
+        "year": 2025,
+        "pdf_sha256": "b29c1eae526d930a9b2c8ce8da6749bad296cf0cf1ed6744c88139918b1bc357",
+        "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/equity-coverage-20261214/MTSS-2025-equity.json",
+        "state_counts": {
+          "unresolved": 20
+        },
+        "deterministic_replay": true
+      },
+      {
+        "ticker": "MVID",
+        "year": 2023,
+        "pdf_sha256": "9f5c4cddbf21bfa6ef686ece6dc94f43cb181f4b49c1e061e4d08ea2de785914",
+        "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/equity-coverage-20261214/MVID-2023-equity.json",
+        "state_counts": {
+          "numeric_candidate": 5,
+          "unresolved": 15
+        },
+        "deterministic_replay": true
+      },
+      {
+        "ticker": "MVID",
+        "year": 2024,
+        "pdf_sha256": "2e055eb0a75e2d4a5dfb192060255c605d814221455170f009803085eef0e056",
+        "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/equity-coverage-20261214/MVID-2024-equity.json",
+        "state_counts": {
+          "numeric_candidate": 5,
+          "unresolved": 15
+        },
+        "deterministic_replay": true
+      },
+      {
+        "ticker": "MVID",
+        "year": 2025,
+        "pdf_sha256": "2111cfe78d10e4d26fc123db2d333f91c3a542f2d5ff9146a23063b31e0f3833",
+        "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/equity-coverage-20261214/MVID-2025-equity.json",
+        "state_counts": {
+          "unresolved": 20
+        },
+        "deterministic_replay": true
+      },
+      {
+        "ticker": "SGZH",
+        "year": 2021,
+        "pdf_sha256": "807aebac1cdbb8e759314bd1873567ad714988eae1da8b72cd983dea84e0de77",
+        "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/equity-coverage-20261214/SGZH-2021-equity.json",
+        "state_counts": {
+          "numeric_candidate": 20
+        },
+        "deterministic_replay": true
+      },
+      {
+        "ticker": "SGZH",
+        "year": 2022,
+        "pdf_sha256": "5fdc407326433bea53855e1aeaaf6e569e483bfac65cf93903a5901e930dbf90",
+        "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/equity-coverage-20261214/SGZH-2022-equity.json",
+        "state_counts": {
+          "numeric_candidate": 20
+        },
+        "deterministic_replay": true
+      },
+      {
+        "ticker": "SGZH",
+        "year": 2023,
+        "pdf_sha256": "03c6d58c3eab45dd06652ff73a5ff8fdb43b224b0991ae499cc423f7c6f9464a",
+        "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/equity-coverage-20261214/SGZH-2023-equity.json",
+        "state_counts": {
+          "numeric_candidate": 20
+        },
+        "deterministic_replay": true
+      },
+      {
+        "ticker": "SGZH",
+        "year": 2024,
+        "pdf_sha256": "89a72bb9435f8cb1f288dc56568e1c5d724da23b9a1624c5ea2f79797cb520e6",
+        "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/equity-coverage-20261214/SGZH-2024-equity.json",
+        "state_counts": {
+          "numeric_candidate": 20
+        },
+        "deterministic_replay": true
+      },
+      {
+        "ticker": "SGZH",
+        "year": 2025,
+        "pdf_sha256": "dfee1f58da6d1fe1468d0537aa7dbf0e52a4effceda76d69bb39d90050454664",
+        "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/equity-coverage-20261214/SGZH-2025-equity.json",
+        "state_counts": {
+          "unresolved": 20
+        },
+        "deterministic_replay": true
+      }
+    ],
+    "state_counts": {
+      "ambiguous": 15,
+      "numeric_candidate": 155,
+      "unresolved": 90
+    },
+    "candidate_observations": 260,
+    "previous_state_counts": {
+      "coverage_reader_unsupported": 260
+    },
+    "financial_admission": false,
+    "provider_calls": 0,
+    "new_ocr_calls": 0,
+    "issuer_profiles_added": false,
+    "source_numbers_modified": false
+  },
+  "independent_source_address_review": {
+    "cases": [
+      {
+        "ticker": "SGZH",
+        "release_year": 2021,
+        "physical_page": 13,
+        "source_pdf_sha256": "807aebac1cdbb8e759314bd1873567ad714988eae1da8b72cd983dea84e0de77",
+        "render_sha256": "fc95b1258d2fec8e7a41ba613ba938b8f8e95de6430151e0bc7a6a7b56ae0316",
+        "independent_address_matches": 20,
+        "matches": [
+          {
+            "item_id": "eq_opening_total",
+            "column_header": "2021",
+            "evidence": [
+              {
+                "page": 13,
+                "start_line": 22,
+                "end_line": 22
+              }
+            ],
+            "owner": "total"
+          },
+          {
+            "item_id": "eq_opening_total",
+            "column_header": "2020",
+            "evidence": [
+              {
+                "page": 13,
+                "start_line": 14,
+                "end_line": 14
+              }
+            ],
+            "owner": "total"
+          },
+          {
+            "item_id": "eq_closing_total",
+            "column_header": "2021",
+            "evidence": [
+              {
+                "page": 13,
+                "start_line": 33,
+                "end_line": 33
+              }
+            ],
+            "owner": "total"
+          },
+          {
+            "item_id": "eq_closing_total",
+            "column_header": "2020",
+            "evidence": [
+              {
+                "page": 13,
+                "start_line": 22,
+                "end_line": 22
+              }
+            ],
+            "owner": "total"
+          },
+          {
+            "item_id": "eq_opening_parent",
+            "column_header": "2021",
+            "evidence": [
+              {
+                "page": 13,
+                "start_line": 22,
+                "end_line": 22
+              }
+            ],
+            "owner": "parent"
+          },
+          {
+            "item_id": "eq_opening_parent",
+            "column_header": "2020",
+            "evidence": [
+              {
+                "page": 13,
+                "start_line": 14,
+                "end_line": 14
+              }
+            ],
+            "owner": "parent"
+          },
+          {
+            "item_id": "eq_closing_parent",
+            "column_header": "2021",
+            "evidence": [
+              {
+                "page": 13,
+                "start_line": 33,
+                "end_line": 33
+              }
+            ],
+            "owner": "parent"
+          },
+          {
+            "item_id": "eq_closing_parent",
+            "column_header": "2020",
+            "evidence": [
+              {
+                "page": 13,
+                "start_line": 22,
+                "end_line": 22
+              }
+            ],
+            "owner": "parent"
+          },
+          {
+            "item_id": "eq_opening_nci",
+            "column_header": "2021",
+            "evidence": [
+              {
+                "page": 13,
+                "start_line": 22,
+                "end_line": 22
+              }
+            ],
+            "owner": "nci"
+          },
+          {
+            "item_id": "eq_opening_nci",
+            "column_header": "2020",
+            "evidence": [
+              {
+                "page": 13,
+                "start_line": 14,
+                "end_line": 14
+              }
+            ],
+            "owner": "nci"
+          },
+          {
+            "item_id": "eq_closing_nci",
+            "column_header": "2021",
+            "evidence": [
+              {
+                "page": 13,
+                "start_line": 33,
+                "end_line": 33
+              }
+            ],
+            "owner": "nci"
+          },
+          {
+            "item_id": "eq_closing_nci",
+            "column_header": "2020",
+            "evidence": [
+              {
+                "page": 13,
+                "start_line": 22,
+                "end_line": 22
+              }
+            ],
+            "owner": "nci"
+          },
+          {
+            "item_id": "eq_profit_total",
+            "column_header": "2021",
+            "evidence": [
+              {
+                "page": 13,
+                "start_line": 23,
+                "end_line": 23
+              }
+            ],
+            "owner": "total"
+          },
+          {
+            "item_id": "eq_profit_total",
+            "column_header": "2020",
+            "evidence": [
+              {
+                "page": 13,
+                "start_line": 15,
+                "end_line": 15
+              }
+            ],
+            "owner": "total"
+          },
+          {
+            "item_id": "eq_profit_parent",
+            "column_header": "2021",
+            "evidence": [
+              {
+                "page": 13,
+                "start_line": 23,
+                "end_line": 23
+              }
+            ],
+            "owner": "parent"
+          },
+          {
+            "item_id": "eq_profit_parent",
+            "column_header": "2020",
+            "evidence": [
+              {
+                "page": 13,
+                "start_line": 15,
+                "end_line": 15
+              }
+            ],
+            "owner": "parent"
+          },
+          {
+            "item_id": "eq_profit_nci",
+            "column_header": "2021",
+            "evidence": [
+              {
+                "page": 13,
+                "start_line": 23,
+                "end_line": 23
+              }
+            ],
+            "owner": "nci"
+          },
+          {
+            "item_id": "eq_profit_nci",
+            "column_header": "2020",
+            "evidence": [
+              {
+                "page": 13,
+                "start_line": 15,
+                "end_line": 15
+              }
+            ],
+            "owner": "nci"
+          },
+          {
+            "item_id": "eq_comprehensive_total",
+            "column_header": "2021",
+            "evidence": [
+              {
+                "page": 13,
+                "start_line": 25,
+                "end_line": 25
+              }
+            ],
+            "owner": "total"
+          },
+          {
+            "item_id": "eq_comprehensive_total",
+            "column_header": "2020",
+            "evidence": [
+              {
+                "page": 13,
+                "start_line": 17,
+                "end_line": 17
+              }
+            ],
+            "owner": "total"
+          }
+        ],
+        "financial_values_accepted": 0
+      },
+      {
+        "ticker": "MTSS",
+        "release_year": 2024,
+        "physical_page": 14,
+        "source_pdf_sha256": "3df7e0bf53631d326d041eeb7693c7c5b8166c43c76aca62161575e20ae32870",
+        "render_sha256": "601f0030eeb22880d8fcbddad0ceb995066eb96057a9f35663b6f2207265d5ea",
+        "independent_address_matches": 20,
+        "matches": [
+          {
+            "item_id": "eq_opening_total",
+            "column_header": "2024",
+            "evidence": [
+              {
+                "page": 14,
+                "start_line": 27,
+                "end_line": 27
+              }
+            ],
+            "owner": "total"
+          },
+          {
+            "item_id": "eq_opening_total",
+            "column_header": "2023",
+            "evidence": [
+              {
+                "page": 14,
+                "start_line": 13,
+                "end_line": 13
+              }
+            ],
+            "owner": "total"
+          },
+          {
+            "item_id": "eq_closing_total",
+            "column_header": "2024",
+            "evidence": [
+              {
+                "page": 14,
+                "start_line": 43,
+                "end_line": 43
+              }
+            ],
+            "owner": "total"
+          },
+          {
+            "item_id": "eq_closing_total",
+            "column_header": "2023",
+            "evidence": [
+              {
+                "page": 14,
+                "start_line": 27,
+                "end_line": 27
+              }
+            ],
+            "owner": "total"
+          },
+          {
+            "item_id": "eq_opening_parent",
+            "column_header": "2024",
+            "evidence": [
+              {
+                "page": 14,
+                "start_line": 27,
+                "end_line": 27
+              }
+            ],
+            "owner": "parent"
+          },
+          {
+            "item_id": "eq_opening_parent",
+            "column_header": "2023",
+            "evidence": [
+              {
+                "page": 14,
+                "start_line": 13,
+                "end_line": 13
+              }
+            ],
+            "owner": "parent"
+          },
+          {
+            "item_id": "eq_closing_parent",
+            "column_header": "2024",
+            "evidence": [
+              {
+                "page": 14,
+                "start_line": 43,
+                "end_line": 43
+              }
+            ],
+            "owner": "parent"
+          },
+          {
+            "item_id": "eq_closing_parent",
+            "column_header": "2023",
+            "evidence": [
+              {
+                "page": 14,
+                "start_line": 27,
+                "end_line": 27
+              }
+            ],
+            "owner": "parent"
+          },
+          {
+            "item_id": "eq_opening_nci",
+            "column_header": "2024",
+            "evidence": [
+              {
+                "page": 14,
+                "start_line": 27,
+                "end_line": 27
+              }
+            ],
+            "owner": "nci"
+          },
+          {
+            "item_id": "eq_opening_nci",
+            "column_header": "2023",
+            "evidence": [
+              {
+                "page": 14,
+                "start_line": 13,
+                "end_line": 13
+              }
+            ],
+            "owner": "nci"
+          },
+          {
+            "item_id": "eq_closing_nci",
+            "column_header": "2024",
+            "evidence": [
+              {
+                "page": 14,
+                "start_line": 43,
+                "end_line": 43
+              }
+            ],
+            "owner": "nci"
+          },
+          {
+            "item_id": "eq_closing_nci",
+            "column_header": "2023",
+            "evidence": [
+              {
+                "page": 14,
+                "start_line": 27,
+                "end_line": 27
+              }
+            ],
+            "owner": "nci"
+          },
+          {
+            "item_id": "eq_profit_total",
+            "column_header": "2024",
+            "evidence": [
+              {
+                "page": 14,
+                "start_line": 29,
+                "end_line": 29
+              }
+            ],
+            "owner": "total"
+          },
+          {
+            "item_id": "eq_profit_total",
+            "column_header": "2023",
+            "evidence": [
+              {
+                "page": 14,
+                "start_line": 15,
+                "end_line": 15
+              }
+            ],
+            "owner": "total"
+          },
+          {
+            "item_id": "eq_profit_parent",
+            "column_header": "2024",
+            "evidence": [
+              {
+                "page": 14,
+                "start_line": 29,
+                "end_line": 29
+              }
+            ],
+            "owner": "parent"
+          },
+          {
+            "item_id": "eq_profit_parent",
+            "column_header": "2023",
+            "evidence": [
+              {
+                "page": 14,
+                "start_line": 15,
+                "end_line": 15
+              }
+            ],
+            "owner": "parent"
+          },
+          {
+            "item_id": "eq_profit_nci",
+            "column_header": "2024",
+            "evidence": [
+              {
+                "page": 14,
+                "start_line": 29,
+                "end_line": 29
+              }
+            ],
+            "owner": "nci"
+          },
+          {
+            "item_id": "eq_profit_nci",
+            "column_header": "2023",
+            "evidence": [
+              {
+                "page": 14,
+                "start_line": 15,
+                "end_line": 15
+              }
+            ],
+            "owner": "nci"
+          },
+          {
+            "item_id": "eq_comprehensive_total",
+            "column_header": "2024",
+            "evidence": [
+              {
+                "page": 14,
+                "start_line": 36,
+                "end_line": 36
+              }
+            ],
+            "owner": "total"
+          },
+          {
+            "item_id": "eq_comprehensive_total",
+            "column_header": "2023",
+            "evidence": [
+              {
+                "page": 14,
+                "start_line": 21,
+                "end_line": 21
+              }
+            ],
+            "owner": "total"
+          }
+        ],
+        "financial_values_accepted": 0
+      },
+      {
+        "ticker": "MVID",
+        "release_year": 2024,
+        "physical_page": 14,
+        "source_pdf_sha256": "2e055eb0a75e2d4a5dfb192060255c605d814221455170f009803085eef0e056",
+        "render_sha256": "5dba8a7d8c3b7aadef83c796698460700137d28353d22c64481bf2e433e0219c",
+        "independent_address_matches": 5,
+        "matches": [
+          {
+            "item_id": "eq_opening_total",
+            "column_header": "2024",
+            "evidence": [
+              {
+                "page": 14,
+                "start_line": 15,
+                "end_line": 15
+              }
+            ],
+            "owner": "total"
+          },
+          {
+            "item_id": "eq_closing_total",
+            "column_header": "2024",
+            "evidence": [
+              {
+                "page": 14,
+                "start_line": 19,
+                "end_line": 19
+              }
+            ],
+            "owner": "total"
+          },
+          {
+            "item_id": "eq_closing_total",
+            "column_header": "2023",
+            "evidence": [
+              {
+                "page": 14,
+                "start_line": 15,
+                "end_line": 15
+              }
+            ],
+            "owner": "total"
+          },
+          {
+            "item_id": "eq_comprehensive_total",
+            "column_header": "2024",
+            "evidence": [
+              {
+                "page": 14,
+                "start_line": 17,
+                "end_line": 17
+              }
+            ],
+            "owner": "total"
+          },
+          {
+            "item_id": "eq_comprehensive_total",
+            "column_header": "2023",
+            "evidence": [
+              {
+                "page": 14,
+                "start_line": 13,
+                "end_line": 13
+              }
+            ],
+            "owner": "total"
+          }
+        ],
+        "financial_values_accepted": 0
+      }
+    ],
+    "independently_reviewed_addresses": 45,
+    "original_pdf_pages_visually_read": 3,
+    "checks": "Row labels, explicit owner columns, literal balance dates and enclosing flow windows; no source amounts imported or statuses changed.",
+    "financial_admission": false,
+    "provider_calls": 0
+  },
+  "deterministic_replay": {
+    "code_commit": "021b6d0cc6d901c763e08b1708f7a7c3d4a5c777",
+    "cases": [
+      {
+        "ticker": "MTSS",
+        "year": 2021,
+        "all_equity_source_tables_identical_under_final_code": true,
+        "original_pdf_hash_unchanged": true
+      },
+      {
+        "ticker": "MTSS",
+        "year": 2022,
+        "all_equity_source_tables_identical_under_final_code": true,
+        "original_pdf_hash_unchanged": true
+      },
+      {
+        "ticker": "MTSS",
+        "year": 2023,
+        "all_equity_source_tables_identical_under_final_code": true,
+        "original_pdf_hash_unchanged": true
+      },
+      {
+        "ticker": "MTSS",
+        "year": 2024,
+        "all_equity_source_tables_identical_under_final_code": true,
+        "original_pdf_hash_unchanged": true
+      },
+      {
+        "ticker": "MTSS",
+        "year": 2025,
+        "all_equity_source_tables_identical_under_final_code": true,
+        "original_pdf_hash_unchanged": true
+      },
+      {
+        "ticker": "MVID",
+        "year": 2023,
+        "all_equity_source_tables_identical_under_final_code": true,
+        "original_pdf_hash_unchanged": true
+      },
+      {
+        "ticker": "MVID",
+        "year": 2024,
+        "all_equity_source_tables_identical_under_final_code": true,
+        "original_pdf_hash_unchanged": true
+      },
+      {
+        "ticker": "MVID",
+        "year": 2025,
+        "all_equity_source_tables_identical_under_final_code": true,
+        "original_pdf_hash_unchanged": true
+      },
+      {
+        "ticker": "SGZH",
+        "year": 2021,
+        "all_equity_source_tables_identical_under_final_code": true,
+        "original_pdf_hash_unchanged": true
+      },
+      {
+        "ticker": "SGZH",
+        "year": 2022,
+        "all_equity_source_tables_identical_under_final_code": true,
+        "original_pdf_hash_unchanged": true
+      },
+      {
+        "ticker": "SGZH",
+        "year": 2023,
+        "all_equity_source_tables_identical_under_final_code": true,
+        "original_pdf_hash_unchanged": true
+      },
+      {
+        "ticker": "SGZH",
+        "year": 2024,
+        "all_equity_source_tables_identical_under_final_code": true,
+        "original_pdf_hash_unchanged": true
+      },
+      {
+        "ticker": "SGZH",
+        "year": 2025,
+        "all_equity_source_tables_identical_under_final_code": true,
+        "original_pdf_hash_unchanged": true
+      }
+    ],
+    "financial_admission": false,
+    "provider_calls": 0,
+    "raw_source_snapshots_unchanged": true
+  },
+  "cli_check": {
+    "source": "MTSS FY2024, original PDF",
+    "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/equity-coverage-20261214/cli-MTSS-2024-final.json",
+    "observations": 20,
+    "numeric_candidates": 20,
+    "provider_calls": 0
+  },
+  "remaining_equity": {
+    "repeated_native_stock_addresses": 15,
+    "unresolved": 90,
+    "unresolved_breakdown": {
+      "native_damaged_date_captions_MTSS_SGZH_FY2025": 40,
+      "raw_OCR_layout_MVID_FY2025": 20,
+      "native_MVID_FY2023_FY2024_no_exact_definition_or_date_binding": 30
+    },
+    "absence_in_source_inferred": false
+  },
+  "limits": [
+    "Read-only address inventory, not monetary extraction, financial acceptance, a complete equity rollforward or history comparability approval.",
+    "One native header/table per page with explicit source owner captions. Repeated balances across pages remain ambiguous; matching amounts never select a copy.",
+    "Flows require same-page literal opening and closing dates. A January 1 stock is not relabelled December 31. Combined profit/comprehensive captions are not split.",
+    "OCR and damaged/qualified date captions remain unresolved. No source token is repaired and no issuer/PDF profile is added.",
+    "Missing owner columns or missing row matches do not establish absence in the source; total equity never becomes parent equity because NCI is not shown."
+  ],
+  "preservation": {
+    "databases_unchanged": 223,
+    "new_databases": 0,
+    "legacy_runtime_files_unchanged": 359,
+    "only_existing_runtime_file_changed": ".github/workflows/extract-ifrs-history.yml (new test step only)",
+    "production_extraction_defaults_unchanged": true,
+    "primary_schema_sqlite_prompt_dictionary_unchanged": true,
+    "new_financial_values": 0,
+    "source_numbers_modified": false,
+    "main_and_index_unchanged": true
+  },
+  "tests": {
+    "targeted_passed": 376,
+    "targeted_seconds": 78.67,
+    "new_generic_tests": 56,
+    "new_tests_overlap_targeted": true,
+    "last_full_suite_before_increment": 1878,
+    "full_suite_rerun_for_this_increment": false,
+    "reason": "New read-only module/CLI and CI test step; all previous extraction/store/metrics implementations byte-identical. Targeted set covers source scopes, cache, history, schema contracts and legacy equity.",
+    "selection": {
+      "files": [
+        "tests/test_source_scope.py",
+        "tests/test_note_discovery.py",
+        "tests/test_income_attribution.py",
+        "tests/test_primary_definitions.py",
+        "tests/test_ifrs_pipeline.py",
+        "tests/test_ifrs_cache.py",
+        "tests/test_ifrs_document.py",
+        "tests/test_ifrs_extraction_cli.py",
+        "tests/test_ifrs_history_extraction.py",
+        "tests/test_equity_coverage.py",
+        "tests/test_observation_coverage.py",
+        "tests/test_ifrs_equity_movement.py"
+      ],
+      "purpose": "New read-only inventory, primary presentation/cache/history gates and previous equity contracts; production defaults untouched."
+    },
+    "workflow": {
+      "unique_yaml_keys": true,
+      "new_step_bash_syntax_valid": true,
+      "new_tests_in_all_history_dispatches": true,
+      "run": "pytest -q tests/test_equity_coverage.py"
+    }
+  },
+  "provider_calls": 0,
+  "new_ocr_calls": 0,
+  "financial_admission": false,
+  "full_report_accepted": false,
+  "comparability_approved": false,
+  "stage4_complete": false,
+  "overall_completion_percent": null,
+  "primary_numeric_workplan": "docs/validation/stage4_primary_numeric_workplan_20261214_equity.json",
+  "local_evidence": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/equity-coverage-20261214",
+  "next_actions": [
+    "Add source-bound resolution of repeated equity boundary presentations without choosing by equality of amounts.",
+    "Add a general geometry/date-proof path for damaged native date text and OCR; preserve literal text and independent visual approval where necessary.",
+    "Use validated owner/date addresses in the monetary extraction contract, then independently compare fresh values and full equity bridge composition.",
+    "Continue other primary-form definition gaps, seven context-only note topics and separate 3–5-year comparability decisions."
+  ]
+}
