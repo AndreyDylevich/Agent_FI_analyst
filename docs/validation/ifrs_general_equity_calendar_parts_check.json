@@ -1,0 +1,372 @@
+{
+  "date": "2026-12-14",
+  "scope": "General native equity calendar digit-gap proofs v3 and explicit OCR geometry diagnostics. No source text repair, combined-definition split, full bridge or comparability approval.",
+  "equity_scope_version": 3,
+  "calendar_parts_proof_version": 1,
+  "default_equity_inventory_version": 1,
+  "legacy_equity_scope_version": 2,
+  "source_scope_version": 1,
+  "default_source_coverage_version": 5,
+  "schema_version": 16,
+  "sqlite_version": 3,
+  "prompt_version_with_primary_scope": 53,
+  "legacy_default_prompt_version": 52,
+  "financial_dictionary_changed": false,
+  "issuer_count_limit": null,
+  "issuer_or_pdf_profiles_added": false,
+  "code": {
+    "branch": "codex/general-calendar-parts-20261214",
+    "commit": "6457087171762804c54e12e0e4863c5944990f48",
+    "git_tree_sha": "ab33ca8dd7efc75f0ef398995e808c30c704c3c1"
+  },
+  "entry_point": "--source-scope-version 1 --equity-scope-version 3 --compact-contract",
+  "general_rules": [
+    "One complete source caption on one physical line provides day, month and all four year digits. Horizontal digit gaps are recorded with exact character spans; source strings are never rewritten.",
+    "Calendar validity is checked without choosing the nearest expected year, repairing letters/digits, crossing physical lines, joining monetary columns or ignoring source qualifiers.",
+    "A schema exception for fragmented calendar spelling or year text requires the exact canonical observation, literal caption, row address and raw line hash already bound to the explicit source window. Default schema behavior remains unchanged.",
+    "Saved v3 calendar metadata is reparsed from the literal source caption, including at metrics reads without PDF. Removing source digit gaps is rejected even when envelope hashes are recomputed.",
+    "The v1 and v2 inventories and monetary contracts remain available and unchanged. v3 has separate cache hashes and is explicit opt-in.",
+    "Exact raw OCR/TSV line and token identity is a structural diagnostic only. It does not certify owner columns, monetary cells, signs or financial values."
+  ],
+  "corpus": {
+    "documents": [
+      {
+        "ticker": "MTSS",
+        "year": 2021,
+        "pdf_sha256": "3c60892d36b2d90d3b6de49be1b0eb1e50ec29d809edf491a2f5f7d2e5a4ccee",
+        "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/equity-calendar-20261214/MTSS-2021-equity.json",
+        "state_counts": {
+          "numeric_candidate": 20
+        },
+        "deterministic_replay": true
+      },
+      {
+        "ticker": "MTSS",
+        "year": 2022,
+        "pdf_sha256": "ae2da2e15ca9706cc9888b17403bd2337c80b152078fa74b17b600757edb3251",
+        "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/equity-calendar-20261214/MTSS-2022-equity.json",
+        "state_counts": {
+          "numeric_candidate": 20
+        },
+        "deterministic_replay": true
+      },
+      {
+        "ticker": "MTSS",
+        "year": 2023,
+        "pdf_sha256": "8b631a3f90574c2a9b4f4b621b304969cd9e888f37f0c912d34255ec45dfb563",
+        "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/equity-calendar-20261214/MTSS-2023-equity.json",
+        "state_counts": {
+          "numeric_candidate": 20
+        },
+        "deterministic_replay": true
+      },
+      {
+        "ticker": "MTSS",
+        "year": 2024,
+        "pdf_sha256": "3df7e0bf53631d326d041eeb7693c7c5b8166c43c76aca62161575e20ae32870",
+        "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/equity-calendar-20261214/MTSS-2024-equity.json",
+        "state_counts": {
+          "numeric_candidate": 20
+        },
+        "deterministic_replay": true
+      },
+      {
+        "ticker": "MTSS",
+        "year": 2025,
+        "pdf_sha256": "b29c1eae526d930a9b2c8ce8da6749bad296cf0cf1ed6744c88139918b1bc357",
+        "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/equity-calendar-20261214/MTSS-2025-equity.json",
+        "state_counts": {
+          "numeric_candidate": 20
+        },
+        "deterministic_replay": true
+      },
+      {
+        "ticker": "MVID",
+        "year": 2023,
+        "pdf_sha256": "9f5c4cddbf21bfa6ef686ece6dc94f43cb181f4b49c1e061e4d08ea2de785914",
+        "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/equity-calendar-20261214/MVID-2023-equity.json",
+        "state_counts": {
+          "numeric_candidate": 5,
+          "unresolved": 15
+        },
+        "deterministic_replay": true
+      },
+      {
+        "ticker": "MVID",
+        "year": 2024,
+        "pdf_sha256": "2e055eb0a75e2d4a5dfb192060255c605d814221455170f009803085eef0e056",
+        "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/equity-calendar-20261214/MVID-2024-equity.json",
+        "state_counts": {
+          "numeric_candidate": 5,
+          "unresolved": 15
+        },
+        "deterministic_replay": true
+      },
+      {
+        "ticker": "MVID",
+        "year": 2025,
+        "pdf_sha256": "2111cfe78d10e4d26fc123db2d333f91c3a542f2d5ff9146a23063b31e0f3833",
+        "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/equity-calendar-20261214/MVID-2025-equity.json",
+        "state_counts": {
+          "unresolved": 20
+        },
+        "deterministic_replay": true
+      },
+      {
+        "ticker": "SGZH",
+        "year": 2021,
+        "pdf_sha256": "807aebac1cdbb8e759314bd1873567ad714988eae1da8b72cd983dea84e0de77",
+        "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/equity-calendar-20261214/SGZH-2021-equity.json",
+        "state_counts": {
+          "numeric_candidate": 20
+        },
+        "deterministic_replay": true
+      },
+      {
+        "ticker": "SGZH",
+        "year": 2022,
+        "pdf_sha256": "5fdc407326433bea53855e1aeaaf6e569e483bfac65cf93903a5901e930dbf90",
+        "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/equity-calendar-20261214/SGZH-2022-equity.json",
+        "state_counts": {
+          "numeric_candidate": 20
+        },
+        "deterministic_replay": true
+      },
+      {
+        "ticker": "SGZH",
+        "year": 2023,
+        "pdf_sha256": "03c6d58c3eab45dd06652ff73a5ff8fdb43b224b0991ae499cc423f7c6f9464a",
+        "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/equity-calendar-20261214/SGZH-2023-equity.json",
+        "state_counts": {
+          "numeric_candidate": 20
+        },
+        "deterministic_replay": true
+      },
+      {
+        "ticker": "SGZH",
+        "year": 2024,
+        "pdf_sha256": "89a72bb9435f8cb1f288dc56568e1c5d724da23b9a1624c5ea2f79797cb520e6",
+        "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/equity-calendar-20261214/SGZH-2024-equity.json",
+        "state_counts": {
+          "numeric_candidate": 20
+        },
+        "deterministic_replay": true
+      },
+      {
+        "ticker": "SGZH",
+        "year": 2025,
+        "pdf_sha256": "dfee1f58da6d1fe1468d0537aa7dbf0e52a4effceda76d69bb39d90050454664",
+        "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/equity-calendar-20261214/SGZH-2025-equity.json",
+        "state_counts": {
+          "numeric_candidate": 12,
+          "unresolved": 8
+        },
+        "deterministic_replay": true
+      }
+    ],
+    "state_counts": {
+      "numeric_candidate": 202,
+      "unresolved": 58
+    },
+    "candidate_observations": 260,
+    "previous_state_counts": {
+      "numeric_candidate": 170,
+      "unresolved": 90
+    },
+    "legacy_v1_and_v2_identical_all_13": true,
+    "financial_admission": false,
+    "provider_calls": 0,
+    "new_ocr_calls": 0,
+    "issuer_profiles_added": false,
+    "source_numbers_modified": false
+  },
+  "new_unique_numeric_addresses": 32,
+  "remaining_equity": {
+    "unresolved": 58,
+    "combined_SGZH_2025_definitions": 8,
+    "raw_OCR_MVID_2025": 20,
+    "native_MVID_2023_2024_without_exact_binding": 30,
+    "source_absence_inferred": false
+  },
+  "ocr_diagnostic": {
+    "page": 10,
+    "method": "ocr",
+    "exact_line_geometry": true,
+    "monetary_binding_approved": false,
+    "source_text_changed": false,
+    "issues": [
+      "Owner header/cell geometry and raw monetary tokens require a separate binding contract"
+    ],
+    "raw_text_sha256": "421a82f1a0de05a4b90f7dcca0fd731d12598be2923b48b9341151632265744c",
+    "layout_text_sha256": "ab7741dc4a2fbb380ca4fe24a7918dd372c864e61ce96bb914af27193a71e1a0",
+    "physical_lines": 25
+  },
+  "independent_reference": {
+    "file_sha256": "4208c2d38eacf6126cd5123d3a4b9cfedd0daf0b404fe2f8142ab9b3cceaaa77",
+    "observations": 12,
+    "frozen_before_provider_dispatch": true,
+    "provider_calls_at_freeze": 0,
+    "visually_read_original_page": 9,
+    "source_numbers_never_sent_as_reference_to_model": true
+  },
+  "independent_comparison": {
+    "observations": 12,
+    "differences": [],
+    "source_digits_and_labels_unchanged": true,
+    "reference_unchanged": true
+  },
+  "fresh_run": {
+    "id": 49337521787,
+    "head_sha": "6457087171762804c54e12e0e4863c5944990f48",
+    "status": "completed",
+    "conclusion": "success",
+    "html_url": "https://github.com/AndreyDylevich/Agent_FI_analyst/actions/runs/49337521787",
+    "display_title": "История SGZH / equity_calendar_probe",
+    "requested_year": 2025,
+    "requested_topics": "native calendar parts v3; twelve stock observations frozen before API"
+  },
+  "cloud_preflight": {
+    "run_id": 49337521787,
+    "head_sha": "6457087171762804c54e12e0e4863c5944990f48",
+    "conclusion": "success",
+    "preflight_passed": 397,
+    "preflight_seconds": 153.84
+  },
+  "source_review": {
+    "observations_matching_frozen_reference": 12,
+    "raw_statuses": {
+      "проверено_авто": 12
+    },
+    "source_day_digit_gaps_preserved": true,
+    "manual_status_changes": 0,
+    "raw_database_hash_unchanged": true,
+    "source_contract_revalidated_against_original_pdf": true,
+    "full_equity_bridge_or_comparability_accepted": false,
+    "financial_checks": {
+      "пройдено": 4,
+      "недостаточно_данных": 12
+    },
+    "model_calls": 3,
+    "tokens": 16534
+  },
+  "cached_replay": {
+    "facts_identical": 12,
+    "statuses_identical": true,
+    "reused_batches": 3,
+    "new_provider_calls": 0,
+    "new_tokens": 0,
+    "equity_scope_version": 3,
+    "request_and_contract_hashes_identical": true,
+    "raw_model_response_hashes_unchanged": true
+  },
+  "negative_source_checks": {
+    "cases": [
+      {
+        "case": "normalized_source_caption",
+        "rejected": true,
+        "error": "Calendar source caption must retain the literal source digit gaps"
+      },
+      {
+        "case": "changed_calendar_component",
+        "rejected": true,
+        "error": "Calendar proof differs from the literal source caption"
+      },
+      {
+        "case": "wrong_owner",
+        "rejected": true,
+        "error": "Equity raw value is outside the selected owner column or has a changed sign/token"
+      },
+      {
+        "case": "wrong_unit",
+        "rejected": true,
+        "error": "Equity monetary scale must come from the explicit source form header"
+      },
+      {
+        "case": "missing_scope",
+        "rejected": true,
+        "error": "Missing PDF-bound equity source scope"
+      },
+      {
+        "case": "missing_version",
+        "rejected": true,
+        "error": "Missing or inconsistent equity scope version"
+      }
+    ],
+    "mutations_in_memory_only": true,
+    "source_digit_gaps_never_changed_on_disk": true,
+    "provider_calls": 0
+  },
+  "negative_metrics_read_checks": {
+    "cases": [
+      {
+        "case": "normalized_source_caption",
+        "rejected_without_pdf": true,
+        "error": "Calendar source caption must retain the literal source digit gaps"
+      },
+      {
+        "case": "changed_calendar_component",
+        "rejected_without_pdf": true,
+        "error": "Calendar proof differs from the literal source caption"
+      },
+      {
+        "case": "missing_scope",
+        "rejected_without_pdf": true,
+        "error": "Missing PDF-bound equity source scope"
+      }
+    ],
+    "mutations_in_memory_only": true,
+    "original_database_hash_unchanged": true,
+    "provider_calls": 0
+  },
+  "model_calls": 3,
+  "tokens": 16534,
+  "classifier_calls": 0,
+  "new_ocr_calls": 0,
+  "full_equity_bridge_approved": false,
+  "full_report_accepted": false,
+  "comparability_approved": false,
+  "preservation": {
+    "baseline_databases_unchanged": 226,
+    "new_isolated_databases": [
+      "validation/equity-calendar-20261214/cached-replay.db",
+      "validation/equity-calendar-20261214/fresh-probe/equity_calendar.db"
+    ],
+    "total_databases": 228,
+    "distinct_new_source_observations": 12,
+    "source_numbers_or_text_modified": false,
+    "legacy_rollforward_copies": 42,
+    "legacy_stored_observations": 1688,
+    "old_metric_values_and_states_unchanged": 24,
+    "legacy_inventory_v1_and_v2_identical_on_all_13": true,
+    "main_and_index_unchanged": true
+  },
+  "tests": {
+    "full_passed": 2000,
+    "full_seconds": 528.1,
+    "focused_passed": 546,
+    "focused_seconds": 149.74,
+    "focused_overlaps_full": true,
+    "new_generic_tests": 37,
+    "full_suite_execution": {
+      "mode": "four disjoint pytest node groups, balanced by prior measured durations",
+      "all_collection_nodes_covered_once": true,
+      "collected_node_ids_sha256": "2cb998f3ff7ccb0682b3d23c681c91b5fa23aac7bc8dc6d428ae697950513c8e"
+    },
+    "workflow": {
+      "yaml_loads": true,
+      "bash_steps_syntax_checked": 9,
+      "new_route": "equity_calendar_probe",
+      "issuer_or_pdf_hardcodes_added": false
+    }
+  },
+  "stage4_complete": false,
+  "overall_completion_percent": null,
+  "primary_numeric_workplan": "docs/validation/stage4_primary_numeric_workplan_20261214_calendar_v3.json",
+  "next_actions": [
+    "Bind OCR owner headers and monetary cells from exact line/TSV geometry, preserving every raw OCR token; do not promote geometry identity to financial approval.",
+    "Preserve the eight combined profit/comprehensive candidates as unresolved until a separate general definition/composition contract exists.",
+    "Review full equity movement composition, other primary-form definition gaps and the seven context-only note topics.",
+    "Independent layout holdouts and separate preparation basis, perimeter, restatement and policy decisions for 3–5-year comparability."
+  ],
+  "local_evidence": "validation/equity-calendar-20261214"
+}
