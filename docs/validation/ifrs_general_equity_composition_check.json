@@ -1,0 +1,1040 @@
+{
+  "date": "2026-12-15",
+  "started": "2026-12-14",
+  "stage": 4,
+  "stage4_complete": false,
+  "overall_completion_percent": null,
+  "issuer_count_limit": null,
+  "scope": "General all-row equity composition and explicit subtotal membership; structural candidates only.",
+  "composition_version": 1,
+  "equity_source_inventory_version": 5,
+  "code": {
+    "branch": "codex/general-equity-composition-20261215",
+    "commit": "9ccc09b4aeb19adbc6695a544241f0b041fb2072",
+    "git_tree_sha": "9bd671f324b1faf62b060077110b7cb109f08ab8"
+  },
+  "entry_point": "python -m agent.tools.check_ifrs_equity_composition --pdf ORIGINAL.pdf --year YEAR --output NEW.json [--ocr-snapshot ORIGINAL_PAGES.json]",
+  "general_rules": [
+    "Use primary-presentation scope and the existing exact owner-column/calendar/native-or-OCR source inventory.",
+    "Account for every physical line between adjacent literal opening/closing balances; preserve caption parts, source line hashes and raw OCR span proofs.",
+    "Join caption parts only for semantic classification; source quotes and date glyphs remain unchanged.",
+    "A comprehensive subtotal consumes its explicit contiguous profit/OCI source children once. Closing uses the subtotal instead of its absorbed children.",
+    "Combined profit/comprehensive captions remain one source node. They do not produce separate profit and comprehensive facts or inferred zero OCI.",
+    "Owner subtotals require a literal section heading and contiguous owner children. Monetary content cannot disappear into a heading.",
+    "Unknown movements, internal transfers, repeated comprehensive definitions/presentations and invalid or unavailable required total cells block completeness.",
+    "Do not infer zero from a dash/blank, neutrality from a transfer caption, or a preferred presentation from matching amounts.",
+    "Graph edges in unresolved windows are diagnostics, not admissible financial formulas. Even a complete structural candidate requires separate monetary extraction and financial/source composition admission."
+  ],
+  "corpus_summary": {
+    "total_windows": 26,
+    "composition_candidates": 8,
+    "nodes": 210,
+    "legacy_equity_v5_on_all_13_unchanged": true,
+    "all_source_windows_replayed_exactly": true,
+    "financial_admission": false,
+    "new_source_values": 0,
+    "provider_calls": 0,
+    "new_ocr_calls": 0,
+    "issuer_or_pdf_profiles_added": false
+  },
+  "corpus_documents": [
+    {
+      "ticker": "MTSS",
+      "year": 2021,
+      "pdf_sha256": "3c60892d36b2d90d3b6de49be1b0eb1e50ec29d809edf491a2f5f7d2e5a4ccee",
+      "source": {
+        "pdf": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/multiline-financing-20261212/2021/source.pdf",
+        "pdf_sha256": "3c60892d36b2d90d3b6de49be1b0eb1e50ec29d809edf491a2f5f7d2e5a4ccee"
+      },
+      "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/equity-composition-20261214/MTSS-2021-composition.json",
+      "windows": 2,
+      "composition_candidates": 0,
+      "nodes": 25,
+      "table_issues": [],
+      "unresolved_windows": [
+        {
+          "start": "2020-01-01",
+          "end": "2020-12-31",
+          "issues": [
+            "p15-l43-44: unresolved source movement or internal transfer",
+            "p15-l45-45: comprehensive children are not a contiguous source frontier",
+            "p15-l48-49: unresolved source movement or internal transfer",
+            "p15-l51-52: unresolved source movement or internal transfer",
+            "p15-l54-54: unresolved source movement or internal transfer",
+            "p15-l55-55: unresolved source movement or internal transfer",
+            "Required total cells are blank, dashed or unresolved; no zero is inferred"
+          ]
+        },
+        {
+          "start": "2021-01-01",
+          "end": "2021-12-31",
+          "issues": [
+            "p16-l24-25: unresolved source movement or internal transfer",
+            "p16-l27-28: unresolved source movement or internal transfer",
+            "p16-l29-29: unresolved source movement or internal transfer",
+            "p16-l30-30: unresolved source movement or internal transfer",
+            "p16-l31-31: unresolved source movement or internal transfer",
+            "p16-l32-32: unresolved source movement or internal transfer"
+          ]
+        }
+      ]
+    },
+    {
+      "ticker": "MTSS",
+      "year": 2022,
+      "pdf_sha256": "ae2da2e15ca9706cc9888b17403bd2337c80b152078fa74b17b600757edb3251",
+      "source": {
+        "pdf": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/multiline-financing-20261212/2022/source.pdf",
+        "pdf_sha256": "ae2da2e15ca9706cc9888b17403bd2337c80b152078fa74b17b600757edb3251"
+      },
+      "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/equity-composition-20261214/MTSS-2022-composition.json",
+      "windows": 2,
+      "composition_candidates": 0,
+      "nodes": 26,
+      "table_issues": [],
+      "unresolved_windows": [
+        {
+          "start": "2021-01-01",
+          "end": "2021-12-31",
+          "issues": [
+            "p15-l39-40: unresolved source movement or internal transfer",
+            "p15-l42-43: unresolved source movement or internal transfer",
+            "p15-l44-44: unresolved source movement or internal transfer",
+            "p15-l45-46: unresolved source movement or internal transfer",
+            "p15-l47-47: unresolved source movement or internal transfer",
+            "p15-l48-48: unresolved source movement or internal transfer"
+          ]
+        },
+        {
+          "start": "2022-01-01",
+          "end": "2022-12-31",
+          "issues": [
+            "p16-l28-29: unresolved source movement or internal transfer",
+            "p16-l31-32: unresolved source movement or internal transfer",
+            "p16-l33-33: unresolved source movement or internal transfer",
+            "p16-l34-34: unresolved source movement or internal transfer",
+            "Required total cells are blank, dashed or unresolved; no zero is inferred"
+          ]
+        }
+      ]
+    },
+    {
+      "ticker": "MTSS",
+      "year": 2023,
+      "pdf_sha256": "8b631a3f90574c2a9b4f4b621b304969cd9e888f37f0c912d34255ec45dfb563",
+      "source": {
+        "pdf": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/multiline-financing-20261212/2023/source.pdf",
+        "pdf_sha256": "8b631a3f90574c2a9b4f4b621b304969cd9e888f37f0c912d34255ec45dfb563"
+      },
+      "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/equity-composition-20261214/MTSS-2023-composition.json",
+      "windows": 2,
+      "composition_candidates": 0,
+      "nodes": 21,
+      "table_issues": [],
+      "unresolved_windows": [
+        {
+          "start": "2022-01-01",
+          "end": "2022-12-31",
+          "issues": [
+            "p16-l23-24: unresolved source movement or internal transfer",
+            "p16-l26-27: unresolved source movement or internal transfer",
+            "p16-l28-28: unresolved source movement or internal transfer"
+          ]
+        },
+        {
+          "start": "2023-01-01",
+          "end": "2023-12-31",
+          "issues": [
+            "p16-l41-41: unresolved source movement or internal transfer"
+          ]
+        }
+      ]
+    },
+    {
+      "ticker": "MTSS",
+      "year": 2024,
+      "pdf_sha256": "3df7e0bf53631d326d041eeb7693c7c5b8166c43c76aca62161575e20ae32870",
+      "source": {
+        "pdf": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/multiline-financing-20261212/2024/source.pdf",
+        "pdf_sha256": "3df7e0bf53631d326d041eeb7693c7c5b8166c43c76aca62161575e20ae32870"
+      },
+      "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/equity-composition-20261214/MTSS-2024-composition.json",
+      "windows": 2,
+      "composition_candidates": 0,
+      "nodes": 20,
+      "table_issues": [],
+      "unresolved_windows": [
+        {
+          "start": "2023-01-01",
+          "end": "2023-12-31",
+          "issues": [
+            "p14-l25-25: unresolved source movement or internal transfer"
+          ]
+        },
+        {
+          "start": "2024-01-01",
+          "end": "2024-12-31",
+          "issues": [
+            "p14-l41-41: unresolved source movement or internal transfer"
+          ]
+        }
+      ]
+    },
+    {
+      "ticker": "MTSS",
+      "year": 2025,
+      "pdf_sha256": "b29c1eae526d930a9b2c8ce8da6749bad296cf0cf1ed6744c88139918b1bc357",
+      "source": {
+        "pdf": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/multiline-financing-20261212/2025/source.pdf",
+        "pdf_sha256": "b29c1eae526d930a9b2c8ce8da6749bad296cf0cf1ed6744c88139918b1bc357"
+      },
+      "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/equity-composition-20261214/MTSS-2025-composition.json",
+      "windows": 2,
+      "composition_candidates": 0,
+      "nodes": 25,
+      "table_issues": [],
+      "unresolved_windows": [
+        {
+          "start": "2024-01-01",
+          "end": "2024-12-31",
+          "issues": [
+            "p13-l23-23: unresolved source movement or internal transfer"
+          ]
+        },
+        {
+          "start": "2025-01-01",
+          "end": "2025-12-31",
+          "issues": [
+            "p13-l26-26: unresolved source movement or internal transfer",
+            "p13-l31-31: comprehensive children are not a contiguous source frontier",
+            "p13-l35-35: unresolved source movement or internal transfer",
+            "p13-l37-38: unresolved source movement or internal transfer",
+            "p13-l39-39: unresolved source movement or internal transfer",
+            "Required total cells are blank, dashed or unresolved; no zero is inferred"
+          ]
+        }
+      ]
+    },
+    {
+      "ticker": "MVID",
+      "year": 2023,
+      "pdf_sha256": "9f5c4cddbf21bfa6ef686ece6dc94f43cb181f4b49c1e061e4d08ea2de785914",
+      "source": {
+        "pdf": "validation/stage4-history-archive-44963506252/pdf/9f5c4cddbf21bfa6ef686ece6dc94f43cb181f4b49c1e061e4d08ea2de785914.pdf",
+        "pdf_sha256": "9f5c4cddbf21bfa6ef686ece6dc94f43cb181f4b49c1e061e4d08ea2de785914"
+      },
+      "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/equity-composition-20261214/MVID-2023-composition.json",
+      "windows": 2,
+      "composition_candidates": 1,
+      "nodes": 8,
+      "table_issues": [],
+      "unresolved_windows": [
+        {
+          "start": "2022-01-01",
+          "end": "2022-12-31",
+          "issues": [
+            "p11-l14-14: unresolved source movement or internal transfer",
+            "p11-l15-15: unresolved source movement or internal transfer",
+            "Required total cells are blank, dashed or unresolved; no zero is inferred"
+          ]
+        }
+      ]
+    },
+    {
+      "ticker": "MVID",
+      "year": 2024,
+      "pdf_sha256": "2e055eb0a75e2d4a5dfb192060255c605d814221455170f009803085eef0e056",
+      "source": {
+        "pdf": "validation/stage4-history-archive-44963506252/pdf/2e055eb0a75e2d4a5dfb192060255c605d814221455170f009803085eef0e056.pdf",
+        "pdf_sha256": "2e055eb0a75e2d4a5dfb192060255c605d814221455170f009803085eef0e056"
+      },
+      "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/equity-composition-20261214/MVID-2024-composition.json",
+      "windows": 2,
+      "composition_candidates": 2,
+      "nodes": 6,
+      "table_issues": [],
+      "unresolved_windows": []
+    },
+    {
+      "ticker": "MVID",
+      "year": 2025,
+      "pdf_sha256": "2111cfe78d10e4d26fc123db2d333f91c3a542f2d5ff9146a23063b31e0f3833",
+      "source": {
+        "pdf": "validation/stage4-history-archive-44963506252/pdf/2111cfe78d10e4d26fc123db2d333f91c3a542f2d5ff9146a23063b31e0f3833.pdf",
+        "pdf_sha256": "2111cfe78d10e4d26fc123db2d333f91c3a542f2d5ff9146a23063b31e0f3833",
+        "raw_ocr_snapshot": "validation/mvid-operating-notes-20261207/fresh/reports/MVID_2025/extraction/pages.json",
+        "raw_ocr_sha256": "3bd5b349b60d2156f9b968a158fd746df9760ccef853373020695d4b4a605330"
+      },
+      "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/equity-composition-20261214/MVID-2025-composition.json",
+      "windows": 2,
+      "composition_candidates": 2,
+      "nodes": 9,
+      "table_issues": [],
+      "unresolved_windows": []
+    },
+    {
+      "ticker": "SGZH",
+      "year": 2021,
+      "pdf_sha256": "807aebac1cdbb8e759314bd1873567ad714988eae1da8b72cd983dea84e0de77",
+      "source": {
+        "pdf": "validation/stage4-history-archive-44963506252/pdf/807aebac1cdbb8e759314bd1873567ad714988eae1da8b72cd983dea84e0de77.pdf",
+        "pdf_sha256": "807aebac1cdbb8e759314bd1873567ad714988eae1da8b72cd983dea84e0de77"
+      },
+      "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/equity-composition-20261214/SGZH-2021-composition.json",
+      "windows": 2,
+      "composition_candidates": 0,
+      "nodes": 19,
+      "table_issues": [],
+      "unresolved_windows": [
+        {
+          "start": "2020-01-01",
+          "end": "2020-12-31",
+          "issues": [
+            "p13-l18-18: unresolved source movement or internal transfer",
+            "p13-l19-19: unresolved source movement or internal transfer",
+            "p13-l20-20: unresolved source movement or internal transfer",
+            "p13-l21-21: unresolved source movement or internal transfer",
+            "Required total cells are blank, dashed or unresolved; no zero is inferred"
+          ]
+        },
+        {
+          "start": "2021-01-01",
+          "end": "2021-12-31",
+          "issues": [
+            "p13-l26-27: unresolved source movement or internal transfer",
+            "p13-l28-29: unresolved source movement or internal transfer",
+            "p13-l31-31: unresolved source movement or internal transfer",
+            "p13-l32-32: unresolved source movement or internal transfer",
+            "Required total cells are blank, dashed or unresolved; no zero is inferred"
+          ]
+        }
+      ]
+    },
+    {
+      "ticker": "SGZH",
+      "year": 2022,
+      "pdf_sha256": "5fdc407326433bea53855e1aeaaf6e569e483bfac65cf93903a5901e930dbf90",
+      "source": {
+        "pdf": "validation/stage4-history-archive-44963506252/pdf/5fdc407326433bea53855e1aeaaf6e569e483bfac65cf93903a5901e930dbf90.pdf",
+        "pdf_sha256": "5fdc407326433bea53855e1aeaaf6e569e483bfac65cf93903a5901e930dbf90"
+      },
+      "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/equity-composition-20261214/SGZH-2022-composition.json",
+      "windows": 2,
+      "composition_candidates": 0,
+      "nodes": 18,
+      "table_issues": [],
+      "unresolved_windows": [
+        {
+          "start": "2021-01-01",
+          "end": "2021-12-31",
+          "issues": [
+            "p11-l20-21: unresolved source movement or internal transfer",
+            "p11-l22-23: unresolved source movement or internal transfer",
+            "p11-l25-25: unresolved source movement or internal transfer",
+            "p11-l26-26: unresolved source movement or internal transfer",
+            "Required total cells are blank, dashed or unresolved; no zero is inferred"
+          ]
+        },
+        {
+          "start": "2022-01-01",
+          "end": "2022-12-31",
+          "issues": [
+            "p11-l33-33: unresolved source movement or internal transfer",
+            "p11-l34-34: unresolved source movement or internal transfer",
+            "p11-l35-35: unresolved source movement or internal transfer",
+            "Required total cells are blank, dashed or unresolved; no zero is inferred"
+          ]
+        }
+      ]
+    },
+    {
+      "ticker": "SGZH",
+      "year": 2023,
+      "pdf_sha256": "03c6d58c3eab45dd06652ff73a5ff8fdb43b224b0991ae499cc423f7c6f9464a",
+      "source": {
+        "pdf": "validation/stage4-history-archive-44963506252/pdf/03c6d58c3eab45dd06652ff73a5ff8fdb43b224b0991ae499cc423f7c6f9464a.pdf",
+        "pdf_sha256": "03c6d58c3eab45dd06652ff73a5ff8fdb43b224b0991ae499cc423f7c6f9464a"
+      },
+      "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/equity-composition-20261214/SGZH-2023-composition.json",
+      "windows": 2,
+      "composition_candidates": 0,
+      "nodes": 13,
+      "table_issues": [],
+      "unresolved_windows": [
+        {
+          "start": "2022-01-01",
+          "end": "2022-12-31",
+          "issues": [
+            "p10-l20-20: unresolved source movement or internal transfer",
+            "p10-l21-21: unresolved source movement or internal transfer"
+          ]
+        },
+        {
+          "start": "2023-01-01",
+          "end": "2023-12-31",
+          "issues": [
+            "p10-l30-30: unresolved source movement or internal transfer"
+          ]
+        }
+      ]
+    },
+    {
+      "ticker": "SGZH",
+      "year": 2024,
+      "pdf_sha256": "89a72bb9435f8cb1f288dc56568e1c5d724da23b9a1624c5ea2f79797cb520e6",
+      "source": {
+        "pdf": "validation/stage4-history-archive-44963506252/pdf/89a72bb9435f8cb1f288dc56568e1c5d724da23b9a1624c5ea2f79797cb520e6.pdf",
+        "pdf_sha256": "89a72bb9435f8cb1f288dc56568e1c5d724da23b9a1624c5ea2f79797cb520e6"
+      },
+      "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/equity-composition-20261214/SGZH-2024-composition.json",
+      "windows": 2,
+      "composition_candidates": 1,
+      "nodes": 11,
+      "table_issues": [],
+      "unresolved_windows": [
+        {
+          "start": "2023-01-01",
+          "end": "2023-12-31",
+          "issues": [
+            "p10-l17-17: unresolved source movement or internal transfer"
+          ]
+        }
+      ]
+    },
+    {
+      "ticker": "SGZH",
+      "year": 2025,
+      "pdf_sha256": "dfee1f58da6d1fe1468d0537aa7dbf0e52a4effceda76d69bb39d90050454664",
+      "source": {
+        "pdf": "validation/stage4-history-archive-44963506252/pdf/dfee1f58da6d1fe1468d0537aa7dbf0e52a4effceda76d69bb39d90050454664.pdf",
+        "pdf_sha256": "dfee1f58da6d1fe1468d0537aa7dbf0e52a4effceda76d69bb39d90050454664"
+      },
+      "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/equity-composition-20261214/SGZH-2025-composition.json",
+      "windows": 2,
+      "composition_candidates": 2,
+      "nodes": 9,
+      "table_issues": [],
+      "unresolved_windows": []
+    }
+  ],
+  "source_examples": [
+    {
+      "ticker": "MVID",
+      "year": 2025,
+      "page": 10,
+      "composition_candidate_complete": true,
+      "opening_literal_date": "2024-12-31",
+      "nodes": [
+        {
+          "id": "p10-l15-15",
+          "kind": "opening",
+          "caption_parts": [
+            {
+              "line": 15,
+              "raw_caption": "Остаток на 31 декабря 2024 года"
+            }
+          ],
+          "evidence": {
+            "page": 10,
+            "start_line": 15,
+            "end_line": 15
+          }
+        },
+        {
+          "id": "p10-l16-16",
+          "kind": "profit",
+          "caption_parts": [
+            {
+              "line": 16,
+              "raw_caption": "Убыток за период"
+            }
+          ],
+          "evidence": {
+            "page": 10,
+            "start_line": 16,
+            "end_line": 16
+          }
+        },
+        {
+          "id": "p10-l17-17",
+          "kind": "other_comprehensive",
+          "caption_parts": [
+            {
+              "line": 17,
+              "raw_caption": "Прочий совокупный доход за период"
+            }
+          ],
+          "evidence": {
+            "page": 10,
+            "start_line": 17,
+            "end_line": 17
+          }
+        },
+        {
+          "id": "p10-l18-18",
+          "kind": "comprehensive",
+          "caption_parts": [
+            {
+              "line": 18,
+              "raw_caption": "Итого совокупный расход за период"
+            }
+          ],
+          "evidence": {
+            "page": 10,
+            "start_line": 18,
+            "end_line": 18
+          }
+        },
+        {
+          "id": "p10-l19-19",
+          "kind": "owner_contribution",
+          "caption_parts": [
+            {
+              "line": 19,
+              "raw_caption": "Оплаченный акционерами капитал"
+            }
+          ],
+          "evidence": {
+            "page": 10,
+            "start_line": 19,
+            "end_line": 19
+          }
+        },
+        {
+          "id": "p10-l20-20",
+          "kind": "closing",
+          "caption_parts": [
+            {
+              "line": 20,
+              "raw_caption": "Остаток на 31 декабря 2025 года"
+            }
+          ],
+          "evidence": {
+            "page": 10,
+            "start_line": 20,
+            "end_line": 20
+          }
+        }
+      ],
+      "graph": {
+        "edges": [
+          {
+            "parent": "p10-l18-18",
+            "children": [
+              "p10-l16-16",
+              "p10-l17-17"
+            ],
+            "operation": "comprehensive_components",
+            "all_total_members_numeric": true
+          },
+          {
+            "parent": "p10-l20-20",
+            "children": [
+              "p10-l15-15",
+              "p10-l18-18",
+              "p10-l19-19"
+            ],
+            "operation": "opening_plus_movements",
+            "all_total_members_numeric": true
+          }
+        ],
+        "closing_frontier": [
+          "p10-l15-15",
+          "p10-l18-18",
+          "p10-l19-19"
+        ],
+        "issues": []
+      },
+      "financial_admission": false
+    },
+    {
+      "ticker": "SGZH",
+      "year": 2025,
+      "page": 9,
+      "composition_candidate_complete": true,
+      "opening_literal_date": "2024-12-31",
+      "nodes": [
+        {
+          "id": "p9-l14-14",
+          "kind": "opening",
+          "caption_parts": [
+            {
+              "line": 14,
+              "raw_caption": "3 1 декабря 2024 года"
+            }
+          ],
+          "evidence": {
+            "page": 9,
+            "start_line": 14,
+            "end_line": 14
+          }
+        },
+        {
+          "id": "p9-l15-15",
+          "kind": "combined_profit_comprehensive",
+          "caption_parts": [
+            {
+              "line": 15,
+              "raw_caption": "Чистый убыток и совокупный расход за        год"
+            }
+          ],
+          "evidence": {
+            "page": 9,
+            "start_line": 15,
+            "end_line": 15
+          }
+        },
+        {
+          "id": "p9-l16-16",
+          "kind": "share_issuance",
+          "caption_parts": [
+            {
+              "line": 16,
+              "raw_caption": "Эмиссионный доход от размещения акций                       19"
+            }
+          ],
+          "evidence": {
+            "page": 9,
+            "start_line": 16,
+            "end_line": 16
+          }
+        },
+        {
+          "id": "p9-l17-17",
+          "kind": "dividends_restored",
+          "caption_parts": [
+            {
+              "line": 17,
+              "raw_caption": "Невостребованные дивиденды"
+            }
+          ],
+          "evidence": {
+            "page": 9,
+            "start_line": 17,
+            "end_line": 17
+          }
+        },
+        {
+          "id": "p9-l18-18",
+          "kind": "nci_purchase",
+          "caption_parts": [
+            {
+              "line": 18,
+              "raw_caption": "Выкуп неконтролирующих долей владения"
+            }
+          ],
+          "evidence": {
+            "page": 9,
+            "start_line": 18,
+            "end_line": 18
+          }
+        },
+        {
+          "id": "p9-l19-19",
+          "kind": "closing",
+          "caption_parts": [
+            {
+              "line": 19,
+              "raw_caption": "3 1 декабря 2025 года"
+            }
+          ],
+          "evidence": {
+            "page": 9,
+            "start_line": 19,
+            "end_line": 19
+          }
+        }
+      ],
+      "graph": {
+        "edges": [
+          {
+            "parent": "p9-l19-19",
+            "children": [
+              "p9-l14-14",
+              "p9-l15-15",
+              "p9-l16-16",
+              "p9-l17-17",
+              "p9-l18-18"
+            ],
+            "operation": "opening_plus_movements",
+            "all_total_members_numeric": true
+          }
+        ],
+        "closing_frontier": [
+          "p9-l14-14",
+          "p9-l15-15",
+          "p9-l16-16",
+          "p9-l17-17",
+          "p9-l18-18"
+        ],
+        "issues": []
+      },
+      "financial_admission": false
+    },
+    {
+      "ticker": "MTSS",
+      "year": 2025,
+      "page": 13,
+      "composition_candidate_complete": false,
+      "opening_literal_date": "2024-12-31",
+      "nodes": [
+        {
+          "id": "p13-l24-24",
+          "kind": "opening",
+          "caption_parts": [
+            {
+              "line": 24,
+              "raw_caption": "Сальдо на 31 декабря 2024 года"
+            }
+          ],
+          "evidence": {
+            "page": 13,
+            "start_line": 24,
+            "end_line": 24
+          }
+        },
+        {
+          "id": "p13-l25-25",
+          "kind": "profit",
+          "caption_parts": [
+            {
+              "line": 25,
+              "raw_caption": "Прибыль за период"
+            }
+          ],
+          "evidence": {
+            "page": 13,
+            "start_line": 25,
+            "end_line": 25
+          }
+        },
+        {
+          "id": "p13-l26-26",
+          "kind": "unresolved",
+          "caption_parts": [
+            {
+              "line": 26,
+              "raw_caption": "Переоценка основных средств (Прим. 19)"
+            }
+          ],
+          "evidence": {
+            "page": 13,
+            "start_line": 26,
+            "end_line": 26
+          }
+        },
+        {
+          "id": "p13-l27-28",
+          "kind": "comprehensive_component",
+          "caption_parts": [
+            {
+              "line": 27,
+              "raw_caption": "Эффект от пересчета в валюту представления отчетности, за вычетом"
+            },
+            {
+              "line": 28,
+              "raw_caption": "налога на прибыль"
+            }
+          ],
+          "evidence": {
+            "page": 13,
+            "start_line": 27,
+            "end_line": 28
+          }
+        },
+        {
+          "id": "p13-l29-30",
+          "kind": "comprehensive_component",
+          "caption_parts": [
+            {
+              "line": 29,
+              "raw_caption": "Изменение справедливой стоимости инвестиций, за вычетом налога на"
+            },
+            {
+              "line": 30,
+              "raw_caption": "прибыль"
+            }
+          ],
+          "evidence": {
+            "page": 13,
+            "start_line": 29,
+            "end_line": 30
+          }
+        },
+        {
+          "id": "p13-l31-31",
+          "kind": "comprehensive",
+          "caption_parts": [
+            {
+              "line": 31,
+              "raw_caption": "Итого совокупный доход за период"
+            }
+          ],
+          "evidence": {
+            "page": 13,
+            "start_line": 31,
+            "end_line": 31
+          }
+        },
+        {
+          "id": "p13-l32-32",
+          "kind": "share_based_payments",
+          "caption_parts": [
+            {
+              "line": 32,
+              "raw_caption": "Опционы, выданные по программам вознаграждения работников"
+            }
+          ],
+          "evidence": {
+            "page": 13,
+            "start_line": 32,
+            "end_line": 32
+          }
+        },
+        {
+          "id": "p13-l33-33",
+          "kind": "owner_interest_change",
+          "caption_parts": [
+            {
+              "line": 33,
+              "raw_caption": "Изменение доли неконтролирующих акционеров             (Прим. 32)"
+            }
+          ],
+          "evidence": {
+            "page": 13,
+            "start_line": 33,
+            "end_line": 33
+          }
+        },
+        {
+          "id": "p13-l34-34",
+          "kind": "dividends_declared",
+          "caption_parts": [
+            {
+              "line": 34,
+              "raw_caption": "Дивиденды, объявленные ПАО «МТС»"
+            }
+          ],
+          "evidence": {
+            "page": 13,
+            "start_line": 34,
+            "end_line": 34
+          }
+        },
+        {
+          "id": "p13-l35-35",
+          "kind": "unresolved",
+          "caption_parts": [
+            {
+              "line": 35,
+              "raw_caption": "Дивиденды неконтролирующим акционерам"
+            }
+          ],
+          "evidence": {
+            "page": 13,
+            "start_line": 35,
+            "end_line": 35
+          }
+        },
+        {
+          "id": "p13-l36-36",
+          "kind": "dividends_restored",
+          "caption_parts": [
+            {
+              "line": 36,
+              "raw_caption": "Невостребованные дивиденды за 2021           (Прим. 32)"
+            }
+          ],
+          "evidence": {
+            "page": 13,
+            "start_line": 36,
+            "end_line": 36
+          }
+        },
+        {
+          "id": "p13-l37-38",
+          "kind": "unresolved",
+          "caption_parts": [
+            {
+              "line": 37,
+              "raw_caption": "Реклассификация резерва переоценки основных средств по мере"
+            },
+            {
+              "line": 38,
+              "raw_caption": "использования"
+            }
+          ],
+          "evidence": {
+            "page": 13,
+            "start_line": 37,
+            "end_line": 38
+          }
+        },
+        {
+          "id": "p13-l39-39",
+          "kind": "other_movement_unresolved",
+          "caption_parts": [
+            {
+              "line": 39,
+              "raw_caption": "Прочее"
+            }
+          ],
+          "evidence": {
+            "page": 13,
+            "start_line": 39,
+            "end_line": 39
+          }
+        },
+        {
+          "id": "p13-l40-40",
+          "kind": "closing",
+          "caption_parts": [
+            {
+              "line": 40,
+              "raw_caption": "Сальдо на 31 декабря 2025 года"
+            }
+          ],
+          "evidence": {
+            "page": 13,
+            "start_line": 40,
+            "end_line": 40
+          }
+        }
+      ],
+      "graph": {
+        "edges": [
+          {
+            "parent": "p13-l40-40",
+            "children": [
+              "p13-l24-24",
+              "p13-l25-25",
+              "p13-l26-26",
+              "p13-l27-28",
+              "p13-l29-30",
+              "p13-l31-31",
+              "p13-l32-32",
+              "p13-l33-33",
+              "p13-l34-34",
+              "p13-l35-35",
+              "p13-l36-36",
+              "p13-l37-38",
+              "p13-l39-39"
+            ],
+            "operation": "opening_plus_movements",
+            "all_total_members_numeric": false
+          }
+        ],
+        "closing_frontier": [
+          "p13-l24-24",
+          "p13-l25-25",
+          "p13-l26-26",
+          "p13-l27-28",
+          "p13-l29-30",
+          "p13-l31-31",
+          "p13-l32-32",
+          "p13-l33-33",
+          "p13-l34-34",
+          "p13-l35-35",
+          "p13-l36-36",
+          "p13-l37-38",
+          "p13-l39-39"
+        ],
+        "issues": [
+          "p13-l26-26: unresolved source movement or internal transfer",
+          "p13-l31-31: comprehensive children are not a contiguous source frontier",
+          "p13-l35-35: unresolved source movement or internal transfer",
+          "p13-l37-38: unresolved source movement or internal transfer",
+          "p13-l39-39: unresolved source movement or internal transfer",
+          "Required total cells are blank, dashed or unresolved; no zero is inferred"
+        ]
+      },
+      "financial_admission": false
+    }
+  ],
+  "negative_cases": {
+    "cases": [
+      {
+        "case": "missing_paid_capital",
+        "rejected": true,
+        "envelope_hash_recomputed": true
+      },
+      {
+        "case": "double_profit",
+        "rejected": true,
+        "envelope_hash_recomputed": true
+      },
+      {
+        "case": "wrong_subtotal_member",
+        "rejected": true,
+        "envelope_hash_recomputed": true
+      },
+      {
+        "case": "renamed_source_caption",
+        "rejected": true,
+        "envelope_hash_recomputed": true
+      },
+      {
+        "case": "january_relabelled",
+        "rejected": true,
+        "envelope_hash_recomputed": true
+      },
+      {
+        "case": "forced_admission",
+        "rejected": true,
+        "envelope_hash_recomputed": true
+      }
+    ],
+    "rejected": 6,
+    "source_and_report_files_modified": false,
+    "financial_admission": false,
+    "provider_calls": 0
+  },
+  "tests": {
+    "full_passed": 2101,
+    "full_seconds": 471.52,
+    "full_suite_groups": 4,
+    "all_collected_nodes_covered_once": true,
+    "focused_passed": 223,
+    "focused_overlaps_full": true,
+    "new_generic_tests": 31,
+    "original_source_negative_cases": 6,
+    "original_corpus_replayed_twice": true,
+    "cli_equals_original_corpus_report": true
+  },
+  "preservation": {
+    "baseline_databases_unchanged": 231,
+    "new_databases": 0,
+    "previous_financial_runtime_files_unchanged": 369,
+    "legacy_equity_inventory_v5_on_all_13_unchanged": true,
+    "previous_acceptance": "docs/validation/ifrs_general_equity_ocr_contract_check.json",
+    "previous_acceptance_sha256": "2d4e8dc4d56822dd55379fbe00ef1dad31629717ac4f20891712e7c70e68e221",
+    "main_and_index_unchanged": true
+  },
+  "provider_calls": 0,
+  "new_ocr_calls": 0,
+  "new_source_values": 0,
+  "issuer_or_pdf_profiles_added": false,
+  "financial_admission": false,
+  "full_equity_bridge_accepted": false,
+  "comparability_approved": false,
+  "primary_numeric_candidate_counts_unchanged": {
+    "numeric_candidate": 595,
+    "unresolved": 1380,
+    "blank": 1
+  },
+  "equity_numeric_candidate_counts_unchanged": {
+    "numeric_candidate": 208,
+    "unresolved": 52
+  },
+  "limitations": [
+    "Eight structural candidates do not mean eight financially accepted equity bridges; eighteen windows remain unresolved.",
+    "Two windows may share one physical balance row in different date roles. The 210 nodes count source-row occurrences, not new monetary observations.",
+    "Amounts are not extracted, compared or balanced here. No new fact/status/dictionary/default/cache/SQLite behavior is introduced.",
+    "Source preparation basis, perimeter, disclosures, other layouts and historical comparability remain separate requirements."
+  ],
+  "next_actions": [
+    "Connect complete source composition to general monetary component definitions and independent composition admission; keep legacy reviewed-PDF catalogs outside the general route.",
+    "Resolve unknown movements and internal transfers through explicit source evidence and a dedicated neutral-transfer contract, without inferring zero.",
+    "Continue other primary/note coverage and independent layout/comparability checks."
+  ]
+}
