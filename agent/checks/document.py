@@ -199,7 +199,7 @@ def reconcile_document(sources: list[tuple[str, sqlite3.Connection]], pdf: PDFTe
         if metadata is not None and identity != metadata:
             raise ValueError('Нельзя объединять разные выпуски или окна отчётности')
         metadata = identity
-        source_runs={source['extraction_sha256'] for _,source in loaded}
+        source_runs={source['extraction_sha256'] for _,source in loaded if source.get('extraction_sha256')}
         for digest in source_runs:
             raw=conn.execute('SELECT value FROM meta WHERE key=?',(f"ifrs_extraction:{document['id']}:{digest}",)).fetchone()
             run=json.loads(raw['value'])
