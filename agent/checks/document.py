@@ -192,12 +192,22 @@ def reconcile_document(sources: list[tuple[str, sqlite3.Connection]], pdf: PDFTe
     if not sources:
         raise ValueError('Нужна хотя бы одна БД исходных извлечений')
     facts, origins, by_signature, metadata = [], [], {}, None
+    composition_scopes={};composition_admissions=[]
     for label, conn in sources:
         document, loaded = load_document(conn, pdf, ticker)
         identity = {key: document[key] for key in ('url', 'standard', 'period_start', 'period_end', 'period_type')}
         if metadata is not None and identity != metadata:
             raise ValueError('Нельзя объединять разные выпуски или окна отчётности')
         metadata = identity
+        source_runs={source['extraction_sha256'] for _,source in loaded}
+        for digest in source_runs:
+            raw=conn.execute('SELECT value FROM meta WHERE key=?',(f"ifrs_extraction:{document['id']}:{digest}",)).fetchone()
+            run=json.loads(raw['value'])
+            if run.get('text_processing',{}).get('equity_composition_version')==1:
+                scope=run['text_processing']['equity_composition_scope'];composition_scopes[scope['sha256']]=scope
+        if composition_scopes:
+            from agent.extract.equity_admission import load_admitted
+            composition_admissions.extend(load_admitted(conn,pdf,ticker))
         for fact, source in loaded:
             payload = asdict(fact)
             payload.pop('model_raw_value', None)
@@ -209,11 +219,14 @@ def reconcile_document(sources: list[tuple[str, sqlite3.Connection]], pdf: PDFTe
                 origins.append([])
             origins[by_signature[signature]].append({'database': label, **source})
     period = Period(date.fromisoformat(metadata['period_start']), date.fromisoformat(metadata['period_end']), metadata['period_type'])
-    review = compile_source_links(pdf, period)
-    reviewed_document = compile_reviewed_tables(pdf, period)
+    review = None if composition_scopes else compile_source_links(pdf, period)
+    reviewed_document = None if composition_scopes else compile_reviewed_tables(pdf, period)
     if reviewed_document:
         validate_reviewed_columns(facts,reviewed_document,pdf.pages)
-    checks, statuses = validate_financials(tuple(facts),equity_plans=compile_plans(pdf,period),cash_plans=compile_cash_sections(pdf,period),debt_plans=compile_debt_bridges(pdf,period),source_review=review,reviewed_document=reviewed_document)
+    checks, statuses = validate_financials(tuple(facts),equity_plans=() if composition_scopes else compile_plans(pdf,period),cash_plans=() if composition_scopes else compile_cash_sections(pdf,period),debt_plans=() if composition_scopes else compile_debt_bridges(pdf,period),source_review=review,reviewed_document=reviewed_document)
+    if composition_scopes:
+        from agent.extract.equity_money import reconciliation_checks
+        checks=tuple(checks)+reconciliation_checks(tuple(facts),composition_scopes.values(),composition_admissions)
     inherited = {index for index, references in enumerate(origins)
                  if any(source['stored_status'] == 'расхождение' for source in references)}
     newly_disputed = {index for index, status in enumerate(statuses) if status == 'расхождение'}
@@ -236,6 +249,7 @@ def reconcile_document(sources: list[tuple[str, sqlite3.Connection]], pdf: PDFTe
     complete = all(family['status'] == 'пройдено' for family in families)
     discrepancies = any(check['status'] == 'расхождение' for check in output)
     return {'ticker': ticker, 'pdf_sha256': pdf.sha256, **metadata, 'source_integrity_verified': True,
+            **({'equity_composition_admissions':composition_admissions} if composition_scopes else {}),
             'source_observations_count': sum(map(len, origins)), 'distinct_facts_count': len(facts),
             'reviewed_position_coverage': reviewed_position_coverage(reviewed_document,facts,origins),
             'checks': output, 'check_status_counts': dict(Counter(check['status'] for check in output)),

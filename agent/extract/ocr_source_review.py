@@ -78,7 +78,11 @@ def _revalidate_general_fact(pdf: PDFText, run: dict, fact: dict, context: dict,
         options={}
         if scoped_ocr:
             from agent.extract.equity_coverage import schema_validator
-            options['source_observation_validator']=schema_validator(run['text_processing']['equity_source_scope'],period)
+            additional=()
+            if run['text_processing'].get('equity_composition_version')==1:
+                from agent.extract.equity_money import all_extras
+                additional=all_extras(run['text_processing']['equity_composition_scope'],period)
+            options['source_observation_validator']=schema_validator(run['text_processing']['equity_source_scope'],period,additional_bindings=additional)
             if verification_cache is not None and source_run_key:verification_cache[cache_key]=options
     parse_extraction(json.dumps({**payload,'facts':[row],'warnings':[]},ensure_ascii=False),pdf.pages,
         ticker=ticker,period=period,entity_token=context['entity_name'],line_items=config.line_items() if line_items is None else line_items,**options)

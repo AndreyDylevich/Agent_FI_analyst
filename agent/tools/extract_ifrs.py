@@ -44,6 +44,7 @@ def main(argv: list[str] | None = None, *, prepared_pdf: PDFText | None = None) 
     parser.add_argument('--note-scope-version',type=int,choices=[6,8],help='Версия общих границ и тем нумерованных примечаний')
     parser.add_argument('--source-coverage-version',type=int,choices=[5,6],help='Версия контроля охвата и распределения прибыли')
     parser.add_argument('--equity-scope-version',type=int,choices=[2,3,5],help='Явные колонки владельцев и роли датированных блоков капитала')
+    parser.add_argument('--equity-composition-version',type=int,choices=[1],help='Общий денежный состав капитала; требует equity scope v5')
     parser.add_argument('--item', choices=sorted(items), action='append')
     parser.add_argument('--metric', choices=sorted(REGISTRY), action='append')
     parser.add_argument('--ocr', action=argparse.BooleanOptionalAction,default=True,help='OCR только для страниц без читаемого текста')
@@ -57,6 +58,8 @@ def main(argv: list[str] | None = None, *, prepared_pdf: PDFText | None = None) 
     parser.add_argument('--cached-only',action='store_true',help='Повторная проверка только сохранённых ответов, без ключа/API модели')
     args = parser.parse_args(argv)
     reference_mode=args.reference_mode or args.reviewed_tables or args.reviewed_catalog is not None
+    if args.equity_composition_version is not None and (args.equity_scope_version!=5 or reference_mode):
+        parser.error('Денежный состав требует общего извлечения с --equity-scope-version 5')
     if args.equity_scope_version is not None and (reference_mode or args.source_scope_version!=1 or not args.compact_contract):
         parser.error('Капитал v2 требует общего компактного извлечения с --source-scope-version 1')
     if args.source_coverage_version==6 and (reference_mode or args.source_scope_version!=1):parser.error('Охват 6 требует общего извлечения с --source-scope-version 1')
@@ -76,7 +79,7 @@ def main(argv: list[str] | None = None, *, prepared_pdf: PDFText | None = None) 
     if args.item:
         items = {key: items[key] for key in args.item}
     elif not reference_mode:
-        items = config.extraction_items()
+        items = (config.extraction_items(equity_composition=True) if args.equity_composition_version==1 else config.extraction_items())
     report = {'ok': False, 'ticker': args.ticker, 'financial_audit_complete': False, 'messages_sent': 0,
               'cached_only':args.cached_only,'extraction_mode':'reference' if reference_mode else 'general'}
     original_ocr = None
@@ -112,6 +115,7 @@ def main(argv: list[str] | None = None, *, prepared_pdf: PDFText | None = None) 
             if args.note_scope_version is not None:options['note_scope_version']=args.note_scope_version
             if args.source_coverage_version is not None:options['source_coverage_version']=args.source_coverage_version
             if args.equity_scope_version is not None:options['equity_scope_version']=args.equity_scope_version
+            if args.equity_composition_version is not None:options['equity_composition_version']=args.equity_composition_version
             run = extract_pdf(text, provider, ticker=args.ticker, entity_token=entity_token, period=period,
                               line_items=items, output=args.output, **options)
         report.update(pdf_sha256=run.pdf_sha256, text_processing=run.text_processing, batches=run.batches, contexts=run.contexts,

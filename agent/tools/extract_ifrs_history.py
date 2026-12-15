@@ -51,6 +51,7 @@ def main(argv=None):
     parser.add_argument('--note-scope-version',type=int,choices=[6,8])
     parser.add_argument('--source-coverage-version',type=int,choices=[5,6])
     parser.add_argument('--equity-scope-version',type=int,choices=[2,3,5])
+    parser.add_argument('--equity-composition-version',type=int,choices=[1])
     parser.add_argument('--item',choices=sorted(config.line_items()),action='append')
     parser.add_argument('--ocr',action=argparse.BooleanOptionalAction,default=True)
     parser.add_argument('--max-ocr-pages',type=int,default=12)
@@ -63,6 +64,10 @@ def main(argv=None):
     parser.add_argument('--prepare-text-only',action='store_true')
     parser.add_argument('--reference-mode',action='store_true',help='Явная проверка размеченных эталонов; обычное извлечение их не использует')
     args=parser.parse_args(argv)
+    if args.equity_composition_version is not None and (args.equity_scope_version!=5 or args.reference_mode):
+        parser.error('Денежный состав требует общего извлечения с --equity-scope-version 5')
+    if args.equity_composition_version is not None and ('equity' not in args.sections or args.forms_profile):
+        parser.error('Денежный состав требует явного --sections equity без legacy forms-profile')
     if args.ocr_archive and (args.reference_mode or args.prepare_text_only or not args.ocr):
         parser.error('Исходный OCR-архив требует общего извлечения с OCR, без эталона/подготовки')
     if args.equity_scope_version is not None and (args.reference_mode or args.source_scope_version!=1):
@@ -88,7 +93,9 @@ def main(argv=None):
         args.item=list({'interest_notes':INTEREST_NOTE_ITEMS,'lease_notes':LEASE_NOTE_ITEMS,'debt_notes':DEBT_NOTE_ITEMS,
                         'ebitda_notes':EBITDA_NOTE_ITEMS}[args.forms_profile])
     if not args.reference_mode:
-        common=config.extraction_items()
+        common=(config.extraction_items(equity_composition=True) if args.equity_composition_version==1 else config.extraction_items())
+        if args.equity_composition_version==1 and not args.item:
+            args.item=sorted(k for k,item in common.items() if 'equity' in config.source_forms(item))
         if default_balance:
             args.item=sorted(k for k,item in common.items() if 'balance' in config.source_forms(item))
     if args.db.resolve()==db.DB_PATH.resolve():parser.error('Для первичной истории нужна отдельная проверочная БД')
@@ -184,6 +191,7 @@ def main(argv=None):
         if args.note_scope_version is not None:command.extend(['--note-scope-version',str(args.note_scope_version)])
         if args.source_coverage_version is not None:command.extend(['--source-coverage-version',str(args.source_coverage_version)])
         if args.equity_scope_version is not None:command.extend(['--equity-scope-version',str(args.equity_scope_version)])
+        if args.equity_composition_version is not None:command.extend(['--equity-composition-version',str(args.equity_composition_version)])
         # Общий путь использует тот же текст, по которому уже подтверждён контекст выпуска.
         # Это особенно важно для полного OCR: повторное распознавание не требуется.
         code=extract_main(command,prepared_pdf=pdf) if not args.reference_mode else extract_main(command)

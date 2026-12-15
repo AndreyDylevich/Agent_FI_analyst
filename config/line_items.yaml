@@ -8946,3 +8946,105 @@ items:
       ru: []
       en: []
     rsbu_codes: []
+
+  # Общие определения состава капитала: только явный opt-in, прежний словарь извлечения сохранён.
+  - id: eq_movement_oci_total
+    statement: equity
+    equity_composition_only: true
+    name: Прочий совокупный доход всей группы
+    sign: natural
+    notes: Только явная колонка общего капитала, точная строка и окно исходного графа. Не денежный поток. Совмещённое определение не разделять; прочерк и отсутствие не являются нулём.
+    ifrs_synonyms:
+      ru: [Прочий совокупный доход за период]
+      en: [Other comprehensive income]
+    rsbu_codes: []
+  - id: eq_movement_owner_contribution_total
+    statement: equity
+    equity_composition_only: true
+    name: Взносы владельцев в общий капитал
+    sign: natural
+    notes: Только явная колонка общего капитала, точная строка и окно исходного графа. Не денежный поток. Совмещённое определение не разделять; прочерк и отсутствие не являются нулём.
+    ifrs_synonyms:
+      ru: [Оплаченный акционерами капитал]
+      en: [Capital contributions]
+    rsbu_codes: []
+  - id: eq_movement_share_issuance_total
+    statement: equity
+    equity_composition_only: true
+    name: Эффект выпуска акций в общем капитале
+    sign: natural
+    notes: Только явная колонка общего капитала, точная строка и окно исходного графа. Не денежный поток. Совмещённое определение не разделять; прочерк и отсутствие не являются нулём.
+    ifrs_synonyms:
+      ru: [Эмиссионный доход от размещения акций]
+      en: [Share issuance]
+    rsbu_codes: []
+  - id: eq_movement_dividends_declared_total
+    statement: equity
+    equity_composition_only: true
+    name: Объявленные дивиденды в общем капитале
+    sign: natural
+    notes: Только явная колонка общего капитала, точная строка и окно исходного графа. Не денежный поток. Совмещённое определение не разделять; прочерк и отсутствие не являются нулём.
+    ifrs_synonyms:
+      ru: [Дивиденды объявленные]
+      en: [Dividends declared]
+    rsbu_codes: []
+  - id: eq_movement_dividends_restored_total
+    statement: equity
+    equity_composition_only: true
+    name: Восстановленные дивиденды в общем капитале
+    sign: natural
+    notes: Только явная колонка общего капитала, точная строка и окно исходного графа. Не денежный поток. Совмещённое определение не разделять; прочерк и отсутствие не являются нулём.
+    ifrs_synonyms:
+      ru: [Невостребованные дивиденды]
+      en: [Unclaimed dividends]
+    rsbu_codes: []
+  - id: eq_movement_nci_purchase_total
+    statement: equity
+    equity_composition_only: true
+    name: Эффект выкупа неконтролирующих долей в общем капитале
+    sign: natural
+    notes: Только явная колонка общего капитала, точная строка и окно исходного графа. Не денежный поток. Совмещённое определение не разделять; прочерк и отсутствие не являются нулём.
+    ifrs_synonyms:
+      ru: [Выкуп неконтролирующих долей владения]
+      en: [Purchase of non-controlling interests]
+    rsbu_codes: []
+  - id: eq_movement_share_based_payments_total
+    statement: equity
+    equity_composition_only: true
+    name: Вознаграждение акциями в общем капитале
+    sign: natural
+    notes: Только явная колонка общего капитала, точная строка и окно исходного графа. Не денежный поток. Совмещённое определение не разделять; прочерк и отсутствие не являются нулём.
+    ifrs_synonyms:
+      ru: [Опционы по программам вознаграждения работников]
+      en: [Share-based payments]
+    rsbu_codes: []
+  - id: eq_movement_owner_interest_change_total
+    statement: equity
+    equity_composition_only: true
+    name: Изменение долей владельцев в общем капитале
+    sign: natural
+    notes: Только явная колонка общего капитала, точная строка и окно исходного графа. Не денежный поток. Совмещённое определение не разделять; прочерк и отсутствие не являются нулём.
+    ifrs_synonyms:
+      ru: [Изменение доли неконтролирующих акционеров]
+      en: [Changes in non-controlling interests]
+    rsbu_codes: []
+  - id: eq_movement_combined_profit_comprehensive_total
+    statement: equity
+    equity_composition_only: true
+    name: Совмещённый итог прибыли и совокупного дохода всей группы
+    sign: natural
+    notes: Только явная колонка общего капитала, точная строка и окно исходного графа. Не денежный поток. Совмещённое определение не разделять; прочерк и отсутствие не являются нулём.
+    ifrs_synonyms:
+      ru: [Чистый убыток и совокупный расход за год]
+      en: [Profit and comprehensive income]
+    rsbu_codes: []
+  - id: eq_movement_owner_transactions_total
+    statement: equity
+    equity_composition_only: true
+    name: Раскрытый итог операций с владельцами в общем капитале
+    sign: natural
+    notes: Только явная колонка общего капитала, точная строка и окно исходного графа. Не денежный поток. Совмещённое определение не разделять; прочерк и отсутствие не являются нулём.
+    ifrs_synonyms:
+      ru: [Итого операции с владельцами]
+      en: [Total transactions with owners]
+    rsbu_codes: []

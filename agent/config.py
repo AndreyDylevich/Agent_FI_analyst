@@ -19,11 +19,12 @@ def line_items() -> dict[str, dict[str, Any]]:
     return {item["id"]: item for item in load("line_items")["items"]}
 
 
-def extraction_items() -> dict[str, dict[str, Any]]:
+def extraction_items(*, equity_composition: bool = False) -> dict[str, dict[str, Any]]:
     """Общий словарь извлечения; контрольные строки отдельных эталонов сюда не входят."""
     reference_fields=('reviewed_table','source_link','cash_component','debt_bridge_role','equity_bridge_role','reference_only','rollforward_only')
     return {key:item for key,item in line_items().items()
-            if not any(item.get(field) for field in reference_fields)}
+            if not any(item.get(field) for field in reference_fields)
+            and (equity_composition or not item.get('equity_composition_only'))}
 
 
 def industries() -> dict[str, dict[str, Any]]:

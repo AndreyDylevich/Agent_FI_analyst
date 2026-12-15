@@ -173,12 +173,17 @@ def extract_pdf(pdf: PDFText, provider: ExtractionProvider, *, ticker: str, enti
                 source_scope_version: int | None = None,
                 note_scope_version: int = note_scope.VERSION,
                 source_coverage_version: int = observation_coverage.VERSION,
-                equity_scope_version: int | None = None) -> ExtractionRun:
+                equity_scope_version: int | None = None,
+                equity_composition_version: int | None = None) -> ExtractionRun:
     """На неудачную проверку пакета — один повтор. История обоих ответов остаётся в output.
 
     Неполное покрытие форм явно возвращается; успешный JSON не делает этап извлечения завершённым.
     """
     reference_mode = reference_mode or reviewed_catalog is not None
+    if equity_composition_version is not None and (type(equity_composition_version) is not int or equity_composition_version!=1 or equity_scope_version!=5):
+        raise ValueError('Monetary composition v1 requires explicit equity scope v5')
+    if any(item.get('equity_composition_only') for item in line_items.values()) and equity_composition_version!=1:
+        raise ValueError('Composition-only monetary definitions require the explicit composition contract')
     if equity_scope_version is not None and (type(equity_scope_version) is not int or equity_scope_version not in (2,3,5) or
             reference_mode or source_scope_version != 1 or not compact or 'equity' not in sections):
         raise ValueError('Equity scope v2 requires general compact extraction, primary scope v1 and equity section')
@@ -196,6 +201,14 @@ def extract_pdf(pdf: PDFText, provider: ExtractionProvider, *, ticker: str, enti
         pdf = source_scope.primary_view(pdf, presentation)
     attribution=income_attribution.inventory(pdf) if source_coverage_version==6 else None
     equity_scope = equity_coverage.inventory(original_pdf, version=equity_scope_version) if equity_scope_version is not None else None
+    monetary_composition=None
+    composition_bindings=()
+    if equity_composition_version is not None:
+        from agent.extract import equity_money
+        monetary_composition=equity_money.build_scope(original_pdf,period)
+        if monetary_composition['composition']['equity_source_scope']!=equity_scope:
+            raise ValueError('Composition and equity source scopes differ')
+        composition_bindings=equity_money.all_extras(monetary_composition,period)
     if output.exists() and any(output.iterdir()):
         raise ValueError('Каталог извлечения уже содержит файлы; история не перезаписывается')
     output.mkdir(parents=True, exist_ok=True)
@@ -382,6 +395,8 @@ def extract_pdf(pdf: PDFText, provider: ExtractionProvider, *, ticker: str, enti
         if equity_scope is not None:
             hashed_pages={'pages':hashed_pages,'equity_scope_version':equity_scope['version'],'equity_scope_sha256':equity_scope['sha256'],
                           'equity_requested_observations':plan}
+        if monetary_composition is not None:
+            hashed_pages={'pages':hashed_pages,'equity_composition_version':1,'equity_composition_sha256':monetary_composition['sha256']}
         page_hash=hashlib.sha256(json.dumps(hashed_pages,ensure_ascii=False,sort_keys=True).encode()).hexdigest()
         model_pages={p.number:p for p in note_scope.scoped_pages(target,scoped_notes)} if scoped_notes else {}
         request = {'ticker': ticker, 'expected_entity_token': entity_token, 'scope': 'group',
@@ -461,7 +476,8 @@ def extract_pdf(pdf: PDFText, provider: ExtractionProvider, *, ticker: str, enti
         coverage = observation_coverage.source_coverage(target, plan, line_items, form=form, pdf=pdf,
             **({'version':6} if source_coverage_version==6 else {})) if not reference_mode else []
         if equity_scope is not None and form == 'equity':
-            coverage = equity_coverage.source_coverage(equity_scope, plan, period=period)
+            coverage = (equity_money.coverage(monetary_composition,plan,period) if monetary_composition is not None else
+                        equity_coverage.source_coverage(equity_scope, plan, period=period))
             for row in coverage:
                 if row['source_state'] == 'numeric_candidate' and row['evidence'][0]['page'] not in target_set:
                     row.update(source_state='unresolved', binding_issue='Bound equity row is outside the current page batch')
@@ -563,6 +579,7 @@ def extract_pdf(pdf: PDFText, provider: ExtractionProvider, *, ticker: str, enti
                 active_system+=equity_coverage.INSTRUCTION
                 if equity_scope_version in (3,5):active_system+=equity_coverage.CALENDAR_INSTRUCTION
                 if equity_scope_version==5:active_system+=equity_coverage.OCR_INSTRUCTION
+            if monetary_composition is not None:active_system+=equity_money.INSTRUCTION
             if use_compact:
                 schema=compact_contract.schema(plan,sorted(target_set),
                     {key for key,item in subset.items() if item['statement']=='cash_flow' and not is_stock(item)})
@@ -615,6 +632,7 @@ def extract_pdf(pdf: PDFText, provider: ExtractionProvider, *, ticker: str, enti
             if coverage:record.update(source_coverage_version=source_coverage_version,source_coverage=coverage)
             if attribution is not None:record.update(source_coverage_version=6,income_attribution_sha256=attribution['sha256'])
             if equity_scope is not None:record.update(equity_scope_version=equity_scope['version'],equity_scope_sha256=equity_scope['sha256'])
+            if monetary_composition is not None:record.update(equity_composition_version=1,equity_composition_sha256=monetary_composition['sha256'])
             if scoped_notes:record.update(note_scope_version=note_scope_version,source_note_regions=scope_data)
             try:
                 reused=cache.take(target_set,set(subset),page_hash,any(p.method=='ocr' for p in pages),
@@ -673,7 +691,7 @@ def extract_pdf(pdf: PDFText, provider: ExtractionProvider, *, ticker: str, enti
                 def verify_candidates(facts):
                     if presentation is not None:source_scope.verify_facts(facts,presentation)
                     if attribution is not None:income_attribution.verify_facts(facts,attribution)
-                    if equity_scope is not None:equity_coverage.verify_facts(facts,equity_scope,period)
+                    if equity_scope is not None:equity_coverage.verify_facts(facts,equity_scope,period,additional_bindings=composition_bindings)
                     if not reference_mode:primary_definitions.verify_primary_facts(facts,pdf)
                     if scoped_notes:note_scope.verify_note_facts(facts,pdf,scoped_notes,subset,version=note_scope_version)
                 if is_compact_response and not reference_mode:
@@ -682,7 +700,7 @@ def extract_pdf(pdf: PDFText, provider: ExtractionProvider, *, ticker: str, enti
                         entity_token=entity_token,line_items=subset,
                         allow_partial=retried and disputed_candidate is None,allow_empty=bool(scoped_notes) or bool(coverage),
                         validate_facts=verify_candidates,
-                        **({'source_observation_validator':equity_coverage.schema_validator(equity_scope,period)} if equity_scope_version in (3,5) else {}))
+                        **({'source_observation_validator':equity_coverage.schema_validator(equity_scope,period,additional_bindings=composition_bindings)} if equity_scope_version in (3,5) else {}))
                     if rejected:record['rejected_observations']=rejected
                 else:
                     accepted = parse_extraction(parse_content, pages, ticker=ticker, period=period,
@@ -819,10 +837,12 @@ def extract_pdf(pdf: PDFText, provider: ExtractionProvider, *, ticker: str, enti
                         ', '.join(f'{item}@{end}/{form}' for item,_,end,form in missing[:20])+
                         (f'; ещё {len(missing)-20}' if len(missing)>20 else ''))
     checks, statuses = validate_financials(all_facts,equity_plans=equity_plans,cash_plans=cash_plans,debt_plans=debt_plans,source_review=source_review,reviewed_document=reviewed_document)
+    if monetary_composition is not None:checks,statuses=equity_money.append_checks(all_facts,monetary_composition,checks,statuses)
     processing={**original_pdf.processing}
     if attribution is not None:processing.update(source_coverage_version=6,income_attribution_scope=attribution)
     if equity_scope is not None:processing.update(equity_scope_version=equity_scope['version'],equity_source_scope=equity_scope,
         equity_scope_period={'start':str(period.start),'end':str(period.end),'kind':period.kind})
+    if monetary_composition is not None:processing.update(equity_composition_version=1,equity_composition_scope=monetary_composition)
     if presentation is not None:processing['source_presentation_scope']=presentation
     processing['extraction_mode']='reference' if reference_mode else 'general'
     if not reference_mode:processing['primary_definition_version']=primary_definitions.VERSION

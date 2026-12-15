@@ -542,13 +542,18 @@ OCR_INSTRUCTION = '''
 '''
 
 
-def schema_validator(ledger, period):
+def schema_validator(ledger, period, *, additional_bindings=()):
     """Allow fragmented calendar spelling only for a complete, source-bound v3 observation."""
     from agent import config
     from agent.extract.pipeline import observation_plan
     if ledger.get('version') not in (3,5):raise ValueError('Calendar schema binding requires equity scope v3 or v5')
     items={k:v for k,v in config.extraction_items().items() if 'equity' in config.source_forms(v)}
+    if additional_bindings:
+        from agent.extract.equity_money import KINDS
+        if any(r['item_id'] not in KINDS for r in additional_bindings):
+            raise ValueError('Additional composition bindings cannot replace legacy monetary definitions')
     rows=source_coverage(ledger,observation_plan(items,period),period=period)
+    rows.extend(additional_bindings)
     bindings={(r['item_id'],r['period_start'],r['period_end']):r for r in rows}
     def confirmed(row,evidence):
         if row.get('statement')!='equity':return False
@@ -560,7 +565,7 @@ def schema_validator(ledger, period):
     return confirmed
 
 
-def verify_facts(facts, ledger, period):
+def verify_facts(facts, ledger, period, *, additional_bindings=()):
     """Check the model-selected raw token against the bound owner/date cell, never select values."""
     from agent import config
     from agent.extract.pipeline import observation_plan
@@ -568,7 +573,12 @@ def verify_facts(facts, ledger, period):
     if type(ledger.get('version')) is not int or ledger['version'] not in (2,3,5):
         raise ValueError('Monetary equity binding requires inventory v2')
     items = {k: v for k, v in config.extraction_items().items() if 'equity' in config.source_forms(v)}
+    if additional_bindings:
+        from agent.extract.equity_money import KINDS
+        if any(r['item_id'] not in KINDS for r in additional_bindings):
+            raise ValueError('Additional composition bindings cannot replace legacy monetary definitions')
     rows = source_coverage(ledger, observation_plan(items, period), period=period)
+    rows.extend(additional_bindings)
     bindings = {(r['item_id'], r['period_start'], r['period_end']): r for r in rows}
     for fact in facts:
         if fact.statement != 'equity':
@@ -609,6 +619,12 @@ def verify_saved_run(run, pdf=None):
     """Optional v2 envelope, source row hashes and owner windows also checked without PDF at metrics read."""
     processing = run.get('text_processing', {})
     marked = any('equity_scope_version' in b or 'equity_scope_sha256' in b for b in run.get('batches', ()))
+    composition_marked=any(k in processing for k in ('equity_composition_version','equity_composition_scope')) or any(
+        'equity_composition_version' in b or 'equity_composition_sha256' in b for b in run.get('batches',()))
+    composition_marked=composition_marked or any(c.get('rule','').startswith('equity_composition_') for c in run.get('checks',()))
+    composition_marked=composition_marked or any(f.get('item_id','').startswith('eq_movement_') for f in run.get('facts',()))
+    if composition_marked and processing.get('equity_scope_version')!=5:
+        raise ValueError('Monetary equity composition requires its parent owner/date scope v5')
     if not marked and not any(k in processing for k in ('equity_scope_version', 'equity_source_scope', 'equity_scope_period')):
         return
     version = processing.get('equity_scope_version')
@@ -633,8 +649,12 @@ def verify_saved_run(run, pdf=None):
                            (data['start'], data['end'], data['kind']) for c in contexts):
         raise ValueError('Equity source period differs from verified report context')
     from agent.checks.document import _fact
+    additional=()
+    if composition_marked:
+        from agent.extract.equity_money import saved_bindings
+        additional=saved_bindings(run,pdf,period)
     # Store checks the dataclass payload before JSON serialization; readers see ISO strings.
     verify_facts((_fact({**f, 'start': str(f['start']) if f['start'] else None, 'end': str(f['end'])})
-                  for f in run.get('facts', ())), ledger, period)
+                  for f in run.get('facts', ())), ledger, period,additional_bindings=additional)
     if pdf is not None:
         verify_inventory(ledger, pdf)
