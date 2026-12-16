@@ -1,0 +1,448 @@
+{
+  "date": "2026-12-16",
+  "scope": "General native-PDF equity composition v1, combined profit/comprehensive definitions and two independently admitted annual total-equity bridges.",
+  "stage4_complete": false,
+  "overall_completion_percent": null,
+  "issuer_count_limit": null,
+  "issuer_or_pdf_profiles_added": false,
+  "equity_composition_version": 1,
+  "equity_scope_version": 5,
+  "source_scope_version": 1,
+  "parser_dictionary_or_contract_changed": false,
+  "new_generic_workflow_route": "equity_native_bridge_probe",
+  "code": {
+    "branch": "codex/general-native-equity-bridge-20261216",
+    "commit": "cddaf7e93805bb439d031cb21fef84fe987d8381",
+    "git_tree_sha": "17a83adbf57a4c9de7e3d962a52d4ad9c6849d35"
+  },
+  "entry_point": "python -m agent.tools.extract_ifrs_history --ticker TICKER --year YEAR --sections equity --source-scope-version 1 --equity-scope-version 5 --equity-composition-version 1 --no-ocr --archive PDF_ARCHIVE --db NEW.db --output NEW_FOLDER --item ITEM",
+  "general_rules": [
+    "Use the existing full-source graph, portable source snapshot and exact owner/date/line/unit contract for native text; no issuer-specific amounts or parsers.",
+    "The model selects literal source numbers; the independently frozen visual reference is only a post-reply accuracy input.",
+    "A combined profit and comprehensive source row is one definition and one closure term. It never becomes two observations or inferred zero OCI.",
+    "Share issuance, restored dividends and NCI purchase are typed equity movements in their explicit total column, with natural signs; no inferred cash-flow equivalence.",
+    "Source accuracy and each annual complete bridge have separate hash-bound journals; arithmetic alone cannot admit a bridge.",
+    "Admission and readonly replay preserve monetary source values; saved source accuracy status is backed by its journal.",
+    "Preparation basis remains special-purpose. This source/bridge acceptance does not approve full IFRS compliance, an entire financial report, owner-column bridges or historical comparability."
+  ],
+  "source_readiness_audit": {
+    "pdf_sha256": "dfee1f58da6d1fe1468d0537aa7dbf0e52a4effceda76d69bb39d90050454664",
+    "source_scope_identical_to_previous": true,
+    "source_all_native": true,
+    "requested_observations": 16,
+    "candidate_states": {
+      "numeric_candidate": 9,
+      "unresolved": 7
+    },
+    "baseline_databases_scanned_readonly": 234,
+    "already_stored_reference_signatures": [
+      [
+        "eq_closing_total",
+        null,
+        "2024-12-31"
+      ],
+      [
+        "eq_closing_total",
+        null,
+        "2025-12-31"
+      ],
+      [
+        "eq_opening_total",
+        null,
+        "2023-12-31"
+      ],
+      [
+        "eq_opening_total",
+        null,
+        "2024-12-31"
+      ]
+    ],
+    "new_unique_source_observations": 5,
+    "complete_source_window_readiness": [
+      {
+        "document": "MVID-2023-money-scope",
+        "page": 11,
+        "start": "2023-01-01",
+        "end": "2023-12-31",
+        "all_nodes_have_numeric_bindings": true,
+        "missing_nodes": [],
+        "financial_admission_from_this_audit": false
+      },
+      {
+        "document": "MVID-2024-money-scope",
+        "page": 14,
+        "start": "2023-01-01",
+        "end": "2023-12-31",
+        "all_nodes_have_numeric_bindings": false,
+        "missing_nodes": [
+          {
+            "node": "p14-l11-11",
+            "kind": "opening",
+            "literal_end": "2023-01-01",
+            "reason": "No unique numeric monetary binding; January opening and dash remain literal."
+          }
+        ],
+        "financial_admission_from_this_audit": false
+      },
+      {
+        "document": "MVID-2024-money-scope",
+        "page": 14,
+        "start": "2024-01-01",
+        "end": "2024-12-31",
+        "all_nodes_have_numeric_bindings": true,
+        "missing_nodes": [],
+        "financial_admission_from_this_audit": false
+      },
+      {
+        "document": "MVID-2025-money-scope",
+        "page": 10,
+        "start": "2024-01-01",
+        "end": "2024-12-31",
+        "all_nodes_have_numeric_bindings": false,
+        "missing_nodes": [
+          {
+            "node": "p10-l13-13",
+            "kind": "opening",
+            "literal_end": "2024-01-01",
+            "reason": "No unique numeric monetary binding; January opening and dash remain literal."
+          }
+        ],
+        "financial_admission_from_this_audit": false
+      },
+      {
+        "document": "MVID-2025-money-scope",
+        "page": 10,
+        "start": "2025-01-01",
+        "end": "2025-12-31",
+        "all_nodes_have_numeric_bindings": true,
+        "missing_nodes": [],
+        "financial_admission_from_this_audit": false
+      },
+      {
+        "document": "SGZH-2024-money-scope",
+        "page": 10,
+        "start": "2024-01-01",
+        "end": "2024-12-31",
+        "all_nodes_have_numeric_bindings": false,
+        "missing_nodes": [
+          {
+            "node": "p10-l21-21",
+            "kind": "other_comprehensive",
+            "literal_end": "2024-12-31",
+            "reason": "No unique numeric monetary binding; January opening and dash remain literal."
+          }
+        ],
+        "financial_admission_from_this_audit": false
+      },
+      {
+        "document": "SGZH-2025-money-scope",
+        "page": 9,
+        "start": "2024-01-01",
+        "end": "2024-12-31",
+        "all_nodes_have_numeric_bindings": true,
+        "missing_nodes": [],
+        "financial_admission_from_this_audit": false
+      },
+      {
+        "document": "SGZH-2025-money-scope",
+        "page": 9,
+        "start": "2025-01-01",
+        "end": "2025-12-31",
+        "all_nodes_have_numeric_bindings": true,
+        "missing_nodes": [],
+        "financial_admission_from_this_audit": false
+      }
+    ],
+    "model_calls": 0,
+    "financial_admission": false
+  },
+  "reference_freeze": {
+    "file_sha256": "ac26c497dfa0c9913a82531511f697f75e6d6db7d85c54a80e74bcbbadcb1e6d",
+    "pdf_sha256": "dfee1f58da6d1fe1468d0537aa7dbf0e52a4effceda76d69bb39d90050454664",
+    "observations": 9,
+    "physical_source_cells": 8,
+    "reference_sent_to_provider": false,
+    "provider_calls_at_freeze": 0,
+    "source_composition_pages_reviewed": [
+      9
+    ],
+    "source_context_pages_reviewed": [
+      1,
+      2,
+      3,
+      7,
+      12
+    ],
+    "preparation_basis": "Special-purpose consolidated statements; source accuracy/bridge arithmetic does not approve full IFRS compliance or historical comparability."
+  },
+  "fresh_run": {
+    "id": 49874256559,
+    "head_sha": "cddaf7e93805bb439d031cb21fef84fe987d8381",
+    "status": "completed",
+    "conclusion": "success",
+    "html_url": "https://github.com/AndreyDylevich/Agent_FI_analyst/actions/runs/49874256559",
+    "display_title": "История SGZH / equity_native_bridge_probe",
+    "requested_year": 2025,
+    "requested_topics": "general native equity composition v1; nine observations frozen before API; two combined-definition windows; no OCR"
+  },
+  "independent_comparison": {
+    "observations": 9,
+    "differences": [],
+    "reference_unchanged": true,
+    "reference_sent_to_provider": false
+  },
+  "source_accuracy": {
+    "observations_matching_frozen_reference": 9,
+    "raw_statuses": {
+      "не_проверено": 9
+    },
+    "reviewed_statuses": {
+      "проверено_вручную": 9
+    },
+    "unique_physical_cells": 8,
+    "source_values_preserved": true,
+    "source_review_idempotent": true,
+    "bridge_reviews_idempotent": true,
+    "separate_accuracy_and_composition": true,
+    "readonly_admission_and_reconciliation_revalidated": true,
+    "complete_total_equity_bridges_admitted": 2,
+    "bridge_years": [
+      2024,
+      2025
+    ],
+    "combined_profit_comprehensive_facts": 2,
+    "pure_profit_or_comprehensive_substitutions": 0,
+    "missing_observations": 7,
+    "source_preparation_basis": "special_purpose",
+    "full_ifrs_compliance_approved": false,
+    "full_financial_report_accepted": false,
+    "comparability_approved": false,
+    "model_calls": 4,
+    "tokens": 16716,
+    "new_ocr_calls": 0
+  },
+  "bridge_admissions": [
+    {
+      "version": 1,
+      "review_sha256": "406dd0dfb8ee6378dc23d3ec418e15339c8ab66f69868a624b04df978c8d5110",
+      "review": {
+        "version": 1,
+        "ticker": "SGZH",
+        "reviewer": "Codex original native-PDF composition review",
+        "reason": "Every disclosed movement and exact total cell in the literal annual source window is included once. Combined profit/comprehensive is one term; issue contribution, restored dividends and NCI purchase are source equity movements, not inferred cash flows. Preparation basis, parent/NCI bridges and historical comparability remain separate.",
+        "pdf_sha256": "dfee1f58da6d1fe1468d0537aa7dbf0e52a4effceda76d69bb39d90050454664",
+        "source_run_sha256": "93d9756d28ea1832fbbf60a963812ad03597a406db2c22ad9e98020ac4646432",
+        "composition_sha256": "74cbbc0ba43b495d4ca8810814d1a4e2fd03904e7dfb35bee25c3a4fe832f0a0",
+        "window": {
+          "page": 9,
+          "start": "2024-01-01",
+          "end": "2024-12-31"
+        },
+        "source_composition_reviewed": true,
+        "components_and_subtotals_reviewed": true
+      },
+      "document_id": 1,
+      "company_id": 1,
+      "source_ids": [
+        1,
+        6,
+        3
+      ],
+      "fact_indices": [
+        0,
+        5,
+        2
+      ],
+      "passed_identities": [
+        {
+          "rule": "equity_composition_closure",
+          "start": "2024-01-01",
+          "end": "2024-12-31",
+          "result": "пройдено"
+        }
+      ],
+      "complete_total_equity_bridge_admitted": true,
+      "source_values_modified": false,
+      "source_statuses_modified": false,
+      "comparability_approved": false,
+      "full_financial_report_accepted": false,
+      "reviewed_at": "2026-12-16T18:47:55.362404+00:00"
+    },
+    {
+      "version": 1,
+      "review_sha256": "97ea964e4e84455daa577114626096b146debafc9b7b6b58deeebe96913dc836",
+      "review": {
+        "version": 1,
+        "ticker": "SGZH",
+        "reviewer": "Codex original native-PDF composition review",
+        "reason": "Every disclosed movement and exact total cell in the literal annual source window is included once. Combined profit/comprehensive is one term; issue contribution, restored dividends and NCI purchase are source equity movements, not inferred cash flows. Preparation basis, parent/NCI bridges and historical comparability remain separate.",
+        "pdf_sha256": "dfee1f58da6d1fe1468d0537aa7dbf0e52a4effceda76d69bb39d90050454664",
+        "source_run_sha256": "93d9756d28ea1832fbbf60a963812ad03597a406db2c22ad9e98020ac4646432",
+        "composition_sha256": "74cbbc0ba43b495d4ca8810814d1a4e2fd03904e7dfb35bee25c3a4fe832f0a0",
+        "window": {
+          "page": 9,
+          "start": "2025-01-01",
+          "end": "2025-12-31"
+        },
+        "source_composition_reviewed": true,
+        "components_and_subtotals_reviewed": true
+      },
+      "document_id": 1,
+      "company_id": 1,
+      "source_ids": [
+        2,
+        5,
+        7,
+        8,
+        9,
+        4
+      ],
+      "fact_indices": [
+        1,
+        4,
+        6,
+        7,
+        8,
+        3
+      ],
+      "passed_identities": [
+        {
+          "rule": "equity_composition_closure",
+          "start": "2025-01-01",
+          "end": "2025-12-31",
+          "result": "пройдено"
+        }
+      ],
+      "complete_total_equity_bridge_admitted": true,
+      "source_values_modified": false,
+      "source_statuses_modified": false,
+      "comparability_approved": false,
+      "full_financial_report_accepted": false,
+      "reviewed_at": "2026-12-16T18:48:03.070168+00:00"
+    }
+  ],
+  "cached_replay": {
+    "facts_identical": 9,
+    "statuses_checks_missing_identical": true,
+    "reused_batches": 4,
+    "new_provider_calls": 0,
+    "new_tokens": 0,
+    "original_response_hashes_unchanged": true,
+    "original_pdf_source_revalidated": true,
+    "request_hash_differences_after_feedback": []
+  },
+  "negative_cases": {
+    "rejected": 15,
+    "cases": [
+      "parent_loss",
+      "parent_nci_purchase",
+      "nci_column_purchase",
+      "purchase_sign",
+      "combined_to_pure_profit",
+      "combined_to_comprehensive",
+      "missing_dividend",
+      "unit",
+      "date",
+      "method",
+      "strip_check",
+      "forged_graph",
+      "balanced_parent_column_cannot_replace_total",
+      "arithmetic_without_source_accuracy",
+      "manual_flag_without_accuracy_journal"
+    ],
+    "mutations_in_memory_only": true,
+    "wrong_parent_column_passed_both_arithmetic_identities_but_source_gate_rejected": true
+  },
+  "new_unique_source_observations": 5,
+  "fresh_source_observations": 9,
+  "physical_source_cells": 8,
+  "raw_statuses": {
+    "не_проверено": 9
+  },
+  "reviewed_statuses": {
+    "проверено_вручную": 9
+  },
+  "new_databases": 3,
+  "new_technical_source_rows": 27,
+  "new_complete_total_equity_bridges_admitted": 2,
+  "admitted_source_years": [
+    2024,
+    2025
+  ],
+  "cumulative_general_total_equity_bridges_admitted": 3,
+  "structural_candidate_windows": 8,
+  "structural_candidate_windows_without_financial_admission": 5,
+  "structurally_unresolved_windows": 18,
+  "remaining_candidate_groups": {
+    "complete_numeric_bindings_not_yet_freshly_admitted": 2,
+    "literal_January_opening_not_requested_by_current_plan": 2,
+    "explicit_dash_without_zero_interpretation": 1
+  },
+  "primary_numeric_workplan": "docs/validation/stage4_primary_numeric_workplan_20261214_equity_ocr_v5.json",
+  "primary_numeric_workplan_sha256": "b01f3d277883f903c875dabcd5bd9afefb58d2676ad582e9ca76288b430bf524",
+  "primary_candidate_states": {
+    "numeric_candidate": 595,
+    "unresolved": 1380,
+    "blank": 1
+  },
+  "opt_in_candidate_states_unchanged": {
+    "numeric_candidate": 215,
+    "unresolved": 304,
+    "dash": 1
+  },
+  "preservation": {
+    "baseline_databases_unchanged": 234,
+    "total_databases": 237,
+    "source_snapshots_unchanged": true,
+    "original_artifact_files_unchanged": 10,
+    "default_dictionary_and_all_375_other_runtime_files_unchanged": true,
+    "main_and_index_unchanged": true
+  },
+  "tests": {
+    "previous_collection_nodes": 2154,
+    "previous_baseline_passed": 2153,
+    "previous_affected_path_passed_after_fix": 88,
+    "previous_clean_full_run_on_final_revision": false,
+    "unchanged_runtime_files": 375,
+    "changed_runtime_files": [
+      ".github/workflows/extract-ifrs-history.yml"
+    ],
+    "new_cloud_preflight_passed": 551,
+    "new_workflow_syntax": {
+      "yaml_loads": true,
+      "bash_steps_syntax_checked": 9,
+      "new_route": "equity_native_bridge_probe",
+      "new_ocr_in_route": false,
+      "issuer_or_pdf_hardcodes_added": false
+    },
+    "new_real_source_negative_cases_rejected": 15,
+    "full_suite_rerun_in_this_increment": false,
+    "reason": "Only the generic workflow route changed; parser, validators, dictionary and all existing tests retain exact previous hashes. Fresh cloud preflight and source/admission/cache integration validate this route."
+  },
+  "cloud_preflight": {
+    "run_id": 49874256559,
+    "head_sha": "cddaf7e93805bb439d031cb21fef84fe987d8381",
+    "conclusion": "success",
+    "preflight_passed": 551,
+    "preflight_seconds": 416.02
+  },
+  "new_ocr_calls": 0,
+  "source_values_corrected": false,
+  "source_text_changed": false,
+  "source_context_standard_citation_is_negative_compliance_disclosure": true,
+  "preparation_basis": "special_purpose_ifrs_based",
+  "full_ifrs_compliance_approved": false,
+  "full_financial_report_accepted": false,
+  "comparability_approved": false,
+  "limitations": [
+    "The model standard citation points to an explicit noncompliance paragraph. The legacy IFRS tag is a source-family classification; it is not positive full-compliance evidence. Special-purpose IFRS-based preparation was independently reviewed on pages 11–12 and full compliance is not admitted.",
+    "Two total-column annual bridges in one independent native source are accepted; parent and NCI columns are not independently admitted by these journals.",
+    "Five structural candidates and eighteen structurally unresolved windows remain without complete financial admission.",
+    "The previous global numeric workplan counts address candidates, not verified monetary facts or percent of stage completion."
+  ],
+  "next_actions": [
+    "Run the same native monetary/source-journal route on the two other fully addressed MVID current-year windows.",
+    "Add general evidence-preserving literal-January opening observations; do not alias January 1 to December 31.",
+    "Resolve dashed cells and neutral transfers with explicit source evidence, then multiline ambiguities and remaining form/note coverage; historical comparability is separate."
+  ]
+}
