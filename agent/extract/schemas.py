@@ -428,7 +428,7 @@ def parse_extraction(content: str, pages: tuple[Page, ...], *, ticker: str, peri
         name, raw, unit = row['original_name'], row['raw_value'], row['unit']
         source_bound = bool(source_observation_validator and source_observation_validator(row,evidence))
         amount_evidence=evidence.quote
-        if row['statement']=='equity' and item.get('date_role') in ('period_opening','period_closing'):
+        if row['statement']=='equity' and item.get('date_role') in ('period_opening','period_closing','equity_january_opening'):
             expected_date=date.fromisoformat(row['period_end'])
             dated_lines=[line for line in evidence.quote.splitlines() if date_is_cited(line,expected_date)]
             if not dated_lines and source_bound:dated_lines=evidence.quote.splitlines()
@@ -547,11 +547,15 @@ def parse_extraction(content: str, pages: tuple[Page, ...], *, ticker: str, peri
             raise ValueError('Остаток/поток не соответствует периоду статьи')
         if item.get('date_role'):
             windows = (period, period.shift_years(-1))
-            literal_start=item.get('date_role')=='literal_period_start'
+            literal_start=item.get('date_role') in ('literal_period_start','equity_january_opening')
             allowed_dates = {w.start if literal_start else w.start - timedelta(days=1) if opening_stock(item) else w.end for w in windows}
             if end not in allowed_dates:
                 raise ValueError('Дата остатка не соответствует началу/концу отчётного окна')
-            if literal_start:
+            if item.get('date_role')=='equity_january_opening':
+                if (row['statement']!='equity' or not source_bound or start is not None
+                        or row['period_type']!='AT_DATE' or (end.month,end.day)!=(1,1)):
+                    raise ValueError('Literal January equity opening requires its unique source-bound date and owner')
+            elif literal_start:
                 from agent.extract.table_dates import rollforward_boundary
                 boundary=rollforward_boundary(name)
                 if (not item.get('rollforward_only') or row['statement']!='notes' or start is not None
@@ -567,7 +571,7 @@ def parse_extraction(content: str, pages: tuple[Page, ...], *, ticker: str, peri
             kind = row['period_type']
             if kind == 'AT_DATE':
                 kind = {(3,31):'Q1',(6,30):'H1',(9,30):'9M',(12,31):'FY'}.get((end.month,end.day))
-            if item.get('date_role')=='literal_period_start':kind='AT_DATE'
+            if item.get('date_role') in ('literal_period_start','equity_january_opening'):kind='AT_DATE'
             else:Period(date(end.year, 1, 1), end, kind)
         allowed = {item['statement'], 'notes', *source_forms(item)}
         if item_id == 'd_and_a':

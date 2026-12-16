@@ -25,6 +25,11 @@ on:
         type: choice
         options: [analysis, primary_scope_probe, note_scope_probe, income_attribution_probe, equity_scope_probe, equity_calendar_probe, equity_ocr_probe, equity_bridge_probe, equity_native_bridge_probe, balance, income_cash, balance_financing, interest_notes, lease_notes, debt_notes, ebitda_notes, cash_inventory, cash_mapping, debt_rollforward_inventory, lease_rollforward_inventory, maturity_inventory, debt_rollforward_mapping, lease_rollforward_mapping, debt_rollforward_pipeline, lease_rollforward_pipeline, rollforward_mapping_pair, debt_rollforward_ocr_pipeline, lease_rollforward_ocr_pipeline, financing_rollforward_ocr_pipeline, rollforward_native_batch]
         default: balance
+      equity_composition_version:
+        description: Версия общего денежного состава капитала (2 сохраняет буквальные январские остатки)
+        type: choice
+        options: ['1', '2']
+        default: '1'
       years:
         description: Необязательный явный список закреплённых лет через запятую
         default: ''
@@ -78,6 +83,7 @@ jobs:
       HISTORY_YEAR: ${{ inputs.year }}
       HISTORY_ALL_YEARS: ${{ inputs.all_years }}
       HISTORY_PROFILE: ${{ inputs.forms_profile }}
+      HISTORY_EQUITY_COMPOSITION_VERSION: ${{ inputs.equity_composition_version || '1' }}
       HISTORY_YEARS: ${{ inputs.years }}
       HISTORY_PREPARE: ${{ inputs.prepare_text_only }}
       HISTORY_REFERENCE: ${{ inputs.reference_mode }}
@@ -94,7 +100,7 @@ jobs:
           python-version: '3.12'
       - run: pip install -r requirements.txt
       - name: Проверить общий охват колонок и дат капитала
-        run: pytest -q tests/test_equity_coverage.py tests/test_equity_scope.py tests/test_equity_calendar.py tests/test_ocr_cells.py tests/test_equity_ocr_contract.py tests/test_equity_composition.py tests/test_equity_money.py
+        run: pytest -q tests/test_equity_coverage.py tests/test_equity_scope.py tests/test_equity_calendar.py tests/test_ocr_cells.py tests/test_equity_ocr_contract.py tests/test_equity_composition.py tests/test_equity_money.py tests/test_equity_literal_opening.py
       - name: Проверить общий путь извлечения
         if: inputs.forms_profile != 'primary_scope_probe' && inputs.forms_profile != 'note_scope_probe' && inputs.forms_profile != 'income_attribution_probe' && inputs.forms_profile != 'equity_scope_probe' && inputs.forms_profile != 'equity_calendar_probe' && inputs.forms_profile != 'equity_ocr_probe' && inputs.forms_profile != 'equity_bridge_probe' && inputs.forms_profile != 'equity_native_bridge_probe' && (inputs.forms_profile != 'rollforward_native_batch' || inputs.multiline_financing != true)
         run: >-
@@ -172,6 +178,8 @@ jobs:
           GIGACHAT_KEY: ${{ secrets.GIGACHAT_KEY }}
         shell: bash
         run: |
+          equity_args=(--equity-composition-version "$HISTORY_EQUITY_COMPOSITION_VERSION")
+          if [ "$HISTORY_EQUITY_COMPOSITION_VERSION" = 2 ]; then equity_args+=(--item eq_opening_january_total); fi
           archive_args=()
           if [ -d validation/archive ]; then archive_args=(--archive validation/archive); fi
           if [ "$HISTORY_PROFILE" = equity_native_bridge_probe ]; then
@@ -184,7 +192,7 @@ jobs:
               --item eq_profit_total --item eq_comprehensive_total \
               --item eq_movement_combined_profit_comprehensive_total --item eq_movement_share_issuance_total \
               --item eq_movement_dividends_restored_total --item eq_movement_nci_purchase_total \
-              --source-scope-version 1 --equity-scope-version 5 --equity-composition-version 1 \
+              --source-scope-version 1 --equity-scope-version 5 "${equity_args[@]}" \
               --no-ocr "${archive_args[@]}" \
               --db validation/history/equity_native_bridge.db --output validation/history/equity_native_bridge
             exit $?
@@ -199,7 +207,7 @@ jobs:
               --sections equity --item eq_opening_total --item eq_closing_total \
               --item eq_profit_total --item eq_comprehensive_total \
               --item eq_movement_oci_total --item eq_movement_owner_contribution_total \
-              --source-scope-version 1 --equity-scope-version 5 --equity-composition-version 1 \
+              --source-scope-version 1 --equity-scope-version 5 "${equity_args[@]}" \
               --ocr-archive validation/source-ocr "${archive_args[@]}" \
               --db validation/history/equity_bridge.db --output validation/history/equity_bridge
             exit $?

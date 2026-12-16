@@ -79,7 +79,7 @@ def _revalidate_general_fact(pdf: PDFText, run: dict, fact: dict, context: dict,
         if scoped_ocr:
             from agent.extract.equity_coverage import schema_validator
             additional=()
-            if run['text_processing'].get('equity_composition_version')==1:
+            if run['text_processing'].get('equity_composition_version') in (1,2):
                 from agent.extract.equity_money import all_extras
                 additional=all_extras(run['text_processing']['equity_composition_scope'],period)
             options['source_observation_validator']=schema_validator(run['text_processing']['equity_source_scope'],period,additional_bindings=additional)

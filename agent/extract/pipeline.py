@@ -125,7 +125,9 @@ def observation_plan(items: dict, period: Period) -> list[dict]:
     for item_id,item in items.items():
         for window in (period,period.shift_years(-1)):
             if is_stock(item):
-                if opening_stock(item):
+                if item.get('date_role')=='equity_january_opening':
+                    end=window.start
+                elif opening_stock(item):
                     end=window.start-timedelta(days=1)
                 elif item.get('date_role') or window==period:
                     end=window.end
@@ -180,10 +182,12 @@ def extract_pdf(pdf: PDFText, provider: ExtractionProvider, *, ticker: str, enti
     Неполное покрытие форм явно возвращается; успешный JSON не делает этап извлечения завершённым.
     """
     reference_mode = reference_mode or reviewed_catalog is not None
-    if equity_composition_version is not None and (type(equity_composition_version) is not int or equity_composition_version!=1 or equity_scope_version!=5):
+    if equity_composition_version is not None and (type(equity_composition_version) is not int or equity_composition_version not in (1,2) or equity_scope_version!=5):
         raise ValueError('Monetary composition v1 requires explicit equity scope v5')
-    if any(item.get('equity_composition_only') for item in line_items.values()) and equity_composition_version!=1:
+    if any(item.get('equity_composition_only') and (equity_composition_version is None or equity_composition_version<item.get('equity_composition_min_version',1)) for item in line_items.values()):
         raise ValueError('Composition-only monetary definitions require the explicit composition contract')
+    if period.kind!='FY' and any(item.get('date_role')=='equity_january_opening' for item in line_items.values()):
+        raise ValueError('Literal January equity opening requires annual report context')
     if equity_scope_version is not None and (type(equity_scope_version) is not int or equity_scope_version not in (2,3,5) or
             reference_mode or source_scope_version != 1 or not compact or 'equity' not in sections):
         raise ValueError('Equity scope v2 requires general compact extraction, primary scope v1 and equity section')
@@ -205,7 +209,7 @@ def extract_pdf(pdf: PDFText, provider: ExtractionProvider, *, ticker: str, enti
     composition_bindings=()
     if equity_composition_version is not None:
         from agent.extract import equity_money
-        monetary_composition=equity_money.build_scope(original_pdf,period)
+        monetary_composition=equity_money.build_scope(original_pdf,period,version=equity_composition_version)
         if monetary_composition['composition']['equity_source_scope']!=equity_scope:
             raise ValueError('Composition and equity source scopes differ')
         composition_bindings=equity_money.all_extras(monetary_composition,period)
@@ -396,7 +400,7 @@ def extract_pdf(pdf: PDFText, provider: ExtractionProvider, *, ticker: str, enti
             hashed_pages={'pages':hashed_pages,'equity_scope_version':equity_scope['version'],'equity_scope_sha256':equity_scope['sha256'],
                           'equity_requested_observations':plan}
         if monetary_composition is not None:
-            hashed_pages={'pages':hashed_pages,'equity_composition_version':1,'equity_composition_sha256':monetary_composition['sha256']}
+            hashed_pages={'pages':hashed_pages,'equity_composition_version':equity_composition_version,'equity_composition_sha256':monetary_composition['sha256']}
         page_hash=hashlib.sha256(json.dumps(hashed_pages,ensure_ascii=False,sort_keys=True).encode()).hexdigest()
         model_pages={p.number:p for p in note_scope.scoped_pages(target,scoped_notes)} if scoped_notes else {}
         request = {'ticker': ticker, 'expected_entity_token': entity_token, 'scope': 'group',
@@ -579,7 +583,7 @@ def extract_pdf(pdf: PDFText, provider: ExtractionProvider, *, ticker: str, enti
                 active_system+=equity_coverage.INSTRUCTION
                 if equity_scope_version in (3,5):active_system+=equity_coverage.CALENDAR_INSTRUCTION
                 if equity_scope_version==5:active_system+=equity_coverage.OCR_INSTRUCTION
-            if monetary_composition is not None:active_system+=equity_money.INSTRUCTION
+            if monetary_composition is not None:active_system+=equity_money.instruction(monetary_composition)
             if use_compact:
                 schema=compact_contract.schema(plan,sorted(target_set),
                     {key for key,item in subset.items() if item['statement']=='cash_flow' and not is_stock(item)})
@@ -632,7 +636,7 @@ def extract_pdf(pdf: PDFText, provider: ExtractionProvider, *, ticker: str, enti
             if coverage:record.update(source_coverage_version=source_coverage_version,source_coverage=coverage)
             if attribution is not None:record.update(source_coverage_version=6,income_attribution_sha256=attribution['sha256'])
             if equity_scope is not None:record.update(equity_scope_version=equity_scope['version'],equity_scope_sha256=equity_scope['sha256'])
-            if monetary_composition is not None:record.update(equity_composition_version=1,equity_composition_sha256=monetary_composition['sha256'])
+            if monetary_composition is not None:record.update(equity_composition_version=equity_composition_version,equity_composition_sha256=monetary_composition['sha256'])
             if scoped_notes:record.update(note_scope_version=note_scope_version,source_note_regions=scope_data)
             try:
                 reused=cache.take(target_set,set(subset),page_hash,any(p.method=='ocr' for p in pages),
@@ -842,7 +846,7 @@ def extract_pdf(pdf: PDFText, provider: ExtractionProvider, *, ticker: str, enti
     if attribution is not None:processing.update(source_coverage_version=6,income_attribution_scope=attribution)
     if equity_scope is not None:processing.update(equity_scope_version=equity_scope['version'],equity_source_scope=equity_scope,
         equity_scope_period={'start':str(period.start),'end':str(period.end),'kind':period.kind})
-    if monetary_composition is not None:processing.update(equity_composition_version=1,equity_composition_scope=monetary_composition)
+    if monetary_composition is not None:processing.update(equity_composition_version=equity_composition_version,equity_composition_scope=monetary_composition)
     if presentation is not None:processing['source_presentation_scope']=presentation
     processing['extraction_mode']='reference' if reference_mode else 'general'
     if not reference_mode:processing['primary_definition_version']=primary_definitions.VERSION

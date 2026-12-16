@@ -51,7 +51,7 @@ def main(argv=None):
     parser.add_argument('--note-scope-version',type=int,choices=[6,8])
     parser.add_argument('--source-coverage-version',type=int,choices=[5,6])
     parser.add_argument('--equity-scope-version',type=int,choices=[2,3,5])
-    parser.add_argument('--equity-composition-version',type=int,choices=[1])
+    parser.add_argument('--equity-composition-version',type=int,choices=[1,2])
     parser.add_argument('--item',choices=sorted(config.line_items()),action='append')
     parser.add_argument('--ocr',action=argparse.BooleanOptionalAction,default=True)
     parser.add_argument('--max-ocr-pages',type=int,default=12)
@@ -93,8 +93,8 @@ def main(argv=None):
         args.item=list({'interest_notes':INTEREST_NOTE_ITEMS,'lease_notes':LEASE_NOTE_ITEMS,'debt_notes':DEBT_NOTE_ITEMS,
                         'ebitda_notes':EBITDA_NOTE_ITEMS}[args.forms_profile])
     if not args.reference_mode:
-        common=(config.extraction_items(equity_composition=True) if args.equity_composition_version==1 else config.extraction_items())
-        if args.equity_composition_version==1 and not args.item:
+        common=(config.extraction_items(equity_composition=args.equity_composition_version) if args.equity_composition_version is not None else config.extraction_items())
+        if args.equity_composition_version is not None and not args.item:
             args.item=sorted(k for k,item in common.items() if 'equity' in config.source_forms(item))
         if default_balance:
             args.item=sorted(k for k,item in common.items() if 'balance' in config.source_forms(item))

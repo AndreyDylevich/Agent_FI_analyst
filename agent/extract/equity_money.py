@@ -9,6 +9,7 @@ from agent.extract.pdf_text import PDFText,Page
 from agent.metrics.engine import Period
 
 VERSION=1
+JANUARY_ITEM='eq_opening_january_total'
 MAX_SOURCE_BYTES=5_000_000
 KINDS={
     'eq_movement_oci_total':'other_comprehensive',
@@ -21,6 +22,7 @@ KINDS={
     'eq_movement_owner_interest_change_total':'owner_interest_change',
     'eq_movement_combined_profit_comprehensive_total':'combined_profit_comprehensive',
     'eq_movement_owner_transactions_total':'owner_subtotal'}
+BINDING_ITEMS=frozenset(KINDS)|{JANUARY_ITEM}
 NODE_ITEMS={v:k for k,v in KINDS.items()}|{'opening':'eq_opening_total','closing':'eq_closing_total',
     'profit':'eq_profit_total','comprehensive':'eq_comprehensive_total'}
 INSTRUCTION='''
@@ -34,23 +36,29 @@ INSTRUCTION='''
 '''
 
 
+def instruction(scope):
+    if scope['version']==1:return INSTRUCTION
+    return INSTRUCTION+"\nКонтракт v2: eq_opening_january_total — отдельный остаток AT_DATE строго на буквальную дату 1 января. Не подменяй его 31 декабря и не заполняй им eq_opening_total. Если исходная строка дана на 31 декабря, январское наблюдение отсутствует.\n"
+
+
 def _canonical(value):
     return json.loads(json.dumps(value,ensure_ascii=False,sort_keys=True,default=str))
 
 
-def build_scope(pdf,period):
+def build_scope(pdf,period,*,version=VERSION):
+    if type(version) is not int or version not in (1,2):raise ValueError('Unknown monetary composition version')
     snapshot=asdict(pdf)
     if len(json.dumps(snapshot,ensure_ascii=False).encode())>MAX_SOURCE_BYTES:
         raise ValueError('Portable equity composition source exceeds the explicit size limit')
     report=composition.inventory(pdf,period)
-    body={'version':VERSION,'pdf_sha256':pdf.sha256,'source_snapshot':snapshot,
+    body={'version':version,'pdf_sha256':pdf.sha256,'source_snapshot':snapshot,
         'source_snapshot_sha256':equity._digest(snapshot),'composition':report}
     return {**body,'sha256':equity._digest(body)}
 
 
 def verify_scope(scope,pdf=None):
     if (not isinstance(scope,dict) or set(scope)!={'version','pdf_sha256','source_snapshot',
-            'source_snapshot_sha256','composition','sha256'} or type(scope['version']) is not int or scope['version']!=1):
+            'source_snapshot_sha256','composition','sha256'} or type(scope['version']) is not int or scope['version'] not in (1,2)):
         raise ValueError('Invalid monetary equity composition scope')
     if equity._digest({k:v for k,v in scope.items() if k!='sha256'})!=scope['sha256']:
         raise ValueError('Monetary equity composition scope checksum differs')
@@ -109,23 +117,30 @@ def extra_coverage(scope,plan,period):
         elif candidates:record.update(source_state='ambiguous',evidence=[r['evidence'][0] for r in candidates])
         else:record['binding_issue']='No unique explicit component in a complete source composition window'
         result.append(record)
+    if scope['version']==2:
+        january=[r for r in plan if r['item_id']==JANUARY_ITEM]
+        for row in equity.source_coverage(ledger,january,period=period):
+            row.update(equity_composition_version=2,equity_composition_sha256=scope['sha256'])
+            result.append(row)
     return result
 
 
 def coverage(scope,plan,period):
     extras=extra_coverage(scope,plan,period)
-    legacy=equity.source_coverage(scope['composition']['equity_source_scope'],[r for r in plan if r['item_id'] not in KINDS],period=period)
+    legacy=equity.source_coverage(scope['composition']['equity_source_scope'],[r for r in plan if r['item_id'] not in BINDING_ITEMS],period=period)
     return legacy+extras
 
 
 def all_extras(scope,period):
     from agent.extract.pipeline import observation_plan
-    items={k:v for k,v in config.extraction_items(equity_composition=True).items() if k in KINDS}
+    items={k:v for k,v in config.extraction_items(equity_composition=scope['version']).items() if k in BINDING_ITEMS}
     return extra_coverage(scope,observation_plan(items,period),period)
 
 
-def _node_indices(node,window,facts):
+def _node_indices(node,window,facts,*,composition_version=1):
     item=NODE_ITEMS.get(node['kind']);indices=[]
+    if composition_version==2 and node['kind']=='opening' and window['opening_literal_date']==window['start']:
+        item=JANUARY_ITEM
     if item is None:return indices
     expected_start=None if node['kind'] in ('opening','closing') else window['start']
     expected_end=window['opening_literal_date'] if node['kind']=='opening' else window['end']
@@ -145,9 +160,9 @@ def candidate_checks(facts,scope):
         for edge in window['graph']['edges']:
             ids=[*edge['children'],edge['parent']]
             terms={i:1 for i in edge['children']};terms[edge['parent']]=-1
-            by_node={i:_node_indices(nodes[i],window,facts) for i in ids}
+            by_node={i:_node_indices(nodes[i],window,facts,composition_version=scope['version']) for i in ids}
             by_node={k:v for k,v in by_node.items() if v}
-            basis={'equity_composition_version':1,'scope_sha256':scope['sha256'],
+            basis={'equity_composition_version':scope['version'],'scope_sha256':scope['sha256'],
                 'source_window':{k:window[k] for k in ('page','start','end')},'source_graph_edge':edge,
                 'source_structure_candidate':True,'financial_structure_admitted':False}
             name='equity_composition_closure' if edge['operation']=='opening_plus_movements' else 'equity_composition_subtotal_'+edge['operation']
@@ -185,14 +200,14 @@ def reconciliation_checks(facts,scopes,admissions):
 
 def saved_bindings(run,pdf,period):
     processing=run['text_processing'];scope=processing.get('equity_composition_scope')
-    if processing.get('equity_composition_version')!=1 or type(processing.get('equity_composition_version')) is not int:
+    if processing.get('equity_composition_version') not in (1,2) or type(processing.get('equity_composition_version')) is not int:
         raise ValueError('Missing monetary equity composition version')
     _,saved_period=verify_scope(scope,pdf)
-    if scope['pdf_sha256']!=run['pdf_sha256'] or saved_period!=period:
+    if scope['version']!=processing['equity_composition_version'] or scope['pdf_sha256']!=run['pdf_sha256'] or saved_period!=period:
         raise ValueError('Equity composition belongs to another PDF or period')
     if scope['composition']['equity_source_scope']!=processing['equity_source_scope']:
         raise ValueError('Equity composition and owner/date source scopes differ')
-    if any(type(b.get('equity_composition_version')) is not int or b.get('equity_composition_version')!=1 or b.get('equity_composition_sha256')!=scope['sha256'] for b in run.get('batches',())):
+    if any(type(b.get('equity_composition_version')) is not int or b.get('equity_composition_version')!=scope['version'] or b.get('equity_composition_sha256')!=scope['sha256'] for b in run.get('batches',())):
         raise ValueError('Missing or inconsistent monetary composition batch binding')
     from agent.checks.document import _fact
     facts=tuple(_fact({**f,'start':str(f['start']) if f['start'] else None,'end':str(f['end'])}) for f in run.get('facts',()))

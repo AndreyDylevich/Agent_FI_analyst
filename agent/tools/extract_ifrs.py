@@ -44,7 +44,7 @@ def main(argv: list[str] | None = None, *, prepared_pdf: PDFText | None = None) 
     parser.add_argument('--note-scope-version',type=int,choices=[6,8],help='Версия общих границ и тем нумерованных примечаний')
     parser.add_argument('--source-coverage-version',type=int,choices=[5,6],help='Версия контроля охвата и распределения прибыли')
     parser.add_argument('--equity-scope-version',type=int,choices=[2,3,5],help='Явные колонки владельцев и роли датированных блоков капитала')
-    parser.add_argument('--equity-composition-version',type=int,choices=[1],help='Общий денежный состав капитала; требует equity scope v5')
+    parser.add_argument('--equity-composition-version',type=int,choices=[1,2],help='Общий денежный состав капитала; требует equity scope v5')
     parser.add_argument('--item', choices=sorted(items), action='append')
     parser.add_argument('--metric', choices=sorted(REGISTRY), action='append')
     parser.add_argument('--ocr', action=argparse.BooleanOptionalAction,default=True,help='OCR только для страниц без читаемого текста')
@@ -79,7 +79,7 @@ def main(argv: list[str] | None = None, *, prepared_pdf: PDFText | None = None) 
     if args.item:
         items = {key: items[key] for key in args.item}
     elif not reference_mode:
-        items = (config.extraction_items(equity_composition=True) if args.equity_composition_version==1 else config.extraction_items())
+        items = (config.extraction_items(equity_composition=args.equity_composition_version) if args.equity_composition_version is not None else config.extraction_items())
     report = {'ok': False, 'ticker': args.ticker, 'financial_audit_complete': False, 'messages_sent': 0,
               'cached_only':args.cached_only,'extraction_mode':'reference' if reference_mode else 'general'}
     original_ocr = None

@@ -42,7 +42,7 @@ def apply_review(conn,pdf,review):
     required=[]
     for node in window['nodes']:
         if node['kind'] in ('owner_heading','comprehensive_heading'):continue
-        indices=equity_money._node_indices(node,window,facts)
+        indices=equity_money._node_indices(node,window,facts,composition_version=scope['version'])
         if len(indices)!=1:raise ValueError('Every source movement requires exactly one bound monetary fact')
         required.append(indices[0])
     from agent.extract.restatements import original_status

@@ -9048,3 +9048,18 @@ items:
       ru: [Итого операции с владельцами]
       en: [Total transactions with owners]
     rsbu_codes: []
+
+  # Буквальный январский остаток — самостоятельное наблюдение, не алиас к 31 декабря.
+  - id: eq_opening_january_total
+    statement: equity
+    value_kind: stock
+    date_role: equity_january_opening
+    equity_composition_only: true
+    equity_composition_min_version: 2
+    name: Общий капитал на буквальную дату 1 января из исходного годового блока
+    sign: natural
+    notes: Только явная колонка общего капитала и исходная строка 1 января, привязанная к началу соответствующего окна. Дата сохраняется буквально. Не заменяет декабрьский остаток и не создаёт сопоставимость между выпусками. Нужен контракт состава капитала v2.
+    ifrs_synonyms:
+      ru: [Остаток на 1 января, Сальдо на 1 января]
+      en: [Balance at 1 January, Balance as at January 1]
+    rsbu_codes: []

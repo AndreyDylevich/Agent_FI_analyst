@@ -549,8 +549,8 @@ def schema_validator(ledger, period, *, additional_bindings=()):
     if ledger.get('version') not in (3,5):raise ValueError('Calendar schema binding requires equity scope v3 or v5')
     items={k:v for k,v in config.extraction_items().items() if 'equity' in config.source_forms(v)}
     if additional_bindings:
-        from agent.extract.equity_money import KINDS
-        if any(r['item_id'] not in KINDS for r in additional_bindings):
+        from agent.extract.equity_money import BINDING_ITEMS
+        if any(r['item_id'] not in BINDING_ITEMS for r in additional_bindings):
             raise ValueError('Additional composition bindings cannot replace legacy monetary definitions')
     rows=source_coverage(ledger,observation_plan(items,period),period=period)
     rows.extend(additional_bindings)
@@ -574,8 +574,8 @@ def verify_facts(facts, ledger, period, *, additional_bindings=()):
         raise ValueError('Monetary equity binding requires inventory v2')
     items = {k: v for k, v in config.extraction_items().items() if 'equity' in config.source_forms(v)}
     if additional_bindings:
-        from agent.extract.equity_money import KINDS
-        if any(r['item_id'] not in KINDS for r in additional_bindings):
+        from agent.extract.equity_money import BINDING_ITEMS
+        if any(r['item_id'] not in BINDING_ITEMS for r in additional_bindings):
             raise ValueError('Additional composition bindings cannot replace legacy monetary definitions')
     rows = source_coverage(ledger, observation_plan(items, period), period=period)
     rows.extend(additional_bindings)
@@ -587,6 +587,8 @@ def verify_facts(facts, ledger, period, *, additional_bindings=()):
         row = bindings.get(key)
         if not row or row['source_state'] != 'numeric_candidate' or fact.column_header != row['column_header']:
             raise ValueError('Equity fact has no unique numeric owner/date binding')
+        if fact.item_id=='eq_opening_january_total' and (fact.start is not None or fact.period_type!='AT_DATE'):
+            raise ValueError('Literal January equity opening retains its AT_DATE stock type')
         proof = fact.evidence
         address = {'page': proof.page, 'start_line': proof.start_line, 'end_line': proof.end_line}
         if address not in row['evidence'] or hashlib.sha256(proof.quote.encode()).hexdigest() != row['source_line_sha256']:
@@ -622,7 +624,7 @@ def verify_saved_run(run, pdf=None):
     composition_marked=any(k in processing for k in ('equity_composition_version','equity_composition_scope')) or any(
         'equity_composition_version' in b or 'equity_composition_sha256' in b for b in run.get('batches',()))
     composition_marked=composition_marked or any(c.get('rule','').startswith('equity_composition_') for c in run.get('checks',()))
-    composition_marked=composition_marked or any(f.get('item_id','').startswith('eq_movement_') for f in run.get('facts',()))
+    composition_marked=composition_marked or any(f.get('item_id','').startswith('eq_movement_') or f.get('item_id')=='eq_opening_january_total' for f in run.get('facts',()))
     if composition_marked and processing.get('equity_scope_version')!=5:
         raise ValueError('Monetary equity composition requires its parent owner/date scope v5')
     if not marked and not any(k in processing for k in ('equity_scope_version', 'equity_source_scope', 'equity_scope_period')):
