@@ -1,0 +1,2966 @@
+{
+  "acceptance_date": "2026-12-19",
+  "status": "reported_other_definition_verified_with_explicit_incomplete_MTSS_source_probe",
+  "stage4_complete": false,
+  "overall_completion_percent": null,
+  "issuer_count_limit": null,
+  "code_commit": "12f02861dc9b7ffc49f97ec1db5475f9125eca52",
+  "code_branch": "codex/general-equity-other-reported-final-20261218",
+  "contract": {
+    "monetary_composition_version": 3,
+    "inventory_version": 2,
+    "new_definition": "eq_movement_other_reported_total",
+    "as_reported_aggregate_only": true,
+    "economic_components_inferred": false,
+    "full_composition_requires_explicit_review_v2_other_aggregate_confirmation": true,
+    "model_copies_literal_values_python_validates_and_computes_identities": true,
+    "zero_imputation": false,
+    "issuer_or_pdf_specific_production_rules": false,
+    "default_v1_v2_behavior_preserved": true
+  },
+  "corpus": {
+    "documents": [
+      {
+        "ticker": "MTSS",
+        "year": 2021,
+        "source": {
+          "pdf": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/multiline-financing-20261212/2021/source.pdf",
+          "pdf_sha256": "3c60892d36b2d90d3b6de49be1b0eb1e50ec29d809edf491a2f5f7d2e5a4ccee"
+        },
+        "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/equity-other-reported-20261218/MTSS-2021-v3-scope.json",
+        "v2_exactly_unchanged": true,
+        "states": {
+          "numeric_candidate": 20,
+          "unresolved": 24
+        }
+      },
+      {
+        "ticker": "MTSS",
+        "year": 2022,
+        "source": {
+          "pdf": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/multiline-financing-20261212/2022/source.pdf",
+          "pdf_sha256": "ae2da2e15ca9706cc9888b17403bd2337c80b152078fa74b17b600757edb3251"
+        },
+        "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/equity-other-reported-20261218/MTSS-2022-v3-scope.json",
+        "v2_exactly_unchanged": true,
+        "states": {
+          "numeric_candidate": 20,
+          "unresolved": 24
+        }
+      },
+      {
+        "ticker": "MTSS",
+        "year": 2023,
+        "source": {
+          "pdf": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/multiline-financing-20261212/2023/source.pdf",
+          "pdf_sha256": "8b631a3f90574c2a9b4f4b621b304969cd9e888f37f0c912d34255ec45dfb563"
+        },
+        "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/equity-other-reported-20261218/MTSS-2023-v3-scope.json",
+        "v2_exactly_unchanged": true,
+        "states": {
+          "numeric_candidate": 22,
+          "unresolved": 22
+        }
+      },
+      {
+        "ticker": "MTSS",
+        "year": 2024,
+        "source": {
+          "pdf": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/multiline-financing-20261212/2024/source.pdf",
+          "pdf_sha256": "3df7e0bf53631d326d041eeb7693c7c5b8166c43c76aca62161575e20ae32870"
+        },
+        "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/equity-other-reported-20261218/MTSS-2024-v3-scope.json",
+        "v2_exactly_unchanged": true,
+        "states": {
+          "numeric_candidate": 27,
+          "unresolved": 17
+        }
+      },
+      {
+        "ticker": "MTSS",
+        "year": 2025,
+        "source": {
+          "pdf": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/multiline-financing-20261212/2025/source.pdf",
+          "pdf_sha256": "b29c1eae526d930a9b2c8ce8da6749bad296cf0cf1ed6744c88139918b1bc357"
+        },
+        "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/equity-other-reported-20261218/MTSS-2025-v3-scope.json",
+        "v2_exactly_unchanged": true,
+        "states": {
+          "numeric_candidate": 24,
+          "unresolved": 20
+        }
+      },
+      {
+        "ticker": "MVID",
+        "year": 2023,
+        "source": {
+          "pdf": "validation/stage4-history-archive-44963506252/pdf/9f5c4cddbf21bfa6ef686ece6dc94f43cb181f4b49c1e061e4d08ea2de785914.pdf",
+          "pdf_sha256": "9f5c4cddbf21bfa6ef686ece6dc94f43cb181f4b49c1e061e4d08ea2de785914"
+        },
+        "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/equity-other-reported-20261218/MVID-2023-v3-scope.json",
+        "v2_exactly_unchanged": true,
+        "states": {
+          "numeric_candidate": 6,
+          "unresolved": 38
+        }
+      },
+      {
+        "ticker": "MVID",
+        "year": 2024,
+        "source": {
+          "pdf": "validation/stage4-history-archive-44963506252/pdf/2e055eb0a75e2d4a5dfb192060255c605d814221455170f009803085eef0e056.pdf",
+          "pdf_sha256": "2e055eb0a75e2d4a5dfb192060255c605d814221455170f009803085eef0e056"
+        },
+        "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/equity-other-reported-20261218/MVID-2024-v3-scope.json",
+        "v2_exactly_unchanged": true,
+        "states": {
+          "numeric_candidate": 6,
+          "unresolved": 38
+        }
+      },
+      {
+        "ticker": "MVID",
+        "year": 2025,
+        "source": {
+          "pdf": "validation/stage4-history-archive-44963506252/pdf/2111cfe78d10e4d26fc123db2d333f91c3a542f2d5ff9146a23063b31e0f3833.pdf",
+          "pdf_sha256": "2111cfe78d10e4d26fc123db2d333f91c3a542f2d5ff9146a23063b31e0f3833",
+          "raw_ocr_snapshot": "validation/mvid-operating-notes-20261207/fresh/reports/MVID_2025/extraction/pages.json",
+          "raw_ocr_sha256": "3bd5b349b60d2156f9b968a158fd746df9760ccef853373020695d4b4a605330"
+        },
+        "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/equity-other-reported-20261218/MVID-2025-v3-scope.json",
+        "v2_exactly_unchanged": true,
+        "states": {
+          "numeric_candidate": 9,
+          "unresolved": 35
+        }
+      },
+      {
+        "ticker": "SGZH",
+        "year": 2021,
+        "source": {
+          "pdf": "validation/stage4-history-archive-44963506252/pdf/807aebac1cdbb8e759314bd1873567ad714988eae1da8b72cd983dea84e0de77.pdf",
+          "pdf_sha256": "807aebac1cdbb8e759314bd1873567ad714988eae1da8b72cd983dea84e0de77"
+        },
+        "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/equity-other-reported-20261218/SGZH-2021-v3-scope.json",
+        "v2_exactly_unchanged": true,
+        "states": {
+          "numeric_candidate": 20,
+          "unresolved": 24
+        }
+      },
+      {
+        "ticker": "SGZH",
+        "year": 2022,
+        "source": {
+          "pdf": "validation/stage4-history-archive-44963506252/pdf/5fdc407326433bea53855e1aeaaf6e569e483bfac65cf93903a5901e930dbf90.pdf",
+          "pdf_sha256": "5fdc407326433bea53855e1aeaaf6e569e483bfac65cf93903a5901e930dbf90"
+        },
+        "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/equity-other-reported-20261218/SGZH-2022-v3-scope.json",
+        "v2_exactly_unchanged": true,
+        "states": {
+          "numeric_candidate": 20,
+          "unresolved": 24
+        }
+      },
+      {
+        "ticker": "SGZH",
+        "year": 2023,
+        "source": {
+          "pdf": "validation/stage4-history-archive-44963506252/pdf/03c6d58c3eab45dd06652ff73a5ff8fdb43b224b0991ae499cc423f7c6f9464a.pdf",
+          "pdf_sha256": "03c6d58c3eab45dd06652ff73a5ff8fdb43b224b0991ae499cc423f7c6f9464a"
+        },
+        "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/equity-other-reported-20261218/SGZH-2023-v3-scope.json",
+        "v2_exactly_unchanged": true,
+        "states": {
+          "numeric_candidate": 22,
+          "unresolved": 22
+        }
+      },
+      {
+        "ticker": "SGZH",
+        "year": 2024,
+        "source": {
+          "pdf": "validation/stage4-history-archive-44963506252/pdf/89a72bb9435f8cb1f288dc56568e1c5d724da23b9a1624c5ea2f79797cb520e6.pdf",
+          "pdf_sha256": "89a72bb9435f8cb1f288dc56568e1c5d724da23b9a1624c5ea2f79797cb520e6"
+        },
+        "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/equity-other-reported-20261218/SGZH-2024-v3-scope.json",
+        "v2_exactly_unchanged": true,
+        "states": {
+          "numeric_candidate": 22,
+          "dash": 1,
+          "unresolved": 21
+        }
+      },
+      {
+        "ticker": "SGZH",
+        "year": 2025,
+        "source": {
+          "pdf": "validation/stage4-history-archive-44963506252/pdf/dfee1f58da6d1fe1468d0537aa7dbf0e52a4effceda76d69bb39d90050454664.pdf",
+          "pdf_sha256": "dfee1f58da6d1fe1468d0537aa7dbf0e52a4effceda76d69bb39d90050454664"
+        },
+        "report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/equity-other-reported-20261218/SGZH-2025-v3-scope.json",
+        "v2_exactly_unchanged": true,
+        "states": {
+          "numeric_candidate": 17,
+          "unresolved": 27
+        }
+      }
+    ],
+    "dictionary_counts": {
+      "0": 99,
+      "1": 109,
+      "2": 110,
+      "3": 111
+    },
+    "old_dictionaries_identical": true,
+    "all_13_v2_scopes_and_rows_identical": true,
+    "v1_previously_exact_inside_v2": true,
+    "inventory_v1_windows": {
+      "unresolved": 18,
+      "complete": 8
+    },
+    "inventory_v2_windows": {
+      "unresolved": 12,
+      "complete": 14
+    },
+    "new_complete_candidates": [
+      {
+        "ticker": "MTSS",
+        "release": 2023,
+        "window": {
+          "page": 16,
+          "start": "2023-01-01",
+          "end": "2023-12-31"
+        },
+        "node_kinds": [
+          "opening",
+          "profit",
+          "comprehensive_component",
+          "comprehensive_component",
+          "comprehensive",
+          "share_based_payments",
+          "dividends_declared",
+          "other_reported",
+          "closing"
+        ]
+      },
+      {
+        "ticker": "MTSS",
+        "release": 2024,
+        "window": {
+          "page": 14,
+          "start": "2023-01-01",
+          "end": "2023-12-31"
+        },
+        "node_kinds": [
+          "opening",
+          "profit",
+          "comprehensive_component",
+          "comprehensive_component",
+          "comprehensive",
+          "share_based_payments",
+          "dividends_declared",
+          "other_reported",
+          "closing"
+        ]
+      },
+      {
+        "ticker": "MTSS",
+        "release": 2024,
+        "window": {
+          "page": 14,
+          "start": "2024-01-01",
+          "end": "2024-12-31"
+        },
+        "node_kinds": [
+          "opening",
+          "profit",
+          "comprehensive_component",
+          "comprehensive_component",
+          "comprehensive_component",
+          "comprehensive",
+          "share_based_payments",
+          "owner_interest_change",
+          "dividends_declared",
+          "other_reported",
+          "closing"
+        ]
+      },
+      {
+        "ticker": "MTSS",
+        "release": 2025,
+        "window": {
+          "page": 13,
+          "start": "2024-01-01",
+          "end": "2024-12-31"
+        },
+        "node_kinds": [
+          "opening",
+          "profit",
+          "comprehensive_component",
+          "comprehensive_component",
+          "comprehensive_component",
+          "comprehensive",
+          "share_based_payments",
+          "owner_interest_change",
+          "dividends_declared",
+          "other_reported",
+          "closing"
+        ]
+      },
+      {
+        "ticker": "SGZH",
+        "release": 2023,
+        "window": {
+          "page": 10,
+          "start": "2023-01-01",
+          "end": "2023-12-31"
+        },
+        "node_kinds": [
+          "opening",
+          "profit",
+          "other_comprehensive",
+          "comprehensive",
+          "other_reported",
+          "closing"
+        ]
+      },
+      {
+        "ticker": "SGZH",
+        "release": 2024,
+        "window": {
+          "page": 10,
+          "start": "2023-01-01",
+          "end": "2023-12-31"
+        },
+        "node_kinds": [
+          "opening",
+          "profit",
+          "other_comprehensive",
+          "comprehensive",
+          "other_reported",
+          "closing"
+        ]
+      }
+    ],
+    "planned_observations": 572,
+    "state_counts": {
+      "numeric_candidate": 235,
+      "unresolved": 336,
+      "dash": 1
+    },
+    "financial_admission": false,
+    "model_calls": 0,
+    "new_ocr_calls": 0
+  },
+  "cases": [
+    {
+      "case": "SGZH-2024",
+      "verified_selected_values": 10,
+      "full_source_probe_passed": true,
+      "fresh_run": {
+        "id": 50340879410,
+        "head_sha": "0f8bd8455eabe6c0dc6b3f3c0f1ce940c84d0e4c",
+        "status": "completed",
+        "conclusion": "success",
+        "html_url": "https://github.com/AndreyDylevich/Agent_FI_analyst/actions/runs/50340879410",
+        "display_title": "История SGZH / equity_native_bridge_probe",
+        "requested_year": 2024,
+        "requested_topics": "general as-reported other equity v3; 10 frozen totals; no subtype or residual inference"
+      },
+      "cloud_preflight": {
+        "run_id": 50340879410,
+        "head_sha": "0f8bd8455eabe6c0dc6b3f3c0f1ce940c84d0e4c",
+        "conclusion": "success",
+        "preflight_passed": 615,
+        "preflight_seconds": 614.5799999999999
+      },
+      "source_review": {
+        "case": "SGZH-2024",
+        "observations_matching_frozen_reference": 10,
+        "raw_statuses": {
+          "не_проверено": 10
+        },
+        "reviewed_statuses": {
+          "проверено_вручную": 10
+        },
+        "missing_observations": 22,
+        "new_complete_source_windows": 1,
+        "blocked_windows": 1,
+        "source_values_preserved": true,
+        "accuracy_and_composition_separate": true,
+        "reviews_idempotent": true,
+        "readonly_replay_verified": true,
+        "other_aggregate_contents_inferred": false,
+        "full_financial_report_accepted": false,
+        "comparability_approved": false,
+        "model_calls": 7,
+        "tokens": 20647,
+        "new_ocr_calls": 0
+      },
+      "source_basis": {
+        "pdf_sha256": "89a72bb9435f8cb1f288dc56568e1c5d724da23b9a1624c5ea2f79797cb520e6",
+        "reviewed_pages": [
+          1,
+          3,
+          4,
+          8,
+          10,
+          12
+        ],
+        "source_context_reviewed": true,
+        "full_report_approved": false,
+        "comparability_approved": false,
+        "reporting_basis_review": "Special-purpose consolidated report derived from IFRS with omitted disclosures. Original p4 and p12 explicitly disclaim full IFRS compliance. This review accepts selected literal table values and source-window composition only. No full IFRS/reporting-basis or historical-comparability admission."
+      },
+      "comparison": {
+        "observations": 10,
+        "differences": [],
+        "reference_unchanged": true,
+        "reference_sent_to_provider": false
+      },
+      "admissions": [
+        {
+          "version": 1,
+          "review_sha256": "466b2835c16db6d34cf718e7bebae49e76cea6f5827b9a7fe41c4be5af6074db",
+          "review": {
+            "version": 2,
+            "ticker": "SGZH",
+            "reviewer": "Codex original PDF aggregate definition and complete-composition review",
+            "reason": "Review the complete original annual window and every disclosed subtotal. Other movements is the literal single reported aggregate, with contents unclassified; do not infer owner/OCI/cash subtypes or amounts from a residual. An incomplete subtotal or unsupported monetary component must block full admission even if closing arithmetic agrees.",
+            "pdf_sha256": "89a72bb9435f8cb1f288dc56568e1c5d724da23b9a1624c5ea2f79797cb520e6",
+            "source_run_sha256": "7b7db469f2cf8a6f5eef1c9d8bffddc58d2dc1ab0201444b16ec78b9fd7bb608",
+            "composition_sha256": "cdb94c7b41036e8b301be33da9cae41d7d2b60a62625febc511fd13dd7d42661",
+            "window": {
+              "page": 10,
+              "start": "2023-01-01",
+              "end": "2023-12-31"
+            },
+            "source_composition_reviewed": true,
+            "components_and_subtotals_reviewed": true,
+            "reported_other_aggregate_confirmed": true
+          },
+          "document_id": 1,
+          "company_id": 1,
+          "source_ids": [
+            1,
+            10,
+            7,
+            6,
+            8,
+            2
+          ],
+          "fact_indices": [
+            0,
+            9,
+            6,
+            5,
+            7,
+            1
+          ],
+          "passed_identities": [
+            {
+              "rule": "equity_composition_subtotal_comprehensive_components",
+              "start": "2023-01-01",
+              "end": "2023-12-31",
+              "result": "пройдено"
+            },
+            {
+              "rule": "equity_composition_closure",
+              "start": "2023-01-01",
+              "end": "2023-12-31",
+              "result": "пройдено"
+            }
+          ],
+          "complete_total_equity_bridge_admitted": true,
+          "source_values_modified": false,
+          "source_statuses_modified": false,
+          "comparability_approved": false,
+          "full_financial_report_accepted": false,
+          "reported_other_aggregates": [
+            {
+              "source_node": "p10-l17-17",
+              "kind": "other_reported",
+              "economic_components_inferred": false
+            }
+          ],
+          "other_content_or_comparability_approved": false,
+          "reviewed_at": "2026-12-18T16:54:26.423966+00:00"
+        }
+      ],
+      "blocked_windows": [
+        {
+          "window": {
+            "page": 10,
+            "start": "2024-01-01",
+            "end": "2024-12-31"
+          },
+          "reason": "Every disclosed subtotal and complete closing identity must pass without missing terms",
+          "source_rows_unchanged": true
+        }
+      ],
+      "cache": {
+        "case": "SGZH-2024",
+        "facts_identical": 10,
+        "reported_other_definition_preserved": true,
+        "statuses_checks_and_missing_identical": true,
+        "reused_batches": 7,
+        "new_provider_calls": 0,
+        "new_tokens": 0,
+        "original_response_hashes_unchanged": true,
+        "original_pdf_and_ocr_source_revalidated": true,
+        "request_hash_differences_after_feedback": []
+      },
+      "negative_cases": {
+        "case": "SGZH-2024",
+        "rejected": 21,
+        "cases": [
+          "other_as_OCI",
+          "other_as_cash",
+          "wrong_year",
+          "wrong_header",
+          "raw_sign",
+          "unit",
+          "missing_scope",
+          "drop_version",
+          "downgrade",
+          "batch_version",
+          "missing_check",
+          "accuracy_not_admitted",
+          "manual_flag_without_accuracy_journal",
+          "SQL_amount_changed",
+          "SQL_other_to_OCI",
+          "SQL_remove_source_fact",
+          "old_review_cannot_admit_other",
+          "other_definition_confirmation_false",
+          "all_prior_edges_balance_on_parent_column_but_source_rejects",
+          "arithmetic_zero_cannot_replace_source_dash",
+          "tampered_other_definition_journal"
+        ],
+        "rejection_messages": {
+          "other_as_OCI": "Equity fact must cite the exact source row for its window role",
+          "other_as_cash": "Equity fact has no unique numeric owner/date binding",
+          "wrong_year": "Equity fact has no unique numeric owner/date binding",
+          "wrong_header": "Equity fact has no unique numeric owner/date binding",
+          "raw_sign": "Monetary composition fact differs from its literal raw token or normalization",
+          "unit": "Monetary composition fact differs from its literal raw token or normalization",
+          "missing_scope": "Invalid monetary equity composition scope",
+          "drop_version": "Missing monetary equity composition version",
+          "downgrade": "Equity composition/geometry differs from the original portable source",
+          "batch_version": "Missing or inconsistent monetary composition batch binding",
+          "missing_check": "Saved equity composition identities differ from source-bound model facts",
+          "accuracy_not_admitted": "Separate source accuracy admission is required before complete equity composition admission",
+          "manual_flag_without_accuracy_journal": "Ручной статус OCR не подтверждён существующим журналом визуальной приёмки",
+          "SQL_amount_changed": "Значение в БД не совпадает с исходным протоколом",
+          "SQL_other_to_OCI": "Значение в БД не совпадает с исходным протоколом",
+          "SQL_remove_source_fact": "Выбранное наблюдение отсутствует в исходном извлечении",
+          "old_review_cannot_admit_other": "Reported other aggregate requires its separate explicit as-reported definition decision",
+          "other_definition_confirmation_false": "Reported other aggregate requires its separate explicit as-reported definition decision",
+          "all_prior_edges_balance_on_parent_column_but_source_rejects": "Equity raw value is outside the selected owner column or has a changed sign/token",
+          "arithmetic_zero_cannot_replace_source_dash": "Equity fact has no unique numeric owner/date binding",
+          "tampered_other_definition_journal": "Equity admission key differs"
+        },
+        "mutations_in_memory_only": true,
+        "missing_other_is_not_a_residual": true,
+        "original_other_not_reclassified": true
+      },
+      "reference_freeze": {
+        "file_sha256": "84302576508f91637c22f5280d20eb455b519e448bd8b1aa104bf3615c33bdfa",
+        "pdf_sha256": "89a72bb9435f8cb1f288dc56568e1c5d724da23b9a1624c5ea2f79797cb520e6",
+        "observations": 10,
+        "visually_reviewed_equity_page": 10,
+        "frozen_at": "2026-12-18T16:41:45.150356+00:00",
+        "reference_sent_to_provider": false,
+        "provider_calls_at_freeze": 0,
+        "model_values_will_be_compared_not_replaced": true
+      },
+      "original_artifacts_unchanged": true
+    },
+    {
+      "case": "MTSS-2023-final",
+      "verified_selected_values": 8,
+      "full_source_probe_passed": false,
+      "fresh_run": {
+        "id": 50348143675,
+        "head_sha": "12f02861dc9b7ffc49f97ec1db5475f9125eca52",
+        "status": "completed",
+        "conclusion": "failure",
+        "html_url": "https://github.com/AndreyDylevich/Agent_FI_analyst/actions/runs/50348143675",
+        "display_title": "История MTSS / equity_native_source_probe",
+        "requested_year": 2023,
+        "requested_topics": "general as-reported other equity v3; 10 frozen totals; no subtype or residual inference"
+      },
+      "cloud_preflight": {
+        "run_id": 50348143675,
+        "head_sha": "12f02861dc9b7ffc49f97ec1db5475f9125eca52",
+        "conclusion": "failure",
+        "preflight_passed": 31,
+        "preflight_seconds": 158.81
+      },
+      "source_review": {
+        "case": "MTSS-2023-final",
+        "observations_matching_frozen_reference": 8,
+        "raw_statuses": {
+          "не_проверено": 8
+        },
+        "reviewed_statuses": {
+          "проверено_вручную": 8
+        },
+        "missing_observations": 18,
+        "new_complete_source_windows": 0,
+        "blocked_windows": 2,
+        "source_values_preserved": true,
+        "accuracy_and_composition_separate": true,
+        "reviews_idempotent": true,
+        "readonly_replay_verified": true,
+        "other_aggregate_contents_inferred": false,
+        "full_financial_report_accepted": false,
+        "comparability_approved": false,
+        "model_calls": 0,
+        "tokens": 0,
+        "new_ocr_calls": 0
+      },
+      "source_basis": {
+        "pdf_sha256": "8b631a3f90574c2a9b4f4b621b304969cd9e888f37f0c912d34255ec45dfb563",
+        "reviewed_pages": [
+          1,
+          3,
+          15,
+          16,
+          19,
+          20
+        ],
+        "source_context_reviewed": true,
+        "full_report_approved": false,
+        "comparability_approved": false,
+        "reporting_basis_review": "Original auditor p3 and accounting-basis p19 affirm consolidated IFRS. Review is confined to selected source amounts. Every complete bridge still needs all source components and subtotals; no full-report or historical-comparability admission."
+      },
+      "comparison": {
+        "observations": 8,
+        "differences": [],
+        "reference_unchanged": true,
+        "reference_sent_to_provider": false
+      },
+      "admissions": [],
+      "blocked_windows": [
+        {
+          "window": {
+            "page": 16,
+            "start": "2022-01-01",
+            "end": "2022-12-31"
+          },
+          "reason": "Complete unique source composition window required",
+          "source_rows_unchanged": true
+        },
+        {
+          "window": {
+            "page": 16,
+            "start": "2023-01-01",
+            "end": "2023-12-31"
+          },
+          "reason": "Every disclosed subtotal and complete closing identity must pass without missing terms",
+          "source_rows_unchanged": true
+        }
+      ],
+      "cache": {
+        "case": "MTSS-2023-final",
+        "facts_identical": 8,
+        "reported_other_definition_preserved": true,
+        "statuses_checks_and_missing_identical": true,
+        "reused_batches": 6,
+        "new_provider_calls": 0,
+        "new_tokens": 0,
+        "original_response_hashes_unchanged": true,
+        "original_pdf_and_ocr_source_revalidated": true,
+        "request_hash_differences_after_feedback": []
+      },
+      "negative_cases": {
+        "case": "MTSS-2023-final",
+        "rejected": 17,
+        "cases": [
+          "other_as_OCI",
+          "other_as_cash",
+          "wrong_year",
+          "wrong_header",
+          "raw_sign",
+          "unit",
+          "missing_scope",
+          "drop_version",
+          "downgrade",
+          "batch_version",
+          "missing_check",
+          "accuracy_not_admitted",
+          "manual_flag_without_accuracy_journal",
+          "SQL_amount_changed",
+          "SQL_other_to_OCI",
+          "SQL_remove_source_fact",
+          "confirmed_other_does_not_cover_unsupported_CI_or_multiline_options"
+        ],
+        "rejection_messages": {
+          "other_as_OCI": "Equity fact has no unique numeric owner/date binding",
+          "other_as_cash": "Equity fact has no unique numeric owner/date binding",
+          "wrong_year": "Equity fact has no unique numeric owner/date binding",
+          "wrong_header": "Equity fact has no unique numeric owner/date binding",
+          "raw_sign": "Monetary composition fact differs from its literal raw token or normalization",
+          "unit": "Monetary composition fact differs from its literal raw token or normalization",
+          "missing_scope": "Invalid monetary equity composition scope",
+          "drop_version": "Missing monetary equity composition version",
+          "downgrade": "Equity composition/geometry differs from the original portable source",
+          "batch_version": "Missing or inconsistent monetary composition batch binding",
+          "missing_check": "Saved equity composition identities differ from source-bound model facts",
+          "accuracy_not_admitted": "Complete unique source composition window required",
+          "manual_flag_without_accuracy_journal": "Complete unique source composition window required",
+          "SQL_amount_changed": "Значение в БД не совпадает с исходным протоколом",
+          "SQL_other_to_OCI": "Выбранное наблюдение отсутствует в исходном извлечении",
+          "SQL_remove_source_fact": "Complete unique source composition window required",
+          "confirmed_other_does_not_cover_unsupported_CI_or_multiline_options": "Complete unique source composition window required"
+        },
+        "mutations_in_memory_only": true,
+        "missing_other_is_not_a_residual": true,
+        "original_other_not_reclassified": true
+      },
+      "reference_freeze": {
+        "file_sha256": "a0d1ede8b5676fa8a554587e0d4085beec586590f6b45b5d9204d1bbd57597e8",
+        "pdf_sha256": "8b631a3f90574c2a9b4f4b621b304969cd9e888f37f0c912d34255ec45dfb563",
+        "observations": 10,
+        "visually_reviewed_equity_page": 16,
+        "frozen_at": "2026-12-18T16:41:45.154596+00:00",
+        "reference_sent_to_provider": false,
+        "provider_calls_at_freeze": 0,
+        "model_values_will_be_compared_not_replaced": true
+      },
+      "original_artifacts_unchanged": true
+    }
+  ],
+  "initial_incomplete_MTSS_probe": {
+    "status": "initial_source_probe_incomplete_not_accepted_as_precision_proof",
+    "run": {
+      "id": 50340902462,
+      "head_sha": "0f8bd8455eabe6c0dc6b3f3c0f1ce940c84d0e4c",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/AndreyDylevich/Agent_FI_analyst/actions/runs/50340902462",
+      "display_title": "История MTSS / equity_native_bridge_probe",
+      "requested_year": 2023,
+      "requested_topics": "general as-reported other equity v3; 10 frozen totals; no subtype or residual inference"
+    },
+    "cloud_preflight": {
+      "run_id": 50340902462,
+      "head_sha": "0f8bd8455eabe6c0dc6b3f3c0f1ce940c84d0e4c",
+      "conclusion": "success",
+      "preflight_passed": 615,
+      "preflight_seconds": 815.05
+    },
+    "frozen_expected_source_facts": 10,
+    "accepted_raw_facts": 2,
+    "raw_statuses": {
+      "не_проверено": 2
+    },
+    "missing_requested_observations": 30,
+    "expected_but_not_accepted": [
+      [
+        "eq_closing_total",
+        null,
+        "2022-12-31"
+      ],
+      [
+        "eq_comprehensive_total",
+        "2022-01-01",
+        "2022-12-31"
+      ],
+      [
+        "eq_comprehensive_total",
+        "2023-01-01",
+        "2023-12-31"
+      ],
+      [
+        "eq_movement_dividends_declared_total",
+        "2023-01-01",
+        "2023-12-31"
+      ],
+      [
+        "eq_movement_other_reported_total",
+        "2023-01-01",
+        "2023-12-31"
+      ],
+      [
+        "eq_opening_total",
+        null,
+        "2022-12-31"
+      ],
+      [
+        "eq_profit_total",
+        "2022-01-01",
+        "2022-12-31"
+      ],
+      [
+        "eq_profit_total",
+        "2023-01-01",
+        "2023-12-31"
+      ]
+    ],
+    "rejected_after_retry": [
+      {
+        "item_id": "eq_closing_total",
+        "period_start": null,
+        "period_end": "2022-12-31",
+        "reason": "Equity scale must be unambiguous on the selected source page"
+      },
+      {
+        "item_id": "eq_opening_total",
+        "period_start": null,
+        "period_end": "2022-12-31",
+        "reason": "Equity scale must be unambiguous on the selected source page"
+      },
+      {
+        "item_id": "eq_comprehensive_total",
+        "period_start": "2023-01-01",
+        "period_end": "2023-12-31",
+        "reason": "Equity scale must be unambiguous on the selected source page"
+      },
+      {
+        "item_id": "eq_comprehensive_total",
+        "period_start": "2022-01-01",
+        "period_end": "2022-12-31",
+        "reason": "Equity scale must be unambiguous on the selected source page"
+      },
+      {
+        "item_id": "eq_movement_dividends_declared_total",
+        "period_start": "2023-01-01",
+        "period_end": "2023-12-31",
+        "reason": "Equity scale must be unambiguous on the selected source page"
+      },
+      {
+        "item_id": "eq_movement_other_reported_total",
+        "period_start": "2023-01-01",
+        "period_end": "2023-12-31",
+        "reason": "Equity scale must be unambiguous on the selected source page"
+      },
+      {
+        "item_id": "eq_movement_share_based_payments_total",
+        "period_start": "2023-01-01",
+        "period_end": "2023-12-31",
+        "reason": "Equity fact has no unique numeric owner/date binding"
+      },
+      {
+        "item_id": "eq_movement_share_based_payments_total",
+        "period_start": "2022-01-01",
+        "period_end": "2022-12-31",
+        "reason": "Equity fact has no unique numeric owner/date binding"
+      },
+      {
+        "item_id": "eq_profit_total",
+        "period_start": "2023-01-01",
+        "period_end": "2023-12-31",
+        "reason": "Equity raw value is outside the selected owner column or has a changed sign/token"
+      },
+      {
+        "item_id": "eq_profit_total",
+        "period_start": "2022-01-01",
+        "period_end": "2022-12-31",
+        "reason": "Equity raw value is outside the selected owner column or has a changed sign/token"
+      }
+    ],
+    "source_scope_identical_to_frozen_corpus": true,
+    "new_financial_admissions": 0,
+    "raw_reply_or_numbers_changed": false,
+    "original_artifacts_unchanged": true,
+    "raw_database_unchanged": true,
+    "model_calls": 11,
+    "tokens": 46549,
+    "correction": "General v3 instruction: literal selected token including parentheses; numeric_candidate only; unit evidence on the same physical page. A generic separate-source route runs shared contract checks instead of repeating all preflights per PDF. Original replies remain unchanged."
+  },
+  "final_incomplete_MTSS_probe": {
+    "run": {
+      "id": 50348143675,
+      "head_sha": "12f02861dc9b7ffc49f97ec1db5475f9125eca52",
+      "status": "completed",
+      "conclusion": "failure",
+      "html_url": "https://github.com/AndreyDylevich/Agent_FI_analyst/actions/runs/50348143675",
+      "display_title": "История MTSS / equity_native_source_probe",
+      "requested_year": 2023,
+      "requested_topics": "general as-reported other equity v3; 10 frozen totals; no subtype or residual inference"
+    },
+    "pipeline_ok": false,
+    "error": "ValueError: Пакет 7 не прошёл проверку после двух попыток; ответы сохранены",
+    "raw_attempts_preserved": 8,
+    "accepted_original_batches": 6,
+    "accepted_values_revalidated_via_cache": 8,
+    "frozen_expected_numeric_addresses": 10,
+    "unobtained_numeric_addresses": [
+      {
+        "item_id": "eq_profit_total",
+        "start": "2022-01-01",
+        "end": "2022-12-31"
+      },
+      {
+        "item_id": "eq_profit_total",
+        "start": "2023-01-01",
+        "end": "2023-12-31"
+      }
+    ],
+    "last_batch_errors": [
+      "eq_movement_share_based_payments_total@2023-12-31: eq_movement_share_based_payments_total / 2023: original_name 'Опционы, выданные по программам вознаграждения работников' отсутствует в цитате. Скопируй дословную подпись из evidence без добавленных слов. Включи все строки подписи и строку числа в evidence. Если отдельной исходной строки нет, верни null под соответствующим ключом observations. Рядом в исходнике: L003|КОНСОЛИДИРОВАННЫЕ ОТЧЕТЫ ОБ ИЗМЕНЕНИЯХ КАПИТАЛА\nL004|ЗА 2023, 2022 И 2021 ГОДЫ (ПРОДОЛЖЕНИЕ)\nL005|(в миллионах российских рублей, за исключением количества акций)\nL006|\neq_movement_share_based_payments_total@2022-12-31: eq_movement_share_based_payments_total / 2022: original_name 'Опционы, выданные по программам вознаграждения работников' отсутствует в цитате. Скопируй дословную подпись из evidence без добавленных слов. Включи все строки подписи и строку числа в evidence. Если отдельной исходной строки нет, верни null под соответствующим ключом observations. Рядом в исходнике: L003|КОНСОЛИДИРОВАННЫЕ ОТЧЕТЫ ОБ ИЗМЕНЕНИЯХ КАПИТАЛА\nL004|ЗА 2023, 2022 И 2021 ГОДЫ (ПРОДОЛЖЕНИЕ)\nL005|(в миллионах российских рублей, за исключением количества акций)\nL006|\neq_profit_total@2023-12-31: Equity raw value is outside the selected owner column or has a changed sign/token\neq_profit_total@2022-12-31: Equity raw value is outside the selected owner column or has a changed sign/token",
+      "Повтор изменил подтверждённую единицу или её исходную цитату"
+    ],
+    "accepted_batch_replay": {
+      "source_probe_failed": true,
+      "failure_preserved": "ValueError: Пакет 7 не прошёл проверку после двух попыток; ответы сохранены",
+      "frozen_expected_numeric_addresses": 10,
+      "exact_accepted_source_values_replayed": 8,
+      "unobtained_frozen_numeric_addresses": 2,
+      "unobtained_item": "eq_profit_total",
+      "supported_items": [
+        "eq_closing_total",
+        "eq_comprehensive_total",
+        "eq_movement_combined_profit_comprehensive_total",
+        "eq_movement_dividends_declared_total",
+        "eq_movement_dividends_restored_total",
+        "eq_movement_nci_purchase_total",
+        "eq_movement_oci_total",
+        "eq_movement_other_reported_total",
+        "eq_movement_owner_contribution_total",
+        "eq_movement_owner_interest_change_total",
+        "eq_movement_owner_transactions_total",
+        "eq_opening_january_total",
+        "eq_opening_total"
+      ],
+      "accepted_original_batches_replayed": 6,
+      "raw_responses_modified": false,
+      "original_response_hashes_preserved": true,
+      "new_provider_calls": 0,
+      "tokens": 0,
+      "financial_admission": false,
+      "this_is_not_a_complete_10_fact_source_probe": true
+    },
+    "source_replies_modified": false,
+    "new_financial_admissions": 0,
+    "model_calls": 8,
+    "tokens": 31859
+  },
+  "cancelled_preflight_only_probe": {
+    "run_id": 50346657244,
+    "head_sha": "26f58641764beb131059510732981c1d97a4b2f8",
+    "reason": "New generic source profile inherited an unconditional legacy preflight and would repeat unrelated checks. Workflow conditions corrected before any source extraction.",
+    "extraction_not_started": true,
+    "model_calls": 0,
+    "steps_before_cancel": [
+      {
+        "name": "Set up job",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 1,
+        "started_at": "2026-12-18T17:12:32Z",
+        "completed_at": "2026-12-18T17:12:33Z"
+      },
+      {
+        "name": "Run actions/checkout@v4",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 2,
+        "started_at": "2026-12-18T17:12:33Z",
+        "completed_at": "2026-12-18T17:12:35Z"
+      },
+      {
+        "name": "Run actions/setup-python@v5",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 3,
+        "started_at": "2026-12-18T17:12:35Z",
+        "completed_at": "2026-12-18T17:12:35Z"
+      },
+      {
+        "name": "Run pip install -r requirements.txt",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 4,
+        "started_at": "2026-12-18T17:12:35Z",
+        "completed_at": "2026-12-18T17:12:41Z"
+      },
+      {
+        "name": "Проверить контракт отдельного native-источника капитала",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 5,
+        "started_at": "2026-12-18T17:12:41Z",
+        "completed_at": "2026-12-18T17:16:23Z"
+      },
+      {
+        "name": "Проверить общий охват колонок и дат капитала",
+        "status": "in_progress",
+        "conclusion": null,
+        "number": 6,
+        "started_at": "2026-12-18T17:16:23Z",
+        "completed_at": null
+      },
+      {
+        "name": "Проверить общий путь извлечения",
+        "status": "pending",
+        "conclusion": null,
+        "number": 7,
+        "started_at": null,
+        "completed_at": null
+      },
+      {
+        "name": "Проверить область основного комплекта и повторное чтение",
+        "status": "pending",
+        "conclusion": null,
+        "number": 8,
+        "started_at": null,
+        "completed_at": null
+      },
+      {
+        "name": "Проверить native-матрицы, типизацию и финансовый допуск",
+        "status": "pending",
+        "conclusion": null,
+        "number": 9,
+        "started_at": null,
+        "completed_at": null
+      },
+      {
+        "name": "Проверить выбранные эталонные структуры",
+        "status": "pending",
+        "conclusion": null,
+        "number": 10,
+        "started_at": null,
+        "completed_at": null
+      },
+      {
+        "name": "Установить OCR для сканов",
+        "status": "pending",
+        "conclusion": null,
+        "number": 11,
+        "started_at": null,
+        "completed_at": null
+      },
+      {
+        "name": "Получить ранее скачанный архив",
+        "status": "pending",
+        "conclusion": null,
+        "number": 12,
+        "started_at": null,
+        "completed_at": null
+      },
+      {
+        "name": "Получить исходную опись",
+        "status": "pending",
+        "conclusion": null,
+        "number": 13,
+        "started_at": null,
+        "completed_at": null
+      },
+      {
+        "name": "Получить исходную опись долга для парной типизации",
+        "status": "pending",
+        "conclusion": null,
+        "number": 14,
+        "started_at": null,
+        "completed_at": null
+      },
+      {
+        "name": "Получить исходную опись аренды для парной типизации",
+        "status": "pending",
+        "conclusion": null,
+        "number": 15,
+        "started_at": null,
+        "completed_at": null
+      },
+      {
+        "name": "Получить исходные OCR-страницы",
+        "status": "pending",
+        "conclusion": null,
+        "number": 16,
+        "started_at": null,
+        "completed_at": null
+      },
+      {
+        "name": "Извлечь только закреплённую версию годового PDF",
+        "status": "pending",
+        "conclusion": null,
+        "number": 17,
+        "started_at": null,
+        "completed_at": null
+      },
+      {
+        "name": "Сверить выбранные балансы с независимыми эталонами",
+        "status": "pending",
+        "conclusion": null,
+        "number": 18,
+        "started_at": null,
+        "completed_at": null
+      },
+      {
+        "name": "Run actions/upload-artifact@v4",
+        "status": "pending",
+        "conclusion": null,
+        "number": 19,
+        "started_at": null,
+        "completed_at": null
+      },
+      {
+        "name": "Post Run actions/setup-python@v5",
+        "status": "pending",
+        "conclusion": null,
+        "number": 37,
+        "started_at": null,
+        "completed_at": null
+      },
+      {
+        "name": "Post Run actions/checkout@v4",
+        "status": "pending",
+        "conclusion": null,
+        "number": 38,
+        "started_at": null,
+        "completed_at": null
+      }
+    ]
+  },
+  "verified_selected_source_values": 18,
+  "planned_numeric_addresses_in_frozen_references": 20,
+  "unobtained_numeric_addresses": 2,
+  "unobtained_numeric_item": "eq_profit_total",
+  "selected_raw_statuses": {
+    "не_проверено": 18
+  },
+  "selected_reviewed_copy_statuses": {
+    "проверено_вручную": 18
+  },
+  "new_reported_other_source_rows_verified": 2,
+  "new_complete_source_windows": 1,
+  "new_window": "SGZH FY2024 release, comparative2023",
+  "new_identity_mln_RUB": "42054 - 18666 - 24 = 23364; -16748 - 1918 = -18666",
+  "cumulative_admitted_source_windows": 8,
+  "structural_candidate_source_windows": 14,
+  "remaining_structural_candidates": 6,
+  "structurally_unresolved_windows": 12,
+  "total_source_windows": 26,
+  "counts_are_per_pdf_release_and_annual_window_not_distinct_economic_years": true,
+  "denominator_change": "Same26 windows: inventory v1 stays8 candidates/18 unresolved; inventory v2 explicitly handles six other aggregates and gives14 candidates/12 unresolved. Financial admissions change from7 to8. No overall stage percentage is inferred.",
+  "old_equity_compatibility": {
+    "cases": [
+      {
+        "folder": "validation/equity-native-windows-20261216/2023",
+        "facts": 5,
+        "previous_bridges_revalidated": 1,
+        "original_contract_recomputed_exactly": true,
+        "raw_and_reviewed_databases_unchanged": true
+      },
+      {
+        "folder": "validation/equity-native-windows-20261216/2024",
+        "facts": 5,
+        "previous_bridges_revalidated": 1,
+        "original_contract_recomputed_exactly": true,
+        "raw_and_reviewed_databases_unchanged": true
+      },
+      {
+        "folder": "validation/equity-native-bridge-20261216",
+        "facts": 9,
+        "previous_bridges_revalidated": 2,
+        "original_contract_recomputed_exactly": true,
+        "raw_and_reviewed_databases_unchanged": true
+      },
+      {
+        "folder": "validation/equity-bridge-20261215",
+        "facts": 8,
+        "previous_bridges_revalidated": 1,
+        "original_contract_recomputed_exactly": true,
+        "raw_and_reviewed_databases_unchanged": true
+      },
+      {
+        "folder": "validation/equity-literal-opening-20261217/native",
+        "facts": 6,
+        "previous_bridges_revalidated": 2,
+        "original_contract_recomputed_exactly": true,
+        "raw_and_reviewed_databases_unchanged": true
+      },
+      {
+        "folder": "validation/equity-literal-opening-20261217/ocr",
+        "facts": 9,
+        "previous_bridges_revalidated": 2,
+        "original_contract_recomputed_exactly": true,
+        "raw_and_reviewed_databases_unchanged": true
+      }
+    ],
+    "source_observations_rechecked": 42,
+    "previous_complete_bridges_revalidated": 9,
+    "provider_calls": 0,
+    "previous_unique_admitted_source_windows": 7,
+    "unique_source_window_signatures": [
+      [
+        "2111cfe78d10e4d26fc123db2d333f91c3a542f2d5ff9146a23063b31e0f3833",
+        10,
+        "2024-01-01",
+        "2024-12-31"
+      ],
+      [
+        "2111cfe78d10e4d26fc123db2d333f91c3a542f2d5ff9146a23063b31e0f3833",
+        10,
+        "2025-01-01",
+        "2025-12-31"
+      ],
+      [
+        "2e055eb0a75e2d4a5dfb192060255c605d814221455170f009803085eef0e056",
+        14,
+        "2023-01-01",
+        "2023-12-31"
+      ],
+      [
+        "2e055eb0a75e2d4a5dfb192060255c605d814221455170f009803085eef0e056",
+        14,
+        "2024-01-01",
+        "2024-12-31"
+      ],
+      [
+        "9f5c4cddbf21bfa6ef686ece6dc94f43cb181f4b49c1e061e4d08ea2de785914",
+        11,
+        "2023-01-01",
+        "2023-12-31"
+      ],
+      [
+        "dfee1f58da6d1fe1468d0537aa7dbf0e52a4effceda76d69bb39d90050454664",
+        9,
+        "2024-01-01",
+        "2024-12-31"
+      ],
+      [
+        "dfee1f58da6d1fe1468d0537aa7dbf0e52a4effceda76d69bb39d90050454664",
+        9,
+        "2025-01-01",
+        "2025-12-31"
+      ]
+    ]
+  },
+  "final_runtime_check": {
+    "final_code_commit": "12f02861dc9b7ffc49f97ec1db5475f9125eca52",
+    "financial_source_contract_commit": "26f58641764beb131059510732981c1d97a4b2f8",
+    "full_tests_passed": 2218,
+    "exact_final_python_test_and_config_files": 377,
+    "all_nonworkflow_runtime_files_identical": true,
+    "workflow_only_finalization": true,
+    "workflow_yaml_and_bash_checked": {
+      "yaml_loads": true,
+      "bash_steps_syntax_checked": 10,
+      "general_profile_excludes_legacy_equity_preflight": true,
+      "general_profile_excludes_unrelated_extraction_preflight": true,
+      "profile_requires_v3": true,
+      "legacy_profiles_unchanged": true,
+      "financial_code_unchanged": true
+    },
+    "earlier_source_revalidated_on_identical_financial_code": {
+      "initial_code_commit": "0f8bd8455eabe6c0dc6b3f3c0f1ce940c84d0e4c",
+      "final_code_commit": "26f58641764beb131059510732981c1d97a4b2f8",
+      "changed_runtime_paths": [
+        ".github/workflows/extract-ifrs-history.yml",
+        "agent/extract/equity_money.py"
+      ],
+      "financial_and_source_binding_code_ast_identical": true,
+      "changed_money_function_only": "instruction",
+      "earlier_source_facts_revalidated": 10,
+      "earlier_cached_facts_revalidated": 10,
+      "earlier_financial_source_windows_revalidated": 1,
+      "reconciliation_identical": true,
+      "database_unchanged": true,
+      "provider_calls": 0
+    }
+  },
+  "earlier_successful_source_revalidated_on_final_financial_code": {
+    "initial_code_commit": "0f8bd8455eabe6c0dc6b3f3c0f1ce940c84d0e4c",
+    "final_code_commit": "26f58641764beb131059510732981c1d97a4b2f8",
+    "changed_runtime_paths": [
+      ".github/workflows/extract-ifrs-history.yml",
+      "agent/extract/equity_money.py"
+    ],
+    "financial_and_source_binding_code_ast_identical": true,
+    "changed_money_function_only": "instruction",
+    "earlier_source_facts_revalidated": 10,
+    "earlier_cached_facts_revalidated": 10,
+    "earlier_financial_source_windows_revalidated": 1,
+    "reconciliation_identical": true,
+    "database_unchanged": true,
+    "provider_calls": 0
+  },
+  "remaining_gap_census": {
+    "model_calls": 0,
+    "source_values_inferred": false,
+    "financial_admission": false,
+    "windows_with_structural_or_monetary_work": 16,
+    "blocked_node_kinds": {
+      "comprehensive_component": 21,
+      "unresolved": 39,
+      "share_based_payments": 6,
+      "internal_transfer_unresolved": 4
+    },
+    "windows": [
+      {
+        "ticker": "MTSS",
+        "release": 2021,
+        "window": {
+          "page": 15,
+          "start": "2020-01-01",
+          "end": "2020-12-31"
+        },
+        "composition_candidate_complete": false,
+        "nodes_requiring_work": [
+          {
+            "kind": "comprehensive_component",
+            "caption": "Эффект от пересчета в валюту представления отчетности, за вычетом налога на прибыль",
+            "evidence": {
+              "page": 15,
+              "start_line": 41,
+              "end_line": 42
+            },
+            "blockers": [
+              "unsupported_monetary_definition"
+            ],
+            "source_issues": []
+          },
+          {
+            "kind": "unresolved",
+            "caption": "Изменения справедливой стоимости финансовых инструментов, за вычетом налога на прибыль",
+            "evidence": {
+              "page": 15,
+              "start_line": 43,
+              "end_line": 44
+            },
+            "blockers": [
+              "unsupported_monetary_definition"
+            ],
+            "source_issues": []
+          },
+          {
+            "kind": "share_based_payments",
+            "caption": "Опционы, выданные по программам вознаграждения работников",
+            "evidence": {
+              "page": 15,
+              "start_line": 46,
+              "end_line": 47
+            },
+            "blockers": [
+              "multiline_monetary_binding_not_supported"
+            ],
+            "source_issues": []
+          },
+          {
+            "kind": "unresolved",
+            "caption": "Реализация опционов по программе вознаграждения работников",
+            "evidence": {
+              "page": 15,
+              "start_line": 48,
+              "end_line": 49
+            },
+            "blockers": [
+              "unsupported_monetary_definition"
+            ],
+            "source_issues": []
+          },
+          {
+            "kind": "unresolved",
+            "caption": "Дивиденды, относящиеся к доле неконтролирующих акционеров",
+            "evidence": {
+              "page": 15,
+              "start_line": 51,
+              "end_line": 52
+            },
+            "blockers": [
+              "unsupported_monetary_definition"
+            ],
+            "source_issues": []
+          },
+          {
+            "kind": "unresolved",
+            "caption": "Выкуп собственных акций (Прим. 32)",
+            "evidence": {
+              "page": 15,
+              "start_line": 54,
+              "end_line": 54
+            },
+            "blockers": [
+              "unsupported_monetary_definition"
+            ],
+            "source_issues": []
+          },
+          {
+            "kind": "internal_transfer_unresolved",
+            "caption": "Перенос в нераспределенную прибыль",
+            "evidence": {
+              "page": 15,
+              "start_line": 55,
+              "end_line": 55
+            },
+            "blockers": [
+              "unsupported_monetary_definition"
+            ],
+            "source_issues": []
+          }
+        ],
+        "graph_issues": [
+          "p15-l43-44: unresolved source movement or internal transfer",
+          "p15-l45-45: comprehensive children are not a contiguous source frontier",
+          "p15-l48-49: unresolved source movement or internal transfer",
+          "p15-l51-52: unresolved source movement or internal transfer",
+          "p15-l54-54: unresolved source movement or internal transfer",
+          "p15-l55-55: unresolved source movement or internal transfer",
+          "Required total cells are blank, dashed or unresolved; no zero is inferred"
+        ]
+      },
+      {
+        "ticker": "MTSS",
+        "release": 2021,
+        "window": {
+          "page": 16,
+          "start": "2021-01-01",
+          "end": "2021-12-31"
+        },
+        "composition_candidate_complete": false,
+        "nodes_requiring_work": [
+          {
+            "kind": "comprehensive_component",
+            "caption": "Эффект от пересчета в валюту представления отчетности, за вычетом налога на прибыль",
+            "evidence": {
+              "page": 16,
+              "start_line": 19,
+              "end_line": 20
+            },
+            "blockers": [
+              "unsupported_monetary_definition"
+            ],
+            "source_issues": []
+          },
+          {
+            "kind": "share_based_payments",
+            "caption": "Опционы, выданные по программам вознаграждения работников",
+            "evidence": {
+              "page": 16,
+              "start_line": 22,
+              "end_line": 23
+            },
+            "blockers": [
+              "multiline_monetary_binding_not_supported"
+            ],
+            "source_issues": []
+          },
+          {
+            "kind": "unresolved",
+            "caption": "Реализация опционов по программе вознаграждения работников",
+            "evidence": {
+              "page": 16,
+              "start_line": 24,
+              "end_line": 25
+            },
+            "blockers": [
+              "unsupported_monetary_definition"
+            ],
+            "source_issues": []
+          },
+          {
+            "kind": "unresolved",
+            "caption": "Дивиденды, относящиеся к доле неконтролирующих акционеров",
+            "evidence": {
+              "page": 16,
+              "start_line": 27,
+              "end_line": 28
+            },
+            "blockers": [
+              "unsupported_monetary_definition"
+            ],
+            "source_issues": []
+          },
+          {
+            "kind": "unresolved",
+            "caption": "Выкуп собственных акций (Прим. 32)",
+            "evidence": {
+              "page": 16,
+              "start_line": 29,
+              "end_line": 29
+            },
+            "blockers": [
+              "unsupported_monetary_definition"
+            ],
+            "source_issues": []
+          },
+          {
+            "kind": "unresolved",
+            "caption": "Приобретение долей неконтролирующих акционеров",
+            "evidence": {
+              "page": 16,
+              "start_line": 30,
+              "end_line": 30
+            },
+            "blockers": [
+              "unsupported_monetary_definition"
+            ],
+            "source_issues": []
+          },
+          {
+            "kind": "unresolved",
+            "caption": "Приобретения под общим контролем (Прим.5)",
+            "evidence": {
+              "page": 16,
+              "start_line": 31,
+              "end_line": 31
+            },
+            "blockers": [
+              "unsupported_monetary_definition"
+            ],
+            "source_issues": []
+          },
+          {
+            "kind": "internal_transfer_unresolved",
+            "caption": "Перенос в нераспределенную прибыль и прочее",
+            "evidence": {
+              "page": 16,
+              "start_line": 32,
+              "end_line": 32
+            },
+            "blockers": [
+              "unsupported_monetary_definition"
+            ],
+            "source_issues": []
+          }
+        ],
+        "graph_issues": [
+          "p16-l24-25: unresolved source movement or internal transfer",
+          "p16-l27-28: unresolved source movement or internal transfer",
+          "p16-l29-29: unresolved source movement or internal transfer",
+          "p16-l30-30: unresolved source movement or internal transfer",
+          "p16-l31-31: unresolved source movement or internal transfer",
+          "p16-l32-32: unresolved source movement or internal transfer"
+        ]
+      },
+      {
+        "ticker": "MTSS",
+        "release": 2022,
+        "window": {
+          "page": 15,
+          "start": "2021-01-01",
+          "end": "2021-12-31"
+        },
+        "composition_candidate_complete": false,
+        "nodes_requiring_work": [
+          {
+            "kind": "comprehensive_component",
+            "caption": "Эффект от пересчета в валюту представления отчетности, за вычетом налога на прибыль",
+            "evidence": {
+              "page": 15,
+              "start_line": 34,
+              "end_line": 35
+            },
+            "blockers": [
+              "unsupported_monetary_definition"
+            ],
+            "source_issues": []
+          },
+          {
+            "kind": "share_based_payments",
+            "caption": "Опционы, выданные по программам вознаграждения работников",
+            "evidence": {
+              "page": 15,
+              "start_line": 37,
+              "end_line": 38
+            },
+            "blockers": [
+              "multiline_monetary_binding_not_supported"
+            ],
+            "source_issues": []
+          },
+          {
+            "kind": "unresolved",
+            "caption": "Реализация опционов по программе вознаграждения работников",
+            "evidence": {
+              "page": 15,
+              "start_line": 39,
+              "end_line": 40
+            },
+            "blockers": [
+              "unsupported_monetary_definition"
+            ],
+            "source_issues": []
+          },
+          {
+            "kind": "unresolved",
+            "caption": "Дивиденды, относящиеся к доле неконтролирующих акционеров",
+            "evidence": {
+              "page": 15,
+              "start_line": 42,
+              "end_line": 43
+            },
+            "blockers": [
+              "unsupported_monetary_definition"
+            ],
+            "source_issues": []
+          },
+          {
+            "kind": "unresolved",
+            "caption": "Выкуп собственных акций (Прим. 31)",
+            "evidence": {
+              "page": 15,
+              "start_line": 44,
+              "end_line": 44
+            },
+            "blockers": [
+              "unsupported_monetary_definition"
+            ],
+            "source_issues": []
+          },
+          {
+            "kind": "unresolved",
+            "caption": "Приобретение долей неконтролирующих акционеров",
+            "evidence": {
+              "page": 15,
+              "start_line": 45,
+              "end_line": 46
+            },
+            "blockers": [
+              "unsupported_monetary_definition"
+            ],
+            "source_issues": []
+          },
+          {
+            "kind": "unresolved",
+            "caption": "Приобретение под общим контролем (Прим. 4)",
+            "evidence": {
+              "page": 15,
+              "start_line": 47,
+              "end_line": 47
+            },
+            "blockers": [
+              "unsupported_monetary_definition"
+            ],
+            "source_issues": []
+          },
+          {
+            "kind": "internal_transfer_unresolved",
+            "caption": "Перенос в нераспределенную прибыль",
+            "evidence": {
+              "page": 15,
+              "start_line": 48,
+              "end_line": 48
+            },
+            "blockers": [
+              "unsupported_monetary_definition"
+            ],
+            "source_issues": []
+          }
+        ],
+        "graph_issues": [
+          "p15-l39-40: unresolved source movement or internal transfer",
+          "p15-l42-43: unresolved source movement or internal transfer",
+          "p15-l44-44: unresolved source movement or internal transfer",
+          "p15-l45-46: unresolved source movement or internal transfer",
+          "p15-l47-47: unresolved source movement or internal transfer",
+          "p15-l48-48: unresolved source movement or internal transfer"
+        ]
+      },
+      {
+        "ticker": "MTSS",
+        "release": 2022,
+        "window": {
+          "page": 16,
+          "start": "2022-01-01",
+          "end": "2022-12-31"
+        },
+        "composition_candidate_complete": false,
+        "nodes_requiring_work": [
+          {
+            "kind": "comprehensive_component",
+            "caption": "Выбытие дочерней компании, за вычетом налога на прибыль",
+            "evidence": {
+              "page": 16,
+              "start_line": 19,
+              "end_line": 20
+            },
+            "blockers": [
+              "unsupported_monetary_definition"
+            ],
+            "source_issues": []
+          },
+          {
+            "kind": "comprehensive_component",
+            "caption": "Эффект от пересчета в валюту представления отчетности, за вычетом налога на прибыль",
+            "evidence": {
+              "page": 16,
+              "start_line": 21,
+              "end_line": 22
+            },
+            "blockers": [
+              "unsupported_monetary_definition"
+            ],
+            "source_issues": []
+          },
+          {
+            "kind": "comprehensive_component",
+            "caption": "Изменение справедливой стоимости инвестиций, за вычетом налога на прибыль",
+            "evidence": {
+              "page": 16,
+              "start_line": 23,
+              "end_line": 24
+            },
+            "blockers": [
+              "unsupported_monetary_definition"
+            ],
+            "source_issues": []
+          },
+          {
+            "kind": "share_based_payments",
+            "caption": "Опционы, выданные по программам вознаграждения работников",
+            "evidence": {
+              "page": 16,
+              "start_line": 26,
+              "end_line": 27
+            },
+            "blockers": [
+              "multiline_monetary_binding_not_supported"
+            ],
+            "source_issues": []
+          },
+          {
+            "kind": "unresolved",
+            "caption": "Реализация опционов по программе вознаграждения работников",
+            "evidence": {
+              "page": 16,
+              "start_line": 28,
+              "end_line": 29
+            },
+            "blockers": [
+              "unsupported_monetary_definition"
+            ],
+            "source_issues": []
+          },
+          {
+            "kind": "unresolved",
+            "caption": "Дивиденды, относящиеся к доле неконтролирующих акционеров",
+            "evidence": {
+              "page": 16,
+              "start_line": 31,
+              "end_line": 32
+            },
+            "blockers": [
+              "unsupported_monetary_definition"
+            ],
+            "source_issues": []
+          },
+          {
+            "kind": "unresolved",
+            "caption": "Выбытие дочерней компании",
+            "evidence": {
+              "page": 16,
+              "start_line": 33,
+              "end_line": 33
+            },
+            "blockers": [
+              "unsupported_monetary_definition"
+            ],
+            "source_issues": []
+          },
+          {
+            "kind": "internal_transfer_unresolved",
+            "caption": "Перенос в нераспределенную прибыль",
+            "evidence": {
+              "page": 16,
+              "start_line": 34,
+              "end_line": 34
+            },
+            "blockers": [
+              "unsupported_monetary_definition"
+            ],
+            "source_issues": []
+          }
+        ],
+        "graph_issues": [
+          "p16-l28-29: unresolved source movement or internal transfer",
+          "p16-l31-32: unresolved source movement or internal transfer",
+          "p16-l33-33: unresolved source movement or internal transfer",
+          "p16-l34-34: unresolved source movement or internal transfer",
+          "Required total cells are blank, dashed or unresolved; no zero is inferred"
+        ]
+      },
+      {
+        "ticker": "MTSS",
+        "release": 2023,
+        "window": {
+          "page": 16,
+          "start": "2022-01-01",
+          "end": "2022-12-31"
+        },
+        "composition_candidate_complete": false,
+        "nodes_requiring_work": [
+          {
+            "kind": "comprehensive_component",
+            "caption": "Выбытие дочерней компании, за вычетом налога на прибыль",
+            "evidence": {
+              "page": 16,
+              "start_line": 15,
+              "end_line": 15
+            },
+            "blockers": [
+              "unsupported_monetary_definition"
+            ],
+            "source_issues": []
+          },
+          {
+            "kind": "comprehensive_component",
+            "caption": "Эффект от пересчета в валюту представления отчетности, за вычетом налога на прибыль",
+            "evidence": {
+              "page": 16,
+              "start_line": 16,
+              "end_line": 17
+            },
+            "blockers": [
+              "unsupported_monetary_definition"
+            ],
+            "source_issues": []
+          },
+          {
+            "kind": "comprehensive_component",
+            "caption": "Изменение справедливой стоимости инвестиций, за вычетом налога на прибыль",
+            "evidence": {
+              "page": 16,
+              "start_line": 18,
+              "end_line": 19
+            },
+            "blockers": [
+              "unsupported_monetary_definition"
+            ],
+            "source_issues": []
+          },
+          {
+            "kind": "share_based_payments",
+            "caption": "Опционы, выданные по программам вознаграждения работников",
+            "evidence": {
+              "page": 16,
+              "start_line": 21,
+              "end_line": 22
+            },
+            "blockers": [
+              "multiline_monetary_binding_not_supported"
+            ],
+            "source_issues": []
+          },
+          {
+            "kind": "unresolved",
+            "caption": "Реализация опционов по программе вознаграждения работников",
+            "evidence": {
+              "page": 16,
+              "start_line": 23,
+              "end_line": 24
+            },
+            "blockers": [
+              "unsupported_monetary_definition"
+            ],
+            "source_issues": []
+          },
+          {
+            "kind": "unresolved",
+            "caption": "Дивиденды, относящиеся к доле неконтролирующих акционеров",
+            "evidence": {
+              "page": 16,
+              "start_line": 26,
+              "end_line": 27
+            },
+            "blockers": [
+              "unsupported_monetary_definition"
+            ],
+            "source_issues": []
+          }
+        ],
+        "graph_issues": [
+          "p16-l23-24: unresolved source movement or internal transfer",
+          "p16-l26-27: unresolved source movement or internal transfer"
+        ]
+      },
+      {
+        "ticker": "MTSS",
+        "release": 2023,
+        "window": {
+          "page": 16,
+          "start": "2023-01-01",
+          "end": "2023-12-31"
+        },
+        "composition_candidate_complete": true,
+        "nodes_requiring_work": [
+          {
+            "kind": "comprehensive_component",
+            "caption": "Эффект от пересчета в валюту представления отчетности, за вычетом налога на прибыль",
+            "evidence": {
+              "page": 16,
+              "start_line": 33,
+              "end_line": 34
+            },
+            "blockers": [
+              "unsupported_monetary_definition"
+            ],
+            "source_issues": []
+          },
+          {
+            "kind": "comprehensive_component",
+            "caption": "Изменение справедливой стоимости инвестиций, за вычетом налога на прибыль",
+            "evidence": {
+              "page": 16,
+              "start_line": 35,
+              "end_line": 36
+            },
+            "blockers": [
+              "unsupported_monetary_definition"
+            ],
+            "source_issues": []
+          },
+          {
+            "kind": "share_based_payments",
+            "caption": "Опционы, выданные по программам вознаграждения работников",
+            "evidence": {
+              "page": 16,
+              "start_line": 38,
+              "end_line": 39
+            },
+            "blockers": [
+              "multiline_monetary_binding_not_supported"
+            ],
+            "source_issues": []
+          }
+        ],
+        "graph_issues": []
+      },
+      {
+        "ticker": "MTSS",
+        "release": 2024,
+        "window": {
+          "page": 14,
+          "start": "2023-01-01",
+          "end": "2023-12-31"
+        },
+        "composition_candidate_complete": true,
+        "nodes_requiring_work": [
+          {
+            "kind": "comprehensive_component",
+            "caption": "Эффект от пересчета в валюту представления отчетности, за вычетом налога на прибыль",
+            "evidence": {
+              "page": 14,
+              "start_line": 16,
+              "end_line": 17
+            },
+            "blockers": [
+              "unsupported_monetary_definition"
+            ],
+            "source_issues": []
+          },
+          {
+            "kind": "comprehensive_component",
+            "caption": "Изменение справедливой стоимости инвестиций, за вычетом налога на прибыль",
+            "evidence": {
+              "page": 14,
+              "start_line": 18,
+              "end_line": 19
+            },
+            "blockers": [
+              "unsupported_monetary_definition"
+            ],
+            "source_issues": []
+          }
+        ],
+        "graph_issues": []
+      },
+      {
+        "ticker": "MTSS",
+        "release": 2024,
+        "window": {
+          "page": 14,
+          "start": "2024-01-01",
+          "end": "2024-12-31"
+        },
+        "composition_candidate_complete": true,
+        "nodes_requiring_work": [
+          {
+            "kind": "comprehensive_component",
+            "caption": "Выбытие дочерних компаний, за вычетом налога на прибыль",
+            "evidence": {
+              "page": 14,
+              "start_line": 30,
+              "end_line": 30
+            },
+            "blockers": [
+              "unsupported_monetary_definition"
+            ],
+            "source_issues": []
+          },
+          {
+            "kind": "comprehensive_component",
+            "caption": "Эффект от пересчета в валюту представления отчетности, за вычетом налога на прибыль",
+            "evidence": {
+              "page": 14,
+              "start_line": 31,
+              "end_line": 32
+            },
+            "blockers": [
+              "unsupported_monetary_definition"
+            ],
+            "source_issues": []
+          },
+          {
+            "kind": "comprehensive_component",
+            "caption": "Изменение справедливой стоимости инвестиций, за вычетом налога на прибыль",
+            "evidence": {
+              "page": 14,
+              "start_line": 33,
+              "end_line": 34
+            },
+            "blockers": [
+              "unsupported_monetary_definition"
+            ],
+            "source_issues": []
+          }
+        ],
+        "graph_issues": []
+      },
+      {
+        "ticker": "MTSS",
+        "release": 2025,
+        "window": {
+          "page": 13,
+          "start": "2024-01-01",
+          "end": "2024-12-31"
+        },
+        "composition_candidate_complete": true,
+        "nodes_requiring_work": [
+          {
+            "kind": "comprehensive_component",
+            "caption": "Выбытие дочерних компаний, за вычетом налога на прибыль",
+            "evidence": {
+              "page": 13,
+              "start_line": 14,
+              "end_line": 14
+            },
+            "blockers": [
+              "unsupported_monetary_definition"
+            ],
+            "source_issues": []
+          },
+          {
+            "kind": "comprehensive_component",
+            "caption": "Эффект от пересчета в валюту представления отчетности, за вычетом налога на прибыль",
+            "evidence": {
+              "page": 13,
+              "start_line": 15,
+              "end_line": 16
+            },
+            "blockers": [
+              "unsupported_monetary_definition"
+            ],
+            "source_issues": []
+          },
+          {
+            "kind": "comprehensive_component",
+            "caption": "Изменение справедливой стоимости инвестиций, за вычетом налога на прибыль",
+            "evidence": {
+              "page": 13,
+              "start_line": 17,
+              "end_line": 18
+            },
+            "blockers": [
+              "unsupported_monetary_definition"
+            ],
+            "source_issues": []
+          }
+        ],
+        "graph_issues": []
+      },
+      {
+        "ticker": "MTSS",
+        "release": 2025,
+        "window": {
+          "page": 13,
+          "start": "2025-01-01",
+          "end": "2025-12-31"
+        },
+        "composition_candidate_complete": false,
+        "nodes_requiring_work": [
+          {
+            "kind": "unresolved",
+            "caption": "Переоценка основных средств (Прим. 19)",
+            "evidence": {
+              "page": 13,
+              "start_line": 26,
+              "end_line": 26
+            },
+            "blockers": [
+              "unsupported_monetary_definition"
+            ],
+            "source_issues": []
+          },
+          {
+            "kind": "comprehensive_component",
+            "caption": "Эффект от пересчета в валюту представления отчетности, за вычетом налога на прибыль",
+            "evidence": {
+              "page": 13,
+              "start_line": 27,
+              "end_line": 28
+            },
+            "blockers": [
+              "unsupported_monetary_definition"
+            ],
+            "source_issues": []
+          },
+          {
+            "kind": "comprehensive_component",
+            "caption": "Изменение справедливой стоимости инвестиций, за вычетом налога на прибыль",
+            "evidence": {
+              "page": 13,
+              "start_line": 29,
+              "end_line": 30
+            },
+            "blockers": [
+              "unsupported_monetary_definition"
+            ],
+            "source_issues": []
+          },
+          {
+            "kind": "unresolved",
+            "caption": "Дивиденды неконтролирующим акционерам",
+            "evidence": {
+              "page": 13,
+              "start_line": 35,
+              "end_line": 35
+            },
+            "blockers": [
+              "unsupported_monetary_definition"
+            ],
+            "source_issues": []
+          },
+          {
+            "kind": "unresolved",
+            "caption": "Реклассификация резерва переоценки основных средств по мере использования",
+            "evidence": {
+              "page": 13,
+              "start_line": 37,
+              "end_line": 38
+            },
+            "blockers": [
+              "unsupported_monetary_definition"
+            ],
+            "source_issues": []
+          }
+        ],
+        "graph_issues": [
+          "p13-l26-26: unresolved source movement or internal transfer",
+          "p13-l31-31: comprehensive children are not a contiguous source frontier",
+          "p13-l35-35: unresolved source movement or internal transfer",
+          "p13-l37-38: unresolved source movement or internal transfer",
+          "Required total cells are blank, dashed or unresolved; no zero is inferred"
+        ]
+      },
+      {
+        "ticker": "MVID",
+        "release": 2023,
+        "window": {
+          "page": 11,
+          "start": "2022-01-01",
+          "end": "2022-12-31"
+        },
+        "composition_candidate_complete": false,
+        "nodes_requiring_work": [
+          {
+            "kind": "unresolved",
+            "caption": "Начисленное вознаграждение, основанное на акциях                                 29",
+            "evidence": {
+              "page": 11,
+              "start_line": 14,
+              "end_line": 14
+            },
+            "blockers": [
+              "unsupported_monetary_definition"
+            ],
+            "source_issues": []
+          },
+          {
+            "kind": "unresolved",
+            "caption": "Расчеты по вознаграждению, основанному на акциях                                 29",
+            "evidence": {
+              "page": 11,
+              "start_line": 15,
+              "end_line": 15
+            },
+            "blockers": [
+              "unsupported_monetary_definition"
+            ],
+            "source_issues": []
+          }
+        ],
+        "graph_issues": [
+          "p11-l14-14: unresolved source movement or internal transfer",
+          "p11-l15-15: unresolved source movement or internal transfer",
+          "Required total cells are blank, dashed or unresolved; no zero is inferred"
+        ]
+      },
+      {
+        "ticker": "SGZH",
+        "release": 2021,
+        "window": {
+          "page": 13,
+          "start": "2020-01-01",
+          "end": "2020-12-31"
+        },
+        "composition_candidate_complete": false,
+        "nodes_requiring_work": [
+          {
+            "kind": "unresolved",
+            "caption": "Увеличение уставного капитала",
+            "evidence": {
+              "page": 13,
+              "start_line": 18,
+              "end_line": 18
+            },
+            "blockers": [
+              "unsupported_monetary_definition"
+            ],
+            "source_issues": []
+          },
+          {
+            "kind": "unresolved",
+            "caption": "Вмененные дивиденды                                               18",
+            "evidence": {
+              "page": 13,
+              "start_line": 19,
+              "end_line": 19
+            },
+            "blockers": [
+              "unsupported_monetary_definition"
+            ],
+            "source_issues": []
+          },
+          {
+            "kind": "unresolved",
+            "caption": "Дивиденды участникам                                              18",
+            "evidence": {
+              "page": 13,
+              "start_line": 20,
+              "end_line": 20
+            },
+            "blockers": [
+              "unsupported_monetary_definition"
+            ],
+            "source_issues": []
+          }
+        ],
+        "graph_issues": [
+          "p13-l18-18: unresolved source movement or internal transfer",
+          "p13-l19-19: unresolved source movement or internal transfer",
+          "p13-l20-20: unresolved source movement or internal transfer",
+          "Required total cells are blank, dashed or unresolved; no zero is inferred"
+        ]
+      },
+      {
+        "ticker": "SGZH",
+        "release": 2021,
+        "window": {
+          "page": 13,
+          "start": "2021-01-01",
+          "end": "2021-12-31"
+        },
+        "composition_candidate_complete": false,
+        "nodes_requiring_work": [
+          {
+            "kind": "unresolved",
+            "caption": "Увеличение уставного капитала и эмиссионный доход от размещения акций                                              18",
+            "evidence": {
+              "page": 13,
+              "start_line": 26,
+              "end_line": 27
+            },
+            "blockers": [
+              "unsupported_monetary_definition"
+            ],
+            "source_issues": []
+          },
+          {
+            "kind": "unresolved",
+            "caption": "Затраты по сделкам, связанным с размещением акций, за вычетом соответствующего налога на прибыль                    18",
+            "evidence": {
+              "page": 13,
+              "start_line": 28,
+              "end_line": 29
+            },
+            "blockers": [
+              "unsupported_monetary_definition"
+            ],
+            "source_issues": []
+          },
+          {
+            "kind": "unresolved",
+            "caption": "Вмененные дивиденды                                               18",
+            "evidence": {
+              "page": 13,
+              "start_line": 31,
+              "end_line": 31
+            },
+            "blockers": [
+              "unsupported_monetary_definition"
+            ],
+            "source_issues": []
+          },
+          {
+            "kind": "unresolved",
+            "caption": "Дивиденды акционерам                                              18",
+            "evidence": {
+              "page": 13,
+              "start_line": 32,
+              "end_line": 32
+            },
+            "blockers": [
+              "unsupported_monetary_definition"
+            ],
+            "source_issues": []
+          }
+        ],
+        "graph_issues": [
+          "p13-l26-27: unresolved source movement or internal transfer",
+          "p13-l28-29: unresolved source movement or internal transfer",
+          "p13-l31-31: unresolved source movement or internal transfer",
+          "p13-l32-32: unresolved source movement or internal transfer",
+          "Required total cells are blank, dashed or unresolved; no zero is inferred"
+        ]
+      },
+      {
+        "ticker": "SGZH",
+        "release": 2022,
+        "window": {
+          "page": 11,
+          "start": "2021-01-01",
+          "end": "2021-12-31"
+        },
+        "composition_candidate_complete": false,
+        "nodes_requiring_work": [
+          {
+            "kind": "unresolved",
+            "caption": "Увеличение акционерного капитала и эмиссионный доход от размещения акций",
+            "evidence": {
+              "page": 11,
+              "start_line": 20,
+              "end_line": 21
+            },
+            "blockers": [
+              "unsupported_monetary_definition"
+            ],
+            "source_issues": []
+          },
+          {
+            "kind": "unresolved",
+            "caption": "Затраты по сделкам, связанным с размещением акций, за вычетом соответствующего налога на прибыль               19",
+            "evidence": {
+              "page": 11,
+              "start_line": 22,
+              "end_line": 23
+            },
+            "blockers": [
+              "unsupported_monetary_definition"
+            ],
+            "source_issues": []
+          },
+          {
+            "kind": "unresolved",
+            "caption": "Вмененные дивиденды                                          19",
+            "evidence": {
+              "page": 11,
+              "start_line": 25,
+              "end_line": 25
+            },
+            "blockers": [
+              "unsupported_monetary_definition"
+            ],
+            "source_issues": []
+          },
+          {
+            "kind": "unresolved",
+            "caption": "Дивиденды акционерам                                         19",
+            "evidence": {
+              "page": 11,
+              "start_line": 26,
+              "end_line": 26
+            },
+            "blockers": [
+              "unsupported_monetary_definition"
+            ],
+            "source_issues": []
+          }
+        ],
+        "graph_issues": [
+          "p11-l20-21: unresolved source movement or internal transfer",
+          "p11-l22-23: unresolved source movement or internal transfer",
+          "p11-l25-25: unresolved source movement or internal transfer",
+          "p11-l26-26: unresolved source movement or internal transfer",
+          "Required total cells are blank, dashed or unresolved; no zero is inferred"
+        ]
+      },
+      {
+        "ticker": "SGZH",
+        "release": 2022,
+        "window": {
+          "page": 11,
+          "start": "2022-01-01",
+          "end": "2022-12-31"
+        },
+        "composition_candidate_complete": false,
+        "nodes_requiring_work": [
+          {
+            "kind": "unresolved",
+            "caption": "Вмененные дивиденды                                          19",
+            "evidence": {
+              "page": 11,
+              "start_line": 33,
+              "end_line": 33
+            },
+            "blockers": [
+              "unsupported_monetary_definition"
+            ],
+            "source_issues": []
+          },
+          {
+            "kind": "unresolved",
+            "caption": "Дивиденды акционерам                                         19",
+            "evidence": {
+              "page": 11,
+              "start_line": 34,
+              "end_line": 34
+            },
+            "blockers": [
+              "unsupported_monetary_definition"
+            ],
+            "source_issues": []
+          },
+          {
+            "kind": "unresolved",
+            "caption": "Прочее движение",
+            "evidence": {
+              "page": 11,
+              "start_line": 35,
+              "end_line": 35
+            },
+            "blockers": [
+              "unsupported_monetary_definition"
+            ],
+            "source_issues": []
+          }
+        ],
+        "graph_issues": [
+          "p11-l33-33: unresolved source movement or internal transfer",
+          "p11-l34-34: unresolved source movement or internal transfer",
+          "p11-l35-35: unresolved source movement or internal transfer",
+          "Required total cells are blank, dashed or unresolved; no zero is inferred"
+        ]
+      },
+      {
+        "ticker": "SGZH",
+        "release": 2023,
+        "window": {
+          "page": 10,
+          "start": "2022-01-01",
+          "end": "2022-12-31"
+        },
+        "composition_candidate_complete": false,
+        "nodes_requiring_work": [
+          {
+            "kind": "unresolved",
+            "caption": "Дивиденды акционерам                                        19",
+            "evidence": {
+              "page": 10,
+              "start_line": 20,
+              "end_line": 20
+            },
+            "blockers": [
+              "unsupported_monetary_definition"
+            ],
+            "source_issues": []
+          }
+        ],
+        "graph_issues": [
+          "p10-l20-20: unresolved source movement or internal transfer"
+        ]
+      }
+    ]
+  },
+  "next_multiline_metadata_experiment": {
+    "status": "next_contract_metadata_experiment_only",
+    "production_files_modified": false,
+    "model_calls": 0,
+    "amounts_selected": 0,
+    "financial_admission": false,
+    "native_multiline_nodes_prepared": 6,
+    "physical_source_lines_protected": 12,
+    "negative_metadata_mutations_rejected": 24,
+    "records": [
+      {
+        "source_node": "p15-l46-47",
+        "page": 15,
+        "caption_parts": [
+          {
+            "line": 46,
+            "raw_caption": "Опционы, выданные по программам"
+          },
+          {
+            "line": 47,
+            "raw_caption": "вознаграждения работников"
+          }
+        ],
+        "source_span_sha256": "424b0670b0095822b2623a75f4dc19a7fd25b6eba798be45ea087542e850e49a",
+        "source_line_sha256": [
+          "499feec54005e6e5df2973450440091d147baf912c59b18f72563f7469ff7638",
+          "ff19d14ff2c6a1f185ef6ee0b6759f75de6f63a91867034ca8f50616609fa113"
+        ],
+        "caption_range": {
+          "page": 15,
+          "start_line": 46,
+          "end_line": 47
+        },
+        "monetary_row_address": {
+          "page": 15,
+          "start_line": 47,
+          "end_line": 47
+        },
+        "source_amount_selected": false,
+        "old_contract_unchanged": true,
+        "financial_admission": false,
+        "ticker": "MTSS",
+        "release": 2021,
+        "window": {
+          "page": 15,
+          "start": "2020-01-01",
+          "end": "2020-12-31"
+        }
+      },
+      {
+        "source_node": "p16-l22-23",
+        "page": 16,
+        "caption_parts": [
+          {
+            "line": 22,
+            "raw_caption": "Опционы, выданные по программам вознаграждения"
+          },
+          {
+            "line": 23,
+            "raw_caption": "работников"
+          }
+        ],
+        "source_span_sha256": "55f6c7807ce1f55e8d8a230762ad95db6b660dfa11a3907e165f794d930a9c43",
+        "source_line_sha256": [
+          "b1d4d7a4797b7d5b746208cd46575b6ddd9a3e07cf21543f753747bc02e71621",
+          "fca36451e9be8892bce4f605074a1f1badc23fe9984e85be1fcfa34158ccd5e5"
+        ],
+        "caption_range": {
+          "page": 16,
+          "start_line": 22,
+          "end_line": 23
+        },
+        "monetary_row_address": {
+          "page": 16,
+          "start_line": 23,
+          "end_line": 23
+        },
+        "source_amount_selected": false,
+        "old_contract_unchanged": true,
+        "financial_admission": false,
+        "ticker": "MTSS",
+        "release": 2021,
+        "window": {
+          "page": 16,
+          "start": "2021-01-01",
+          "end": "2021-12-31"
+        }
+      },
+      {
+        "source_node": "p15-l37-38",
+        "page": 15,
+        "caption_parts": [
+          {
+            "line": 37,
+            "raw_caption": "Опционы, выданные по программам"
+          },
+          {
+            "line": 38,
+            "raw_caption": "вознаграждения работников"
+          }
+        ],
+        "source_span_sha256": "ec526a3215d8bd05b249f09d208cc5d94f64a322887a8dabd9e1ba644922ddca",
+        "source_line_sha256": [
+          "499feec54005e6e5df2973450440091d147baf912c59b18f72563f7469ff7638",
+          "3a3eac5279a63cf0ea6fd6a00b10b7eaa26f1f058a35487e9481f0469295388f"
+        ],
+        "caption_range": {
+          "page": 15,
+          "start_line": 37,
+          "end_line": 38
+        },
+        "monetary_row_address": {
+          "page": 15,
+          "start_line": 38,
+          "end_line": 38
+        },
+        "source_amount_selected": false,
+        "old_contract_unchanged": true,
+        "financial_admission": false,
+        "ticker": "MTSS",
+        "release": 2022,
+        "window": {
+          "page": 15,
+          "start": "2021-01-01",
+          "end": "2021-12-31"
+        }
+      },
+      {
+        "source_node": "p16-l26-27",
+        "page": 16,
+        "caption_parts": [
+          {
+            "line": 26,
+            "raw_caption": "Опционы, выданные по программам"
+          },
+          {
+            "line": 27,
+            "raw_caption": "вознаграждения работников"
+          }
+        ],
+        "source_span_sha256": "1f3d0fb16e6cf47e49cacecb512bebb98d366b59846e6c3db7c495562d1706e3",
+        "source_line_sha256": [
+          "499feec54005e6e5df2973450440091d147baf912c59b18f72563f7469ff7638",
+          "27a52add332ebb46cad20c3169bcabe28cc6b10b3b31f8353ce54f31b6d85146"
+        ],
+        "caption_range": {
+          "page": 16,
+          "start_line": 26,
+          "end_line": 27
+        },
+        "monetary_row_address": {
+          "page": 16,
+          "start_line": 27,
+          "end_line": 27
+        },
+        "source_amount_selected": false,
+        "old_contract_unchanged": true,
+        "financial_admission": false,
+        "ticker": "MTSS",
+        "release": 2022,
+        "window": {
+          "page": 16,
+          "start": "2022-01-01",
+          "end": "2022-12-31"
+        }
+      },
+      {
+        "source_node": "p16-l21-22",
+        "page": 16,
+        "caption_parts": [
+          {
+            "line": 21,
+            "raw_caption": "Опционы, выданные по программам вознаграждения"
+          },
+          {
+            "line": 22,
+            "raw_caption": "работников"
+          }
+        ],
+        "source_span_sha256": "27f7dbb7d9c201dfe27421556eda9911bb2159bf948ace7d61c8255662c08a58",
+        "source_line_sha256": [
+          "b1d4d7a4797b7d5b746208cd46575b6ddd9a3e07cf21543f753747bc02e71621",
+          "bb9892a660c39f435d0fcae953db3f29ceb7ef435750ae631e4e0595049a4aac"
+        ],
+        "caption_range": {
+          "page": 16,
+          "start_line": 21,
+          "end_line": 22
+        },
+        "monetary_row_address": {
+          "page": 16,
+          "start_line": 22,
+          "end_line": 22
+        },
+        "source_amount_selected": false,
+        "old_contract_unchanged": true,
+        "financial_admission": false,
+        "ticker": "MTSS",
+        "release": 2023,
+        "window": {
+          "page": 16,
+          "start": "2022-01-01",
+          "end": "2022-12-31"
+        }
+      },
+      {
+        "source_node": "p16-l38-39",
+        "page": 16,
+        "caption_parts": [
+          {
+            "line": 38,
+            "raw_caption": "Опционы, выданные по программам вознаграждения"
+          },
+          {
+            "line": 39,
+            "raw_caption": "работников"
+          }
+        ],
+        "source_span_sha256": "b3a6cfc1e7f248c2dcca86ff76135c7aac096117845f06abdb42a98edc59dfa7",
+        "source_line_sha256": [
+          "b1d4d7a4797b7d5b746208cd46575b6ddd9a3e07cf21543f753747bc02e71621",
+          "4e69fa2cd5f5c95230e11f5a51b28f81e14f8b0d791b2267a0e97e4f18b8ad6d"
+        ],
+        "caption_range": {
+          "page": 16,
+          "start_line": 38,
+          "end_line": 39
+        },
+        "monetary_row_address": {
+          "page": 16,
+          "start_line": 39,
+          "end_line": 39
+        },
+        "source_amount_selected": false,
+        "old_contract_unchanged": true,
+        "financial_admission": false,
+        "ticker": "MTSS",
+        "release": 2023,
+        "window": {
+          "page": 16,
+          "start": "2023-01-01",
+          "end": "2023-12-31"
+        }
+      }
+    ],
+    "negative_cases": [
+      {
+        "source_node": "p15-l46-47",
+        "release": 2021,
+        "case": "drop_caption_part"
+      },
+      {
+        "source_node": "p15-l46-47",
+        "release": 2021,
+        "case": "replace_caption"
+      },
+      {
+        "source_node": "p15-l46-47",
+        "release": 2021,
+        "case": "move_amount_row"
+      },
+      {
+        "source_node": "p15-l46-47",
+        "release": 2021,
+        "case": "replace_line_hash"
+      },
+      {
+        "source_node": "p16-l22-23",
+        "release": 2021,
+        "case": "drop_caption_part"
+      },
+      {
+        "source_node": "p16-l22-23",
+        "release": 2021,
+        "case": "replace_caption"
+      },
+      {
+        "source_node": "p16-l22-23",
+        "release": 2021,
+        "case": "move_amount_row"
+      },
+      {
+        "source_node": "p16-l22-23",
+        "release": 2021,
+        "case": "replace_line_hash"
+      },
+      {
+        "source_node": "p15-l37-38",
+        "release": 2022,
+        "case": "drop_caption_part"
+      },
+      {
+        "source_node": "p15-l37-38",
+        "release": 2022,
+        "case": "replace_caption"
+      },
+      {
+        "source_node": "p15-l37-38",
+        "release": 2022,
+        "case": "move_amount_row"
+      },
+      {
+        "source_node": "p15-l37-38",
+        "release": 2022,
+        "case": "replace_line_hash"
+      },
+      {
+        "source_node": "p16-l26-27",
+        "release": 2022,
+        "case": "drop_caption_part"
+      },
+      {
+        "source_node": "p16-l26-27",
+        "release": 2022,
+        "case": "replace_caption"
+      },
+      {
+        "source_node": "p16-l26-27",
+        "release": 2022,
+        "case": "move_amount_row"
+      },
+      {
+        "source_node": "p16-l26-27",
+        "release": 2022,
+        "case": "replace_line_hash"
+      },
+      {
+        "source_node": "p16-l21-22",
+        "release": 2023,
+        "case": "drop_caption_part"
+      },
+      {
+        "source_node": "p16-l21-22",
+        "release": 2023,
+        "case": "replace_caption"
+      },
+      {
+        "source_node": "p16-l21-22",
+        "release": 2023,
+        "case": "move_amount_row"
+      },
+      {
+        "source_node": "p16-l21-22",
+        "release": 2023,
+        "case": "replace_line_hash"
+      },
+      {
+        "source_node": "p16-l38-39",
+        "release": 2023,
+        "case": "drop_caption_part"
+      },
+      {
+        "source_node": "p16-l38-39",
+        "release": 2023,
+        "case": "replace_caption"
+      },
+      {
+        "source_node": "p16-l38-39",
+        "release": 2023,
+        "case": "move_amount_row"
+      },
+      {
+        "source_node": "p16-l38-39",
+        "release": 2023,
+        "case": "replace_line_hash"
+      }
+    ]
+  },
+  "performance_observation": {
+    "status": "performance_observation_not_an_implemented_optimization",
+    "same_runtime_commit": "0f8bd8455eabe6c0dc6b3f3c0f1ce940c84d0e4c",
+    "accepted_source_calls": 7,
+    "accepted_source_tokens": 20647,
+    "all_unbound_calls": 2,
+    "all_unbound_tokens": 1452,
+    "rows": [
+      {
+        "batch": 1,
+        "source_states": {
+          "numeric_candidate": 1
+        },
+        "tokens": 3862,
+        "only_unbound_requests": false
+      },
+      {
+        "batch": 2,
+        "source_states": {
+          "unresolved": 1
+        },
+        "tokens": 820,
+        "only_unbound_requests": true
+      },
+      {
+        "batch": 3,
+        "source_states": {
+          "numeric_candidate": 2
+        },
+        "tokens": 2838,
+        "only_unbound_requests": false
+      },
+      {
+        "batch": 4,
+        "source_states": {
+          "unresolved": 1
+        },
+        "tokens": 632,
+        "only_unbound_requests": true
+      },
+      {
+        "batch": 5,
+        "source_states": {
+          "numeric_candidate": 1
+        },
+        "tokens": 1598,
+        "only_unbound_requests": false
+      },
+      {
+        "batch": 6,
+        "source_states": {
+          "numeric_candidate": 4,
+          "unresolved": 15,
+          "dash": 1
+        },
+        "tokens": 7392,
+        "only_unbound_requests": false
+      },
+      {
+        "batch": 7,
+        "source_states": {
+          "numeric_candidate": 2,
+          "unresolved": 4
+        },
+        "tokens": 3505,
+        "only_unbound_requests": false
+      }
+    ],
+    "future_generic_work": [
+      "Evaluate explicit versioned skipping of provider calls for requests whose source bindings cannot admit any numeric fact; preserve all missing-observation diagnostics and prior cache contracts.",
+      "Share a verified code-revision preflight across source extraction jobs instead of repeating the same preflight per PDF. Preserve exact SHA and trusted test evidence."
+    ],
+    "financial_admission": false,
+    "model_calls_in_this_audit": 0
+  },
+  "primary_numeric_workplan": "docs/validation/stage4_primary_numeric_workplan_20261214_equity_ocr_v5.json",
+  "primary_numeric_workplan_sha256": "b01f3d277883f903c875dabcd5bd9afefb58d2676ad582e9ca76288b430bf524",
+  "primary_workplan_states_unchanged": true,
+  "preservation": {
+    "baseline_databases_unchanged": 249,
+    "total_databases": 256,
+    "new_databases": 7,
+    "new_technical_source_rows": 56,
+    "all_new_databases_integrity_passed": true,
+    "original_pdfs_ocr_and_model_replies_unchanged": true,
+    "main_and_index_unchanged": true
+  },
+  "tests": {
+    "full_passed": 2218,
+    "full_seconds": 695.78,
+    "new_generic_tests": 31,
+    "exact_final_python_test_config_files": 377,
+    "workflow_yaml_and_bash_checked_separately": true,
+    "preflight_passed_by_completed_run": [
+      615,
+      615,
+      31
+    ],
+    "real_source_negative_cases_rejected": 38,
+    "legacy_databases": 42,
+    "legacy_observations": 1688,
+    "old_native_metrics": 24,
+    "old_equity_journals_revalidated": 9,
+    "old_unique_admitted_source_windows": 7
+  },
+  "model_calls": 26,
+  "tokens": 99055,
+  "new_ocr_calls": 0,
+  "source_values_corrected": false,
+  "full_financial_report_accepted": false,
+  "comparability_approved": false,
+  "source_basis_limitations": "SGZH FY2024 explicitly disclaims full IFRS compliance; selected literal values and comparative table composition only are admitted.",
+  "reference_metadata_note": "Original pre-API reference snapshots are immutable. URL-only bindings copy the existing manifest URL. MTSS selected reference contains eight unchanged rows from the ten-row original; the two excluded profit rows remain explicit failed coverage, not absence.",
+  "next_actions": [
+    "Build a general source-region request that isolates the selected owner cell and its same-page unit evidence; exclude unbound definitions from the model view while preserving missing-observation diagnostics. Recheck both still-unobtained profit cells without supplying expected numbers.",
+    "Bind generic multiline monetary nodes to their caption span and exact amount row; metadata experiment for six nodes is prepared, not production admission.",
+    "Add separate definitions for disclosed comprehensive-income components, internal transfers and other unresolved semantics. Never fill gaps from a residual or a dash.",
+    "Complete remaining forms/notes and separately establish reporting basis, perimeter, restatements and historical comparability before full-report/history admission."
+  ]
+}
