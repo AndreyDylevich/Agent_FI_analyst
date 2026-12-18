@@ -660,3 +660,6 @@ def verify_saved_run(run, pdf=None):
                   for f in run.get('facts', ())), ledger, period,additional_bindings=additional)
     if pdf is not None:
         verify_inventory(ledger, pdf)
+
+    from agent.extract import equity_model_view
+    equity_model_view.verify_saved_run(run,processing.get('equity_composition_scope'),period)

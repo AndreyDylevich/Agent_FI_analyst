@@ -30,6 +30,10 @@ on:
         type: choice
         options: ['1', '2', '3']
         default: '1'
+      equity_model_view_version:
+        description: 'Необязательный общий срез ячеек: 1 требует денежный состав v3'
+        type: string
+        default: ''
       years:
         description: Необязательный явный список закреплённых лет через запятую
         default: ''
@@ -84,6 +88,7 @@ jobs:
       HISTORY_ALL_YEARS: ${{ inputs.all_years }}
       HISTORY_PROFILE: ${{ inputs.forms_profile }}
       HISTORY_EQUITY_COMPOSITION_VERSION: ${{ inputs.equity_composition_version || '1' }}
+      HISTORY_MODEL_VIEW: ${{ inputs.equity_model_view_version }}
       HISTORY_YEARS: ${{ inputs.years }}
       HISTORY_PREPARE: ${{ inputs.prepare_text_only }}
       HISTORY_REFERENCE: ${{ inputs.reference_mode }}
@@ -101,7 +106,12 @@ jobs:
       - run: pip install -r requirements.txt
       - name: Проверить контракт отдельного native-источника капитала
         if: inputs.forms_profile == 'equity_native_source_probe'
-        run: pytest -q tests/test_equity_other_reported.py
+        run: |
+          if [ "$HISTORY_MODEL_VIEW" = 1 ]; then
+            pytest -q tests/test_equity_model_view.py
+          else
+            pytest -q tests/test_equity_other_reported.py
+          fi
       - name: Проверить общий охват колонок и дат капитала
         if: inputs.forms_profile != 'equity_native_source_probe'
         run: pytest -q tests/test_equity_coverage.py tests/test_equity_scope.py tests/test_equity_calendar.py tests/test_ocr_cells.py tests/test_equity_ocr_contract.py tests/test_equity_composition.py tests/test_equity_money.py tests/test_equity_literal_opening.py tests/test_equity_other_reported.py
@@ -183,6 +193,7 @@ jobs:
         shell: bash
         run: |
           equity_args=(--equity-composition-version "$HISTORY_EQUITY_COMPOSITION_VERSION")
+          if [ -n "$HISTORY_MODEL_VIEW" ]; then equity_args+=(--equity-model-view-version "$HISTORY_MODEL_VIEW"); fi
           if [ "$HISTORY_EQUITY_COMPOSITION_VERSION" = 2 ]; then equity_args+=(--item eq_opening_january_total); fi
           native_equity_items=(--item eq_opening_total --item eq_closing_total --item eq_profit_total --item eq_comprehensive_total --item eq_movement_combined_profit_comprehensive_total --item eq_movement_share_issuance_total --item eq_movement_dividends_restored_total --item eq_movement_nci_purchase_total)
           ocr_equity_items=(--item eq_opening_total --item eq_closing_total --item eq_profit_total --item eq_comprehensive_total --item eq_movement_oci_total --item eq_movement_owner_contribution_total)

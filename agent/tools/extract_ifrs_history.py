@@ -52,6 +52,7 @@ def main(argv=None):
     parser.add_argument('--source-coverage-version',type=int,choices=[5,6])
     parser.add_argument('--equity-scope-version',type=int,choices=[2,3,5])
     parser.add_argument('--equity-composition-version',type=int,choices=[1,2,3])
+    parser.add_argument('--equity-model-view-version',type=int,choices=[1])
     parser.add_argument('--item',choices=sorted(config.line_items()),action='append')
     parser.add_argument('--ocr',action=argparse.BooleanOptionalAction,default=True)
     parser.add_argument('--max-ocr-pages',type=int,default=12)
@@ -64,6 +65,7 @@ def main(argv=None):
     parser.add_argument('--prepare-text-only',action='store_true')
     parser.add_argument('--reference-mode',action='store_true',help='Явная проверка размеченных эталонов; обычное извлечение их не использует')
     args=parser.parse_args(argv)
+    if args.equity_model_view_version is not None and args.equity_composition_version!=3:parser.error('Source-cell model view requires --equity-composition-version 3')
     if args.equity_composition_version is not None and (args.equity_scope_version!=5 or args.reference_mode):
         parser.error('Денежный состав требует общего извлечения с --equity-scope-version 5')
     if args.equity_composition_version is not None and ('equity' not in args.sections or args.forms_profile):
@@ -192,6 +194,7 @@ def main(argv=None):
         if args.source_coverage_version is not None:command.extend(['--source-coverage-version',str(args.source_coverage_version)])
         if args.equity_scope_version is not None:command.extend(['--equity-scope-version',str(args.equity_scope_version)])
         if args.equity_composition_version is not None:command.extend(['--equity-composition-version',str(args.equity_composition_version)])
+        if args.equity_model_view_version is not None:command.extend(['--equity-model-view-version',str(args.equity_model_view_version)])
         # Общий путь использует тот же текст, по которому уже подтверждён контекст выпуска.
         # Это особенно важно для полного OCR: повторное распознавание не требуется.
         code=extract_main(command,prepared_pdf=pdf) if not args.reference_mode else extract_main(command)

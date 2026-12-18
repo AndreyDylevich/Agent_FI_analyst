@@ -176,7 +176,8 @@ def extract_pdf(pdf: PDFText, provider: ExtractionProvider, *, ticker: str, enti
                 note_scope_version: int = note_scope.VERSION,
                 source_coverage_version: int = observation_coverage.VERSION,
                 equity_scope_version: int | None = None,
-                equity_composition_version: int | None = None) -> ExtractionRun:
+                equity_composition_version: int | None = None,
+                equity_model_view_version: int | None = None) -> ExtractionRun:
     """На неудачную проверку пакета — один повтор. История обоих ответов остаётся в output.
 
     Неполное покрытие форм явно возвращается; успешный JSON не делает этап извлечения завершённым.
@@ -199,6 +200,11 @@ def extract_pdf(pdf: PDFText, provider: ExtractionProvider, *, ticker: str, enti
         raise ValueError('Новые границы примечаний применяются только к общему извлечению')
     if source_scope_version is not None and reference_mode:
         raise ValueError('Область основного комплекта применяется только к общему извлечению')
+    if equity_model_view_version is not None and (type(equity_model_view_version) is not int or equity_model_view_version!=1
+            or equity_composition_version!=3 or tuple(sections)!=('equity',) or any(item.get('statement')!='equity' for item in line_items.values())):
+        raise ValueError('Source-cell model view v1 requires general composition v3 and equity-only definitions')
+    if equity_model_view_version is not None and set(line_items)-set(config.extraction_items(equity_composition=3)):
+        raise ValueError('Source-cell model view requires canonical general extraction definitions')
     original_pdf = pdf
     presentation = source_scope.inventory(pdf, version=source_scope_version) if source_scope_version is not None else None
     if presentation is not None:
@@ -379,6 +385,14 @@ def extract_pdf(pdf: PDFText, provider: ExtractionProvider, *, ticker: str, enti
         else:
             planned_tasks.append((target,subset,plan,form))
     tasks=planned_tasks
+    source_view_plan=None
+    if equity_model_view_version is not None:
+        from agent.extract import equity_model_view
+        source_view_plan=equity_model_view.plan(monetary_composition,line_items,period)
+        (output/'source_view_plan.json').write_text(json.dumps(source_view_plan,ensure_ascii=False,indent=2)+'\n')
+        tasks=[((by_number[t['page']],),{k:line_items[k] for k in t['item_ids']},[dict(r) for r in t['observations']],'equity')
+               for t in source_view_plan['tasks']]
+        if not tasks:raise ValueError('No uniquely bound numeric source cells; no model request sent')
     for batch_index, (target, subset, plan, form) in enumerate(tasks, 1):
         fields=('name','statement','sign','value_kind','date_role','notes','equity_column')
         if not reference_mode:fields+=('ifrs_synonyms','component_of')
@@ -521,6 +535,11 @@ def extract_pdf(pdf: PDFText, provider: ExtractionProvider, *, ticker: str, enti
                     observation['expected_balance_section']=dated['balance_section']
                     observation['balance_section_evidence']=dated['section_evidence']
                     observation['source_row_hints']=dated['evidence']
+        cell_view=None
+        if source_view_plan is not None:
+            cell_view=equity_model_view.render(monetary_composition,coverage)
+            page_hash=hashlib.sha256(json.dumps({'pages_sha256':page_hash,'equity_model_view_version':1,
+                'equity_model_view_plan_sha256':source_view_plan['sha256'],'equity_model_view_sha256':cell_view['sha256']},sort_keys=True).encode()).hexdigest()
         feedback = ''
         verified_context = source_context(pages,ticker=ticker,period=period,entity_token=entity_token,line_items=subset)
         if equity_scope is not None and not verified_context:
@@ -564,6 +583,7 @@ def extract_pdf(pdf: PDFText, provider: ExtractionProvider, *, ticker: str, enti
                 model_request['source_income_unit_headers']=[u for u in attribution['unit_headers'] if u['page'] in target_set]
             if equity_scope is not None and form == 'equity':
                 model_request['source_equity_unit_headers'] = [u for u in equity_scope['unit_headers'] if u['page'] in target_set]
+            if cell_view is not None:model_request=equity_model_view.request_view(model_request,cell_view)
             request_text = json.dumps(model_request, ensure_ascii=False) + feedback
             schema = extraction_schema(
                 list(subset), stock_only=all(is_stock(item) for item in subset.values()),
@@ -620,6 +640,7 @@ def extract_pdf(pdf: PDFText, provider: ExtractionProvider, *, ticker: str, enti
                 for row in plan:
                     if row['equity_binding_state'] != 'numeric_candidate':
                         schema['properties']['observations'][compact_contract.observation_key(row)] = {'type':'null'}
+            if cell_view is not None:active_system+=equity_model_view.INSTRUCTION
             record = {'batch': batch_index, 'attempt': attempt, 'target_pages': sorted(target_set),
                       'extraction_mode':'reference' if reference_mode else 'general',
                       'context_pages': sorted(context_numbers),
@@ -629,6 +650,9 @@ def extract_pdf(pdf: PDFText, provider: ExtractionProvider, *, ticker: str, enti
                       'page_text_sha256':page_hash,'pdf_sha256':pdf.sha256,'item_ids':sorted(subset),
                       'requested_contract':'compact_v1' if use_compact else 'legacy',
                       'contract_sha256':hashlib.sha256(json.dumps({'system':active_system,'text':request_text,'schema':schema},ensure_ascii=False,sort_keys=True).encode()).hexdigest()}
+            if cell_view is not None:
+                record.update(equity_model_view_version=1,equity_model_view_sha256=cell_view['sha256'],
+                    equity_model_view_plan_sha256=source_view_plan['sha256'])
             batches.append(record)
             if presentation is not None:
                 record.update(source_scope_version=presentation['version'],source_scope_sha256=presentation['sha256'])
@@ -834,6 +858,8 @@ def extract_pdf(pdf: PDFText, provider: ExtractionProvider, *, ticker: str, enti
     if not all_facts:
         raise ValueError('Из выбранных страниц не извлечено ни одного исходного значения')
     requested = {(row['item_id'],row['period_start'],row['period_end'],form) for _,_,plan,form in tasks for row in plan}
+    if source_view_plan is not None:
+        requested={(r['item_id'],r['period_start'],r['period_end'],'equity') for r in source_view_plan['requested_observations']}
     actual = {(fact.item_id,str(fact.start) if fact.start else None,str(fact.end),fact.statement) for fact in facts}
     missing = sorted(requested-actual,key=lambda row:(row[0],row[2],row[3]))
     if missing:
@@ -848,6 +874,7 @@ def extract_pdf(pdf: PDFText, provider: ExtractionProvider, *, ticker: str, enti
         equity_scope_period={'start':str(period.start),'end':str(period.end),'kind':period.kind})
     if monetary_composition is not None:processing.update(equity_composition_version=equity_composition_version,equity_composition_scope=monetary_composition)
     if presentation is not None:processing['source_presentation_scope']=presentation
+    if source_view_plan is not None:processing.update(equity_model_view_version=1,equity_model_view_plan=source_view_plan)
     processing['extraction_mode']='reference' if reference_mode else 'general'
     if not reference_mode:processing['primary_definition_version']=primary_definitions.VERSION
     if note_regions:
