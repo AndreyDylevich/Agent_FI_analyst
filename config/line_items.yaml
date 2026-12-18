@@ -9063,3 +9063,15 @@ items:
       ru: [Остаток на 1 января, Сальдо на 1 января]
       en: [Balance at 1 January, Balance as at January 1]
     rsbu_codes: []
+
+  - id: eq_movement_other_reported_total
+    statement: equity
+    equity_composition_only: true
+    equity_composition_min_version: 3
+    name: Прочие движения общего капитала как раскрытый нерасшифрованный агрегат
+    sign: natural
+    notes: Только явная исходная строка Прочее/Прочие движения и уникальная колонка общего капитала. Сохраняет неопределённый состав агрегата; не алиас к FX, OCI, субсидиям, прибыли или денежным потокам. Не рассчитывать остатком. Требует отдельного подтверждения определения при приёмке полного окна. Прочерк и отсутствие не ноль.
+    ifrs_synonyms:
+      ru: [Прочее, Прочие движения, Прочие изменения]
+      en: [Other movements, Other changes]
+    rsbu_codes: []

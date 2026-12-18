@@ -203,7 +203,7 @@ def reconcile_document(sources: list[tuple[str, sqlite3.Connection]], pdf: PDFTe
         for digest in source_runs:
             raw=conn.execute('SELECT value FROM meta WHERE key=?',(f"ifrs_extraction:{document['id']}:{digest}",)).fetchone()
             run=json.loads(raw['value'])
-            if run.get('text_processing',{}).get('equity_composition_version') in (1,2):
+            if run.get('text_processing',{}).get('equity_composition_version') in (1,2,3):
                 scope=run['text_processing']['equity_composition_scope'];composition_scopes[scope['sha256']]=scope
         if composition_scopes:
             from agent.extract.equity_admission import load_admitted

@@ -22,8 +22,10 @@ KINDS={
     'eq_movement_owner_interest_change_total':'owner_interest_change',
     'eq_movement_combined_profit_comprehensive_total':'combined_profit_comprehensive',
     'eq_movement_owner_transactions_total':'owner_subtotal'}
-BINDING_ITEMS=frozenset(KINDS)|{JANUARY_ITEM}
-NODE_ITEMS={v:k for k,v in KINDS.items()}|{'opening':'eq_opening_total','closing':'eq_closing_total',
+OTHER_ITEM='eq_movement_other_reported_total'
+V3_KINDS={OTHER_ITEM:'other_reported'}
+BINDING_ITEMS=frozenset(KINDS)|{JANUARY_ITEM}|set(V3_KINDS)
+NODE_ITEMS={v:k for k,v in (KINDS|V3_KINDS).items()}|{'opening':'eq_opening_total','closing':'eq_closing_total',
     'profit':'eq_profit_total','comprehensive':'eq_comprehensive_total'}
 INSTRUCTION='''
 Включён общий денежный состав капитала v1. Новые eq_movement_* используют только
@@ -38,7 +40,10 @@ INSTRUCTION='''
 
 def instruction(scope):
     if scope['version']==1:return INSTRUCTION
-    return INSTRUCTION+"\nКонтракт v2: eq_opening_january_total — отдельный остаток AT_DATE строго на буквальную дату 1 января. Не подменяй его 31 декабря и не заполняй им eq_opening_total. Если исходная строка дана на 31 декабря, январское наблюдение отсутствует.\n"
+    result=INSTRUCTION+"\nКонтракт v2: eq_opening_january_total — отдельный остаток AT_DATE строго на буквальную дату 1 января. Не подменяй его 31 декабря и не заполняй им eq_opening_total. Если исходная строка дана на 31 декабря, январское наблюдение отсутствует.\n"
+    if scope['version']==3:
+        result+="\nКонтракт v3: eq_movement_other_reported_total — только явная исходная строка Прочее/Прочие движения/Other changes как раскрытый агрегат общего капитала. Не расшифровывай его в FX, OCI, субсидии или денежный поток; не вычисляй остатком. Финансовая приёмка определения отдельная. Прочерк и отсутствие не являются нулём.\n"
+    return result
 
 
 def _canonical(value):
@@ -46,11 +51,11 @@ def _canonical(value):
 
 
 def build_scope(pdf,period,*,version=VERSION):
-    if type(version) is not int or version not in (1,2):raise ValueError('Unknown monetary composition version')
+    if type(version) is not int or version not in (1,2,3):raise ValueError('Unknown monetary composition version')
     snapshot=asdict(pdf)
     if len(json.dumps(snapshot,ensure_ascii=False).encode())>MAX_SOURCE_BYTES:
         raise ValueError('Portable equity composition source exceeds the explicit size limit')
-    report=composition.inventory(pdf,period)
+    report=composition.inventory(pdf,period,**({'version':2} if version==3 else {}))
     body={'version':version,'pdf_sha256':pdf.sha256,'source_snapshot':snapshot,
         'source_snapshot_sha256':equity._digest(snapshot),'composition':report}
     return {**body,'sha256':equity._digest(body)}
@@ -58,7 +63,7 @@ def build_scope(pdf,period,*,version=VERSION):
 
 def verify_scope(scope,pdf=None):
     if (not isinstance(scope,dict) or set(scope)!={'version','pdf_sha256','source_snapshot',
-            'source_snapshot_sha256','composition','sha256'} or type(scope['version']) is not int or scope['version'] not in (1,2)):
+            'source_snapshot_sha256','composition','sha256'} or type(scope['version']) is not int or scope['version'] not in (1,2,3)):
         raise ValueError('Invalid monetary equity composition scope')
     if equity._digest({k:v for k,v in scope.items() if k!='sha256'})!=scope['sha256']:
         raise ValueError('Monetary equity composition scope checksum differs')
@@ -78,7 +83,7 @@ def verify_scope(scope,pdf=None):
         raw=scope['composition']['report_period']
         period=Period(date.fromisoformat(raw['start']),date.fromisoformat(raw['end']),raw['kind'])
     except (TypeError,KeyError,ValueError) as error:raise ValueError('Invalid monetary composition report period') from error
-    if scope['composition']!=composition.inventory(restored,period):
+    if scope['composition']!=composition.inventory(restored,period,**({'version':2} if scope['version']==3 else {})):
         raise ValueError('Equity composition/geometry differs from the original portable source')
     if pdf is not None and _canonical(asdict(pdf))!=_canonical(source):
         raise ValueError('Equity composition source differs from the original PDF/OCR')
@@ -87,12 +92,13 @@ def verify_scope(scope,pdf=None):
 
 def extra_coverage(scope,plan,period):
     report=scope['composition'];ledger=report['equity_source_scope'];result=[]
+    kinds=KINDS|V3_KINDS if scope['version']==3 else KINDS
     for observation in plan:
         item=observation['item_id']
-        if item not in KINDS:continue
+        if item not in kinds:continue
         record={k:observation[k] for k in ('item_id','period_start','period_end','column_header')}
         record.update(statement='equity',source_state='unresolved',evidence=[],equity_coverage_version=5,
-            equity_composition_version=1,equity_composition_sha256=scope['sha256'])
+            equity_composition_version=3 if scope['version']==3 else 1,equity_composition_sha256=scope['sha256'])
         candidates=[]
         for window in report['windows']:
             if (not window['composition_candidate_complete'] or (window['start'],window['end'])!=
@@ -102,7 +108,7 @@ def extra_coverage(scope,plan,period):
             if len(totals)!=1:continue
             column=totals[0]
             for node in window['nodes']:
-                if node['kind']!=KINDS[item] or node['evidence']['start_line']!=node['evidence']['end_line']:continue
+                if node['kind']!=kinds[item] or node['evidence']['start_line']!=node['evidence']['end_line']:continue
                 state=node['cell_states'].get(column['id'])
                 if state is None:continue
                 bound={'source_state':state,'evidence':[node['evidence']],
@@ -117,10 +123,10 @@ def extra_coverage(scope,plan,period):
         elif candidates:record.update(source_state='ambiguous',evidence=[r['evidence'][0] for r in candidates])
         else:record['binding_issue']='No unique explicit component in a complete source composition window'
         result.append(record)
-    if scope['version']==2:
+    if scope['version']>=2:
         january=[r for r in plan if r['item_id']==JANUARY_ITEM]
         for row in equity.source_coverage(ledger,january,period=period):
-            row.update(equity_composition_version=2,equity_composition_sha256=scope['sha256'])
+            row.update(equity_composition_version=scope['version'],equity_composition_sha256=scope['sha256'])
             result.append(row)
     return result
 
@@ -139,7 +145,7 @@ def all_extras(scope,period):
 
 def _node_indices(node,window,facts,*,composition_version=1):
     item=NODE_ITEMS.get(node['kind']);indices=[]
-    if composition_version==2 and node['kind']=='opening' and window['opening_literal_date']==window['start']:
+    if composition_version>=2 and node['kind']=='opening' and window['opening_literal_date']==window['start']:
         item=JANUARY_ITEM
     if item is None:return indices
     expected_start=None if node['kind'] in ('opening','closing') else window['start']
@@ -200,7 +206,7 @@ def reconciliation_checks(facts,scopes,admissions):
 
 def saved_bindings(run,pdf,period):
     processing=run['text_processing'];scope=processing.get('equity_composition_scope')
-    if processing.get('equity_composition_version') not in (1,2) or type(processing.get('equity_composition_version')) is not int:
+    if processing.get('equity_composition_version') not in (1,2,3) or type(processing.get('equity_composition_version')) is not int:
         raise ValueError('Missing monetary equity composition version')
     _,saved_period=verify_scope(scope,pdf)
     if scope['version']!=processing['equity_composition_version'] or scope['pdf_sha256']!=run['pdf_sha256'] or saved_period!=period:

@@ -182,7 +182,7 @@ def extract_pdf(pdf: PDFText, provider: ExtractionProvider, *, ticker: str, enti
     Неполное покрытие форм явно возвращается; успешный JSON не делает этап извлечения завершённым.
     """
     reference_mode = reference_mode or reviewed_catalog is not None
-    if equity_composition_version is not None and (type(equity_composition_version) is not int or equity_composition_version not in (1,2) or equity_scope_version!=5):
+    if equity_composition_version is not None and (type(equity_composition_version) is not int or equity_composition_version not in (1,2,3) or equity_scope_version!=5):
         raise ValueError('Monetary composition v1 requires explicit equity scope v5')
     if any(item.get('equity_composition_only') and (equity_composition_version is None or equity_composition_version<item.get('equity_composition_min_version',1)) for item in line_items.values()):
         raise ValueError('Composition-only monetary definitions require the explicit composition contract')

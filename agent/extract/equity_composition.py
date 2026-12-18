@@ -11,7 +11,8 @@ _OWNERS = {'owner_contribution', 'share_issuance', 'dividends_declared', 'divide
 _CI_PARTS = {'profit', 'other_comprehensive', 'comprehensive_component'}
 
 
-def caption_kind(caption):
+def caption_kind(caption,*,version=VERSION):
+    if type(version) is not int or version not in (1,2):raise ValueError('Unknown equity composition inventory version')
     """Explicit source semantics only. No nearest dictionary item or amount comparison."""
     text = equity._compact([caption])
     if re.search(r'(?:прибыл|убыт|profit|loss).*(?:\sи\s.*совокупн|\sand\s.*comprehensive)', text):
@@ -36,7 +37,7 @@ def caption_kind(caption):
     if re.match(r'^(?:опционы.*вознагражден|share[- ]based payments)', text):return 'share_based_payments'
     if re.match(r'^(?:изменение доли неконтролирующ|changes? in non[- ]controlling)', text):return 'owner_interest_change'
     if re.match(r'^(?:перенос|переклассификац|reclassification|transfer between)', text):return 'internal_transfer_unresolved'
-    if re.fullmatch(r'прочее|прочие (?:изменения|движения)|other (?:changes|movements)', text):return 'other_movement_unresolved'
+    if re.fullmatch(r'прочее|прочие (?:изменения|движения)|other (?:changes|movements)', text):return 'other_reported' if version==2 else 'other_movement_unresolved'
     return 'unresolved'
 
 
@@ -49,7 +50,7 @@ def _row(page, number, columns):
     return raw[:left].strip(), equity._cell_states(raw, columns), {}
 
 
-def _nodes(page, table, opening, closing):
+def _nodes(page, table, opening, closing,*,version=VERSION):
     lines = page.text.splitlines();columns = table['columns'];nodes = [];pending = []
     start = opening['evidence']['start_line'];end = closing['evidence']['start_line']
     ignored = []
@@ -58,7 +59,7 @@ def _nodes(page, table, opening, closing):
         caption = ' '.join(part['raw_caption'] for part in parts if part['raw_caption'])
         node = {'id':f'p{page.number}-l{first}-{last}',
             'evidence':{'page':page.number,'start_line':first,'end_line':last},
-            'caption_parts':parts,'semantic_caption':caption,'kind':kind or caption_kind(caption),
+            'caption_parts':parts,'semantic_caption':caption,'kind':kind or caption_kind(caption,version=version),
             'source_line_sha256':[hashlib.sha256(lines[n-1].encode()).hexdigest() for n in range(first,last+1)],
             'cell_states':cells,'ocr_cells':proofs,'issues':[issue] if issue else []}
         nodes.append(node)
@@ -78,7 +79,7 @@ def _nodes(page, table, opening, closing):
                 append(pending,{}, {},'unresolved','Caption has no monetary row');pending=[]
             append([part],cells,proofs,'opening' if number==start else 'closing')
             continue
-        kind = caption_kind(label)
+        kind = caption_kind(label,version=version)
         nonblank = any(state != 'blank' for state in cells.values())
         geometry = page.layout_text.splitlines()[number-1] if page.method=='ocr' else raw
         if kind in ('owner_heading','comprehensive_heading') and geometry[columns[0]['left']:].strip():
@@ -134,6 +135,10 @@ def graph(nodes):
                     frontier=frontier[:-len(children)]
                     edges.append({'parent':identifier,'children':children,'operation':'comprehensive_components'})
             frontier.append(identifier);ci=[]
+        elif kind=='other_reported':
+            if ci or owner_section:
+                issues.append(f'{identifier}: reported other aggregate crosses an unfinished comprehensive or owner section')
+            frontier.append(identifier)
         elif kind in _OWNERS:
             if ci:issues.append(f'{identifier}: owner movement interrupts comprehensive components without a subtotal')
             owners.append(identifier);frontier.append(identifier)
@@ -153,6 +158,8 @@ def graph(nodes):
         issues.append('Repeated comprehensive representations cannot be selected or added by equal amounts')
     if kinds['profit']>1 or kinds['other_comprehensive']>1:
         issues.append('Repeated profit or OCI definitions require a separate source composition decision')
+    if kinds['other_reported']>1:
+        issues.append('Repeated reported other aggregates require separate source definitions')
     # Components without an explicitly disclosed comprehensive subtotal are not assumed complete.
     if ci:issues.append('No explicit comprehensive subtotal closes the disclosed components')
     result={'edges':edges,'closing_frontier':frontier,'issues':list(dict.fromkeys(issues))}
@@ -182,7 +189,8 @@ def verify_graph(nodes, result):
     return True
 
 
-def inventory(pdf, period):
+def inventory(pdf, period,*,version=VERSION):
+    if type(version) is not int or version not in (1,2):raise ValueError('Unknown equity composition inventory version')
     ledger=equity.inventory(pdf,version=5)
     primary=source_scope.primary_view(pdf,source_scope.inventory(pdf));pages={p.number:p for p in primary.pages}
     windows=[];table_issues=[]
@@ -196,7 +204,7 @@ def inventory(pdf, period):
             if len(matching)!=1:continue
             window=matching[0]
             if (window['start'],window['end']) not in {(str(w.start),str(w.end)) for w in (period,period.shift_years(-1))}:continue
-            page=pages[table['page']];nodes,ignored=_nodes(page,table,opening,closing);structure=graph(nodes)
+            page=pages[table['page']];nodes,ignored=_nodes(page,table,opening,closing,version=version);structure=graph(nodes)
             if len(totals)!=1:structure['issues'].append('Missing or repeated explicit total equity column')
             total=totals[0]['id'] if len(totals)==1 else None
             by_id={n['id']:n for n in nodes}
@@ -220,7 +228,7 @@ def inventory(pdf, period):
         if counts[(window['start'],window['end'])]>1:
             window['graph']['issues'].append('Repeated complete literal window; no presentation is selected by equal amounts')
             window['composition_candidate_complete']=False
-    body={'version':VERSION,'pdf_sha256':pdf.sha256,'report_period':{'start':str(period.start),'end':str(period.end),'kind':period.kind},
+    body={'version':version,'pdf_sha256':pdf.sha256,'report_period':{'start':str(period.start),'end':str(period.end),'kind':period.kind},
         'equity_source_scope':ledger,'windows':windows,'table_issues':table_issues,
         'node_kind_counts':dict(Counter(n['kind'] for w in windows for n in w['nodes'])),
         'provider_calls':0,'new_ocr_calls':0,'source_text_changed':False,'financial_admission':False,

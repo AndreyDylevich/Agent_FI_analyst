@@ -13,8 +13,8 @@ def stock_period_binding(fact,run):
     if fact['period_type']!='AT_DATE':return None
     if fact['item_id']=='eq_opening_january_total':
         processing=run.get('text_processing',{});scope=processing.get('equity_composition_scope',{})
-        if (type(processing.get('equity_composition_version')) is not int or processing['equity_composition_version']!=2
-                or scope.get('version')!=2 or processing.get('equity_scope_version')!=5
+        if (type(processing.get('equity_composition_version')) is not int or processing['equity_composition_version'] not in (2,3)
+                or scope.get('version')!=processing.get('equity_composition_version') or processing.get('equity_scope_version')!=5
                 or scope.get('composition',{}).get('report_period',{}).get('kind')!='FY'
                 or fact.get('statement')!='equity' or fact['start'] is not None or not str(fact['end']).endswith('-01-01')):
             raise ValueError('Literal January equity stock requires the version-2 source and annual reporting context')

@@ -12,9 +12,10 @@ def apply_review(conn,pdf,review):
     """Caller supplies a transaction. No source amount/status is changed by this decision."""
     fields={'version','ticker','reviewer','reason','pdf_sha256','source_run_sha256','composition_sha256',
         'window','source_composition_reviewed','components_and_subtotals_reviewed'}
+    if review.get('version')==2:fields=fields|{'reported_other_aggregate_confirmed'}
     _keys(review,fields);_keys(review['window'],{'page','start','end'})
     if type(review['window']['page']) is not int or review['window']['page']<1:raise ValueError('Literal physical page required')
-    if (type(review['version']) is not int or review['version']!=1
+    if (type(review['version']) is not int or review['version'] not in (1,2)
             or review['source_composition_reviewed'] is not True or review['components_and_subtotals_reviewed'] is not True
             or any(not isinstance(review[k],str) or not review[k].strip() for k in ('ticker','reviewer','reason'))
             or review['pdf_sha256']!=pdf.sha256):raise ValueError('Explicit original-source equity composition decision required')
@@ -33,6 +34,11 @@ def apply_review(conn,pdf,review):
     if len(windows)!=1 or not windows[0]['composition_candidate_complete']:
         raise ValueError('Complete unique source composition window required')
     window=windows[0]
+    others=[n for n in window['nodes'] if n['kind']=='other_reported']
+    if others and (scope['version']!=3 or review['version']!=2 or review.get('reported_other_aggregate_confirmed') is not True):
+        raise ValueError('Reported other aggregate requires its separate explicit as-reported definition decision')
+    if review['version']==2 and (not others or review['reported_other_aggregate_confirmed'] is not True):
+        raise ValueError('Other-aggregate decision must cover an actual reported other source row')
     from agent.checks.document import _fact
     facts=tuple(_fact(f) for f in run['facts']);checks=[c for c in equity_money.candidate_checks(facts,scope)
         if c.basis['source_window']==review['window']]
@@ -71,6 +77,9 @@ def apply_review(conn,pdf,review):
         'passed_identities':[{'rule':c.rule,'start':c.start,'end':c.end,'result':str(c.result.status)} for c in checks],
         'complete_total_equity_bridge_admitted':True,'source_values_modified':False,
         'source_statuses_modified':False,'comparability_approved':False,'full_financial_report_accepted':False}
+    if review['version']==2:
+        body.update(reported_other_aggregates=[{'source_node':n['id'],'kind':'other_reported','economic_components_inferred':False} for n in others],
+                    other_content_or_comparability_approved=False)
     existing=conn.execute('SELECT value FROM meta WHERE key=?',(key,)).fetchone()
     if existing:
         saved=json.loads(existing['value'])
