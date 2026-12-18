@@ -103,9 +103,10 @@ jobs:
         if: inputs.forms_profile == 'equity_native_source_probe'
         run: pytest -q tests/test_equity_other_reported.py
       - name: Проверить общий охват колонок и дат капитала
+        if: inputs.forms_profile != 'equity_native_source_probe'
         run: pytest -q tests/test_equity_coverage.py tests/test_equity_scope.py tests/test_equity_calendar.py tests/test_ocr_cells.py tests/test_equity_ocr_contract.py tests/test_equity_composition.py tests/test_equity_money.py tests/test_equity_literal_opening.py tests/test_equity_other_reported.py
       - name: Проверить общий путь извлечения
-        if: inputs.forms_profile != 'primary_scope_probe' && inputs.forms_profile != 'note_scope_probe' && inputs.forms_profile != 'income_attribution_probe' && inputs.forms_profile != 'equity_scope_probe' && inputs.forms_profile != 'equity_calendar_probe' && inputs.forms_profile != 'equity_ocr_probe' && inputs.forms_profile != 'equity_bridge_probe' && inputs.forms_profile != 'equity_native_bridge_probe' && (inputs.forms_profile != 'rollforward_native_batch' || inputs.multiline_financing != true)
+        if: inputs.forms_profile != 'equity_native_source_probe' && inputs.forms_profile != 'primary_scope_probe' && inputs.forms_profile != 'note_scope_probe' && inputs.forms_profile != 'income_attribution_probe' && inputs.forms_profile != 'equity_scope_probe' && inputs.forms_profile != 'equity_calendar_probe' && inputs.forms_profile != 'equity_ocr_probe' && inputs.forms_profile != 'equity_bridge_probe' && inputs.forms_profile != 'equity_native_bridge_probe' && (inputs.forms_profile != 'rollforward_native_batch' || inputs.multiline_financing != true)
         run: >-
           pytest -q tests/test_extraction_schema.py tests/test_ifrs_pipeline.py
           tests/test_ifrs_compact.py tests/test_ifrs_cache.py tests/test_ifrs_extraction_cli.py
