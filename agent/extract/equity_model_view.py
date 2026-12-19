@@ -17,12 +17,19 @@ unit_headers этой физической страницы. Полные исх
 '''
 
 
+def instruction(version):
+    if version==1:return INSTRUCTION
+    if version==2:return INSTRUCTION+'\nДля native-многострочной подписи caption_parts сохраняет каждую физическую часть. original_name копируй полностью из соответствующего cells-объекта; evidence включает всю подпись, amount_evidence указывает единственную строку денег. source_fragment относится только к amount_evidence, не к предыдущим строкам.\n'
+    raise ValueError('Unknown source-cell model view version')
+
+
 def _key(row):
     return row['item_id'],row['period_start'],row['period_end']
 
 
-def plan(scope,items,period):
+def plan(scope,items,period,*,version=VERSION):
     """Route numeric bindings by physical page/type; explicitly retain every other request."""
+    if type(version) is not int or (version,scope['version']) not in ((1,3),(2,4)):raise ValueError('Source-cell view and composition versions differ')
     from agent.extract.pipeline import observation_plan
     requested=observation_plan(dict(sorted(items.items())),period)
     rows=money.coverage(scope,requested,period);by_key={_key(r):r for r in rows}
@@ -40,13 +47,14 @@ def plan(scope,items,period):
         for offset in range(0,len(identifiers),size):
             selected=identifiers[offset:offset+size]
             tasks.append({'page':page,'item_ids':selected,'observations':[r for r in observations if r['item_id'] in selected]})
-    body={'version':VERSION,'pdf_sha256':scope['pdf_sha256'],'composition_sha256':scope['sha256'],
+    body={'version':version,'pdf_sha256':scope['pdf_sha256'],'composition_sha256':scope['sha256'],
         'requested_observations':requested,'skipped_observations':skipped,'tasks':tasks}
     return {**body,'sha256':equity._digest(body)}
 
 
-def render(scope,coverage):
+def render(scope,coverage,*,version=VERSION):
     """Copy only the already bound raw column slice and the same-page unit header."""
+    if type(version) is not int or (version,scope['version']) not in ((1,3),(2,4)):raise ValueError('Source-cell view and composition versions differ')
     pages={p['number']:p for p in scope['source_snapshot']['pages']};cells=[]
     if not coverage or any(r['source_state']!='numeric_candidate' for r in coverage):
         raise ValueError('Model view contains numeric source bindings only')
@@ -62,8 +70,17 @@ def render(scope,coverage):
     for row in coverage:
         if len(row['evidence'])!=1:raise ValueError('One source row required')
         ref=row['evidence'][0]
-        if ref['start_line']!=ref['end_line']:raise ValueError('Multiline source cells require their separate contract')
-        line=lines[ref['start_line']-1]
+        multiline=ref['start_line']!=ref['end_line']
+        extra={}
+        if multiline:
+            if version!=2 or page['method']!='native':raise ValueError('Multiline source cells require native view v2')
+            from types import SimpleNamespace
+            from agent.extract import equity_multiline
+            quote='\n'.join(lines[ref['start_line']-1:ref['end_line']])
+            line=equity_multiline.verify_quote(SimpleNamespace(**ref,quote=quote),row)
+            extra={k:row[k] for k in ('multiline_binding_version','caption_parts','amount_evidence','source_span_sha256','source_span_line_sha256')}
+        else:
+            line=lines[ref['start_line']-1]
         if hashlib.sha256(line.encode()).hexdigest()!=row['source_line_sha256']:
             raise ValueError('Source row checksum differs')
         column=row['owner_column'];ocr=row.get('ocr_cell')
@@ -74,8 +91,8 @@ def render(scope,coverage):
         cells.append({**{k:row[k] for k in ('item_id','period_start','period_end','column_header')},
             'owner':column['owner'],'original_name':row['source_original_name'],'evidence':ref,
             'source_fragment':line[left:right],'source_interval':{'start_char':left,'end_char':right},
-            'source_line_sha256':row['source_line_sha256'],'recognition_method':page['method']})
-    body={'version':VERSION,'pdf_sha256':scope['pdf_sha256'],'composition_sha256':scope['sha256'],
+            'source_line_sha256':row['source_line_sha256'],'recognition_method':page['method'],**extra})
+    body={'version':version,'pdf_sha256':scope['pdf_sha256'],'composition_sha256':scope['sha256'],
         'physical_page':page['number'],'unit_headers':headers,'cells':cells}
     return {**body,'sha256':equity._digest(body)}
 
@@ -106,21 +123,21 @@ def verify_saved_run(run,scope,period):
     processing=run['text_processing'];marked='equity_model_view_version' in processing or 'equity_model_view_plan' in processing or any(
         any(k.startswith('equity_model_view') for k in b) for b in run.get('batches',()))
     if not marked:return
-    if (type(processing.get('equity_model_view_version')) is not int or processing['equity_model_view_version']!=VERSION
-            or processing.get('equity_composition_version')!=3):raise ValueError('Explicit source-cell model view v1 requires composition v3')
+    if (type(processing.get('equity_model_view_version')) is not int or (processing['equity_model_view_version'],processing.get('equity_composition_version')) not in ((1,3),(2,4))):raise ValueError('Explicit source-cell view1/composition3 or view2/composition4 required')
     manifest=processing.get('equity_model_view_plan')
     if not isinstance(manifest,dict):raise ValueError('Source-cell routing/omission plan required')
-    allowed=config.extraction_items(equity_composition=3)
+    version=processing['equity_model_view_version']
+    allowed=config.extraction_items(equity_composition=scope['version'])
     try:items={r['item_id']:allowed[r['item_id']] for r in manifest['requested_observations']}
     except (KeyError,TypeError) as error:raise ValueError('Invalid source-view request definitions') from error
-    expected=plan(scope,items,period)
+    expected=plan(scope,items,period,version=version)
     if money._canonical(manifest)!=money._canonical(expected):raise ValueError('Source-cell routing or omissions differ from original source coverage')
     routes={(t['page'],tuple(t['item_ids'])):t for t in expected['tasks']}
     for batch in run.get('batches',()):
         route=routes.get((batch['target_pages'][0],tuple(batch['item_ids']))) if len(batch['target_pages'])==1 else None
-        if route is None or type(batch.get('equity_model_view_version')) is not int or batch['equity_model_view_version']!=VERSION:
+        if route is None or type(batch.get('equity_model_view_version')) is not int or batch['equity_model_view_version']!=version:
             raise ValueError('Source-cell batch does not belong to its physical-page route')
-        view=render(scope,money.coverage(scope,route['observations'],period))
+        view=render(scope,money.coverage(scope,route['observations'],period),version=version)
         if (batch.get('equity_model_view_sha256')!=view['sha256'] or batch.get('equity_model_view_plan_sha256')!=expected['sha256']):
             raise ValueError('Source-cell view/plan checksum differs')
     actual={(f['item_id'],str(f['start']) if f['start'] else None,str(f['end']),'equity') for f in run['facts']}

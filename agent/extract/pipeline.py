@@ -183,7 +183,7 @@ def extract_pdf(pdf: PDFText, provider: ExtractionProvider, *, ticker: str, enti
     Неполное покрытие форм явно возвращается; успешный JSON не делает этап извлечения завершённым.
     """
     reference_mode = reference_mode or reviewed_catalog is not None
-    if equity_composition_version is not None and (type(equity_composition_version) is not int or equity_composition_version not in (1,2,3) or equity_scope_version!=5):
+    if equity_composition_version is not None and (type(equity_composition_version) is not int or equity_composition_version not in (1,2,3,4) or equity_scope_version!=5):
         raise ValueError('Monetary composition v1 requires explicit equity scope v5')
     if any(item.get('equity_composition_only') and (equity_composition_version is None or equity_composition_version<item.get('equity_composition_min_version',1)) for item in line_items.values()):
         raise ValueError('Composition-only monetary definitions require the explicit composition contract')
@@ -200,10 +200,10 @@ def extract_pdf(pdf: PDFText, provider: ExtractionProvider, *, ticker: str, enti
         raise ValueError('Новые границы примечаний применяются только к общему извлечению')
     if source_scope_version is not None and reference_mode:
         raise ValueError('Область основного комплекта применяется только к общему извлечению')
-    if equity_model_view_version is not None and (type(equity_model_view_version) is not int or equity_model_view_version!=1
-            or equity_composition_version!=3 or tuple(sections)!=('equity',) or any(item.get('statement')!='equity' for item in line_items.values())):
+    if equity_model_view_version is not None and (type(equity_model_view_version) is not int or equity_model_view_version not in (1,2)
+            or (equity_model_view_version,equity_composition_version) not in ((1,3),(2,4)) or tuple(sections)!=('equity',) or any(item.get('statement')!='equity' for item in line_items.values())):
         raise ValueError('Source-cell model view v1 requires general composition v3 and equity-only definitions')
-    if equity_model_view_version is not None and set(line_items)-set(config.extraction_items(equity_composition=3)):
+    if equity_model_view_version is not None and set(line_items)-set(config.extraction_items(equity_composition=equity_composition_version)):
         raise ValueError('Source-cell model view requires canonical general extraction definitions')
     original_pdf = pdf
     presentation = source_scope.inventory(pdf, version=source_scope_version) if source_scope_version is not None else None
@@ -388,7 +388,7 @@ def extract_pdf(pdf: PDFText, provider: ExtractionProvider, *, ticker: str, enti
     source_view_plan=None
     if equity_model_view_version is not None:
         from agent.extract import equity_model_view
-        source_view_plan=equity_model_view.plan(monetary_composition,line_items,period)
+        source_view_plan=equity_model_view.plan(monetary_composition,line_items,period,version=equity_model_view_version)
         (output/'source_view_plan.json').write_text(json.dumps(source_view_plan,ensure_ascii=False,indent=2)+'\n')
         tasks=[((by_number[t['page']],),{k:line_items[k] for k in t['item_ids']},[dict(r) for r in t['observations']],'equity')
                for t in source_view_plan['tasks']]
@@ -514,7 +514,7 @@ def extract_pdf(pdf: PDFText, provider: ExtractionProvider, *, ticker: str, enti
                     if is_stock(subset[observation['item_id']]):observation['dated_row_hints'] = bound['evidence']
                     observation['equity_source_binding'] = bound
                     ref = bound['evidence'][0];column = bound['owner_column']
-                    line = by_number[ref['page']].text.splitlines()[ref['start_line']-1]
+                    line = by_number[ref['page']].text.splitlines()[bound.get('amount_evidence',ref)['start_line']-1]
                     first, last = column['left'], column['right'] if column['right'] is not None else len(line)
                     if 'ocr_cell' in bound:
                         first, last = bound['ocr_cell']['raw_start'], bound['ocr_cell']['raw_end']
@@ -537,8 +537,8 @@ def extract_pdf(pdf: PDFText, provider: ExtractionProvider, *, ticker: str, enti
                     observation['source_row_hints']=dated['evidence']
         cell_view=None
         if source_view_plan is not None:
-            cell_view=equity_model_view.render(monetary_composition,coverage)
-            page_hash=hashlib.sha256(json.dumps({'pages_sha256':page_hash,'equity_model_view_version':1,
+            cell_view=equity_model_view.render(monetary_composition,coverage,version=equity_model_view_version)
+            page_hash=hashlib.sha256(json.dumps({'pages_sha256':page_hash,'equity_model_view_version':equity_model_view_version,
                 'equity_model_view_plan_sha256':source_view_plan['sha256'],'equity_model_view_sha256':cell_view['sha256']},sort_keys=True).encode()).hexdigest()
         feedback = ''
         verified_context = source_context(pages,ticker=ticker,period=period,entity_token=entity_token,line_items=subset)
@@ -640,7 +640,7 @@ def extract_pdf(pdf: PDFText, provider: ExtractionProvider, *, ticker: str, enti
                 for row in plan:
                     if row['equity_binding_state'] != 'numeric_candidate':
                         schema['properties']['observations'][compact_contract.observation_key(row)] = {'type':'null'}
-            if cell_view is not None:active_system+=equity_model_view.INSTRUCTION
+            if cell_view is not None:active_system+=equity_model_view.instruction(equity_model_view_version)
             record = {'batch': batch_index, 'attempt': attempt, 'target_pages': sorted(target_set),
                       'extraction_mode':'reference' if reference_mode else 'general',
                       'context_pages': sorted(context_numbers),
@@ -651,7 +651,7 @@ def extract_pdf(pdf: PDFText, provider: ExtractionProvider, *, ticker: str, enti
                       'requested_contract':'compact_v1' if use_compact else 'legacy',
                       'contract_sha256':hashlib.sha256(json.dumps({'system':active_system,'text':request_text,'schema':schema},ensure_ascii=False,sort_keys=True).encode()).hexdigest()}
             if cell_view is not None:
-                record.update(equity_model_view_version=1,equity_model_view_sha256=cell_view['sha256'],
+                record.update(equity_model_view_version=equity_model_view_version,equity_model_view_sha256=cell_view['sha256'],
                     equity_model_view_plan_sha256=source_view_plan['sha256'])
             batches.append(record)
             if presentation is not None:
@@ -874,7 +874,7 @@ def extract_pdf(pdf: PDFText, provider: ExtractionProvider, *, ticker: str, enti
         equity_scope_period={'start':str(period.start),'end':str(period.end),'kind':period.kind})
     if monetary_composition is not None:processing.update(equity_composition_version=equity_composition_version,equity_composition_scope=monetary_composition)
     if presentation is not None:processing['source_presentation_scope']=presentation
-    if source_view_plan is not None:processing.update(equity_model_view_version=1,equity_model_view_plan=source_view_plan)
+    if source_view_plan is not None:processing.update(equity_model_view_version=equity_model_view_version,equity_model_view_plan=source_view_plan)
     processing['extraction_mode']='reference' if reference_mode else 'general'
     if not reference_mode:processing['primary_definition_version']=primary_definitions.VERSION
     if note_regions:

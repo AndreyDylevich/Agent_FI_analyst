@@ -51,8 +51,8 @@ def main(argv=None):
     parser.add_argument('--note-scope-version',type=int,choices=[6,8])
     parser.add_argument('--source-coverage-version',type=int,choices=[5,6])
     parser.add_argument('--equity-scope-version',type=int,choices=[2,3,5])
-    parser.add_argument('--equity-composition-version',type=int,choices=[1,2,3])
-    parser.add_argument('--equity-model-view-version',type=int,choices=[1])
+    parser.add_argument('--equity-composition-version',type=int,choices=[1,2,3,4])
+    parser.add_argument('--equity-model-view-version',type=int,choices=[1,2])
     parser.add_argument('--item',choices=sorted(config.line_items()),action='append')
     parser.add_argument('--ocr',action=argparse.BooleanOptionalAction,default=True)
     parser.add_argument('--max-ocr-pages',type=int,default=12)
@@ -65,7 +65,7 @@ def main(argv=None):
     parser.add_argument('--prepare-text-only',action='store_true')
     parser.add_argument('--reference-mode',action='store_true',help='Явная проверка размеченных эталонов; обычное извлечение их не использует')
     args=parser.parse_args(argv)
-    if args.equity_model_view_version is not None and args.equity_composition_version!=3:parser.error('Source-cell model view requires --equity-composition-version 3')
+    if args.equity_model_view_version is not None and (args.equity_model_view_version,args.equity_composition_version) not in ((1,3),(2,4)):parser.error('Source-cell view1 requires composition3; view2 requires composition4')
     if args.equity_composition_version is not None and (args.equity_scope_version!=5 or args.reference_mode):
         parser.error('Денежный состав требует общего извлечения с --equity-scope-version 5')
     if args.equity_composition_version is not None and ('equity' not in args.sections or args.forms_profile):

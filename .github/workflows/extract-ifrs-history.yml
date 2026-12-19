@@ -28,10 +28,10 @@ on:
       equity_composition_version:
         description: Версия общего денежного состава капитала (2 сохраняет буквальные январские остатки)
         type: choice
-        options: ['1', '2', '3']
+        options: ['1', '2', '3', '4']
         default: '1'
       equity_model_view_version:
-        description: 'Необязательный общий срез ячеек: 1 требует денежный состав v3'
+        description: 'Общий срез ячеек: 1 требует состав3; 2 сохраняет native-многострочность состава4'
         type: string
         default: ''
       years:
@@ -107,7 +107,9 @@ jobs:
       - name: Проверить контракт отдельного native-источника капитала
         if: inputs.forms_profile == 'equity_native_source_probe'
         run: |
-          if [ "$HISTORY_MODEL_VIEW" = 1 ]; then
+          if [ "$HISTORY_MODEL_VIEW" = 2 ]; then
+            pytest -q tests/test_equity_multiline.py
+          elif [ "$HISTORY_MODEL_VIEW" = 1 ]; then
             pytest -q tests/test_equity_model_view.py
           else
             pytest -q tests/test_equity_other_reported.py
@@ -197,17 +199,17 @@ jobs:
           if [ "$HISTORY_EQUITY_COMPOSITION_VERSION" = 2 ]; then equity_args+=(--item eq_opening_january_total); fi
           native_equity_items=(--item eq_opening_total --item eq_closing_total --item eq_profit_total --item eq_comprehensive_total --item eq_movement_combined_profit_comprehensive_total --item eq_movement_share_issuance_total --item eq_movement_dividends_restored_total --item eq_movement_nci_purchase_total)
           ocr_equity_items=(--item eq_opening_total --item eq_closing_total --item eq_profit_total --item eq_comprehensive_total --item eq_movement_oci_total --item eq_movement_owner_contribution_total)
-          if [ "$HISTORY_EQUITY_COMPOSITION_VERSION" = 3 ]; then
+          if [ "$HISTORY_EQUITY_COMPOSITION_VERSION" = 3 ] || [ "$HISTORY_EQUITY_COMPOSITION_VERSION" = 4 ]; then
             total_equity_items=()
-            while IFS= read -r item; do total_equity_items+=(--item "$item"); done < <(python -c 'from agent import config; print("\n".join(sorted(k for k,v in config.extraction_items(equity_composition=3).items() if "equity" in config.source_forms(v) and k.endswith("_total"))))')
+            while IFS= read -r item; do total_equity_items+=(--item "$item"); done < <(python -c 'from agent import config; print("\n".join(sorted(k for k,v in config.extraction_items(equity_composition=int(__import__("os").environ["HISTORY_EQUITY_COMPOSITION_VERSION"])).items() if "equity" in config.source_forms(v) and k.endswith("_total"))))')
             native_equity_items=("${total_equity_items[@]}")
             ocr_equity_items=("${total_equity_items[@]}")
           fi
           archive_args=()
           if [ -d validation/archive ]; then archive_args=(--archive validation/archive); fi
           if [ "$HISTORY_PROFILE" = equity_native_bridge_probe ] || [ "$HISTORY_PROFILE" = equity_native_source_probe ]; then
-            if [ "$HISTORY_PROFILE" = equity_native_source_probe ] && [ "$HISTORY_EQUITY_COMPOSITION_VERSION" != 3 ]; then
-              echo "Отдельный native-источник требует общий контракт v3"
+            if [ "$HISTORY_PROFILE" = equity_native_source_probe ] && [ "$HISTORY_EQUITY_COMPOSITION_VERSION" != 3 ] && [ "$HISTORY_EQUITY_COMPOSITION_VERSION" != 4 ]; then
+              echo "Отдельный native-источник требует общий контракт v3/v4"
               exit 1
             fi
             if [ -n "$HISTORY_INVENTORY_RUN" ] || [ "$HISTORY_PREPARE" = true ] || [ "$HISTORY_REFERENCE" = true ] || [ "$HISTORY_ALL_YEARS" = true ] || [ -n "$HISTORY_YEARS" ]; then

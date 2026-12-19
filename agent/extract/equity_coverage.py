@@ -561,7 +561,7 @@ def schema_validator(ledger, period, *, additional_bindings=()):
         return bool(bound and bound['source_state']=='numeric_candidate' and row.get('column_header')==bound['column_header']
             and row.get('original_name')==bound['source_original_name']
             and {'page':evidence.page,'start_line':evidence.start_line,'end_line':evidence.end_line} in bound['evidence']
-            and hashlib.sha256(evidence.quote.encode()).hexdigest()==bound['source_line_sha256'])
+            and hashlib.sha256(evidence.quote.encode()).hexdigest()==bound.get('source_span_sha256',bound['source_line_sha256']))
     return confirmed
 
 
@@ -591,7 +591,7 @@ def verify_facts(facts, ledger, period, *, additional_bindings=()):
             raise ValueError('Literal January equity opening retains its AT_DATE stock type')
         proof = fact.evidence
         address = {'page': proof.page, 'start_line': proof.start_line, 'end_line': proof.end_line}
-        if address not in row['evidence'] or hashlib.sha256(proof.quote.encode()).hexdigest() != row['source_line_sha256']:
+        if address not in row['evidence'] or hashlib.sha256(proof.quote.encode()).hexdigest() != row.get('source_span_sha256',row['source_line_sha256']):
             raise ValueError('Equity fact must cite the exact source row for its window role')
         column = row['owner_column']
         if ledger['version'] == 5:
@@ -599,13 +599,18 @@ def verify_facts(facts, ledger, period, *, additional_bindings=()):
             if fact.from_ocr != (page['method'] == 'ocr'):
                 raise ValueError('Equity recognition method differs from the bound source page')
         cell = row.get('ocr_cell')
-        raw = (proof.quote[cell['raw_start']:cell['raw_end']] if cell is not None else
-               proof.quote[column['left']:column['right']].strip())
+        monetary_line=proof.quote
+        if 'multiline_binding_version' in row:
+            if fact.from_ocr:raise ValueError('Native multiline evidence cannot approve OCR geometry')
+            from agent.extract import equity_multiline
+            monetary_line=equity_multiline.verify_quote(proof,row)
+        raw = (monetary_line[cell['raw_start']:cell['raw_end']] if cell is not None else
+               monetary_line[column['left']:column['right']].strip())
         if (raw != fact.raw_value if cell is not None else normalized_text(raw) != normalized_text(fact.raw_value)):
             raise ValueError('Equity raw value is outside the selected owner column or has a changed sign/token')
         if fact.original_name != row['source_original_name']:
             raise ValueError('Equity fact must preserve the complete literal source caption')
-        if ledger['version'] >= 3 and not proof.quote.lstrip().startswith(row['source_original_name']):
+        if ledger['version'] >= 3 and 'multiline_binding_version' not in row and not proof.quote.lstrip().startswith(row['source_original_name']):
             raise ValueError('Calendar source caption must retain the literal source digit gaps')
         unit = fact.unit_evidence
         if ledger['version'] == 5 and (unit.page != proof.page or

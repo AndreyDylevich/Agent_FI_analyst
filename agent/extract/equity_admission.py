@@ -35,7 +35,7 @@ def apply_review(conn,pdf,review):
         raise ValueError('Complete unique source composition window required')
     window=windows[0]
     others=[n for n in window['nodes'] if n['kind']=='other_reported']
-    if others and (scope['version']!=3 or review['version']!=2 or review.get('reported_other_aggregate_confirmed') is not True):
+    if others and (scope['version'] not in (3,4) or review['version']!=2 or review.get('reported_other_aggregate_confirmed') is not True):
         raise ValueError('Reported other aggregate requires its separate explicit as-reported definition decision')
     if review['version']==2 and (not others or review['reported_other_aggregate_confirmed'] is not True):
         raise ValueError('Other-aggregate decision must cover an actual reported other source row')
