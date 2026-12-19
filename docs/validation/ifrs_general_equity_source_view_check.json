@@ -1,0 +1,1032 @@
+{
+  "acceptance_date": "2026-12-19",
+  "status": "accepted_general_equity_source_cell_view_v1",
+  "stage4_complete": false,
+  "overall_completion_percent": null,
+  "issuer_count_limit": null,
+  "code_commit": "bc8bd528265dc6ad1df60e0e359109c41522274f",
+  "code_branch": "codex/general-equity-source-cell-view-20261219",
+  "contract": {
+    "opt_in": "--equity-model-view-version 1",
+    "requires": "general compact equity-only extraction, source scope1, equity scope5, monetary composition3",
+    "default_v1_v2_v3_behavior_preserved": true,
+    "source_cell_excerpt_only": true,
+    "same_physical_page_unit": true,
+    "tasks_split_by_physical_page_and_stock_or_flow": true,
+    "unbound_requests_not_sent_to_model": true,
+    "all_requested_and_skipped_observations_preserved_and_revalidated": true,
+    "model_copies_literal_values_python_validates_and_computes_identities": true,
+    "no_number_parsing_in_view_renderer": true,
+    "no_issuer_or_pdf_specific_production_rules": true,
+    "source_text_or_raw_replies_rewritten": false,
+    "financial_validation_or_admission_relaxed": false
+  },
+  "corpus": {
+    "documents": [
+      {
+        "ticker": "MTSS",
+        "year": 2021,
+        "source_report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/equity-other-reported-20261218/MTSS-2021-v3-scope.json",
+        "observations_unchanged": true,
+        "requested": 44,
+        "numeric_source_fragments": 20,
+        "routing_tasks": 4,
+        "skipped_states": {
+          "unresolved": 24
+        },
+        "model_calls": 0,
+        "source_values_parsed_or_inferred": false
+      },
+      {
+        "ticker": "MTSS",
+        "year": 2022,
+        "source_report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/equity-other-reported-20261218/MTSS-2022-v3-scope.json",
+        "observations_unchanged": true,
+        "requested": 44,
+        "numeric_source_fragments": 20,
+        "routing_tasks": 4,
+        "skipped_states": {
+          "unresolved": 24
+        },
+        "model_calls": 0,
+        "source_values_parsed_or_inferred": false
+      },
+      {
+        "ticker": "MTSS",
+        "year": 2023,
+        "source_report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/equity-other-reported-20261218/MTSS-2023-v3-scope.json",
+        "observations_unchanged": true,
+        "requested": 44,
+        "numeric_source_fragments": 22,
+        "routing_tasks": 2,
+        "skipped_states": {
+          "unresolved": 22
+        },
+        "model_calls": 0,
+        "source_values_parsed_or_inferred": false
+      },
+      {
+        "ticker": "MTSS",
+        "year": 2024,
+        "source_report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/equity-other-reported-20261218/MTSS-2024-v3-scope.json",
+        "observations_unchanged": true,
+        "requested": 44,
+        "numeric_source_fragments": 27,
+        "routing_tasks": 2,
+        "skipped_states": {
+          "unresolved": 17
+        },
+        "model_calls": 0,
+        "source_values_parsed_or_inferred": false
+      },
+      {
+        "ticker": "MTSS",
+        "year": 2025,
+        "source_report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/equity-other-reported-20261218/MTSS-2025-v3-scope.json",
+        "observations_unchanged": true,
+        "requested": 44,
+        "numeric_source_fragments": 24,
+        "routing_tasks": 2,
+        "skipped_states": {
+          "unresolved": 20
+        },
+        "model_calls": 0,
+        "source_values_parsed_or_inferred": false
+      },
+      {
+        "ticker": "MVID",
+        "year": 2023,
+        "source_report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/equity-other-reported-20261218/MVID-2023-v3-scope.json",
+        "observations_unchanged": true,
+        "requested": 44,
+        "numeric_source_fragments": 6,
+        "routing_tasks": 2,
+        "skipped_states": {
+          "unresolved": 38
+        },
+        "model_calls": 0,
+        "source_values_parsed_or_inferred": false
+      },
+      {
+        "ticker": "MVID",
+        "year": 2024,
+        "source_report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/equity-other-reported-20261218/MVID-2024-v3-scope.json",
+        "observations_unchanged": true,
+        "requested": 44,
+        "numeric_source_fragments": 6,
+        "routing_tasks": 2,
+        "skipped_states": {
+          "unresolved": 38
+        },
+        "model_calls": 0,
+        "source_values_parsed_or_inferred": false
+      },
+      {
+        "ticker": "MVID",
+        "year": 2025,
+        "source_report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/equity-other-reported-20261218/MVID-2025-v3-scope.json",
+        "observations_unchanged": true,
+        "requested": 44,
+        "numeric_source_fragments": 9,
+        "routing_tasks": 2,
+        "skipped_states": {
+          "unresolved": 35
+        },
+        "model_calls": 0,
+        "source_values_parsed_or_inferred": false
+      },
+      {
+        "ticker": "SGZH",
+        "year": 2021,
+        "source_report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/equity-other-reported-20261218/SGZH-2021-v3-scope.json",
+        "observations_unchanged": true,
+        "requested": 44,
+        "numeric_source_fragments": 20,
+        "routing_tasks": 2,
+        "skipped_states": {
+          "unresolved": 24
+        },
+        "model_calls": 0,
+        "source_values_parsed_or_inferred": false
+      },
+      {
+        "ticker": "SGZH",
+        "year": 2022,
+        "source_report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/equity-other-reported-20261218/SGZH-2022-v3-scope.json",
+        "observations_unchanged": true,
+        "requested": 44,
+        "numeric_source_fragments": 20,
+        "routing_tasks": 2,
+        "skipped_states": {
+          "unresolved": 24
+        },
+        "model_calls": 0,
+        "source_values_parsed_or_inferred": false
+      },
+      {
+        "ticker": "SGZH",
+        "year": 2023,
+        "source_report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/equity-other-reported-20261218/SGZH-2023-v3-scope.json",
+        "observations_unchanged": true,
+        "requested": 44,
+        "numeric_source_fragments": 22,
+        "routing_tasks": 2,
+        "skipped_states": {
+          "unresolved": 22
+        },
+        "model_calls": 0,
+        "source_values_parsed_or_inferred": false
+      },
+      {
+        "ticker": "SGZH",
+        "year": 2024,
+        "source_report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/equity-other-reported-20261218/SGZH-2024-v3-scope.json",
+        "observations_unchanged": true,
+        "requested": 44,
+        "numeric_source_fragments": 22,
+        "routing_tasks": 2,
+        "skipped_states": {
+          "unresolved": 21,
+          "dash": 1
+        },
+        "model_calls": 0,
+        "source_values_parsed_or_inferred": false
+      },
+      {
+        "ticker": "SGZH",
+        "year": 2025,
+        "source_report": "/Users/andrey/Desktop/vs code/Agent_FI_analyst/Agent_FI_analyst/validation/equity-other-reported-20261218/SGZH-2025-v3-scope.json",
+        "observations_unchanged": true,
+        "requested": 44,
+        "numeric_source_fragments": 17,
+        "routing_tasks": 2,
+        "skipped_states": {
+          "unresolved": 27
+        },
+        "model_calls": 0,
+        "source_values_parsed_or_inferred": false
+      }
+    ],
+    "state_counts": {
+      "numeric_candidate": 235,
+      "unresolved": 336,
+      "dash": 1
+    },
+    "requested_observations": 572,
+    "source_cell_fragments": 235,
+    "routing_tasks": 30,
+    "old_v3_observations_identical": true,
+    "new_model_calls": 0,
+    "new_ocr_calls": 0,
+    "source_rewrite": false,
+    "financial_admission": false
+  },
+  "cases": [
+    {
+      "case": "MTSS-2023",
+      "fresh_run": {
+        "id": 50392569688,
+        "head_sha": "bc8bd528265dc6ad1df60e0e359109c41522274f",
+        "status": "completed",
+        "conclusion": "success",
+        "html_url": "https://github.com/AndreyDylevich/Agent_FI_analyst/actions/runs/50392569688",
+        "display_title": "История MTSS / equity_native_source_probe",
+        "requested_year": 2023,
+        "requested_topics": "general source-cell view v1; same frozen ten observations; selected raw cell and same-page units; no issuer rules"
+      },
+      "cloud_preflight": {
+        "run_id": 50392569688,
+        "head_sha": "bc8bd528265dc6ad1df60e0e359109c41522274f",
+        "conclusion": "success",
+        "preflight_passed": 33,
+        "preflight_seconds": 212.99
+      },
+      "reference_freeze": {
+        "file_sha256": "a0d1ede8b5676fa8a554587e0d4085beec586590f6b45b5d9204d1bbd57597e8",
+        "pdf_sha256": "8b631a3f90574c2a9b4f4b621b304969cd9e888f37f0c912d34255ec45dfb563",
+        "observations": 10,
+        "visually_reviewed_equity_page": 16,
+        "frozen_at": "2026-12-18T16:41:45.154596+00:00",
+        "reference_sent_to_provider": false,
+        "provider_calls_at_freeze": 0,
+        "model_values_will_be_compared_not_replaced": true
+      },
+      "comparison": {
+        "observations": 10,
+        "differences": [],
+        "reference_unchanged": true,
+        "reference_sent_to_provider": false
+      },
+      "source_review": {
+        "case": "MTSS-2023",
+        "observations_matching_frozen_reference": 10,
+        "raw_statuses": {
+          "не_проверено": 10
+        },
+        "reviewed_statuses": {
+          "проверено_вручную": 10
+        },
+        "missing_observations": 22,
+        "new_complete_source_windows": 0,
+        "blocked_windows": 2,
+        "source_values_preserved": true,
+        "accuracy_and_composition_separate": true,
+        "reviews_idempotent": true,
+        "readonly_replay_verified": true,
+        "other_aggregate_contents_inferred": false,
+        "full_financial_report_accepted": false,
+        "comparability_approved": false,
+        "model_calls": 2,
+        "tokens": 11455,
+        "new_ocr_calls": 0
+      },
+      "source_basis": {
+        "pdf_sha256": "8b631a3f90574c2a9b4f4b621b304969cd9e888f37f0c912d34255ec45dfb563",
+        "reviewed_pages": [
+          1,
+          3,
+          15,
+          16,
+          19,
+          20
+        ],
+        "source_context_reviewed": true,
+        "full_report_approved": false,
+        "comparability_approved": false,
+        "reporting_basis_review": "Original auditor p3 and accounting-basis p19 affirm consolidated IFRS. Review is confined to selected source amounts. Every complete bridge still needs all source components and subtotals; no full-report or historical-comparability admission."
+      },
+      "admissions": [],
+      "blocked_windows": [
+        {
+          "window": {
+            "page": 16,
+            "start": "2022-01-01",
+            "end": "2022-12-31"
+          },
+          "reason": "Complete unique source composition window required",
+          "source_rows_unchanged": true
+        },
+        {
+          "window": {
+            "page": 16,
+            "start": "2023-01-01",
+            "end": "2023-12-31"
+          },
+          "reason": "Every disclosed subtotal and complete closing identity must pass without missing terms",
+          "source_rows_unchanged": true
+        }
+      ],
+      "cached_replay": {
+        "case": "MTSS-2023",
+        "facts_identical": 10,
+        "source_cell_view_and_reported_other_definition_preserved": true,
+        "statuses_checks_and_missing_identical": true,
+        "reused_batches": 2,
+        "new_provider_calls": 0,
+        "new_tokens": 0,
+        "original_response_hashes_unchanged": true,
+        "original_pdf_and_ocr_source_revalidated": true,
+        "request_hash_differences_after_feedback": []
+      },
+      "negative_cases": {
+        "case": "MTSS-2023",
+        "rejected": 22,
+        "cases": [
+          "other_as_OCI",
+          "other_as_cash",
+          "wrong_year",
+          "wrong_header",
+          "raw_sign",
+          "unit",
+          "missing_scope",
+          "drop_version",
+          "downgrade",
+          "batch_version",
+          "missing_check",
+          "accuracy_not_admitted",
+          "manual_flag_without_accuracy_journal",
+          "SQL_amount_changed",
+          "SQL_other_to_OCI",
+          "SQL_remove_source_fact",
+          "confirmed_other_does_not_cover_unsupported_CI_or_multiline_options",
+          "missing_view_marker",
+          "missing_batch_marker",
+          "forged_view_sha",
+          "hide_skipped",
+          "hide_missing"
+        ],
+        "rejection_messages": {
+          "other_as_OCI": "Equity fact has no unique numeric owner/date binding",
+          "other_as_cash": "Equity fact has no unique numeric owner/date binding",
+          "wrong_year": "Equity fact has no unique numeric owner/date binding",
+          "wrong_header": "Equity fact has no unique numeric owner/date binding",
+          "raw_sign": "Monetary composition fact differs from its literal raw token or normalization",
+          "unit": "Monetary composition fact differs from its literal raw token or normalization",
+          "missing_scope": "Invalid monetary equity composition scope",
+          "drop_version": "Missing monetary equity composition version",
+          "downgrade": "Equity composition/geometry differs from the original portable source",
+          "batch_version": "Missing or inconsistent monetary composition batch binding",
+          "missing_check": "Saved equity composition identities differ from source-bound model facts",
+          "accuracy_not_admitted": "Complete unique source composition window required",
+          "manual_flag_without_accuracy_journal": "Complete unique source composition window required",
+          "SQL_amount_changed": "Значение в БД не совпадает с исходным протоколом",
+          "SQL_other_to_OCI": "Выбранное наблюдение отсутствует в исходном извлечении",
+          "SQL_remove_source_fact": "Complete unique source composition window required",
+          "confirmed_other_does_not_cover_unsupported_CI_or_multiline_options": "Complete unique source composition window required",
+          "missing_view_marker": "Explicit source-cell model view v1 requires composition v3",
+          "missing_batch_marker": "Source-cell batch does not belong to its physical-page route",
+          "forged_view_sha": "Source-cell view/plan checksum differs",
+          "hide_skipped": "Source-cell routing or omissions differ from original source coverage",
+          "hide_missing": "Source-cell view cannot hide requested observations or omissions"
+        },
+        "mutations_in_memory_only": true,
+        "missing_other_is_not_a_residual": true,
+        "original_other_not_reclassified": true
+      },
+      "original_artifacts_unchanged": true
+    },
+    {
+      "case": "SGZH-2024",
+      "fresh_run": {
+        "id": 50392730896,
+        "head_sha": "bc8bd528265dc6ad1df60e0e359109c41522274f",
+        "status": "completed",
+        "conclusion": "success",
+        "html_url": "https://github.com/AndreyDylevich/Agent_FI_analyst/actions/runs/50392730896",
+        "display_title": "История SGZH / equity_native_source_probe",
+        "requested_year": 2024,
+        "requested_topics": "general source-cell view v1; same frozen ten observations; selected raw cell and same-page units; no issuer rules"
+      },
+      "cloud_preflight": {
+        "run_id": 50392730896,
+        "head_sha": "bc8bd528265dc6ad1df60e0e359109c41522274f",
+        "conclusion": "success",
+        "preflight_passed": 33,
+        "preflight_seconds": 293.19
+      },
+      "reference_freeze": {
+        "file_sha256": "84302576508f91637c22f5280d20eb455b519e448bd8b1aa104bf3615c33bdfa",
+        "pdf_sha256": "89a72bb9435f8cb1f288dc56568e1c5d724da23b9a1624c5ea2f79797cb520e6",
+        "observations": 10,
+        "visually_reviewed_equity_page": 10,
+        "frozen_at": "2026-12-18T16:41:45.150356+00:00",
+        "reference_sent_to_provider": false,
+        "provider_calls_at_freeze": 0,
+        "model_values_will_be_compared_not_replaced": true
+      },
+      "comparison": {
+        "observations": 10,
+        "differences": [],
+        "reference_unchanged": true,
+        "reference_sent_to_provider": false
+      },
+      "source_review": {
+        "case": "SGZH-2024",
+        "observations_matching_frozen_reference": 10,
+        "raw_statuses": {
+          "не_проверено": 10
+        },
+        "reviewed_statuses": {
+          "проверено_вручную": 10
+        },
+        "missing_observations": 22,
+        "new_complete_source_windows": 1,
+        "blocked_windows": 1,
+        "source_values_preserved": true,
+        "accuracy_and_composition_separate": true,
+        "reviews_idempotent": true,
+        "readonly_replay_verified": true,
+        "other_aggregate_contents_inferred": false,
+        "full_financial_report_accepted": false,
+        "comparability_approved": false,
+        "model_calls": 2,
+        "tokens": 6632,
+        "new_ocr_calls": 0
+      },
+      "source_basis": {
+        "pdf_sha256": "89a72bb9435f8cb1f288dc56568e1c5d724da23b9a1624c5ea2f79797cb520e6",
+        "reviewed_pages": [
+          1,
+          3,
+          4,
+          8,
+          10,
+          12
+        ],
+        "source_context_reviewed": true,
+        "full_report_approved": false,
+        "comparability_approved": false,
+        "reporting_basis_review": "Special-purpose consolidated report derived from IFRS with omitted disclosures. Original p4 and p12 explicitly disclaim full IFRS compliance. This review accepts selected literal table values and source-window composition only. No full IFRS/reporting-basis or historical-comparability admission."
+      },
+      "admissions": [
+        {
+          "version": 1,
+          "review_sha256": "5204751d6e9259ea26622c096307a5c0d5df113327b450ac87770ab9708ba8ad",
+          "review": {
+            "version": 2,
+            "ticker": "SGZH",
+            "reviewer": "Codex original PDF aggregate definition and complete-composition review",
+            "reason": "Review the complete original annual window and every disclosed subtotal. Other movements is the literal single reported aggregate, with contents unclassified; do not infer owner/OCI/cash subtypes or amounts from a residual. An incomplete subtotal or unsupported monetary component must block full admission even if closing arithmetic agrees.",
+            "pdf_sha256": "89a72bb9435f8cb1f288dc56568e1c5d724da23b9a1624c5ea2f79797cb520e6",
+            "source_run_sha256": "087500483c9b33cf07a3170f1ca643c496d49fe60371f7caa16dd3651c06f865",
+            "composition_sha256": "cdb94c7b41036e8b301be33da9cae41d7d2b60a62625febc511fd13dd7d42661",
+            "window": {
+              "page": 10,
+              "start": "2023-01-01",
+              "end": "2023-12-31"
+            },
+            "source_composition_reviewed": true,
+            "components_and_subtotals_reviewed": true,
+            "reported_other_aggregate_confirmed": true
+          },
+          "document_id": 1,
+          "company_id": 1,
+          "source_ids": [
+            4,
+            10,
+            7,
+            6,
+            8,
+            2
+          ],
+          "fact_indices": [
+            3,
+            9,
+            6,
+            5,
+            7,
+            1
+          ],
+          "passed_identities": [
+            {
+              "rule": "equity_composition_subtotal_comprehensive_components",
+              "start": "2023-01-01",
+              "end": "2023-12-31",
+              "result": "пройдено"
+            },
+            {
+              "rule": "equity_composition_closure",
+              "start": "2023-01-01",
+              "end": "2023-12-31",
+              "result": "пройдено"
+            }
+          ],
+          "complete_total_equity_bridge_admitted": true,
+          "source_values_modified": false,
+          "source_statuses_modified": false,
+          "comparability_approved": false,
+          "full_financial_report_accepted": false,
+          "reported_other_aggregates": [
+            {
+              "source_node": "p10-l17-17",
+              "kind": "other_reported",
+              "economic_components_inferred": false
+            }
+          ],
+          "other_content_or_comparability_approved": false,
+          "reviewed_at": "2026-12-18T22:46:39.627777+00:00"
+        }
+      ],
+      "blocked_windows": [
+        {
+          "window": {
+            "page": 10,
+            "start": "2024-01-01",
+            "end": "2024-12-31"
+          },
+          "reason": "Every disclosed subtotal and complete closing identity must pass without missing terms",
+          "source_rows_unchanged": true
+        }
+      ],
+      "cached_replay": {
+        "case": "SGZH-2024",
+        "facts_identical": 10,
+        "source_cell_view_and_reported_other_definition_preserved": true,
+        "statuses_checks_and_missing_identical": true,
+        "reused_batches": 2,
+        "new_provider_calls": 0,
+        "new_tokens": 0,
+        "original_response_hashes_unchanged": true,
+        "original_pdf_and_ocr_source_revalidated": true,
+        "request_hash_differences_after_feedback": []
+      },
+      "negative_cases": {
+        "case": "SGZH-2024",
+        "rejected": 26,
+        "cases": [
+          "other_as_OCI",
+          "other_as_cash",
+          "wrong_year",
+          "wrong_header",
+          "raw_sign",
+          "unit",
+          "missing_scope",
+          "drop_version",
+          "downgrade",
+          "batch_version",
+          "missing_check",
+          "accuracy_not_admitted",
+          "manual_flag_without_accuracy_journal",
+          "SQL_amount_changed",
+          "SQL_other_to_OCI",
+          "SQL_remove_source_fact",
+          "old_review_cannot_admit_other",
+          "other_definition_confirmation_false",
+          "all_prior_edges_balance_on_parent_column_but_source_rejects",
+          "arithmetic_zero_cannot_replace_source_dash",
+          "tampered_other_definition_journal",
+          "missing_view_marker",
+          "missing_batch_marker",
+          "forged_view_sha",
+          "hide_skipped",
+          "hide_missing"
+        ],
+        "rejection_messages": {
+          "other_as_OCI": "Equity fact must cite the exact source row for its window role",
+          "other_as_cash": "Equity fact has no unique numeric owner/date binding",
+          "wrong_year": "Equity fact has no unique numeric owner/date binding",
+          "wrong_header": "Equity fact has no unique numeric owner/date binding",
+          "raw_sign": "Monetary composition fact differs from its literal raw token or normalization",
+          "unit": "Monetary composition fact differs from its literal raw token or normalization",
+          "missing_scope": "Invalid monetary equity composition scope",
+          "drop_version": "Missing monetary equity composition version",
+          "downgrade": "Equity composition/geometry differs from the original portable source",
+          "batch_version": "Missing or inconsistent monetary composition batch binding",
+          "missing_check": "Saved equity composition identities differ from source-bound model facts",
+          "accuracy_not_admitted": "Separate source accuracy admission is required before complete equity composition admission",
+          "manual_flag_without_accuracy_journal": "Ручной статус OCR не подтверждён существующим журналом визуальной приёмки",
+          "SQL_amount_changed": "Значение в БД не совпадает с исходным протоколом",
+          "SQL_other_to_OCI": "Значение в БД не совпадает с исходным протоколом",
+          "SQL_remove_source_fact": "Выбранное наблюдение отсутствует в исходном извлечении",
+          "old_review_cannot_admit_other": "Reported other aggregate requires its separate explicit as-reported definition decision",
+          "other_definition_confirmation_false": "Reported other aggregate requires its separate explicit as-reported definition decision",
+          "all_prior_edges_balance_on_parent_column_but_source_rejects": "Equity raw value is outside the selected owner column or has a changed sign/token",
+          "arithmetic_zero_cannot_replace_source_dash": "Equity fact has no unique numeric owner/date binding",
+          "tampered_other_definition_journal": "Equity admission key differs",
+          "missing_view_marker": "Explicit source-cell model view v1 requires composition v3",
+          "missing_batch_marker": "Source-cell batch does not belong to its physical-page route",
+          "forged_view_sha": "Source-cell view/plan checksum differs",
+          "hide_skipped": "Source-cell routing or omissions differ from original source coverage",
+          "hide_missing": "Source-cell view cannot hide requested observations or omissions"
+        },
+        "mutations_in_memory_only": true,
+        "missing_other_is_not_a_residual": true,
+        "original_other_not_reclassified": true
+      },
+      "original_artifacts_unchanged": true
+    }
+  ],
+  "newly_recovered_profit_observations": [
+    {
+      "item_id": "eq_profit_total",
+      "start": "2023-01-01",
+      "end": "2023-12-31",
+      "value": "55529",
+      "raw_value": "55,529",
+      "normalized": "55529000000",
+      "evidence": {
+        "page": 16,
+        "quote": "Прибыль за период                                                                      -                    -              54,552                       -              54,552                   977                55,529",
+        "start_line": 32,
+        "end_line": 32
+      },
+      "unit_evidence": {
+        "page": 16,
+        "quote": "(в миллионах российских рублей, за исключением количества акций)",
+        "start_line": 5,
+        "end_line": 5
+      }
+    },
+    {
+      "item_id": "eq_profit_total",
+      "start": "2022-01-01",
+      "end": "2022-12-31",
+      "value": "33435",
+      "raw_value": "33,435",
+      "normalized": "33435000000",
+      "evidence": {
+        "page": 16,
+        "quote": "Прибыль за период                                                                      -                    -              32,574                       -              32,574                   861                33,435",
+        "start_line": 14,
+        "end_line": 14
+      },
+      "unit_evidence": {
+        "page": 16,
+        "quote": "(в миллионах российских рублей, за исключением количества акций)",
+        "start_line": 5,
+        "end_line": 5
+      }
+    }
+  ],
+  "selected_values_matching_frozen_references": 20,
+  "planned_numeric_addresses_in_frozen_references": 20,
+  "new_unique_source_observations": 2,
+  "old_source_controls": 18,
+  "raw_statuses": {
+    "не_проверено": 20
+  },
+  "reviewed_copy_statuses": {
+    "проверено_вручную": 20
+  },
+  "total_requested_observations": 64,
+  "missing_observations_preserved": 44,
+  "model_calls": 4,
+  "tokens": 18087,
+  "model_retries": 0,
+  "new_ocr_calls": 0,
+  "new_complete_financial_source_windows": 0,
+  "revalidated_existing_source_windows_with_new_view_journal": 1,
+  "cumulative_admitted_source_windows": 8,
+  "structural_candidates": 14,
+  "structurally_unresolved_windows": 12,
+  "total_source_windows": 26,
+  "counts_are_per_pdf_release_and_annual_window_not_distinct_economic_years": true,
+  "old_equity_compatibility": {
+    "cases": [
+      {
+        "folder": "equity-native-windows-20261216/2023",
+        "source_values": 5,
+        "old_journals": 1,
+        "original_run_verified": true,
+        "raw_and_reviewed_databases_unchanged": true
+      },
+      {
+        "folder": "equity-native-windows-20261216/2024",
+        "source_values": 5,
+        "old_journals": 1,
+        "original_run_verified": true,
+        "raw_and_reviewed_databases_unchanged": true
+      },
+      {
+        "folder": "equity-native-bridge-20261216",
+        "source_values": 9,
+        "old_journals": 2,
+        "original_run_verified": true,
+        "raw_and_reviewed_databases_unchanged": true
+      },
+      {
+        "folder": "equity-bridge-20261215",
+        "source_values": 8,
+        "old_journals": 1,
+        "original_run_verified": true,
+        "raw_and_reviewed_databases_unchanged": true
+      },
+      {
+        "folder": "equity-literal-opening-20261217/native",
+        "source_values": 6,
+        "old_journals": 2,
+        "original_run_verified": true,
+        "raw_and_reviewed_databases_unchanged": true
+      },
+      {
+        "folder": "equity-literal-opening-20261217/ocr",
+        "source_values": 9,
+        "old_journals": 2,
+        "original_run_verified": true,
+        "raw_and_reviewed_databases_unchanged": true
+      },
+      {
+        "folder": "equity-other-reported-20261218/SGZH-2024",
+        "source_values": 10,
+        "old_journals": 1,
+        "original_run_verified": true,
+        "raw_and_reviewed_databases_unchanged": true
+      },
+      {
+        "folder": "equity-other-reported-20261218/MTSS-2023-final",
+        "source_values": 8,
+        "old_journals": 0,
+        "original_run_verified": true,
+        "raw_and_reviewed_databases_unchanged": true
+      }
+    ],
+    "old_source_values_revalidated": 60,
+    "old_equity_journals_revalidated": 10,
+    "unique_admitted_source_windows": 8,
+    "new_provider_calls": 0
+  },
+  "source_novelty": {
+    "baseline_databases": 256,
+    "technical_rows_scanned": 14166,
+    "source_identity_includes_pdf_role_column_date_cell_and_amount": true,
+    "new_unique_source_observations": 2,
+    "old_source_controls": 18,
+    "new_other_rows": 0,
+    "cases": [
+      {
+        "case": "SGZH-2024",
+        "already_present": [
+          {
+            "item_id": "eq_opening_total",
+            "start": null,
+            "end": "2023-12-31",
+            "evidence": {
+              "page": 10,
+              "start_line": 18,
+              "end_line": 18
+            },
+            "normalized_value": "23364000000"
+          },
+          {
+            "item_id": "eq_opening_total",
+            "start": null,
+            "end": "2022-12-31",
+            "evidence": {
+              "page": 10,
+              "start_line": 13,
+              "end_line": 13
+            },
+            "normalized_value": "42054000000"
+          },
+          {
+            "item_id": "eq_closing_total",
+            "start": null,
+            "end": "2024-12-31",
+            "evidence": {
+              "page": 10,
+              "start_line": 23,
+              "end_line": 23
+            },
+            "normalized_value": "1084000000"
+          },
+          {
+            "item_id": "eq_closing_total",
+            "start": null,
+            "end": "2023-12-31",
+            "evidence": {
+              "page": 10,
+              "start_line": 18,
+              "end_line": 18
+            },
+            "normalized_value": "23364000000"
+          },
+          {
+            "item_id": "eq_profit_total",
+            "start": "2024-01-01",
+            "end": "2024-12-31",
+            "evidence": {
+              "page": 10,
+              "start_line": 20,
+              "end_line": 20
+            },
+            "normalized_value": "-22280000000"
+          },
+          {
+            "item_id": "eq_profit_total",
+            "start": "2023-01-01",
+            "end": "2023-12-31",
+            "evidence": {
+              "page": 10,
+              "start_line": 14,
+              "end_line": 14
+            },
+            "normalized_value": "-16748000000"
+          },
+          {
+            "item_id": "eq_comprehensive_total",
+            "start": "2024-01-01",
+            "end": "2024-12-31",
+            "evidence": {
+              "page": 10,
+              "start_line": 22,
+              "end_line": 22
+            },
+            "normalized_value": "-22280000000"
+          },
+          {
+            "item_id": "eq_comprehensive_total",
+            "start": "2023-01-01",
+            "end": "2023-12-31",
+            "evidence": {
+              "page": 10,
+              "start_line": 16,
+              "end_line": 16
+            },
+            "normalized_value": "-18666000000"
+          },
+          {
+            "item_id": "eq_movement_oci_total",
+            "start": "2023-01-01",
+            "end": "2023-12-31",
+            "evidence": {
+              "page": 10,
+              "start_line": 15,
+              "end_line": 15
+            },
+            "normalized_value": "-1918000000"
+          },
+          {
+            "item_id": "eq_movement_other_reported_total",
+            "start": "2023-01-01",
+            "end": "2023-12-31",
+            "evidence": {
+              "page": 10,
+              "start_line": 17,
+              "end_line": 17
+            },
+            "normalized_value": "-24000000"
+          }
+        ],
+        "new_source_observations": []
+      },
+      {
+        "case": "MTSS-2023",
+        "already_present": [
+          {
+            "item_id": "eq_opening_total",
+            "start": null,
+            "end": "2022-12-31",
+            "evidence": {
+              "page": 16,
+              "start_line": 30,
+              "end_line": 30
+            },
+            "normalized_value": "-3617000000"
+          },
+          {
+            "item_id": "eq_opening_total",
+            "start": null,
+            "end": "2021-12-31",
+            "evidence": {
+              "page": 16,
+              "start_line": 12,
+              "end_line": 12
+            },
+            "normalized_value": "14604000000"
+          },
+          {
+            "item_id": "eq_closing_total",
+            "start": null,
+            "end": "2023-12-31",
+            "evidence": {
+              "page": 16,
+              "start_line": 43,
+              "end_line": 43
+            },
+            "normalized_value": "1720000000"
+          },
+          {
+            "item_id": "eq_closing_total",
+            "start": null,
+            "end": "2022-12-31",
+            "evidence": {
+              "page": 16,
+              "start_line": 30,
+              "end_line": 30
+            },
+            "normalized_value": "-3617000000"
+          },
+          {
+            "item_id": "eq_comprehensive_total",
+            "start": "2023-01-01",
+            "end": "2023-12-31",
+            "evidence": {
+              "page": 16,
+              "start_line": 37,
+              "end_line": 37
+            },
+            "normalized_value": "60358000000"
+          },
+          {
+            "item_id": "eq_comprehensive_total",
+            "start": "2022-01-01",
+            "end": "2022-12-31",
+            "evidence": {
+              "page": 16,
+              "start_line": 20,
+              "end_line": 20
+            },
+            "normalized_value": "35331000000"
+          },
+          {
+            "item_id": "eq_movement_dividends_declared_total",
+            "start": "2023-01-01",
+            "end": "2023-12-31",
+            "evidence": {
+              "page": 16,
+              "start_line": 40,
+              "end_line": 40
+            },
+            "normalized_value": "-57993000000"
+          },
+          {
+            "item_id": "eq_movement_other_reported_total",
+            "start": "2023-01-01",
+            "end": "2023-12-31",
+            "evidence": {
+              "page": 16,
+              "start_line": 41,
+              "end_line": 41
+            },
+            "normalized_value": "2382000000"
+          }
+        ],
+        "new_source_observations": [
+          {
+            "item_id": "eq_profit_total",
+            "start": "2023-01-01",
+            "end": "2023-12-31",
+            "evidence": {
+              "page": 16,
+              "start_line": 32,
+              "end_line": 32
+            },
+            "normalized_value": "55529000000"
+          },
+          {
+            "item_id": "eq_profit_total",
+            "start": "2022-01-01",
+            "end": "2022-12-31",
+            "evidence": {
+              "page": 16,
+              "start_line": 14,
+              "end_line": 14
+            },
+            "normalized_value": "33435000000"
+          }
+        ]
+      }
+    ]
+  },
+  "primary_numeric_workplan": "docs/validation/stage4_primary_numeric_workplan_20261214_equity_ocr_v5.json",
+  "primary_numeric_workplan_sha256": "b01f3d277883f903c875dabcd5bd9afefb58d2676ad582e9ca76288b430bf524",
+  "primary_candidate_states_unchanged": true,
+  "preservation": {
+    "baseline_databases_unchanged": 256,
+    "total_databases": 262,
+    "new_databases": 6,
+    "new_technical_source_rows": 60,
+    "all_new_databases_integrity_passed": true,
+    "original_pdfs_ocr_snapshots_and_model_replies_unchanged": true,
+    "main_and_index_unchanged": true
+  },
+  "tests": {
+    "full_passed": 2251,
+    "full_seconds": 946.96,
+    "new_generic_tests": 33,
+    "exact_final_runtime_files": 380,
+    "all_collection_nodes_covered_once": true,
+    "cloud_preflight_per_run": [
+      33,
+      33
+    ],
+    "real_negative_cases_rejected": 48,
+    "old_equity_source_values_revalidated": 60,
+    "old_equity_journals_revalidated": 10,
+    "old_unique_admitted_source_windows": 8
+  },
+  "full_financial_report_accepted": false,
+  "comparability_approved": false,
+  "limitations": [
+    "The new renderer handles only existing uniquely bound single-line cells; multiline monetary rows and unsupported definitions stay unresolved.",
+    "Native source values are freshly verified on two original layouts. Native/OCR/split-page behavior is covered by generic tests and all13 frozen source inventories; no new OCR pass was made.",
+    "Recovering both profit values does not complete the MTSS monetary graph: separate OCI components and multiline options remain unsupported.",
+    "SGZH FY2024 is special-purpose and explicitly not full IFRS compliant. The current OCI dash still blocks its full current-year window; its previously admitted comparative window is only revalidated here."
+  ],
+  "next_actions": [
+    "Extend the common monetary binding to multiline source nodes with separate caption-span and amount-row evidence; preserve every original line and glyph.",
+    "Add separate definitions for disclosed comprehensive-income components and resolve remaining transfers/unknown semantics; do not infer missing components from arithmetic.",
+    "Independently verify additional complete financial source windows. Keep the SGZH2024 OCI dash unresolved until its source meaning is proved.",
+    "Complete remaining form/note coverage and separately establish reporting basis, perimeter, restatements and historical comparability before full-report/history admission."
+  ]
+}
