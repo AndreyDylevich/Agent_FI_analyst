@@ -27,6 +27,10 @@ class LLMError(Exception):
     """Ошибка модели без ключей и заголовков в тексте."""
 
 
+class LLMBlocked(LLMError):
+    """Сработал фильтр содержания модели: повторять тот же вопрос бесполезно."""
+
+
 @dataclass(frozen=True)
 class Answer:
     data: Any
@@ -60,7 +64,7 @@ class GigaChatProvider:
                 answer = self._ask(system, text, schema, 0.1 * attempt)
                 break
             except LLMError as error:
-                if pause is None:
+                if pause is None or isinstance(error, LLMBlocked):
                     raise
                 print(f"  {error}; повтор через {pause} с", flush=True)
                 time.sleep(pause)
@@ -79,6 +83,8 @@ class GigaChatProvider:
             status = getattr(error, "status_code", "")
             raise LLMError(f"GigaChat: {type(error).__name__} {status}".strip()) from None
         choice = result.choices[0]
+        if choice.finish_reason == "blacklist":
+            raise LLMBlocked("GigaChat отказался отвечать (фильтр содержания)")
         if choice.finish_reason != "stop":
             raise LLMError(f"GigaChat не закончил ответ: {choice.finish_reason}")
         try:

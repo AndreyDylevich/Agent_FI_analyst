@@ -24,6 +24,15 @@ FOREIGN = r"(?:в тысячах|в миллионах|тыс\.?|млн\.?) (?:�
 RETRY_DPI = 400   # повторное распознавание страницы скана, если равенство не сошлось
 
 
+@dataclass(frozen=True)
+class Driver:
+    """Строка отчёта, заметно изменившая прибыль, в единицах отчёта: доход > 0, расход < 0."""
+
+    label: str
+    now: Decimal
+    before: Decimal
+
+
 @dataclass
 class Report:
     """Результат обработки одного файла."""
@@ -37,6 +46,7 @@ class Report:
     ocr: bool = False
     tokens: int = 0
     notes: list[str] = field(default_factory=list)   # оговорки к отчёту
+    drivers: list[Driver] = field(default_factory=list)
 
     @property
     def kind(self) -> str:
@@ -99,6 +109,7 @@ def process(path: Path, provider: Provider) -> Report:
     report.checks = run_checks(report)
     if report.ocr:
         reread(report, forms, provider)
+    report.drivers = profit_drivers(report, forms["income"])
     report.notes += fx_in_operating_profit(report, forms["income"]) + mixed_impairment(report, forms["income"])
     return report
 
@@ -136,6 +147,47 @@ def reread(report: Report, forms: dict[str, list[Page]], provider: Provider) -> 
             report.notes.append(f"Скан прочитан повторно, исправлено чтение статей: {', '.join(changed) or 'добавлены недостающие'}")
 
 
+def profit_drivers(report: Report, pages: list[Page]) -> list[Driver]:
+    """Строки ОПУ, сильнее всего изменившие чистую прибыль (не меньше пятой части её изменения).
+
+    Знак приводится к одному смыслу: доход > 0, расход < 0. Правильность разбора проверяется: сумма всех строк
+    без промежуточных итогов должна дать чистую прибыль в обеих колонках, иначе ничего не показываем."""
+    profit, revenue = report.rows.get("net_profit"), report.rows.get("revenue")
+    page = next((p for p in pages if profit and revenue and p.number == profit.page == revenue.page), None)
+    if page is None or None in (profit.current, profit.previous):
+        return []
+    totals = {r.line for k, r in report.rows.items() if r.page == page.number and k in (
+        "gross_profit", "operating_profit", "profit_before_tax")}
+    found, pending, sign = [], [], None
+    for index, line in enumerate(page.text.splitlines()[:profit.line]):
+        if index < revenue.line:
+            continue
+        numbers = [parse_number(n) for n in NUMBER.findall(line)][-2:]
+        words = " ".join(NUMBER.sub(" ", line).split())
+        if len(numbers) < 2 or not ROW_END.search(line):
+            pending = [*pending, words][-2:] if words else []
+            continue
+        # продолжение подписи начинается со строчной буквы или совсем короткое
+        name = " ".join([*pending, words]) if words[:1].islower() or len(words) < 12 else words
+        name, pending = re.sub(r"\b([ГПРД]) (?=[а-я]{4})", r"\1", name).strip(), []
+        if index in totals:
+            continue
+        now, before = (n or Decimal("0") for n in numbers)
+        if index != revenue.line:
+            if sign is None:   # первая строка после выручки — себестоимость или расходы: по ней видно, как пишут расход
+                sign = -1 if (now or before) > 0 else 1
+            now, before = now * sign, before * sign
+        found.append(Driver(name, now, before))
+    for column, total in (("now", profit.current), ("before", profit.previous)):
+        if abs(sum(getattr(d, column) for d in found) - total) > Decimal(len(found) + 1) / 2:
+            return []
+    least = abs(profit.current - profit.previous) / 5
+    # налог — следствие прибыли, а не причина
+    found = [d for d in found if abs(d.now - d.before) >= least and "налог на прибыль" not in flat(d.label)
+             and "налогу на прибыль" not in flat(d.label)]
+    return sorted(found, key=lambda d: -abs(d.now - d.before))[:3]
+
+
 def mixed_impairment(report: Report, pages: list[Page]) -> list[str]:
     """Обесценение одной строкой с другими расходами: в EBITDA не возвращаем, но предупреждаем."""
     for page in pages:
@@ -166,7 +218,7 @@ def fx_in_operating_profit(report: Report, pages: list[Page]) -> list[str]:
                 if len(numbers) == 2 and ROW_END.search(row):
                     now, before = (f"{n:,}".replace(",", " ") if n is not None else "—" for n in numbers)
                     return [f"Курсовые разницы входят в операционную прибыль и EBITDA: {now} {report.unit} "
-                            f"(год назад {before})"]
+                            f"({report.end.year - 1}: {before})".replace("-", "−")]
     return []
 
 

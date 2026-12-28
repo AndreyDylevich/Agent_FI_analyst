@@ -4,12 +4,15 @@
 # recognition — как узнать тип документа на IR-странице:
 #   link_text       — по тексту ссылки;
 #   pdf_first_page  — по тексту первой страницы PDF (у ссылок нет текста).
+# news_names — как компанию называют в новостях; первое имя идёт в поиск.
 # inn: null — ещё не найден; по памяти не вписывать, подтверждает пользователь.
 # industry.confirmed: false — отрасль предложена, но не подтверждена пользователем.
 
 companies:
   - ticker: MTSS
     name: МТС
+    news_names: [МТС]
+    news_exclude: [МТС Банк, МТС-банк, МТС Банка, МТС-банка]   # дочерние компании с похожим названием
     legal_name: ПАО «Мобильные ТелеСистемы»
     inn: null
     ir_pages:
@@ -21,6 +24,7 @@ companies:
 
   - ticker: MVID
     name: М.Видео
+    news_names: [М.Видео, МВидео]
     legal_name: ПАО «М.видео»
     inn: null
     ir_pages:
@@ -32,6 +36,7 @@ companies:
 
   - ticker: SGZH
     name: Сегежа
+    news_names: [Сегежа, Segezha]
     legal_name: ПАО «Сегежа Групп»
     inn: null
     ir_pages:
@@ -43,6 +48,7 @@ companies:
 
   - ticker: PHOR
     name: ФосАгро
+    news_names: [ФосАгро]
     legal_name: ПАО «ФосАгро»
     inn: null
     ir_pages:
@@ -54,6 +60,7 @@ companies:
 
   - ticker: GMKN
     name: Норникель
+    news_names: [Норникель, Норильский никель]
     legal_name: ПАО «ГМК «Норильский никель»
     inn: null
     ir_pages:

@@ -24,5 +24,5 @@ def test_mts_has_no_critical():
 
 def test_message_has_numbers_and_no_percent_for_loss():
     text = build("Сегежа", *prepare("SGZH"), notes=[])
-    assert "Выручка: 38,0 млрд (−15,28% г/г)" in text
-    assert "Чистая прибыль: −15,3 млрд (год назад −21,8 млрд)" in text
+    assert "Выручка: 38,0 млрд (2025: 44,8 млрд, −15,3%)" in text
+    assert "Чистая прибыль: −15,3 млрд (2025: −21,8 млрд, убыток меньше на 29,9%)" in text

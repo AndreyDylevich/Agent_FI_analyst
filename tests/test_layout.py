@@ -90,3 +90,16 @@ def test_impairment_in_brackets_is_expense_when_costs_are_in_brackets():
     assert (fixed.current, fixed.previous) == (D(7), D(-3))   # расход и восстановление
     same = fix_impairment_sign(rows, [Page(1, "Себестоимость продаж   50   40\nУбыток от обесценения   (7)   3")])[0]
     assert same == rows[0]
+
+
+def test_profit_drivers_have_sign_and_must_sum_to_profit():
+    from datetime import date as day
+    from pathlib import Path
+    from agent.pipeline import Report, profit_drivers
+    text = "Выручка   100   90\nСебестоимость   60   20\nРасходы по\n  кредитам   10   30\nДоход от продажи доли   (50)   -\nПрибыль за период   80   40"
+    row = lambda i, a, b, n: Extracted(i, 1, i, D(a), D(b), n)
+    report = Report(Path("x"), day(2026, 6, 30), "млн руб.", {"revenue": row("revenue", 100, 90, 0), "net_profit": row("net_profit", 80, 40, 5)}, [])
+    assert [(d.label, d.now, d.before) for d in profit_drivers(report, [Page(1, text)])] == [
+        ("Доход от продажи доли", 50, 0), ("Себестоимость", -60, -20), ("Расходы по кредитам", -10, -30)]
+    report.rows["net_profit"] = row("net_profit", 85, 40, 5)
+    assert profit_drivers(report, [Page(1, text)]) == []   # сумма строк не сошлась — не показываем

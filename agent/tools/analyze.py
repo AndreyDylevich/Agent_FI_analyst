@@ -1,7 +1,7 @@
 """Полный путь по файлам: PDF → GigaChat → проверки → база → короткий отчёт на экран.
 
 Запуск:  .venv/bin/python -m agent.tools.analyze ТИКЕР свежий.pdf [годовой.pdf ...] [--send]
---send — отправить отчёт в Telegram-канал; без него только показать на экране.
+--no-news — не искать новости. --send — отправить отчёт в Telegram-канал; без него только показать на экране.
 Годовой отчёт за прошлый год нужен для показателей за последние 12 месяцев (LTM).
 """
 
@@ -11,6 +11,7 @@ from pathlib import Path
 
 import agent.metrics  # noqa: F401
 from agent import config, db
+from agent.analysis.background import collect, sharp_changes
 from agent.checks import accounting
 from agent.extract.llm import GigaChatProvider
 from agent.metrics.data import load_facts
@@ -21,8 +22,8 @@ from agent.report.telegram import send
 
 
 def main(argv: list[str], db_path: Path = db.DB_PATH) -> int:
-    ship = "--send" in argv
-    argv = [a for a in argv if a != "--send"]
+    flags = {a for a in argv if a.startswith("--")}
+    ship, argv = "--send" in flags, [a for a in argv if a not in flags]
     ticker, paths = argv[0], [Path(p) for p in argv[1:]]
     company = config.companies()[ticker]
     conn = db.init_db(db_path)
@@ -58,7 +59,12 @@ def main(argv: list[str], db_path: Path = db.DB_PATH) -> int:
     engine = Engine(facts, company_id=company_id, standard="IFRS", scope="group",
                     industry_id=company["industry"]["id"], industries=config.industries())
     period = Period(date(latest.end.year, 1, 1), latest.end, latest.kind)
-    text = build(company["name"], engine, period, list(dict.fromkeys(notes)), bank=bool(company.get("consolidated_bank")))
+    background = None
+    if "--no-news" not in flags:
+        background = collect(company["news_names"], sharp_changes(engine, period), period, provider, date.today(),
+                             company.get("news_exclude", []))
+    text = build(company["name"], engine, period, list(dict.fromkeys(notes)), bank=bool(company.get("consolidated_bank")),
+                 drivers=latest.drivers, unit=latest.unit, background=background)
     print("\n" + text)
     if ship:
         send(text)

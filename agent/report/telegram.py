@@ -42,12 +42,14 @@ def split(text: str) -> list[str]:
 
 
 def send(text: str) -> None:
+    """Текст с разметкой HTML: каждая строка закрывает свои теги, поэтому делить можно по строкам."""
     load_dotenv(ROOT / ".env")
     chat_id = os.environ.get("TG_CHAT_ID", "").strip()
     if not chat_id:
         raise TelegramError("Не задан TG_CHAT_ID")
     for part in split(text):
-        call("sendMessage", chat_id=chat_id, text=part)
+        call("sendMessage", chat_id=chat_id, text=part, parse_mode="HTML",
+             link_preview_options='{"is_disabled": true}')
 
 
 def find_chats() -> dict[int, str]:
