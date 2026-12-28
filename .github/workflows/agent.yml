@@ -1,0 +1,57 @@
+# Проверка новых отчётов раз в 6 часов. Вручную: Actions → «Проверка отчётов» → Run workflow.
+name: Проверка отчётов
+
+on:
+  schedule:
+    - cron: "17 */6 * * *"      # UTC; не в начале часа — там очередь GitHub длиннее
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [".github/workflows/agent.yml", "agent/**", "config/**"]   # проверка сразу после изменения кода
+
+permissions:
+  contents: write               # сохранить data/agent.db
+
+concurrency:                    # два прогона одновременно испортили бы базу и лимит GigaChat
+  group: agent
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      PYTHONUNBUFFERED: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main             # свежая база, даже если прогон ждал в очереди
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Распознавание сканов
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq tesseract-ocr tesseract-ocr-rus poppler-utils
+      - name: Зависимости
+        run: pip install -q -r requirements.txt
+      - name: Тесты
+        run: python -m pytest -q
+      - name: Проверка новых отчётов
+        env:
+          GIGACHAT_KEY: ${{ secrets.GIGACHAT_KEY }}
+          TG_TOKEN: ${{ secrets.TG_TOKEN }}
+          TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
+        run: |
+          for name in GIGACHAT_KEY TG_TOKEN TG_CHAT_ID; do
+            [ -n "${!name}" ] || echo "::error::В настройках репозитория не задан секрет $name"
+          done
+          python -m agent.monitor
+      - name: Сохранить базу
+        if: always()
+        run: |
+          git diff --quiet -- data/agent.db && { echo "Изменений нет"; exit 0; }
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/agent.db
+          git commit -q -m "База: проверка отчётов $(date -u +%F\ %H:%M) UTC"
+          git pull -q --rebase origin main && git push -q origin HEAD:main

@@ -9,6 +9,7 @@ from decimal import Decimal
 from pathlib import Path
 
 from agent.checks import accounting
+from agent import db
 from agent.config import is_stock, line_items
 from agent.extract.llm import LLMError, Provider
 from agent.extract.excel import read_excel
@@ -311,4 +312,41 @@ def save(conn: sqlite3.Connection, company_id: int, report: Report, *, url: str,
                      str(normalize_money(str(value), report.unit, items[item_id]["sign"])), _cash_section(report, row),
                      str(begin) if begin else None, str(end), kind, document_id, source, f"{place} {row.page}",
                      statuses[item_id]))
+    restated = settle(conn, document_id, report.unit)
+    if restated:
+        names = ", ".join(dict.fromkeys(items[k]["name"] for k in restated))
+        report.notes.append(f"Компания пересчитала прошлые данные, взяты новые: {names}")
     return document_id
+
+
+def settle(conn: sqlite3.Connection, document_id: int, unit: str) -> list[str]:
+    """Одно и то же значение из двух документов с разными числами: действует более поздний отчёт.
+
+    Старая строка остаётся в базе со ссылкой на новую. Значение с несошедшимся равенством проверенное не заменяет.
+    Возвращает статьи, которые компания пересчитала (разница больше округления)."""
+    restated = []
+    pairs = conn.execute(
+        "SELECT n.id AS new, o.id AS old, n.item_id, n.value_norm AS now, o.value_norm AS before, "
+        "n.check_status = 'расхождение' AS new_bad, o.check_status = 'расхождение' AS old_bad, "
+        "dn.period_end >= do.period_end AS later FROM source_values n "
+        "JOIN source_values o ON o.company_id = n.company_id AND o.item_id = n.item_id AND o.id <> n.id "
+        "AND o.period_end = n.period_end AND o.period_start IS n.period_start AND o.standard = n.standard "
+        "AND o.scope = n.scope AND o.segment_name IS n.segment_name AND o.document_id <> n.document_id "
+        "JOIN documents dn ON dn.id = n.document_id JOIN documents do ON do.id = o.document_id "
+        "WHERE n.document_id = ? AND n.superseded_by IS NULL AND o.superseded_by IS NULL "
+        "AND (o.value_norm <> n.value_norm OR o.cash_flow_section IS NOT n.cash_flow_section "
+        "OR (n.check_status = 'расхождение') <> (o.check_status = 'расхождение')) ORDER BY o.id", (document_id,)).fetchall()
+    gone = set()
+    for row in pairs:
+        if row["new"] in gone:
+            continue
+        wins = row["old_bad"] and not row["new_bad"] or (row["old_bad"] == row["new_bad"] and row["later"])
+        old, new = (row["old"], row["new"]) if wins else (row["new"], row["old"])
+        db.supersede(conn, old, new)
+        gone.add(old)
+        rounding = normalize_money("2", unit, "natural")
+        if wins and abs(Decimal(row["now"]) - Decimal(row["before"])) > rounding:
+            with conn:
+                conn.execute("UPDATE source_values SET is_restated = 1 WHERE id = ?", (new,))
+            restated.append(row["item_id"])
+    return restated

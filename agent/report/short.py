@@ -85,7 +85,7 @@ def _news_for(metric: str, background: Background | None, shown: set[str]) -> li
             if c.metric == metric:
                 quote = f"«{escape(c.quote)}»" if title == "Причина" else escape(c.quote)
                 lines.append(f"   📰 {title}: {'та же новость' if c.quote in shown else quote}"
-                             f"{' (о квартале)' if title == 'Причина' and quarter_only(c.article) else ''} — {_source(c.article)}")
+                             f"{' (о квартале)' if title == 'Причина' and quarter_only(c.article, c.quote) else ''} — {_source(c.article)}")
                 shown.add(c.quote)
     return lines
 
@@ -112,7 +112,8 @@ def _news(background: Background) -> list[str]:
     if background.related:
         lines.append("«Возможно, связано» — событие по теме, но причиной изменения в статье оно прямо не названо")
     if background.unexplained:
-        lines.append(f"Новости искали, но подходящей не нашли: {_names(background.unexplained)}")
+        where = "пресс-релизе компании и новостях" if background.has_release else "новостях (пресс-релиза за период на сайте компании нет)"
+        lines.append(f"Причину искали в {where}, но не нашли: {_names(background.unexplained)}")
     if background.unchecked:
         lines.append(f"Новости проверить не удалось (модель не ответила): {_names(background.unchecked)}")
     lines = ["", *lines] if lines else []
@@ -127,7 +128,7 @@ def _news(background: Background) -> list[str]:
 
 def build(name: str, engine: Engine, period: Period, notes: list[str], *, bank: bool = False,
           drivers: list[Driver] = (), unit: str = "млн руб.", background: Background | None = None,
-          changes: list[Change] = ()) -> str:
+          changes: list[Change] = (), link: str | None = None) -> str:
     def star(metric: str) -> str:
         return " *" if bank and metric in BANK_DISTORTED else ""
 
@@ -182,4 +183,6 @@ def build(name: str, engine: Engine, period: Period, notes: list[str], *, bank: 
         lines.append("* с операциями банка группы: вклады и кредиты клиентов входят в показатель")
     if notes:
         lines += ["", "<b>Оговорки</b>"] + [f"• {escape(n)}" for n in notes]
+    if link:
+        lines += ["", f'<a href="{escape(link, quote=True)}">Исходный отчёт на сайте компании</a>']
     return re.sub(r"\n{3,}", "\n\n", "\n".join(lines))

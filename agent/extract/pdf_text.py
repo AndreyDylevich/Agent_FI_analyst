@@ -48,11 +48,12 @@ def _recognize(path: Path, number: int, dpi: int) -> str:
         return result.stdout.translate(str.maketrans("{}[]|", "()() "))
 
 
-def read_pdf(path: Path) -> list[Page]:
+def read_pdf(path: Path, limit: int | None = None) -> list[Page]:
+    """limit — прочитать только первые страницы: распознавание длинного скана занимает минуты."""
     reader = PdfReader(path)
     if reader.is_encrypted and not reader.decrypt(""):
         raise ValueError("PDF защищён паролем")
-    texts = {n: p.extract_text(extraction_mode="layout") or "" for n, p in enumerate(reader.pages, 1)}
+    texts = {n: p.extract_text(extraction_mode="layout") or "" for n, p in enumerate(reader.pages[:limit], 1)}
     scanned = [n for n, text in texts.items() if len(re.sub(r"\s", "", text)) < 30]
     with ThreadPoolExecutor(max_workers=4) as pool:   # распознавание долгое — по 4 страницы сразу
         recognized = dict(zip(scanned, pool.map(lambda n: ocr(path, n), scanned)))

@@ -1,9 +1,9 @@
 # Список наблюдения. Компаний может быть сколько угодно: добавление = новая запись, код не меняется.
 # Первые три — тестовые: на них проверяется общий механизм.
 #
-# recognition — как узнать тип документа на IR-странице:
-#   link_text       — по тексту ссылки;
-#   pdf_first_page  — по тексту первой страницы PDF (у ссылок нет текста).
+# ir_pages — страницы, которые агент проверяет раз в 6 часов: и отчётность, и пресс-релизы о результатах.
+#   Тип документа определяется по подписи ссылки одинаково для всех (agent/sources/ir_pages.py).
+#   allowed_hosts — с каких адресов можно скачивать файлы.
 # news_names — как компанию называют в новостях; первое имя идёт в поиск.
 # inn: null — ещё не найден; по памяти не вписывать, подтверждает пользователь.
 # industry.confirmed: false — отрасль предложена, но не подтверждена пользователем.
@@ -17,8 +17,9 @@ companies:
     inn: null
     ir_pages:
       - url: https://moskva.mts.ru/about/investoram-i-akcioneram/korporativnoe-upravlenie/raskritie-informacii/godovaya-otchetnost
-        recognition: link_text
         allowed_hosts: [moskva.mts.ru, static.mts.ru]
+      - url: https://ir.mts.ru/investors/financial_center/financial_results   # пресс-релизы и таблицы Excel
+        allowed_hosts: [ir.mts.ru, storage.ir.mts.ru]
     industry: {id: telecom, confirmed: false}
     consolidated_bank: true   # банк внутри группы: ликвидность и CFO искажены, в отчёте нужна пометка
 
@@ -29,7 +30,8 @@ companies:
     inn: null
     ir_pages:
       - url: https://www.mvideoeldorado.ru/ru/shareholders-and-investors/regulatory-disclosure/ras-reporting
-        recognition: link_text   # в папке /IFRS/ лежит и РСБУ — тип только по тексту ссылки
+        allowed_hosts: [www.mvideoeldorado.ru, mvideoeldorado.ru]
+      - url: https://www.mvideoeldorado.ru/ru/shareholders-and-investors/news-and-events/investor-news   # пресс-релизы
         allowed_hosts: [www.mvideoeldorado.ru, mvideoeldorado.ru]
     industry: {id: retail, confirmed: false}
     consolidated_bank: false
@@ -41,7 +43,8 @@ companies:
     inn: null
     ir_pages:
       - url: https://segezha-group.com/investors/report/financial-results/
-        recognition: pdf_first_page   # у ссылок нет текста; пресс-релизы и отчётность вперемешку
+        allowed_hosts: [segezha-group.com, www.segezha-group.com]
+      - url: https://segezha-group.com/press-center/news/
         allowed_hosts: [segezha-group.com, www.segezha-group.com]
     industry: {id: forestry, confirmed: false}
     consolidated_bank: false
@@ -53,7 +56,8 @@ companies:
     inn: null
     ir_pages:
       - url: https://www.phosagro.ru/investors/reports/msfo/
-        recognition: link_text
+        allowed_hosts: [www.phosagro.ru, cdn.phosagro.ru]
+      - url: https://www.phosagro.ru/investors/reports_and_results/
         allowed_hosts: [www.phosagro.ru, cdn.phosagro.ru]
     industry: {id: fertilizers, confirmed: false}
     consolidated_bank: false
@@ -65,7 +69,8 @@ companies:
     inn: null
     ir_pages:
       - url: https://nornickel.ru/investors/disclosure/financials/
-        recognition: link_text   # отчёт выходит в рублях и в долларах: нужна ссылка «(в рублях)»
+        allowed_hosts: [nornickel.ru, nornik-upload.storage.yandexcloud.net]
+      - url: https://nornickel.ru/investors/reports-and-results/current-results/
         allowed_hosts: [nornickel.ru, nornik-upload.storage.yandexcloud.net]
     industry: {id: mining_metals, confirmed: false}
     consolidated_bank: false

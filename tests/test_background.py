@@ -116,7 +116,7 @@ def test_news_stands_under_changed_item():
     lines = build("Сегежа", engine, period, [], background=background, changes=bg.sharp_changes(engine, period)).splitlines()
     at = next(i for i, l in enumerate(lines) if l.startswith("• Краткосрочный долг: 54,7 млрд (31.12.2025: 25,0 млрд, +119,0%)"))
     assert "Возможно, связано: Сегежа перенесла &lt;погашение&gt; долга" in lines[at + 1]
-    assert "Новости искали, но подходящей не нашли: проценты уплаченные" in lines
+    assert "Причину искали в новостях (пресс-релиза за период на сайте компании нет), но не нашли: проценты уплаченные" in lines
 
 
 def test_related_event_is_chosen_from_topic_only():

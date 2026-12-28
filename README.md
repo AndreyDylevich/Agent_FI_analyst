@@ -18,3 +18,14 @@ cp .env.example .env        # вписать ключи
 
 Для сканов нужны Poppler и Tesseract с русским языком. Компании — `config/watchlist.yaml`.
 Требования к анализу — `docs/requirements.md`, решения и статус — `CLAUDE.md`.
+
+## Автоматическая проверка
+
+GitHub Actions раз в 6 часов открывает страницы компаний из `config/watchlist.yaml`. Вышел новый отчёт МСФО — агент
+разбирает его и присылает сообщение в канал. Запустить вручную: Actions → «Проверка отчётов» → Run workflow.
+
+```
+.venv/bin/python -m agent.monitor --dry     # посмотреть, что нового, ничего не записывая и не отправляя
+```
+
+Нужны секреты репозитория: `GIGACHAT_KEY`, `TG_TOKEN`, `TG_CHAT_ID`.

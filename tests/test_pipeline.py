@@ -82,3 +82,26 @@ def test_missing_core_items_are_reported(tmp_path):
 def test_forms_are_found_by_title(title, form):
     page = Page(7, title + "\n" + "Строка  1 000  2 000\n" * 5)
     assert [name for name, found in pipeline.find_pages([page]).items() if found] == [form]
+
+
+def test_restated_value_replaces_old_and_history_is_kept(tmp_path):
+    from agent.pipeline import settle
+    conn = db.init_db(tmp_path / "r.db")
+    conn.execute("INSERT INTO companies (id, ticker, name) VALUES (1, 'A', 'А')")
+    for n, end in ((1, "2025-12-31"), (2, "2026-12-31")):
+        conn.execute("INSERT INTO documents (id, company_id, url, period_end) VALUES (?, 1, ?, ?)", (n, str(n), end))
+
+    def add(document, item, value, status="проверено_авто"):
+        conn.execute("INSERT INTO source_values (company_id, item_id, value, unit, value_norm, currency, period_start, period_end, "
+                     "period_type, standard, scope, document_id, source, extracted_by, check_status) VALUES (1, ?, ?, 'млн руб.', ?, "
+                     "'RUB', '2025-01-01', '2025-12-31', 'FY', 'IFRS', 'group', ?, 'inbox', 'gigachat', ?)",
+                     (item, value, value + "000000", document, status))
+    for item, old, new, status in (("revenue", "100", "150", "проверено_авто"), ("cfo", "100", "101", "проверено_авто"),
+                                   ("net_profit", "100", "100", "проверено_авто"), ("cfi", "100", "700", "расхождение")):
+        add(1, item, old)
+        add(2, item, new, status)
+    conn.commit()
+    assert settle(conn, 2, "млн руб.") == ["revenue"]   # 101 против 100 — округление, 700 — несошедшееся равенство
+    now = {(r["item_id"], r["value"]) for r in conn.execute("SELECT item_id, value FROM source_values_current")}
+    assert now == {("revenue", "150"), ("cfo", "101"), ("net_profit", "100"), ("cfi", "100")}
+    assert conn.execute("SELECT count(*) FROM source_values").fetchone()[0] == 8

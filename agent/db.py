@@ -231,7 +231,7 @@ def init_db(path: Path | str = DB_PATH) -> sqlite3.Connection:
     conn.executescript(SCHEMA)
     conn.execute(
         "INSERT INTO meta (key, value) VALUES ('schema_version', ?) "
-        "ON CONFLICT(key) DO UPDATE SET value=excluded.value", (SCHEMA_VERSION,)
+        "ON CONFLICT(key) DO NOTHING", (SCHEMA_VERSION,)
     )
     conn.commit()
     return conn
