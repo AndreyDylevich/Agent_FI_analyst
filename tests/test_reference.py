@@ -10,7 +10,7 @@ from agent.metrics.registry import Status
 from agent.tools import reference
 
 
-@pytest.mark.parametrize("ticker", ["MTSS", "SGZH", "MVID", "PHOR", "GMKN"])
+@pytest.mark.parametrize("ticker", ["MTSS", "SGZH", "MVID", "PHOR", "GMKN", "SGZH_9M26", "MTSS_9M26"])
 def test_reports_balance(ticker):
     results = reference.run_checks(reference.load(ticker))
     assert not [(label, r) for label, r in results if r.status == accounting.MISMATCH]

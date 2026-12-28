@@ -5,9 +5,9 @@ from decimal import Decimal as D
 
 from agent.analysis import background as bg
 from agent.analysis.alerts import find_alerts
-from agent.extract.llm import Answer, LLMBlocked
+from agent.extract.llm import Answer, LLMBlocked, LLMError
 from agent.metrics.engine import Period
-from agent.report.short import _change
+from agent.report.short import _change, build
 from agent.sources import news
 from agent.sources.news import Article
 from agent.tools import reference
@@ -95,3 +95,76 @@ def test_october_attack_is_not_an_event_of_nine_months():
     assert bg.in_period(article("Дата-центр Альфы остановлен после пожара", day=date(2026, 5, 9)), period)
     assert bg.in_period(article("Альфа закрыла почти половину магазинов за год", day=date(2026, 11, 1)), period)
     assert not bg.in_period(article("Альфа опубликовала сильную отчётность", day=date(2026, 2, 12)), period)
+
+
+def test_every_large_item_is_checked_and_small_ones_skipped():
+    data = reference.load("SGZH_9M26")
+    period = Period(*data["flows"][0]["period"])
+    found = {c.metric: c for c in bg.sharp_changes(reference.build_engine(data), period)}
+    # краткосрочный долг: 24 972 → 54 692 (+119%) к 31 декабря; проценты уплаченные: 17 234 → 9 478 (−45%)
+    assert found["debt_short_term"].stock and found["debt_short_term"].direction == "вырос"
+    assert found["interest_paid"].direction == "снизился" and "net_profit" in found
+    # деньги −37%, но это 0,8% активов; запасы изменились на 8%
+    assert not {"cash_and_equivalents", "inventories"} & found.keys()
+
+
+def test_news_stands_under_changed_item():
+    data = reference.load("SGZH_9M26")
+    engine, period = reference.build_engine(data), Period(*data["flows"][0]["period"])
+    event = article("Сегежа перенесла <погашение> долга")
+    background = bg.Background(related=(bg.Cause("debt_short_term", event.title, event),), unexplained=("interest_paid",))
+    lines = build("Сегежа", engine, period, [], background=background, changes=bg.sharp_changes(engine, period)).splitlines()
+    at = next(i for i, l in enumerate(lines) if l.startswith("• Краткосрочный долг: 54,7 млрд (31.12.2025: 25,0 млрд, +119,0%)"))
+    assert "Возможно, связано: Сегежа перенесла &lt;погашение&gt; долга" in lines[at + 1]
+    assert "Новости искали, но подходящей не нашли: проценты уплаченные" in lines
+
+
+def test_related_event_is_chosen_from_topic_only():
+    class Provider:
+        def ask_json(self, system, text, schema):
+            assert "концерт" not in text
+            return Answer({"numbers": [1]}, 1)
+    change = bg.Change("debt_short_term", D(3), D(1), True)
+    options = [article("Альфа провела концерт"), article("Альфа рефинансировала кредит")]
+    assert bg._related(Provider(), change, options, "h").quote == "Альфа рефинансировала кредит"
+
+
+def test_search_windows_cover_every_day_once():
+    found = bg._windows(date(2026, 1, 1), date(2026, 7, 5))
+    assert found[0] == (date(2026, 1, 1), date(2026, 4, 1)) and found[-1][1] == date(2026, 7, 5)
+    assert all((b[0] - a[1]).days == 1 for a, b in zip(found, found[1:]))
+
+
+def test_model_failure_is_not_reported_as_nothing_found(monkeypatch):
+    class Provider:
+        def ask_json(self, system, text, schema):
+            raise LLMError("пустой ответ")
+    found = [article("Альфа рефинансировала кредит", day=date(2026, 3, 1))]
+    monkeypatch.setattr(news, "search", lambda *_: found)
+    monkeypatch.setattr(news, "read_all", lambda items: list(items))
+    result = bg.collect(["Альфа"], [bg.Change("debt_short_term", D(3), D(1), True)], H1, Provider(), date(2026, 9, 1))
+    assert result.unchecked == ("debt_short_term",) and not result.unexplained
+
+
+def test_small_deal_and_owner_news_do_not_explain_big_change():
+    loss = bg.Change("net_profit", D(-36) * 10 ** 9, D(-25) * 10 ** 9)
+    assert bg._too_small("Альфа продала платформу за 194 млн руб.", loss)
+    assert not bg._too_small("Альфа продала завод за 5 млрд рублей", loss) and not bg._too_small("Альфа продала завод", loss)
+    assert not bg.in_period(article("Владельцы Альфы заложили долю по кредиту", day=date(2026, 3, 1)), H1)
+
+
+def test_sale_of_business_is_not_offered_for_operating_cash():
+    class Provider:
+        def ask_json(self, *_):
+            raise AssertionError("спрашивать не о чем")
+    assert bg._related(Provider(), bg.Change("cfo", D(1), D(9)), [article("Альфа продала половину бизнеса")], "h") is None
+
+
+def test_article_about_legal_entity_or_other_quarter_is_not_a_cause():
+    quote = "Замещение рублёвых кредитов валютными привело к снижению процентных расходов компании."
+    names = lambda lead: [c.quote for c in bg.candidates("interest_total", [article("Альфа отчиталась", f"{lead}\n{quote}")], H1, ["Альфа"])]
+    assert names("Альфа в первом полугодии снизила прибыль по РСБУ на 64%.") == []
+    assert names("Альфа в первом квартале 2026 года снизила прибыль на 64%.") == []
+    assert names("Альфа в первом полугодии увеличила прибыль по МСФО.") == [quote]
+    assert bg.quarter_only(article("Выручка Альфы в III квартале выросла на 15%"))
+    assert not bg.quarter_only(article("Прибыль Альфы за девять месяцев выросла", "В III квартале — на 5%."))

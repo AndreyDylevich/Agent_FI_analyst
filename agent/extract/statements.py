@@ -92,6 +92,9 @@ def _by_label(found: Extracted) -> Extracted | Rejected:
             return Rejected(found.item_id, "это только проценты по аренде, нужен общий итог")
         if re.search(r"кредит|займ|облигац|loans|borrowings", label):
             return replace(found, item_id="interest_expense_loans")   # часть без аренды; итог сложит Python
+    if (found.item_id in ("goodwill", "intangible_assets") and re.search(r"гудвил|goodwill", label)
+            and re.search(r"нематериальн|intangible", label) and not re.search(r"без гудвил|кроме гудвил|excluding", label)):
+        return Rejected(found.item_id, "строка объединяет гудвил и другие нематериальные активы")
     if found.item_id == "gross_profit" and not re.search(r"валов|gross", label):
         return Rejected(found.item_id, "это не валовая прибыль")
     both = re.search(r"основных средств|property", label) and re.search(r"нематериальных|intangible", label)

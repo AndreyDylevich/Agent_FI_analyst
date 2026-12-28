@@ -1,4 +1,4 @@
-"""Обработка одного отчёта МСФО: PDF → извлечение → проверки → база. Одинакова для всех компаний."""
+"""Обработка одного отчёта МСФО: PDF или таблицы Excel → извлечение → проверки → база. Одинакова для всех компаний."""
 
 import hashlib
 import re
@@ -11,6 +11,7 @@ from pathlib import Path
 from agent.checks import accounting
 from agent.config import is_stock, line_items
 from agent.extract.llm import LLMError, Provider
+from agent.extract.excel import read_excel
 from agent.extract.layout import NUMBER, label_totals, two_columns
 from agent.extract.pdf_text import Page, find_pages, flat, ocr, read_pdf
 from agent.extract.statements import ROW_END, Extracted, Rejected, extract, parse_number
@@ -64,8 +65,11 @@ def detect_end(pages: list[Page]) -> date:
     yearly = re.search(r"за (20\d{2}) год", text)
     if yearly and (not dated or yearly.start() < dated.start()):
         return date(int(yearly[1]), 12, 31)
-    if not dated:
-        raise ValueError("Не удалось определить отчётную дату")
+    if not dated:   # в кратких формах дата бывает только цифрами: «30.09.2026»
+        numeric = re.search(r"\b(30|31)\.(03|06|09|12)\.(20\d{2})\b", text)
+        if not numeric:
+            raise ValueError("Не удалось определить отчётную дату")
+        return date(int(numeric[3]), int(numeric[2]), LAST_DAY[int(numeric[2])])
     month = MONTHS[dated[2]]
     return date(int(dated[3]), month, LAST_DAY[month])
 
@@ -81,7 +85,8 @@ def detect_unit(pages: list[Page]) -> str:
 
 
 def process(path: Path, provider: Provider) -> Report:
-    pages = read_pdf(path)
+    excel = path.suffix.lower() == ".xlsx"
+    pages = read_excel(path) if excel else read_pdf(path)
     end = detect_end(pages)
     forms = find_pages(pages)
     empty = [name for name in ("balance", "income", "cash_flow") if not forms[name]]
@@ -89,6 +94,9 @@ def process(path: Path, provider: Provider) -> Report:
         raise ValueError(f"Не найдены формы: {', '.join(empty)}")
     forms = {name: prepare(name, group, end) for name, group in forms.items()}
     report = Report(path, end, detect_unit(forms["balance"]), {}, [], ocr=any(p.ocr for group in forms.values() for p in group))
+    if excel:
+        report.notes.append("Источник — официальные таблицы компании в Excel, а не полный отчёт с примечаниями; "
+                            "кварталы ОПУ сложены с начала года")
     for source, group in forms.items():
         if not group:
             continue
@@ -106,6 +114,8 @@ def process(path: Path, provider: Provider) -> Report:
         report.tokens += tokens
     if "interest_expense" not in report.rows and {"interest_expense_loans", "lease_interest_expense"} <= report.rows.keys():
         report.notes.append("Общего итога процентных расходов в отчёте нет: взята сумма процентов по займам и по аренде")
+    if not forms["note_interest"] and "lease_interest_expense" not in report.rows:
+        report.notes.append("В кратких формах нет примечания о процентах по аренде: показатели, где они нужны, не посчитаны")
     report.checks = run_checks(report)
     if report.ocr:
         reread(report, forms, provider)
@@ -168,7 +178,7 @@ def profit_drivers(report: Report, pages: list[Page]) -> list[Driver]:
             pending = [*pending, words][-2:] if words else []
             continue
         # продолжение подписи начинается со строчной буквы или совсем короткое
-        name = " ".join([*pending, words]) if words[:1].islower() or len(words) < 12 else words
+        name = " ".join([*pending, words]) if words[:1].islower() or words[:1] == "«" or len(words) < 12 else words
         name, pending = re.sub(r"\b([ГПРД]) (?=[а-я]{4})", r"\1", name).strip(), []
         if index in totals:
             continue
@@ -272,6 +282,7 @@ def save(conn: sqlite3.Connection, company_id: int, report: Report, *, url: str,
     if known and conn.execute("SELECT 1 FROM source_values WHERE document_id = ?", (known["id"],)).fetchone():
         return known["id"]
     items, year = line_items(), report.end.year
+    place = "лист" if report.path.suffix.lower() == ".xlsx" else "стр."
     start = date(year, 1, 1)
     with conn:
         document_id = known["id"] if known else conn.execute(
@@ -298,6 +309,6 @@ def save(conn: sqlite3.Connection, company_id: int, report: Report, *, url: str,
                     "'group', ?, ?, ?, 'gigachat', ?)",
                     (company_id, item_id, row.label, str(value), report.unit,
                      str(normalize_money(str(value), report.unit, items[item_id]["sign"])), _cash_section(report, row),
-                     str(begin) if begin else None, str(end), kind, document_id, source, f"стр. {row.page}",
+                     str(begin) if begin else None, str(end), kind, document_id, source, f"{place} {row.page}",
                      statuses[item_id]))
     return document_id

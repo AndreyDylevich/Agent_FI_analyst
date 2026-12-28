@@ -1,6 +1,6 @@
-"""Полный путь по файлам: PDF → GigaChat → проверки → база → короткий отчёт на экран.
+"""Полный путь по файлам: PDF или Excel → GigaChat → проверки → база → короткий отчёт на экран.
 
-Запуск:  .venv/bin/python -m agent.tools.analyze ТИКЕР свежий.pdf [годовой.pdf ...] [--send]
+Запуск:  .venv/bin/python -m agent.tools.analyze ТИКЕР свежий.pdf|xlsx [годовой.pdf ...] [--send]
 --no-news — не искать новости. --send — отправить отчёт в Telegram-канал; без него только показать на экране.
 Годовой отчёт за прошлый год нужен для показателей за последние 12 месяцев (LTM).
 """
@@ -59,12 +59,12 @@ def main(argv: list[str], db_path: Path = db.DB_PATH) -> int:
     engine = Engine(facts, company_id=company_id, standard="IFRS", scope="group",
                     industry_id=company["industry"]["id"], industries=config.industries())
     period = Period(date(latest.end.year, 1, 1), latest.end, latest.kind)
-    background = None
+    background, changes = None, sharp_changes(engine, period)
     if "--no-news" not in flags:
-        background = collect(company["news_names"], sharp_changes(engine, period), period, provider, date.today(),
+        background = collect(company["news_names"], changes, period, provider, date.today(),
                              company.get("news_exclude", []))
     text = build(company["name"], engine, period, list(dict.fromkeys(notes)), bank=bool(company.get("consolidated_bank")),
-                 drivers=latest.drivers, unit=latest.unit, background=background)
+                 drivers=latest.drivers, unit=latest.unit, background=background, changes=changes)
     print("\n" + text)
     if ship:
         send(text)

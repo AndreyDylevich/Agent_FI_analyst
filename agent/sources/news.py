@@ -7,6 +7,7 @@ import hashlib
 import html
 import json
 import re
+import time
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, replace
 from datetime import date, timedelta
@@ -22,6 +23,7 @@ HEADERS = {"User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleW
            "Accept-Language": "ru"}
 TIMEOUT = (10, 15)
 SEARCH = "https://news.google.com/rss/search"
+RETRY_PAUSES = (2, 6)   # секунд между повторами поиска
 MAX_PAGE = 3_000_000   # байт: страницы больше не читаем
 
 
@@ -49,14 +51,17 @@ def _parse_feed(content: bytes, sources: set[str]) -> list[Article]:
 def search(query: str, since: date, until: date) -> list[Article]:
     """Статьи из разрешённых изданий за период. Ошибка сети — пустой список: новости не должны остановить отчёт."""
     q = f"{query} after:{since} before:{until + timedelta(days=1)}"
-    try:
-        answer = requests.get(SEARCH, params={"q": q, "hl": "ru", "gl": "RU", "ceid": "RU:ru"},
-                              headers=HEADERS, timeout=TIMEOUT)
-        answer.raise_for_status()
-        return [a for a in _parse_feed(answer.content, set(load("news")["sources"])) if since <= a.published <= until]
-    except (requests.RequestException, ElementTree.ParseError) as error:
-        print(f"  новости: {type(error).__name__}", flush=True)
-        return []
+    for pause in (*RETRY_PAUSES, None):
+        try:
+            answer = requests.get(SEARCH, params={"q": q, "hl": "ru", "gl": "RU", "ceid": "RU:ru"},
+                                  headers=HEADERS, timeout=TIMEOUT)
+            answer.raise_for_status()
+            return [a for a in _parse_feed(answer.content, set(load("news")["sources"])) if since <= a.published <= until]
+        except (requests.RequestException, ElementTree.ParseError) as error:
+            if pause is None:
+                print(f"  новости: запрос не выполнен ({type(error).__name__}): {query}", flush=True)
+                return []
+            time.sleep(pause)
 
 
 def _resolve(link: str) -> str | None:

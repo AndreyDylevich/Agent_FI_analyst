@@ -15,7 +15,7 @@ NUMBER = re.compile(r"(?<![\w.,])\(?[-−–]?\d{1,3}(?:[ ,\u00a0]\d{3})+\)?(?![
                     r"|(?<=\s)[-−–](?=\s|$)")
 # ячейка таблицы: число или прочерк, отделённые двумя и более пробелами
 CELL = re.compile(r"(?<=\s\s)(\([-−–]?\d(?:[ \u00a0,.]?\d)*\)|[-−–]?\d(?:[ \u00a0,.]?\d)*|[-−–])(?=\s\s|\s*$)")
-YEAR_CELL = re.compile(r"(?:.*\s)?(20\d{2})(?:\s?г(?:\.|ода?)?)?")
+YEAR_CELL = re.compile(r"(?:.*\s)?(?:\d{2}\.\d{2}\.)?(20\d{2})(?:\s?г(?:\.|ода?)?)?")
 DURATIONS = {"три": 3, "шесть": 6, "девять": 9, "двенадцать": 12, "3": 3, "6": 6, "9": 9, "12": 12}
 DURATION = re.compile(r"\b(три|шесть|девять|двенадцать|3|6|9|12) месяц")
 SECTIONS = {
@@ -31,20 +31,32 @@ class LayoutError(ValueError):
     pass
 
 
+def _groups(cells: list[str]) -> list[int]:
+    """Номер группы для каждой колонки. Новая группа начинается там, где заголовок первой колонки повторился:
+    «30.09.2026 30.09.2025 | 30.09.2026 30.06.2026 30.09.2025» → [0, 0, 1, 1, 1]."""
+    result, group = [], 0
+    for index, cell in enumerate(cells):
+        group += index > 0 and cell == cells[0]
+        result.append(group)
+    return result
+
+
 def header_years(line: str) -> list[int]:
     """Годы в шапке таблицы: «Прим.   2025   2024   2023» → [2025, 2024, 2023]."""
     cells = [YEAR_CELL.fullmatch(c) for c in re.split(r"\s{2,}", line.strip())]
     return [int(m[1]) for m in cells if m]
 
 
-def choose_columns(years: list[int], above: list[str], end: date) -> tuple[int, int] | None:
+def choose_columns(years: list[int], above: list[str], end: date, cells: list[str] = ()) -> tuple[int, int] | None:
     """Номера колонок с начала года до отчётной даты: текущий год и прошлый. None — определить нельзя."""
     now = [i for i, y in enumerate(years) if y == end.year]
     before = [i for i, y in enumerate(years) if y == end.year - 1]
     if len(now) == 1 and len(before) == 1:
         return now[0], before[0]
-    if len(now) != len(before) or not now:
+    if not now or not before:
         return None
+    if len(now) != len(before):
+        return _by_groups(years, above, end, cells)
     # годы повторяются — выбираем группу по длительности: «девять месяцев | три месяца»
     for line in reversed(above):
         spans = [DURATIONS[d] for d in DURATION.findall(flat(line))]
@@ -60,6 +72,21 @@ def choose_columns(years: list[int], above: list[str], end: date) -> tuple[int, 
     return None
 
 
+def _by_groups(years: list[int], above: list[str], end: date, cells: list[str]) -> tuple[int, int] | None:
+    """Группы разной ширины: «девять месяцев» — 2 колонки, «три месяца» — 3. Длительностей должно быть столько же, сколько групп."""
+    groups = _groups(cells)
+    for line in reversed(above):
+        spans = [DURATIONS[d] for d in DURATION.findall(flat(line))]
+        if len(spans) < 2:
+            continue
+        if not groups or len(spans) != groups[-1] + 1 or spans.count(end.month) != 1:
+            return None
+        inside = [i for i, g in enumerate(groups) if g == spans.index(end.month)]
+        pick = [[i for i in inside if years[i] == y] for y in (end.year, end.year - 1)]
+        return (pick[0][0], pick[1][0]) if len(pick[0]) == len(pick[1]) == 1 else None
+    return None
+
+
 def two_columns(page: Page, end: date, *, strict: bool = True) -> Page:
     """Оставляет в таблицах страницы две нужные колонки. Обычные двухколоночные таблицы не меняются.
     strict=False — для примечаний: на странице бывают посторонние широкие таблицы."""
@@ -69,7 +96,8 @@ def two_columns(page: Page, end: date, *, strict: bool = True) -> Page:
         years = header_years(line)
         if len(years) >= 2:
             header_seen, count = True, len(years)
-            pick = (0, 1) if count == 2 else choose_columns(years, lines[max(0, index - 5):index], end)
+            pick = (0, 1) if count == 2 else choose_columns(
+                years, lines[max(0, index - 5):index], end, [c for c in re.split(r"\s{2,}", line.strip()) if YEAR_CELL.fullmatch(c)])
             result.append(line)
             continue
         cells = list(CELL.finditer(line))

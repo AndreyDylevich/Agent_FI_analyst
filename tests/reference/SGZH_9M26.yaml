@@ -1,0 +1,118 @@
+# Эталон Сегежи за 9 месяцев 2026: выписан из PDF, млн руб. Формат — как в SGZH.yaml.
+ticker: SGZH
+unit: млн руб.
+interest_paid_section: operating
+documents:
+  9m_2026: {title: "МСФО за 9 месяцев 2026 (основные формы)", url: null}
+  fy_2025: {title: МСФО за 2025 год, url: null}
+balances:
+  - date: 2026-09-30
+    document: 9m_2026
+    values:
+      total_assets: ["141050", 2]
+      non_current_assets: ["105100", 2]
+      current_assets: ["35950", 2]
+      ppe: ["54803", 2]
+      right_of_use_assets: ["28714", 2]
+      intangible_assets: ["4445", 2]
+      goodwill: ["21", 2]
+      inventories: ["20188", 2]
+      trade_receivables: ["7910", 2]
+      cash_and_equivalents: ["1911", 2]
+      equity_total: ["-22063", 2]
+      equity_parent: ["-22112", 2]
+      non_controlling_interests: ["49", 2]
+      non_current_liabilities: ["51752", 2]
+      current_liabilities: ["111361", 2]
+      debt_long_term: ["29283", 2]
+      debt_short_term: ["54692", 2]
+      lease_liabilities_long: ["9775", 2]
+      lease_liabilities_short: ["2900", 2]
+      trade_payables: ["13392", 2]
+      total_equity_and_liabilities: ["141050", 2]
+  - date: 2025-12-31
+    document: 9m_2026
+    values:
+      total_assets: ["141745", 2]
+      non_current_assets: ["107499", 2]
+      current_assets: ["34246", 2]
+      ppe: ["60021", 2]
+      right_of_use_assets: ["28610", 2]
+      intangible_assets: ["4612", 2]
+      goodwill: ["21", 2]
+      inventories: ["18630", 2]
+      trade_receivables: ["7386", 2]
+      cash_and_equivalents: ["3014", 2]
+      equity_total: ["255", 2]
+      equity_parent: ["236", 2]
+      non_controlling_interests: ["19", 2]
+      non_current_liabilities: ["64582", 2]
+      current_liabilities: ["76908", 2]
+      debt_long_term: ["45076", 2]
+      debt_short_term: ["24972", 2]
+      lease_liabilities_long: ["9028", 2]
+      lease_liabilities_short: ["2778", 2]
+      trade_payables: ["14254", 2]
+      total_equity_and_liabilities: ["141745", 2]
+flows:
+  - period: [2026-01-01, 2026-09-30, 9M]
+    document: 9m_2026
+    values:
+      revenue: ["61399", 1]
+      cost_of_sales: ["49792", 1]
+      operating_profit: ["-6042", 1]
+      profit_before_tax: ["-24104", 1]
+      income_tax: ["-1786", 1]
+      net_profit: ["-22318", 1]
+      net_profit_parent: ["-22320", 1]
+      d_and_a: ["8984", 3]
+      cfo: ["-11967", 3]
+      capex_combined: ["3132", 3]
+      cfi: ["-1957", 3]
+      cff: ["12705", 3]
+      interest_paid: ["9478", 3]
+      lease_principal_paid: ["331", 3]
+      fx_effect_on_cash: ["116", 3]
+      interest_expense: ["16660", 3]
+    cash: {opening: "3014", closing: "1911"}
+  - period: [2025-01-01, 2025-09-30, 9M]
+    document: 9m_2026
+    values:
+      revenue: ["68326", 1]
+      cost_of_sales: ["57188", 1]
+      operating_profit: ["-13365", 1]
+      profit_before_tax: ["-30604", 1]
+      income_tax: ["1561", 1]
+      net_profit: ["-32165", 1]
+      net_profit_parent: ["-32125", 1]
+      d_and_a: ["10936", 3]
+      cfo: ["-21676", 3]
+      capex_combined: ["4186", 3]
+      cfi: ["-2225", 3]
+      cff: ["31921", 3]
+      interest_paid: ["17234", 3]
+      lease_principal_paid: ["274", 3]
+      fx_effect_on_cash: ["-25", 3]
+      interest_expense: ["20549", 3]
+    cash: {opening: "4641", closing: "12636"}
+  - period: [2025-01-01, 2025-12-31, FY]
+    document: fy_2025
+    values:
+      revenue: ["89187", 7]
+      cost_of_sales: ["76881", 7]
+      operating_profit: ["-50628", 7]
+      profit_before_tax: ["-83594", 7]
+      income_tax: ["4784", 7]
+      net_profit: ["-88378", 7]
+      net_profit_parent: ["-88337", 7]
+      d_and_a: ["14503", 10]
+      cfo: ["-26443", 10]
+      capex_combined: ["5292", 10]
+      cfi: ["-3181", 10]
+      cff: ["28165", 10]
+      interest_paid: ["20117", 10]
+      lease_principal_paid: ["541", 10]
+      fx_effect_on_cash: ["-168", 10]
+      interest_expense: ["25488", 21]
+      lease_interest_expense: ["2749", 21]
+    cash: {opening: "4641", closing: "3014"}

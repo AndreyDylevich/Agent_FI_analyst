@@ -6,7 +6,7 @@ from decimal import ROUND_HALF_UP, Decimal
 from html import escape
 
 from agent.analysis.alerts import find_alerts
-from agent.analysis.background import TITLES, Background
+from agent.analysis.background import ALL_TITLES, EXTRA, Background, Change, quarter_only
 from agent.config import line_items
 from agent.metrics.engine import Engine, Period
 from agent.metrics.registry import MONEY_UNIT, REGISTRY, format_number, get
@@ -20,7 +20,8 @@ RATIOS = ("net_debt", "net_debt_to_ebitda", "net_debt_incl_leases_to_ebitda", "e
           "ebitda_cash_interest_coverage",
           "short_term_debt_share", "cash_to_short_term_debt", "current_ratio")
 # Если в группе есть банк, вклады и кредиты клиентов попадают в эти показатели и искажают их
-OUTFLOW_WORD = {"cfo": "отток", "fcf_simple": "отток", "ebitda": "минус"}   # остальное со знаком минус — убыток
+OUTFLOW_WORD = {"cfo": "отток", "fcf_simple": "отток", "ebitda": "минус", "equity_parent": "дефицит",
+                "income_tax": "налоговый доход"}   # остальное со знаком минус — убыток
 BANK_DISTORTED = {"cfo", "fcf_simple", "current_ratio", "cash_to_short_term_debt"}
 
 
@@ -54,9 +55,9 @@ def _change(now: Decimal | None, before: Decimal | None, label: str, item: str =
         word = OUTFLOW_WORD.get(item, "убыток")
         text += f", {word} {'больше' if change >= 0 else 'меньше'} на {_percent(abs(change))}%"
     elif before > 0 > now:
-        text += ", теперь минус"
+        text += ", теперь налоговый доход" if item == "income_tax" else ", теперь минус"
     elif before < 0 < now:
-        text += ", теперь плюс"
+        text += ", теперь налоговый расход" if item == "income_tax" else ", теперь плюс"
     return f" ({text})"
 
 
@@ -70,43 +71,80 @@ def _drivers(drivers: list[Driver], unit: str, year: int) -> list[str]:
             f"{'прибавило' if d.now > d.before else 'отняло'} {_percent(abs(d.now - d.before) / scale)} млрд" for d in drivers]
 
 
-def _news(background: Background) -> list[str]:
-    def source(article) -> str:
-        return f'<a href="{escape(article.link, quote=True)}">{escape(article.source)}, {article.published:%d.%m.%Y}</a>'
+def _source(article) -> str:
+    return f'<a href="{escape(article.link, quote=True)}">{escape(article.source)}, {article.published:%d.%m.%Y}</a>'
 
-    lines = ["", "<b>Почему так: что пишут в новостях</b>"]
-    lines += [f"• {TITLES[c.metric]}: «{escape(c.quote)}» — {source(c.article)}" for c in background.causes]
+
+def _news_for(metric: str, background: Background | None, shown: set[str]) -> list[str]:
+    """Новость сразу под изменившейся цифрой. Повторно та же новость даётся одной ссылкой."""
+    if background is None:
+        return []
+    lines = []
+    for title, found in (("Причина", background.causes), ("Возможно, связано", background.related)):
+        for c in found:
+            if c.metric == metric:
+                quote = f"«{escape(c.quote)}»" if title == "Причина" else escape(c.quote)
+                lines.append(f"   📰 {title}: {'та же новость' if c.quote in shown else quote}"
+                             f"{' (о квартале)' if title == 'Причина' and quarter_only(c.article) else ''} — {_source(c.article)}")
+                shown.add(c.quote)
+    return lines
+
+
+def _other_changes(changes: list[Change], background: Background | None, year: int, shown: set[str]) -> list[str]:
+    """Остальные статьи отчёта с резким изменением: цифра и новость под ней."""
+    lines = []
+    for c in changes:
+        if c.metric in EXTRA:
+            label = f"31.12.{year - 1}" if c.stock else str(year - 1)
+            lines += [f"• {EXTRA[c.metric]}: {_bln(c.now)}{_change(c.now, c.before, label, c.metric)}",
+                      *_news_for(c.metric, background, shown)]
+    return ["", "<b>Что ещё резко изменилось в отчёте</b>", *lines] if lines else []
+
+
+def _names(metrics: tuple[str, ...]) -> str:
+    return ", ".join(t if (t := ALL_TITLES[m]).isupper() else t[:1].lower() + t[1:] for m in metrics)
+
+
+def _news(background: Background) -> list[str]:
+    lines = []
     if background.causes:
-        lines.append("Цитаты дословные; проценты в них могут относиться к отдельному кварталу")
+        lines.append("Цитаты дословные; «о квартале» — статья разбирает отдельный квартал, а не весь период")
+    if background.related:
+        lines.append("«Возможно, связано» — событие по теме, но причиной изменения в статье оно прямо не названо")
     if background.unexplained:
-        names = ", ".join(TITLES[m] if TITLES[m].isupper() else TITLES[m].lower() for m in background.unexplained)
-        lines.append(f"• Прямо названной причины не нашли: {names}")
+        lines.append(f"Новости искали, но подходящей не нашли: {_names(background.unexplained)}")
+    if background.unchecked:
+        lines.append(f"Новости проверить не удалось (модель не ответила): {_names(background.unchecked)}")
+    lines = ["", *lines] if lines else []
     if background.context:
-        lines += ["", "<b>Что происходило в этот период</b>", "Связь с цифрами возможна, но прямо в статьях не названа"]
-        lines += [f"• {escape(a.title)} — {source(a)}" for a in background.context]
+        lines += ["", "<b>Что ещё происходило в этот период</b>"]
+        lines += [f"• {escape(a.title)} — {_source(a)}" for a in background.context]
     if background.events:
         lines += ["", "<b>Что случилось после отчётной даты</b>"]
-        lines += [f"• {escape(a.title)} — {source(a)}" for a in background.events]
+        lines += [f"• {escape(a.title)} — {_source(a)}" for a in background.events]
     return lines
 
 
 def build(name: str, engine: Engine, period: Period, notes: list[str], *, bank: bool = False,
-          drivers: list[Driver] = (), unit: str = "млн руб.", background: Background | None = None) -> str:
+          drivers: list[Driver] = (), unit: str = "млн руб.", background: Background | None = None,
+          changes: list[Change] = ()) -> str:
     def star(metric: str) -> str:
         return " *" if bank and metric in BANK_DISTORTED else ""
 
     year = period.end.year
     span = "" if period.kind == "FY" else f"; в скобках — {NAMES[period.kind]} {year - 1}"
     lines = [f"<b>{escape(name)}: МСФО, {NAMES[period.kind]} {year}</b>", f"Рубли{span}", ""]
-    before = period.shift_years(-1)
+    before, shown = period.shift_years(-1), set()
     for item, title in FLOWS:
         now = engine._flow(item, period).value
         lines.append(f"• {title}: {_bln(now)}{_change(now, engine._flow(item, before).value, str(year - 1), item)}{star(item)}")
+        lines += _news_for(item, background, shown)
     roe = engine.calculate("roe", period).result
-    shown = f"{format_number(roe.value, '%')}%" if roe.value is not None else f"{roe.status.value.replace('_', ' ')} ({escape(_reason(roe.reason))})"
-    lines.append(f"• ROE за 12 месяцев: {shown}")
+    roe_text = f"{format_number(roe.value, '%')}%" if roe.value is not None else f"{roe.status.value.replace('_', ' ')} ({escape(_reason(roe.reason))})"
+    lines.append(f"• ROE за 12 месяцев: {roe_text}")
     if drivers:
         lines += ["", "<b>Что сильнее всего изменило прибыль (строки отчёта; расход со знаком минус)</b>", *_drivers(drivers, unit, year)]
+    lines += _other_changes(changes, background, year, shown)
     if background is not None:
         lines += _news(background)
 
@@ -120,6 +158,7 @@ def build(name: str, engine: Engine, period: Period, notes: list[str], *, bank: 
             lines.append(f"• {d.name}: {r.status.value.replace('_', ' ')} ({escape(_reason(r.reason))})")
         elif d.unit == MONEY_UNIT:
             lines.append(f"• {d.name}: {_bln(r.value)}{_change(r.value, old, str(year - 1))}{star(metric)}")
+            lines += _news_for(metric, background, shown)
         else:
             was = f" ({year - 1}: {format_number(old, d.unit)}{d.unit})" if old is not None else ""
             lines.append(f"• {d.name}: {format_number(r.value, d.unit)}{d.unit}{was}{star(metric)}")
