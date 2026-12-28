@@ -1,65 +1,64 @@
-# Список наблюдения. ИНН не вписывать по памяти — только после поиска в ГИР БО
-# (python -m agent.tools.find_inn) и подтверждения пользователем.
+# Список наблюдения. Компаний может быть сколько угодно: добавление = новая запись, код не меняется.
+# Первые три — тестовые: на них проверяется общий механизм.
 #
-# recognition — как определять тип документа на IR-странице:
+# recognition — как узнать тип документа на IR-странице:
 #   link_text       — по тексту ссылки;
 #   pdf_first_page  — по тексту первой страницы PDF (у ссылок нет текста).
-# industry.confirmed: false — отрасль предложена, но не подтверждена пользователем;
-# подтверждённое значение имеет приоритет над автоматическим определением.
+# inn: null — ещё не найден; по памяти не вписывать, подтверждает пользователь.
+# industry.confirmed: false — отрасль предложена, но не подтверждена пользователем.
 
 companies:
   - ticker: MTSS
     name: МТС
     legal_name: ПАО «Мобильные ТелеСистемы»
-    document_identity_token: телесистем
     inn: null
     ir_pages:
       - url: https://moskva.mts.ru/about/investoram-i-akcioneram/korporativnoe-upravlenie/raskritie-informacii/godovaya-otchetnost
         recognition: link_text
         allowed_hosts: [moskva.mts.ru, static.mts.ru]
-    standards: [IFRS, RSBU]
-    industry:
-      id: telecom
-      confirmed: false
-      segments: [Телеком, Финтех (МТС Банк), Медиа, Экосистема]
-    notes:
-      - >-
-        Банк консолидирован: банковские активы и обязательства искажают ликвидность и долг.
-        Долг — корпоративные кредиты, займы, облигации; показатели без банка — по сегментной
-        информации, если позволяет; иначе явная пометка.
+    industry: {id: telecom, confirmed: false}
+    consolidated_bank: true   # банк внутри группы: ликвидность и CFO искажены, в отчёте нужна пометка
 
   - ticker: MVID
     name: М.Видео
     legal_name: ПАО «М.видео»
-    document_identity_token: видео
     inn: null
     ir_pages:
       - url: https://www.mvideoeldorado.ru/ru/shareholders-and-investors/regulatory-disclosure/ras-reporting
         recognition: link_text   # в папке /IFRS/ лежит и РСБУ — тип только по тексту ссылки
         allowed_hosts: [www.mvideoeldorado.ru, mvideoeldorado.ru]
-    standards: [IFRS, RSBU]
-    industry:
-      id: retail
-      confirmed: false
-      segments: [Розничная торговля электроникой, Онлайн-продажи]
-    notes:
-      - Крупная аренда (МСФО 16) — метрики с арендой и без.
-      - Раскрывает GMV — не приравнивать к выручке.
+    industry: {id: retail, confirmed: false}
+    consolidated_bank: false
 
   - ticker: SGZH
     name: Сегежа
     legal_name: ПАО «Сегежа Групп»
-    document_identity_token: сегеж
     inn: null
     ir_pages:
       - url: https://segezha-group.com/investors/report/financial-results/
         recognition: pdf_first_page   # у ссылок нет текста; пресс-релизы и отчётность вперемешку
         allowed_hosts: [segezha-group.com, www.segezha-group.com]
-    standards: [IFRS, RSBU]
-    industry:
-      id: forestry
-      confirmed: false
-      segments: []   # заполнить по сегментной информации МСФО
-    notes:
-      - Высокая долговая нагрузка; при EBITDA ≤ 0 Долг/EBITDA не считать — пометка.
-      - Часть PDF зашифрована (AES без пароля на чтение) — нужен cryptography.
+    industry: {id: forestry, confirmed: false}
+    consolidated_bank: false
+
+  - ticker: PHOR
+    name: ФосАгро
+    legal_name: ПАО «ФосАгро»
+    inn: null
+    ir_pages:
+      - url: https://www.phosagro.ru/investors/reports/msfo/
+        recognition: link_text
+        allowed_hosts: [www.phosagro.ru, cdn.phosagro.ru]
+    industry: {id: fertilizers, confirmed: false}
+    consolidated_bank: false
+
+  - ticker: GMKN
+    name: Норникель
+    legal_name: ПАО «ГМК «Норильский никель»
+    inn: null
+    ir_pages:
+      - url: https://nornickel.ru/investors/disclosure/financials/
+        recognition: link_text   # отчёт выходит в рублях и в долларах: нужна ссылка «(в рублях)»
+        allowed_hosts: [nornickel.ru, nornik-upload.storage.yandexcloud.net]
+    industry: {id: mining_metals, confirmed: false}
+    consolidated_bank: false

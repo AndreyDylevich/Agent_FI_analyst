@@ -7,3 +7,8 @@ __pycache__/
 # Результаты сетевой диагностики (PDF и протоколы — артефакты Actions)
 /validation/
 /data/documents/
+
+# Локальные файлы
+.DS_Store
+/data/inbox/
+/data/cache/

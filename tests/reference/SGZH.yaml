@@ -1,0 +1,95 @@
+# Эталон: значения выписаны из PDF вручную, как в отчёте (млн руб.). С ним сверяется извлечение через GigaChat.
+# Формат: статья: [значение, страница PDF]. Расходы и выплаты — положительные числа.
+# «Убыток от обесценения и другие расходы в связи с реорганизацией» (1П2025: 5 574; 2025: 36 139) сюда не включён:
+# строка смешанная, чистое обесценение нужно брать из примечания.
+ticker: SGZH
+unit: млн руб.
+interest_paid_section: operating
+documents:
+  h1_2026: {title: МСФО за 1П2026, url: null}
+  fy_2025: {title: МСФО (специального назначения) за 2025 год, url: null}
+balances:
+  - date: 2026-06-30
+    document: h1_2026
+    values:
+      total_assets: ["142255", 6]
+      non_current_assets: ["105745", 6]
+      current_assets: ["36510", 6]
+      inventories: ["20829", 6]
+      trade_receivables: ["8200", 6]
+      cash_and_equivalents: ["1415", 6]
+      equity_total: ["-15008", 6]
+      equity_parent: ["-15060", 6]
+      non_controlling_interests: ["52", 6]
+      non_current_liabilities: ["48750", 6]
+      current_liabilities: ["108513", 6]
+      debt_long_term: ["27240", 6]
+      debt_short_term: ["51212", 6]
+      lease_liabilities_long: ["9731", 6]
+      lease_liabilities_short: ["2867", 6]
+      trade_payables: ["15086", 6]
+      total_equity_and_liabilities: ["142255", 6]
+flows:
+  - period: [2026-01-01, 2026-06-30, H1]
+    document: h1_2026
+    values:
+      revenue: ["37984", 5]
+      cost_of_sales: ["31825", 5]
+      operating_profit: ["-5314", 5]
+      profit_before_tax: ["-16715", 5]
+      income_tax: ["-1452", 5]
+      net_profit: ["-15263", 5]
+      net_profit_parent: ["-15268", 5]
+      d_and_a: ["5971", 8]
+      cfo: ["-8557", 8]
+      capex_combined: ["1840", 8]
+      cfi: ["-1349", 8]
+      cff: ["8329", 8]
+      interest_paid: ["6072", 8]
+      lease_principal_paid: ["166", 8]
+      fx_effect_on_cash: ["-22", 8]
+      interest_expense: ["10761", 13]
+      lease_interest_expense: ["1406", 13]
+    cash: {opening: "3014", closing: "1415"}
+  - period: [2025-01-01, 2025-06-30, H1]
+    document: h1_2026
+    values:
+      revenue: ["44835", 5]
+      cost_of_sales: ["36629", 5]
+      operating_profit: ["-10288", 5]
+      profit_before_tax: ["-26441", 5]
+      income_tax: ["-4676", 5]
+      net_profit: ["-21765", 5]
+      net_profit_parent: ["-21731", 5]
+      d_and_a: ["7332", 8]
+      cfo: ["-19049", 8]
+      capex_combined: ["2863", 8]
+      cfi: ["-2089", 8]
+      cff: ["20596", 8]
+      interest_paid: ["14565", 8]
+      lease_principal_paid: ["107", 8]
+      fx_effect_on_cash: ["-176", 8]
+      interest_expense: ["15834", 13]
+      lease_interest_expense: ["1376", 13]
+    cash: {opening: "4641", closing: "3923"}
+  - period: [2025-01-01, 2025-12-31, FY]
+    document: fy_2025
+    values:
+      revenue: ["89187", 7]
+      cost_of_sales: ["76881", 7]
+      operating_profit: ["-50628", 7]
+      profit_before_tax: ["-83594", 7]
+      income_tax: ["4784", 7]
+      net_profit: ["-88378", 7]
+      net_profit_parent: ["-88337", 7]
+      d_and_a: ["14503", 10]
+      cfo: ["-26443", 10]
+      capex_combined: ["5292", 10]
+      cfi: ["-3181", 10]
+      cff: ["28165", 10]
+      interest_paid: ["20117", 10]
+      lease_principal_paid: ["541", 10]
+      fx_effect_on_cash: ["-168", 10]
+      interest_expense: ["25488", 21]
+      lease_interest_expense: ["2749", 21]
+    cash: {opening: "4641", closing: "3014"}

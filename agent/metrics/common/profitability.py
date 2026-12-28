@@ -27,6 +27,7 @@ from agent.metrics.registry import MONEY_UNIT, PeriodRule, Values, metric
     meaning="Операционный результат до амортизации — приближение операционного денежного потока.",
     limitations=(
         "Только МСФО: по РСБУ операционной прибыли и амортизации в основных формах нет. "
+        "Обесценение учитывается отдельной корректировкой, поэтому результат может отличаться от OIBDA компании. "
         "«Скорректированная EBITDA» компании хранится отдельно и здесь не используется. "
         "LTM получается преобразованием периода в движке, а не отдельным показателем."
     ),
@@ -38,6 +39,31 @@ def ebitda(x: Values) -> Decimal:
     if "impairment_noncurrent" in x:  # необязательный вход: не раскрыт — не учитываем, пометка в результате
         result += x["impairment_noncurrent"]
     return result
+
+
+@metric(
+    id="ebitda_after_leases",
+    standards=("IFRS",),
+    name="EBITDA после арендных платежей",
+    industry="common",
+    group="profitability",
+    formula="EBITDA − Погашение основной суммы аренды − Процентные расходы по аренде",
+    expression="{ebitda} − {lease_principal_paid} − {lease_interest_expense}",
+    inputs={"ebitda": PeriodRule.FLOW, "lease_principal_paid": PeriodRule.FLOW,
+            "lease_interest_expense": PeriodRule.FLOW},
+    unit=MONEY_UNIT,
+    result_period=PeriodRule.FLOW,
+    missing_data_rule="Нет EBITDA, погашения аренды или процентов по аренде — не рассчитывается.",
+    meaning="EBITDA, из которой вычтена стоимость аренды — как если бы аренда оставалась обычным расходом.",
+    limitations=(
+        "Приближение к EBITDA до МСФО 16: проценты по аренде берутся начисленные, а не уплаченные. "
+        "Нужна, чтобы долг без аренды сравнивать с прибылью тоже без аренды."
+    ),
+    version=1,
+)
+def ebitda_after_leases(x: Values) -> Decimal:
+    # EBITDA после аренды = EBITDA − основная сумма аренды − проценты по аренде
+    return x["ebitda"] - x["lease_principal_paid"] - x["lease_interest_expense"]
 
 
 def _gross_margin_applicable(x: Values) -> str | None:

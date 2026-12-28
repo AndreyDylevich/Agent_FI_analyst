@@ -80,35 +80,35 @@ def net_debt_incl_leases(x: Values) -> Decimal:
     )
 
 
-def _ebitda_positive(x: Values) -> str | None:
-    if x["ebitda"] <= 0:
-        return "EBITDA ≤ 0 — коэффициент не имеет экономического смысла"
+def _ebitda_after_leases_positive(x: Values) -> str | None:
+    if x["ebitda_after_leases"] <= 0:
+        return "EBITDA после аренды ≤ 0 — коэффициент не имеет экономического смысла"
     return None
 
 
 @metric(
     id="net_debt_to_ebitda",
     standards=("IFRS",),
-    name="Чистый долг / EBITDA",
+    name="Чистый долг / EBITDA (без аренды)",
     industry="common",
     group="leverage",
-    formula="Чистый долг (на дату) / EBITDA (LTM)",
-    expression="{net_debt} / {ebitda}",
-    inputs={"net_debt": PeriodRule.AT_DATE, "ebitda": PeriodRule.LTM},
+    formula="Чистый долг без аренды (на дату) / EBITDA после арендных платежей (LTM)",
+    expression="{net_debt} / {ebitda_after_leases}",
+    inputs={"net_debt": PeriodRule.AT_DATE, "ebitda_after_leases": PeriodRule.LTM},
     unit=RATIO_UNIT,
     result_period=PeriodRule.AT_DATE,
-    missing_data_rule="Нет чистого долга или EBITDA LTM — не рассчитывается.",
+    missing_data_rule="Нет чистого долга или EBITDA после аренды за LTM — не рассчитывается.",
     meaning="За сколько лет компания может погасить чистый долг из EBITDA при неизменных результатах.",
     limitations=(
-        "Неприменим к банкам и финансовым компаниям. При EBITDA ≤ 0 не считается (пометка). "
-        "Без аренды; сравнивать только с показателями той же методики. Выше 3,0x — тревожный сигнал."
+        "Аренда исключена и из долга, и из EBITDA: иначе нагрузка занижается. Вариант с арендой — "
+        "отдельный показатель. Неприменим к банкам и финансовым компаниям. Выше 3,0x — тревожный сигнал."
     ),
     version=1,
-    applicable=_ebitda_positive,
+    applicable=_ebitda_after_leases_positive,
 )
 def net_debt_to_ebitda(x: Values) -> Decimal:
-    # Чистый долг / EBITDA = Чистый долг на конец периода / EBITDA за последние 12 месяцев
-    return x["net_debt"] / x["ebitda"]
+    # Чистый долг без аренды / EBITDA после арендных платежей за последние 12 месяцев
+    return x["net_debt"] / x["ebitda_after_leases"]
 
 
 @metric(
@@ -265,6 +265,49 @@ def net_debt_incl_leases_to_ebitda(x: Values) -> Decimal:
     return x["net_debt_incl_leases"] / x["ebitda"]
 
 
+@metric(
+    id='interest_components',
+    name='Процентные расходы: займы + аренда',
+    industry="common",
+    group='leverage',
+    formula='Проценты по кредитам, займам и облигациям + Проценты по аренде',
+    expression='{interest_expense_loans} + {lease_interest_expense}',
+    inputs={'interest_expense_loans': PeriodRule.FLOW, 'lease_interest_expense': PeriodRule.FLOW},
+    unit=MONEY_UNIT,
+    result_period=PeriodRule.FLOW,
+    missing_data_rule="Нет обязательного входа — не рассчитывается; отсутствующее значение не заменяется нулём.",
+    meaning='Замена итога процентных расходов, если компания раскрывает только составляющие.',
+    limitations='Капитализированные проценты обычно не входят; их видно по процентам уплаченным.',
+    version=1,
+    standards=('IFRS',),
+)
+def interest_components(x: Values) -> Decimal:
+    # Проценты по займам + проценты по аренде
+    return x["interest_expense_loans"] + x["lease_interest_expense"]
+
+
+@metric(
+    id='interest_total',
+    name='Процентные расходы всего',
+    industry="common",
+    group='leverage',
+    formula='Итог процентных расходов из отчёта; если его нет — проценты по займам + проценты по аренде',
+    expression='{interest_expense}',
+    inputs={'interest_expense': PeriodRule.FLOW},
+    input_fallbacks={'interest_expense': 'interest_components'},
+    unit=MONEY_UNIT,
+    result_period=PeriodRule.FLOW,
+    missing_data_rule="Нет ни итога, ни обеих составляющих — не рассчитывается.",
+    meaning='Полная стоимость заимствований и аренды за период.',
+    limitations='Состав итога зависит от раскрытия компании.',
+    version=1,
+    standards=('IFRS',),
+)
+def interest_total(x: Values) -> Decimal:
+    # Итог из отчёта либо сумма составляющих (выбирает движок)
+    return x["interest_expense"]
+
+
 def _ebit_interest_coverage_applicable(x: Values) -> str | None:
     if x['interest_expense'] <= 0:
         return 'Знаменатель interest_expense ≤ 0 — показатель неприменим'
@@ -279,12 +322,13 @@ def _ebit_interest_coverage_applicable(x: Values) -> str | None:
     formula='Операционная прибыль LTM / Процентные расходы LTM',
     expression='{operating_profit} / {interest_expense}',
     inputs={'operating_profit': PeriodRule.LTM, 'interest_expense': PeriodRule.LTM},
+    input_items={'interest_expense': 'interest_total'},
     unit='x',
     result_period=PeriodRule.LTM,
     missing_data_rule="Нет обязательного входа — не рассчитывается; отсутствующее значение не заменяется нулём.",
     meaning='Покрытие начисленных процентов операционной прибылью.',
     limitations='Только МСФО; процентные расходы нормализованы положительной величиной.',
-    version=1,
+    version=2,
     standards=('IFRS',),
     applicable=_ebit_interest_coverage_applicable,
 )
@@ -307,12 +351,13 @@ def _ebitda_interest_coverage_applicable(x: Values) -> str | None:
     formula='EBITDA LTM / Процентные расходы LTM',
     expression='{ebitda} / {interest_expense}',
     inputs={'ebitda': PeriodRule.LTM, 'interest_expense': PeriodRule.LTM},
+    input_items={'interest_expense': 'interest_total'},
     unit='x',
     result_period=PeriodRule.LTM,
     missing_data_rule="Нет обязательного входа — не рассчитывается; отсутствующее значение не заменяется нулём.",
     meaning='Покрытие начисленных процентов результатом до амортизации.',
     limitations='Отрицательное покрытие сохраняется; проценты уплаченные анализируются отдельно.',
-    version=1,
+    version=2,
     standards=('IFRS',),
     applicable=_ebitda_interest_coverage_applicable,
 )

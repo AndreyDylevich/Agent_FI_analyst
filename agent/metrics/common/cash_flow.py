@@ -6,8 +6,8 @@ from agent.metrics.registry import PeriodRule, Values, metric
 
 
 @metric(
-    id='capex',
-    name='Капитальные затраты',
+    id='capex_by_parts',
+    name='CapEx из двух строк',
     industry="common",
     group='cash_flow',
     formula='Приобретение ОС + Приобретение НМА',
@@ -15,15 +15,36 @@ from agent.metrics.registry import PeriodRule, Values, metric
     inputs={'capex_ppe': PeriodRule.FLOW, 'capex_intangibles': PeriodRule.FLOW},
     unit='руб.',
     result_period=PeriodRule.FLOW,
-    missing_data_rule="Нет обязательного входа — не рассчитывается; отсутствующее значение не заменяется нулём.",
-    meaning='Денежные инвестиции в основные средства и нематериальные активы.',
-    limitations='Оттоки нормализованы положительными величинами; строка 4221 РСБУ не подменяет сумму без проверки состава.',
+    missing_data_rule='Нет одной из строк — не рассчитывается; отсутствующее значение не заменяется нулём.',
+    meaning='Вспомогательный расчёт для компаний, где ОС и НМА показаны отдельно.',
+    limitations='Оттоки хранятся положительными величинами.',
     version=1,
-    standards=('IFRS', 'RSBU'),
+)
+def capex_by_parts(x: Values) -> Decimal:
+    # Приобретение ОС + Приобретение НМА
+    return x['capex_ppe'] + x['capex_intangibles']
+
+
+@metric(
+    id='capex',
+    name='Капитальные затраты',
+    industry="common",
+    group='cash_flow',
+    formula='Приобретение ОС и НМА (общей строкой, а если её нет — сумма двух строк)',
+    expression='{purchases}',
+    inputs={'purchases': PeriodRule.FLOW},
+    input_items={'purchases': 'capex_combined'},
+    input_fallbacks={'purchases': 'capex_by_parts'},
+    unit='руб.',
+    result_period=PeriodRule.FLOW,
+    missing_data_rule='Нет ни общей строки, ни обеих отдельных — не рассчитывается.',
+    meaning='Денежные инвестиции в основные средства и нематериальные активы.',
+    limitations='Компании показывают CapEx одной или двумя строками; какой вариант использован — в пометке.',
+    version=1,
 )
 def capex(x: Values) -> Decimal:
-    # Приобретение ОС + Приобретение НМА
-    return x["capex_ppe"] + x["capex_intangibles"]
+    # Приобретение ОС и НМА
+    return x['purchases']
 
 
 @metric(

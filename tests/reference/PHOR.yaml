@@ -1,0 +1,100 @@
+# Эталон: значения выписаны из PDF вручную, как в отчёте (млн руб.). Формат: статья: [значение, страница PDF].
+# Себестоимость — сумма двух строк отчёта. Итога процентных расходов компания не раскрывает — только составляющие.
+# Капитализированные проценты уплаченные (9М2026: 6 018; 2025: 9 280) показаны отдельно в CFI и в interest_paid не входят.
+ticker: PHOR
+unit: млн руб.
+interest_paid_section: operating
+documents:
+  9m_2026: {title: МСФО за 9М2026, url: "https://cdn.phosagro.ru/upload/iblock/bb0/w0bm6xp23gdoefnv7j8wgllnh6dlhlmd.pdf"}
+  fy_2025: {title: МСФО за 2025 год, url: "https://cdn.phosagro.ru/upload/iblock/e10/9b9vq73ah33t5d4wi5d04zum2b2f8bgi.pdf"}
+balances:
+  - date: 2026-09-30
+    document: 9m_2026
+    values:
+      total_assets: ["727383", 6]
+      non_current_assets: ["476719", 6]
+      current_assets: ["250664", 6]
+      ppe: ["424639", 6]
+      right_of_use_assets: ["9974", 6]
+      intangible_assets: ["3774", 6]
+      inventories: ["69551", 6]
+      trade_receivables: ["145404", 6]
+      cash_and_equivalents: ["11174", 6]
+      equity_total: ["276773", 6]
+      equity_parent: ["276513", 6]
+      non_controlling_interests: ["260", 6]
+      non_current_liabilities: ["235783", 6]
+      current_liabilities: ["214827", 6]
+      debt_long_term: ["200358", 6]
+      debt_short_term: ["164217", 6]
+      lease_liabilities_long: ["4241", 6]
+      lease_liabilities_short: ["1499", 6]
+      trade_payables: ["42763", 6]
+      total_equity_and_liabilities: ["727383", 6]
+flows:
+  - period: [2026-01-01, 2026-09-30, 9M]
+    document: 9m_2026
+    values:
+      revenue: ["446061", 5]
+      cost_of_sales: ["313032", 5]
+      gross_profit: ["133029", 5]
+      operating_profit: ["77070", 5]
+      profit_before_tax: ["42180", 5]
+      income_tax: ["10878", 5]
+      net_profit: ["31302", 5]
+      net_profit_parent: ["31294", 5]
+      d_and_a: ["35108", 7]
+      cfo: ["44590", 7]
+      capex_combined: ["59442", 7]
+      cfi: ["-63321", 7]
+      cff: ["14749", 7]
+      interest_paid: ["19733", 7]
+      lease_principal_paid: ["1205", 7]
+      fx_effect_on_cash: ["475", 7]
+      interest_expense_loans: ["17625", 14]
+      lease_interest_expense: ["841", 14]
+    cash: {opening: "14681", closing: "11174"}
+  - period: [2025-01-01, 2025-09-30, 9M]
+    document: 9m_2026
+    values:
+      revenue: ["441736", 5]
+      cost_of_sales: ["259682", 5]
+      gross_profit: ["182054", 5]
+      operating_profit: ["115320", 5]
+      profit_before_tax: ["124507", 5]
+      income_tax: ["28815", 5]
+      net_profit: ["95692", 5]
+      net_profit_parent: ["95671", 5]
+      d_and_a: ["30343", 7]
+      cfo: ["108981", 7]
+      capex_combined: ["47676", 7]
+      cfi: ["-49963", 7]
+      cff: ["-43661", 7]
+      interest_paid: ["18160", 7]
+      lease_principal_paid: ["875", 7]
+      fx_effect_on_cash: ["-3291", 7]
+      interest_expense_loans: ["16701", 14]
+      lease_interest_expense: ["480", 14]
+    cash: {opening: "10398", closing: "22464"}
+  - period: [2025-01-01, 2025-12-31, FY]
+    document: fy_2025
+    values:
+      revenue: ["573628", 8]
+      cost_of_sales: ["347259", 8]
+      gross_profit: ["226369", 8]
+      operating_profit: ["135605", 8]
+      profit_before_tax: ["149574", 8]
+      income_tax: ["35331", 8]
+      net_profit: ["114243", 8]
+      net_profit_parent: ["114205", 8]
+      d_and_a: ["40712", 10]
+      cfo: ["93114", 10]
+      capex_combined: ["67296", 10]
+      cfi: ["-71686", 10]
+      cff: ["-13357", 10]
+      interest_paid: ["23400", 10]
+      lease_principal_paid: ["1208", 10]
+      fx_effect_on_cash: ["-3788", 10]
+      interest_expense_loans: ["21694", 24]
+      lease_interest_expense: ["693", 24]
+    cash: {opening: "10398", closing: "14681"}

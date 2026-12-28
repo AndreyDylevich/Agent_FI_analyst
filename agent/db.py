@@ -13,7 +13,7 @@ import sqlite3
 from pathlib import Path
 
 DB_PATH = Path(__file__).resolve().parent.parent / "data" / "agent.db"
-SCHEMA_VERSION = "3"
+SCHEMA_VERSION = "1"
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS meta (
@@ -48,7 +48,7 @@ CREATE TABLE IF NOT EXISTS documents (
     discovered_at TEXT NOT NULL DEFAULT (datetime('now')),
     status        TEXT NOT NULL DEFAULT 'new' CHECK (status IN
                     ('baseline', 'new', 'downloaded', 'extracted', 'error')),
-    source        TEXT CHECK (source IN ('girbo', 'ir_page', 'press_release', 'moex')),
+    source        TEXT CHECK (source IN ('girbo', 'ir_page', 'press_release', 'moex', 'inbox')),  -- inbox: файл положил пользователь
     local_path    TEXT,
     created_at    TEXT NOT NULL DEFAULT (datetime('now')),
     UNIQUE (url, sha256)
@@ -128,7 +128,7 @@ CREATE TABLE IF NOT EXISTS source_values (
     scope          TEXT NOT NULL CHECK (scope IN ('group', 'entity', 'segment')),
     segment_name   TEXT,
     document_id    INTEGER REFERENCES documents(id),
-    source         TEXT NOT NULL CHECK (source IN ('girbo', 'ir_page', 'press_release', 'moex')),
+    source         TEXT NOT NULL CHECK (source IN ('girbo', 'ir_page', 'press_release', 'moex', 'inbox')),
     location       TEXT,                 -- страница или раздел
     extracted_by   TEXT NOT NULL CHECK (extracted_by IN ('girbo', 'gigachat', 'manual')),
     check_status   TEXT NOT NULL DEFAULT 'не_проверено' CHECK (check_status IN
@@ -225,15 +225,10 @@ def init_db(path: Path | str = DB_PATH) -> sqlite3.Connection:
     # Не менять базу от более новой версии приложения.
     if conn.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='meta'").fetchone():
         version = conn.execute("SELECT value FROM meta WHERE key='schema_version'").fetchone()
-        if version and version[0] not in ("1", "2", SCHEMA_VERSION):
+        if version and version[0] != SCHEMA_VERSION:
             conn.close()
             raise ValueError(f"Неподдерживаемая версия схемы: {version[0]}")
     conn.executescript(SCHEMA)
-    columns = {row['name'] for row in conn.execute('PRAGMA table_info(source_values)')}
-    if 'cash_flow_section' not in columns:
-        # Миграция 1 → 2: только новое nullable-поле, исходные значения и история сохраняются.
-        conn.execute("ALTER TABLE source_values ADD COLUMN cash_flow_section TEXT "
-                     "CHECK (cash_flow_section IN ('operating', 'investing', 'financing', 'mixed'))")
     conn.execute(
         "INSERT INTO meta (key, value) VALUES ('schema_version', ?) "
         "ON CONFLICT(key) DO UPDATE SET value=excluded.value", (SCHEMA_VERSION,)

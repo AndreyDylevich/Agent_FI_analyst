@@ -18,7 +18,7 @@ industries:
       okved: ["64.19", "64.1"]
       keywords: [банк, кредитная организация, чистый процентный доход, лицензия Банка России]
     common_groups: [growth, profitability, market]
-    exclude_metrics: [roic, invested_capital, ebitda_margin, ebitda, net_debt, net_debt_incl_leases, net_debt_to_ebitda, ev_to_ebitda, current_ratio]
+    exclude_metrics: [roic, invested_capital, ebitda_margin, ebitda, ebitda_after_leases, net_debt, net_debt_incl_leases, net_debt_to_ebitda, ev_to_ebitda, current_ratio]
     notes: Нормативы достаточности капитала — только из регуляторных данных (Н1.0 и т.д.).
     metrics: []  # TODO: NIM, ЧПД, ЧКД, CoR, NPL, покрытие резервами, Н1.0, CIR
 
@@ -28,7 +28,7 @@ industries:
       okved: ["65"]
       keywords: [страхов, страховые премии, страховые выплаты, перестрахование]
     common_groups: [growth, profitability, market]
-    exclude_metrics: [roic, invested_capital, ebitda_margin, ebitda, net_debt, net_debt_incl_leases, net_debt_to_ebitda, ev_to_ebitda, current_ratio]
+    exclude_metrics: [roic, invested_capital, ebitda_margin, ebitda, ebitda_after_leases, net_debt, net_debt_incl_leases, net_debt_to_ebitda, ev_to_ebitda, current_ratio]
     metrics: []  # TODO: премии, выплаты, убыточность, расходы, комбинированный коэффициент
 
   - id: oil_gas
@@ -75,7 +75,6 @@ industries:
       - {id: revenue_per_sqm, name: Выручка на м² торговой площади, kind: calculated}
       - {id: gmv, name: GMV (не выручка), kind: disclosed}
       - {id: online_share_gmv, name: Доля онлайн-продаж в GMV, kind: disclosed}
-      - {id: ebitda_pre_ifrs16, name: EBITDA без учёта МСФО 16, kind: calculated}
 
   - id: fmcg
     name: Производители товаров повседневного спроса
@@ -103,9 +102,6 @@ industries:
       keywords: [связь, мобильная связь, абонент, ARPU, широкополосный доступ]
     common_groups: [growth, profitability, cash_flow, leverage, liquidity, market]
     exclude_metrics: []
-    notes: >-
-      При консолидированном банке (МТС Банк) долг и ликвидность группы искажены —
-      показатели без банка по сегментной информации либо явная пометка.
     metrics:
       - {id: subscribers, name: Количество абонентов, kind: disclosed}
       - {id: arpu, name: ARPU, kind: disclosed}
@@ -164,7 +160,7 @@ industries:
       okved: ["64.3", "64.99", "66.3"]
       keywords: [управление активами, паевые фонды, AUM, инвестиционная компания]
     common_groups: [growth, profitability, market]
-    exclude_metrics: [roic, invested_capital, ebitda_margin, ebitda, net_debt_to_ebitda, ev_to_ebitda, current_ratio]
+    exclude_metrics: [roic, invested_capital, ebitda_margin, ebitda, ebitda_after_leases, net_debt_to_ebitda, ev_to_ebitda, current_ratio]
     metrics: []  # TODO: AUM, чистые притоки, комиссионные доходы
 
   - id: brokers
@@ -173,7 +169,7 @@ industries:
       okved: ["66.12"]
       keywords: [брокерск, инвестиционный банк, клиентские активы]
     common_groups: [growth, profitability, market]
-    exclude_metrics: [roic, invested_capital, ebitda_margin, ebitda, net_debt, net_debt_incl_leases, net_debt_to_ebitda, ev_to_ebitda, current_ratio]
+    exclude_metrics: [roic, invested_capital, ebitda_margin, ebitda, ebitda_after_leases, net_debt, net_debt_incl_leases, net_debt_to_ebitda, ev_to_ebitda, current_ratio]
     metrics: []  # TODO: комиссионные и процентные доходы, клиенты, регуляторные нормативы
 
   - id: exchanges
@@ -182,7 +178,7 @@ industries:
       okved: ["66.11"]
       keywords: [биржа, клиринг, депозитарий, объём торгов]
     common_groups: [growth, profitability, market]
-    exclude_metrics: [roic, invested_capital, ebitda_margin, ebitda, net_debt, net_debt_incl_leases, net_debt_to_ebitda, ev_to_ebitda, current_ratio]
+    exclude_metrics: [roic, invested_capital, ebitda_margin, ebitda, ebitda_after_leases, net_debt, net_debt_incl_leases, net_debt_to_ebitda, ev_to_ebitda, current_ratio]
     metrics: []  # TODO: объём торгов, комиссионные доходы, доля процентных доходов
 
   - id: marketplaces
@@ -221,7 +217,6 @@ industries:
       keywords: [лесозаготовка, пиломатериалы, фанера, целлюлоза, бумага, мешки, лесопиление]
     common_groups: [growth, profitability, cash_flow, leverage, liquidity, turnover, market]
     exclude_metrics: []
-    notes: Высокая долговая нагрузка у Сегежи; при EBITDA ≤ 0 Долг/EBITDA не считать.
     metrics:
       - {id: production_volume, name: Объёмы производства по продуктам, kind: disclosed}
       - {id: sales_volume, name: Объёмы продаж по продуктам, kind: disclosed}

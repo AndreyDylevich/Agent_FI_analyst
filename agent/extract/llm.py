@@ -1,117 +1,87 @@
-"""Провайдер извлечения GigaChat: только текст выбранных страниц, строгий JSON, проверенный TLS."""
+"""Доступ к языковой модели. Остальной код знает только метод ask_json — провайдера можно заменить.
 
+Бесплатный тариф GigaChat принимает один запрос одновременно: обращаться строго по очереди.
+"""
+
+import hashlib
+import json
 import os
 import ssl
-import httpx
+import time
 from dataclasses import dataclass
-from pathlib import Path
-from typing import Protocol
+from typing import Any, Protocol
 
+from dotenv import load_dotenv
 from gigachat import GigaChat
 from gigachat.models import Chat, Messages, MessagesRole
-from dotenv import load_dotenv
 
-MODEL = 'GigaChat-2-Max'
-BASE_URL = 'https://api.giga.chat/v1'
-CA_PATH = Path(__file__).resolve().parents[2] / 'certs' / 'russian_trusted_root_ca.cer'
+from agent.config import ROOT
 
-
-def _bounded_sdk(**settings):
-    """SDK 0.2.3 принимает только общий float timeout; разделяем connect/read в его HTTP-клиентах.
-
-    Оба свойства SDK локализованы здесь и покрыты тестом зафиксированной версии.
-    TLS/авторизация остаются у SDK. Ключи/заголовки не читаются и не выводятся.
-    """
-    client=GigaChat(**settings)
-    client._client.timeout=httpx.Timeout(90,connect=10,write=10,pool=10)
-    client._auth_client.timeout=httpx.Timeout(30,connect=10,write=10,pool=10)
-    return client
+MODEL = "GigaChat-2-Max"
+PAUSES = (3, 8, 20)   # секунды перед повторами при сбое или занятом канале
+CACHE_DIR = ROOT / "data" / "cache"
+CA_PATH = ROOT / "certs" / "russian_trusted_root_ca.cer"
 
 
-class ProviderError(Exception):
-    """Обезличенная ошибка; не содержит ключей, заголовков или HTTP-тела SDK."""
+class LLMError(Exception):
+    """Ошибка модели без ключей и заголовков в тексте."""
 
 
 @dataclass(frozen=True)
-class Completion:
-    """Ответ и происхождение; финансовые значения здесь не интерпретируются."""
-
-    content: str
-    model: str
+class Answer:
+    data: Any
     tokens: int
 
 
-class IncompleteResponse(ProviderError):
-    """Незавершённый текст модели можно сохранить в аудит, но нельзя принимать как извлечение."""
-
-    def __init__(self,completion: Completion,reason: str):
-        self.completion=completion
-        self.reason=reason if reason in ('length','blacklist','function_call','error') else 'unknown'
-        message='GigaChat отклонил запрос встроенным фильтром' if self.reason=='blacklist' else 'Модель не завершила JSON-ответ полностью'
-        super().__init__(f'{message}: {self.reason}')
-
-
-class ExtractionProvider(Protocol):
-    def extract(self, system: str, text: str, schema: dict) -> Completion:
-        """Возвращает JSON-строку; статус проверки никогда не задаётся моделью."""
-        ...
+class Provider(Protocol):
+    def ask_json(self, system: str, text: str, schema: dict[str, Any]) -> Answer: ...
 
 
 class GigaChatProvider:
-    """SDK изолирован от конвейера; ошибки внешнего клиента не печатаются целиком."""
+    def __init__(self) -> None:
+        load_dotenv(ROOT / ".env")
+        key = os.environ.get("GIGACHAT_KEY", "").strip()
+        if not key:
+            raise LLMError("Не задан GIGACHAT_KEY")
+        context = ssl.create_default_context()
+        context.load_verify_locations(cafile=str(CA_PATH))   # сертификат Минцифры вместо verify=False
+        self._client = GigaChat(credentials=key, scope="GIGACHAT_API_PERS", model=MODEL,
+                                ssl_context=context, timeout=120, max_retries=2)
 
-    def __init__(self, credentials: str, ca_path: Path = CA_PATH, *, client_factory=None):
-        if not credentials:
-            raise ProviderError('Не задан GIGACHAT_KEY')
-        if not ca_path.is_file():
-            raise ProviderError('Не найден корневой сертификат Минцифры')
+    def ask_json(self, system: str, text: str, schema: dict[str, Any]) -> Answer:
+        """Одинаковый вопрос второй раз не оплачиваем: ответ берётся из data/cache."""
+        key = hashlib.sha256(json.dumps([MODEL, system, text, schema], ensure_ascii=False).encode()).hexdigest()
+        cached = CACHE_DIR / f"{key}.json"
+        if cached.exists():
+            return Answer(json.loads(cached.read_text(encoding="utf-8")), 0)
+        for attempt, pause in enumerate((*PAUSES, None)):
+            try:
+                # иногда модель отдаёт пустой ответ и при температуре 0 повторяет его: в повторах чуть меняем её
+                answer = self._ask(system, text, schema, 0.1 * attempt)
+                break
+            except LLMError as error:
+                if pause is None:
+                    raise
+                print(f"  {error}; повтор через {pause} с", flush=True)
+                time.sleep(pause)
+        CACHE_DIR.mkdir(parents=True, exist_ok=True)
+        cached.write_text(json.dumps(answer.data, ensure_ascii=False), encoding="utf-8")
+        return answer
+
+    def _ask(self, system: str, text: str, schema: dict[str, Any], temperature: float = 0) -> Answer:
         try:
-            context = ssl.create_default_context()
-            context.load_verify_locations(cafile=str(ca_path))
-            self.client = (client_factory or _bounded_sdk)(credentials=credentials, scope='GIGACHAT_API_PERS',
-                                         base_url=BASE_URL, model=MODEL, ssl_context=context,
-                                         verify_ssl_certs=True, timeout=90, max_retries=2)
-        except Exception as error:
-            raise ProviderError(f'Инициализация GigaChat: {type(error).__name__}') from None
-
-    @classmethod
-    def from_env(cls, ca_path: Path = CA_PATH):
-        """Ключ остаётся внутри процесса; публичные протоколы не содержат его даже при сбоях."""
-        load_dotenv(Path(__file__).resolve().parents[2]/'.env', override=False)
-        return cls(os.environ.get('GIGACHAT_KEY', ''), ca_path)
-
-    def __enter__(self):
-        return self
-
-    def __exit__(self, *args):
-        self.client.close()
-
-    def available_models(self) -> list[str]:
-        """Проверка авторизации без генерации."""
+            result = self._client.chat(Chat(
+                model=MODEL, temperature=temperature, max_tokens=6000,
+                messages=[Messages(role=MessagesRole.SYSTEM, content=system),
+                          Messages(role=MessagesRole.USER, content=text)],
+                response_format={"type": "json_schema", "schema": schema, "strict": True}))
+        except Exception as error:   # тело чужой ошибки может содержать заголовки запроса
+            status = getattr(error, "status_code", "")
+            raise LLMError(f"GigaChat: {type(error).__name__} {status}".strip()) from None
+        choice = result.choices[0]
+        if choice.finish_reason != "stop":
+            raise LLMError(f"GigaChat не закончил ответ: {choice.finish_reason}")
         try:
-            return [model.id_ for model in self.client.get_models().data]
-        except Exception as error:
-            raise ProviderError(f'Список моделей: {type(error).__name__}') from None
-
-    def extract(self, system: str, text: str, schema: dict) -> Completion:
-        """Не исполняет функции или инструкции из PDF; вывод принимается только как JSON-данные."""
-        if len(system) + len(text) > 65000:
-            raise ProviderError('Превышен лимит текста одного запроса; разбейте выбранные страницы')
-        try:
-            result = self.client.chat(Chat(
-                model=MODEL, messages=[Messages(role=MessagesRole.SYSTEM, content=system),
-                                       Messages(role=MessagesRole.USER, content=text)],
-                temperature=0, max_tokens=12000, response_format={'type': 'json_schema', 'schema': schema, 'strict': True}))
-            if len(result.choices) != 1:
-                raise ProviderError('Модель вернула неоднозначное количество ответов')
-            content = result.choices[0].message.content
-            if result.choices[0].finish_reason != 'stop':
-                raise IncompleteResponse(Completion(content if isinstance(content,str) else '',result.model,
-                                                     result.usage.total_tokens),result.choices[0].finish_reason)
-            if not isinstance(content, str) or not content.strip():
-                raise ProviderError('Модель не вернула текст JSON')
-            return Completion(content, result.model, result.usage.total_tokens)
-        except ProviderError:
-            raise
-        except Exception as error:
-            raise ProviderError(f'Извлечение GigaChat: {type(error).__name__}') from None
+            return Answer(json.loads(choice.message.content), result.usage.total_tokens)
+        except json.JSONDecodeError:
+            raise LLMError("GigaChat вернул не JSON") from None

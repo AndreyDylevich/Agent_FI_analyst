@@ -1,0 +1,251 @@
+"""Обработка одного отчёта МСФО: PDF → извлечение → проверки → база. Одинакова для всех компаний."""
+
+import hashlib
+import re
+import sqlite3
+from dataclasses import dataclass, field, replace
+from datetime import date
+from decimal import Decimal
+from pathlib import Path
+
+from agent.checks import accounting
+from agent.config import is_stock, line_items
+from agent.extract.llm import LLMError, Provider
+from agent.extract.layout import NUMBER, label_totals, two_columns
+from agent.extract.pdf_text import Page, find_pages, flat, ocr, read_pdf
+from agent.extract.statements import ROW_END, Extracted, Rejected, extract, parse_number
+from agent.metrics.data import normalize_money
+
+MONTHS = {"марта": 3, "июня": 6, "сентября": 9, "декабря": 12}
+KINDS = {3: "Q1", 6: "H1", 9: "9M", 12: "FY"}
+LAST_DAY = {3: 31, 6: 30, 9: 30, 12: 31}
+UNITS = {r"в тысячах|тыс\.? ?руб": "тыс. руб.", r"в миллионах|млн\.? ?руб": "млн руб."}
+FOREIGN = r"(?:в тысячах|в миллионах|тыс\.?|млн\.?) (?:долл|евро|юан)"
+RETRY_DPI = 400   # повторное распознавание страницы скана, если равенство не сошлось
+
+
+@dataclass
+class Report:
+    """Результат обработки одного файла."""
+
+    path: Path
+    end: date
+    unit: str
+    rows: dict[str, Extracted]
+    rejected: list[Rejected]
+    checks: list[tuple[str, accounting.CheckResult]] = field(default_factory=list)
+    ocr: bool = False
+    tokens: int = 0
+    notes: list[str] = field(default_factory=list)   # оговорки к отчёту
+
+    @property
+    def kind(self) -> str:
+        return KINDS[self.end.month]
+
+    @property
+    def missing_core(self) -> list[str]:
+        return [k for k, v in line_items().items() if v.get("core") and k not in self.rows]
+
+
+def detect_end(pages: list[Page]) -> date:
+    """Отчётная дата — первая полная дата конца квартала в начале документа либо «за 2025 год»."""
+    text = flat(" ".join(p.text for p in pages[:6]))
+    dated = re.search(r"(30|31) (марта|июня|сентября|декабря) (20\d{2})", text)
+    yearly = re.search(r"за (20\d{2}) год", text)
+    if yearly and (not dated or yearly.start() < dated.start()):
+        return date(int(yearly[1]), 12, 31)
+    if not dated:
+        raise ValueError("Не удалось определить отчётную дату")
+    month = MONTHS[dated[2]]
+    return date(int(dated[3]), month, LAST_DAY[month])
+
+
+def detect_unit(pages: list[Page]) -> str:
+    text = flat(" ".join(p.text for p in pages))
+    if re.search(FOREIGN, text):
+        raise ValueError("Отчёт не в рублях — нужна рублёвая версия")
+    found = {unit for pattern, unit in UNITS.items() if re.search(pattern, text)}
+    if len(found) != 1:
+        raise ValueError(f"Не удалось однозначно определить единицу измерения: {found or 'не указана'}")
+    return found.pop()
+
+
+def process(path: Path, provider: Provider) -> Report:
+    pages = read_pdf(path)
+    end = detect_end(pages)
+    forms = find_pages(pages)
+    empty = [name for name in ("balance", "income", "cash_flow") if not forms[name]]
+    if empty:
+        raise ValueError(f"Не найдены формы: {', '.join(empty)}")
+    forms = {name: prepare(name, group, end) for name, group in forms.items()}
+    report = Report(path, end, detect_unit(forms["balance"]), {}, [], ocr=any(p.ocr for group in forms.values() for p in group))
+    for source, group in forms.items():
+        if not group:
+            continue
+        rows, rejected, tokens = extract(source, group, provider)
+        report.rows |= {r.item_id: r for r in rows}
+        report.rejected += rejected
+        report.tokens += tokens
+    if "interest_expense" not in report.rows:
+        # итог в примечании бывает без подписи; та же сумма часто есть в корректировках ОДДС
+        try:
+            rows, _, tokens = extract("cash_flow", forms["cash_flow"], provider, only={"interest_expense"})
+        except LLMError:
+            rows, tokens = [], 0   # вопрос дополнительный: его сбой не должен останавливать отчёт
+        report.rows |= {r.item_id: r for r in rows}
+        report.tokens += tokens
+    if "interest_expense" not in report.rows and {"interest_expense_loans", "lease_interest_expense"} <= report.rows.keys():
+        report.notes.append("Общего итога процентных расходов в отчёте нет: взята сумма процентов по займам и по аренде")
+    report.checks = run_checks(report)
+    if report.ocr:
+        reread(report, forms, provider)
+    report.notes += fx_in_operating_profit(report, forms["income"]) + mixed_impairment(report, forms["income"])
+    return report
+
+
+def prepare(source: str, group: list[Page], end: date) -> list[Page]:
+    """Две колонки нужных периодов; в балансе — подписи у безымянных итогов разделов."""
+    pages = [two_columns(page, end, strict=not source.startswith("note")) for page in group]
+    return [label_totals(page) for page in pages] if source == "balance" else pages
+
+
+def reread(report: Report, forms: dict[str, list[Page]], provider: Provider) -> None:
+    """Скан: равенство не сошлось — распознаём страницы этой формы заново в другом разрешении.
+
+    Числа не подбираются: новое чтение принимается, только если расхождений стало меньше."""
+    def failed(checks: list) -> set[str]:
+        return {name for _, r in checks if r.status == accounting.MISMATCH
+                for name in [n for _, n in r.rule.terms] + [r.rule.total]}
+
+    items = line_items()
+    for source in ("balance", "income", "cash_flow"):
+        wrong = [k for k in failed(report.checks) if items[k]["source"] == source]
+        group = [p for p in forms[source] if p.ocr]
+        if not wrong or not group:
+            continue
+        again = [replace(p, text=ocr(report.path, p.number, RETRY_DPI)) for p in group]
+        rows, _, tokens = extract(source, prepare(source, again, report.end), provider)
+        report.tokens += tokens
+        trial = replace(report, rows=report.rows | {r.item_id: r for r in rows})
+        trial.checks = run_checks(trial)
+        count = [sum(r.status == accounting.MISMATCH for _, r in checks) for checks in (report.checks, trial.checks)]
+        if count[1] < count[0]:
+            changed = [items[k]["name"] for k, r in trial.rows.items() if k in report.rows
+                       and (r.current, r.previous) != (report.rows[k].current, report.rows[k].previous)]
+            report.rows, report.checks = trial.rows, trial.checks
+            report.notes.append(f"Скан прочитан повторно, исправлено чтение статей: {', '.join(changed) or 'добавлены недостающие'}")
+
+
+def mixed_impairment(report: Report, pages: list[Page]) -> list[str]:
+    """Обесценение одной строкой с другими расходами: в EBITDA не возвращаем, но предупреждаем."""
+    for page in pages:
+        lines = page.text.splitlines()
+        for index, line in enumerate(lines):
+            for row in lines[index:index + 3] if "обесценени" in flat(line) else []:
+                numbers = [parse_number(n) for n in NUMBER.findall(row)][-2:]
+                if len(numbers) == 2 and numbers[0] and ROW_END.search(row):
+                    label = flat(" ".join(lines[index:lines.index(row, index) + 1]))
+                    if re.search(r"обесценени.*\bи (другие|прочие)", label):
+                        return [f"Обесценение показано вместе с другими расходами ({abs(numbers[0] or 0):,} {report.unit}) "
+                                "и в EBITDA не возвращено: без него EBITDA была бы выше".replace(",", " ", 1)]
+                    break
+    return []
+
+
+def fx_in_operating_profit(report: Report, pages: list[Page]) -> list[str]:
+    """Курсовые разницы выше строки операционной прибыли попадают в EBITDA — об этом нужна оговорка."""
+    profit = report.rows.get("operating_profit")
+    page = next((p for p in pages if profit and p.number == profit.page), None)
+    if page is None:
+        return []
+    lines = page.text.splitlines()[:profit.line]
+    for index, line in enumerate(lines):
+        if "курсов" in flat(line):
+            for row in lines[index:index + 3]:   # подпись бывает в две-три строки
+                numbers = [parse_number(n) for n in NUMBER.findall(row)][-2:]
+                if len(numbers) == 2 and ROW_END.search(row):
+                    now, before = (f"{n:,}".replace(",", " ") if n is not None else "—" for n in numbers)
+                    return [f"Курсовые разницы входят в операционную прибыль и EBITDA: {now} {report.unit} "
+                            f"(год назад {before})"]
+    return []
+
+
+def columns(report: Report) -> dict[str, dict[str, Decimal | None]]:
+    """Значения двух колонок со знаками по словарю статей (расходы — положительные), в единицах отчёта."""
+    items = line_items()
+
+    def normal(item_id: str, value: Decimal | None) -> Decimal | None:
+        return abs(value) if value is not None and items[item_id]["sign"] == "outflow" else value
+
+    return {"current": {k: normal(k, r.current) for k, r in report.rows.items()},
+            "previous": {k: normal(k, r.previous) for k, r in report.rows.items()}}
+
+
+def run_checks(report: Report) -> list[tuple[str, accounting.CheckResult]]:
+    rules = accounting.BALANCE_RULES + accounting.FLOW_RULES
+    return [(column, r) for column, values in columns(report).items() for r in accounting.check_all(rules, values)]
+
+
+def _statuses(report: Report, column: str) -> dict[str, str]:
+    """Статья из несошедшегося равенства — «расхождение» и в расчёты не идёт.
+
+    Текст PDF сверен дословно, поэтому остальное — «проверено_авто». Для скана дословная сверка доказывает
+    меньше (цифру могло исказить распознавание), поэтому там нужна подтверждающая проверка равенством."""
+    status = {k: "не_проверено" if report.ocr else "проверено_авто" for k in report.rows}
+    results = [r for name, r in report.checks if name == column]
+    for wanted, value in ((accounting.OK, "проверено_авто"), (accounting.MISMATCH, "расхождение")):
+        for r in results:
+            if r.status == wanted:
+                for name in [n for _, n in r.rule.terms] + [r.rule.total]:
+                    if name in status:
+                        status[name] = value
+    return status
+
+
+def _cash_section(report: Report, row: Extracted) -> str | None:
+    """Раздел ОДДС — по положению строки относительно итогов разделов."""
+    if line_items()[row.item_id]["statement"] != "cash_flow" or row.item_id != "interest_paid":
+        return None
+    place = (row.page, row.line)
+    for total, section in (("cfo", "operating"), ("cfi", "investing"), ("cff", "financing")):
+        if total in report.rows and place <= (report.rows[total].page, report.rows[total].line):
+            return section
+    return None
+
+
+def save(conn: sqlite3.Connection, company_id: int, report: Report, *, url: str, source: str) -> int:
+    """Записывает документ и значения. Повторная обработка того же файла ничего не дублирует."""
+    sha = hashlib.sha256(report.path.read_bytes()).hexdigest()
+    known = conn.execute("SELECT id FROM documents WHERE sha256 = ? AND company_id = ?", (sha, company_id)).fetchone()
+    if known and conn.execute("SELECT 1 FROM source_values WHERE document_id = ?", (known["id"],)).fetchone():
+        return known["id"]
+    items, year = line_items(), report.end.year
+    start = date(year, 1, 1)
+    with conn:
+        document_id = known["id"] if known else conn.execute(
+            "INSERT INTO documents (company_id, url, sha256, title, doc_type, standard, period_start, period_end, "
+            "period_type, status, source, local_path) VALUES (?, ?, ?, ?, 'ifrs', 'IFRS', ?, ?, ?, 'extracted', ?, ?)",
+            (company_id, url, sha, report.path.name, str(start), str(report.end), report.kind, source,
+             report.path.name)).lastrowid
+        for column in ("current", "previous"):
+            statuses = _statuses(report, column)
+            shift = 0 if column == "current" else 1
+            for item_id, row in report.rows.items():
+                value = getattr(row, column)
+                if value is None or item_id in ("cash_opening", "cash_closing"):
+                    continue   # остатки ОДДС нужны только для проверки движения денег
+                if is_stock(items[item_id]):
+                    # сравнительная колонка баланса — всегда 31 декабря прошлого года
+                    begin, end, kind = None, report.end if not shift else date(year - 1, 12, 31), None
+                else:
+                    begin, end, kind = start.replace(year=year - shift), report.end.replace(year=year - shift), report.kind
+                conn.execute(
+                    "INSERT INTO source_values (company_id, item_id, original_name, value, unit, value_norm, currency, "
+                    "cash_flow_section, period_start, period_end, period_type, standard, scope, document_id, source, "
+                    "location, extracted_by, check_status) VALUES (?, ?, ?, ?, ?, ?, 'RUB', ?, ?, ?, ?, 'IFRS', "
+                    "'group', ?, ?, ?, 'gigachat', ?)",
+                    (company_id, item_id, row.label, str(value), report.unit,
+                     str(normalize_money(str(value), report.unit, items[item_id]["sign"])), _cash_section(report, row),
+                     str(begin) if begin else None, str(end), kind, document_id, source, f"стр. {row.page}",
+                     statuses[item_id]))
+    return document_id

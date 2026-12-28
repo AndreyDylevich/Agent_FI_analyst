@@ -115,25 +115,25 @@ def test_ebitda_required_input_missing():
 
 def test_net_debt_to_ebitda_value_and_explanation():
     # 412 300 / 151 800 = 2,7160… → 2,72; значение хранится без округления
-    r = evaluate("net_debt_to_ebitda", {"net_debt": mln("412300"), "ebitda": mln("151800")})
+    r = evaluate("net_debt_to_ebitda", {"net_debt": mln("412300"), "ebitda_after_leases": mln("151800")})
     assert r.value == Decimal("412300") / Decimal("151800")
     assert r.value != Decimal("2.72")
-    assert r.explanation == "Чистый долг / EBITDA = 412 300,0 / 151 800,0 = 2,72 (суммы в млн руб.)"
+    assert r.explanation == "Чистый долг / EBITDA (без аренды) = 412 300,0 / 151 800,0 = 2,72 (суммы в млн руб.)"
 
 
 @pytest.mark.parametrize("ebitda", ["0", "-5000"])
 def test_net_debt_to_ebitda_not_applicable_when_ebitda_not_positive(ebitda):
-    r = evaluate("net_debt_to_ebitda", {"net_debt": mln("1000"), "ebitda": mln(ebitda)})
+    r = evaluate("net_debt_to_ebitda", {"net_debt": mln("1000"), "ebitda_after_leases": mln(ebitda)})
     assert r.status is Status.NOT_APPLICABLE
     assert r.value is None
-    assert "EBITDA ≤ 0" in r.reason
+    assert "EBITDA после аренды ≤ 0" in r.reason
 
 
 # ---------- Правила периода по входам ----------
 
 def test_period_rules_are_per_input():
     d = get("net_debt_to_ebitda")
-    assert d.inputs == {"net_debt": PeriodRule.AT_DATE, "ebitda": PeriodRule.LTM}
+    assert d.inputs == {"net_debt": PeriodRule.AT_DATE, "ebitda_after_leases": PeriodRule.LTM}
     assert d.result_period is PeriodRule.AT_DATE
     assert get("ebitda").result_period is PeriodRule.FLOW
     assert get("ebitda").optional_inputs == {"impairment_noncurrent": PeriodRule.FLOW}

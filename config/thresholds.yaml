@@ -18,14 +18,14 @@ quantitative:
     message: Чистый долг / EBITDA LTM вырос более чем на 1,0x год к году
 
   - id: interest_coverage_low
-    metric: interest_coverage
+    metric: ebitda_interest_coverage
     condition: lt
     threshold: "2.0"
     severity: warning
     message: EBITDA / проценты ниже 2,0x
 
   - id: interest_coverage_critical
-    metric: interest_coverage
+    metric: ebitda_interest_coverage
     condition: lt
     threshold: "1.0"
     severity: critical
@@ -48,7 +48,7 @@ quantitative:
   - id: short_term_debt_share_high
     metric: short_term_debt_share
     condition: gt
-    threshold: "0.5"
+    threshold: "50"   # показатель считается в процентах
     severity: warning
     message: Доля краткосрочного долга выше 50%
 

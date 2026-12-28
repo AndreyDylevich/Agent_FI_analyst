@@ -214,30 +214,6 @@ def test_save_keeps_interest_source_even_when_correction_is_zero(tmp_path):
     conn.close()
 
 
-def test_old_schema_can_be_loaded_without_guessing_classification(tmp_path):
-    import sqlite3
-    from pathlib import Path
-
-    path = tmp_path / 'legacy.db'
-    old = sqlite3.connect(path)
-    old.row_factory = sqlite3.Row
-    old.executescript((Path(__file__).parent / 'fixtures' / 'schema_v1.sql').read_text())
-    old.execute("INSERT INTO companies (id, ticker, name) VALUES (1, 'TEST', 'Тест')")
-    for f in sample():
-        old.execute(
-            'INSERT INTO source_values (id, company_id, item_id, value, unit, currency, period_start, '
-            'period_end, period_type, standard, scope, source, extracted_by) '
-            "VALUES (?, 1, ?, ?, 'руб.', 'RUB', ?, ?, ?, 'IFRS', 'group', 'ir_page', 'manual')",
-            (f.source_id, f.item_id, str(f.value), f.start.isoformat(), f.end.isoformat(), f.period_type))
-    loaded = load_facts(old, company_id=1, standard='IFRS', scope='group', segment_name=None,
-                        line_items=config.line_items())
-    assert all(f.cash_flow_section is None for f in loaded)
-    assert engine(loaded).calculate('fcf_to_equity', FY).result.status is Status.INSUFFICIENT_DATA
-    # Чтение старой базы само по себе не запускает миграцию и не создаёт выдуманную классификацию.
-    assert 'cash_flow_section' not in {r['name'] for r in old.execute('PRAGMA table_info(source_values)')}
-    old.close()
-
-
 def test_cash_flow_section_cannot_be_attached_to_balance_article(tmp_path):
     conn = db.init_db(tmp_path / 'invalid.db')
     conn.execute("INSERT INTO companies (id, ticker, name) VALUES (1, 'TEST', 'Тест')")

@@ -1,971 +1,538 @@
-# Канонические статьи отчётности: id → синонимы в МСФО (рус./англ.) и коды РСБУ (Приказ Минфина №66н).
+# Канонические статьи отчётности — единый словарь для ВСЕХ компаний. Правил под конкретную компанию здесь нет.
 #
-# statement:    balance / income / cash_flow / equity
-# source_forms: формы, где фактически раскрыта статья (если отличаются от statement).
-# sign:         как хранить нормализованное значение (value_norm):
-#                 natural — со знаком, как по смыслу статьи (прибыль может быть отрицательной);
-#                 outflow — расход / отток хранится положительной величиной (в отчёте часто в скобках);
-#               исходное значение (value) — всегда как в отчёте.
-# rsbu_codes:   строки форм РСБУ; пусто — в основных формах РСБУ статьи нет.
-# component_of: необязательная составляющая другой статьи (для проверки сумм, agent/checks/validate.py).
-#               "debt" = debt_long_term + debt_short_term.
+# statement  — экономическая категория: balance / income / cash_flow
+# source     — где искать в МСФО: balance / income / cash_flow или примечание (note_interest, note_leases)
+# section    — раздел баланса, где должна стоять строка (у долга и аренды названия в разделах одинаковые)
+# value_kind — stock (остаток на дату) или flow (за период)
+# sign       — natural: знак сохраняется (прибыль, денежный поток); outflow: расход/выплата хранится положительной
+# rsbu_codes — строки форм РСБУ (Приказ Минфина №66н); пусто — отдельной строки нет
+# core       — true: без статьи отчёт считается неполным, агент сообщает о пропуске
+# hint       — уточнение для модели, чтобы не спутать похожие строки
 # Отсутствующая статья — None, не 0.
 
 items:
   # ---------- Баланс ----------
   - id: total_assets
+    name: "Итого активы"
     statement: balance
-    name: Итого активы
+    source: balance
+    value_kind: stock
     sign: natural
-    ifrs_synonyms:
-      ru: [Итого активы, Всего активы, Активы, итого]
-      en: [Total assets]
+    ru: ["Итого активы", "Всего активы"]
+    en: ["Total assets"]
     rsbu_codes: ["1600"]
+    core: true
 
   - id: non_current_assets
+    name: "Внеоборотные активы"
     statement: balance
-    name: Внеоборотные активы
+    source: balance
+    value_kind: stock
     sign: natural
-    ifrs_synonyms:
-      ru: [Итого внеоборотные активы, Долгосрочные активы]
-      en: [Total non-current assets]
+    ru: ["Итого внеоборотные активы", "Итого долгосрочные активы"]
+    en: ["Total non-current assets"]
     rsbu_codes: ["1100"]
 
-  - id: ppe
+  - id: current_assets
+    name: "Оборотные активы"
     statement: balance
-    name: Основные средства
+    source: balance
+    value_kind: stock
     sign: natural
-    ifrs_synonyms:
-      ru: [Основные средства]
-      en: [Property, plant and equipment]
+    ru: ["Итого оборотные активы", "Итого краткосрочные активы"]
+    en: ["Total current assets"]
+    rsbu_codes: ["1200"]
+    core: true
+
+  - id: ppe
+    name: "Основные средства"
+    statement: balance
+    source: balance
+    value_kind: stock
+    sign: natural
+    ru: ["Основные средства"]
+    en: ["Property, plant and equipment"]
     rsbu_codes: ["1150"]
 
   - id: right_of_use_assets
+    name: "Активы в форме права пользования"
     statement: balance
-    name: Активы в форме права пользования
+    source: balance
+    value_kind: stock
     sign: natural
-    ifrs_synonyms:
-      ru: [Активы в форме права пользования, Права пользования активами]
-      en: [Right-of-use assets]
+    ru: ["Активы в форме права пользования", "Право пользования активами"]
+    en: ["Right-of-use assets"]
     rsbu_codes: []
 
   - id: intangible_assets
+    name: "Нематериальные активы (без гудвила)"
     statement: balance
-    name: Нематериальные активы
+    source: balance
+    value_kind: stock
     sign: natural
-    ifrs_synonyms:
-      ru: [Нематериальные активы]
-      en: [Intangible assets]
+    ru: ["Нематериальные активы", "Прочие нематериальные активы"]
+    en: ["Intangible assets"]
     rsbu_codes: ["1110"]
+    hint: "Гудвил — отдельная статья, не складывать."
 
   - id: goodwill
+    name: "Гудвил"
     statement: balance
-    name: Гудвил
+    source: balance
+    value_kind: stock
     sign: natural
-    ifrs_synonyms:
-      ru: [Гудвил, Деловая репутация]
-      en: [Goodwill]
+    ru: ["Гудвил"]
+    en: ["Goodwill"]
     rsbu_codes: []
 
-  - id: current_assets
-    statement: balance
-    name: Оборотные активы
-    sign: natural
-    ifrs_synonyms:
-      ru: [Итого оборотные активы, Краткосрочные активы, Итого краткосрочные активы]
-      en: [Total current assets]
-    rsbu_codes: ["1200"]
-
   - id: inventories
+    name: "Запасы"
     statement: balance
-    name: Запасы
+    source: balance
+    value_kind: stock
     sign: natural
-    ifrs_synonyms:
-      ru: [Запасы, Товарно-материальные запасы]
-      en: [Inventories]
+    ru: ["Запасы", "Товарно-материальные запасы"]
+    en: ["Inventories"]
     rsbu_codes: ["1210"]
 
   - id: trade_receivables
+    name: "Дебиторская задолженность (краткосрочная)"
     statement: balance
-    name: Дебиторская задолженность
+    source: balance
+    section: current_assets
+    value_kind: stock
     sign: natural
-    ifrs_synonyms:
-      ru: [Торговая и прочая дебиторская задолженность, Дебиторская задолженность]
-      en: [Trade and other receivables, Trade receivables]
+    ru: ["Торговая и прочая дебиторская задолженность"]
+    en: ["Trade and other receivables"]
     rsbu_codes: ["1230"]
+    hint: "Только из раздела оборотных активов."
 
   - id: short_term_investments
+    name: "Краткосрочные финансовые вложения"
     statement: balance
-    name: Краткосрочные финансовые вложения (включая депозиты)
+    source: balance
+    section: current_assets
+    value_kind: stock
     sign: natural
-    ifrs_synonyms:
-      ru: [Краткосрочные финансовые вложения, Краткосрочные инвестиции, Прочие финансовые активы краткосрочные]
-      en: [Short-term investments, Other current financial assets]
+    ru: ["Краткосрочные финансовые вложения", "Краткосрочные инвестиции", "Краткосрочные депозиты"]
+    en: ["Short-term investments"]
     rsbu_codes: ["1240"]
-
-  - id: short_term_deposits
-    statement: balance
-    name: Краткосрочные депозиты
-    sign: natural
-    notes: В чистый долг не входят (CLAUDE.md, раздел 7) — хранятся отдельно.
-    ifrs_synonyms:
-      ru: [Краткосрочные депозиты, Банковские депозиты]
-      en: [Short-term deposits, Bank deposits]
-    rsbu_codes: []
+    hint: "Не включать банковские кредиты, выданные клиентам банка группы."
 
   - id: cash_and_equivalents
+    name: "Денежные средства и эквиваленты"
     statement: balance
-    name: Денежные средства и их эквиваленты
+    source: balance
+    value_kind: stock
     sign: natural
-    ifrs_synonyms:
-      ru: [Денежные средства и их эквиваленты, Денежные средства и эквиваленты денежных средств]
-      en: [Cash and cash equivalents]
+    ru: ["Денежные средства и их эквиваленты"]
+    en: ["Cash and cash equivalents"]
     rsbu_codes: ["1250"]
+    core: true
 
   - id: equity_total
+    name: "Итого капитал"
     statement: balance
-    name: Итого капитал
+    source: balance
+    value_kind: stock
     sign: natural
-    ifrs_synonyms:
-      ru: [Итого капитал, Итого собственный капитал, Капитал и резервы]
-      en: [Total equity]
+    ru: ["Итого капитал", "Итого собственный капитал", "Дефицит капитала"]
+    en: ["Total equity"]
     rsbu_codes: ["1300"]
+    core: true
+    hint: "Вместе с неконтролирующими долями. Скобки означают отрицательный капитал."
 
   - id: equity_parent
+    name: "Капитал акционеров материнской компании"
     statement: balance
-    name: Капитал акционеров материнской компании
+    source: balance
+    value_kind: stock
     sign: natural
-    ifrs_synonyms:
-      ru: [Капитал, приходящийся на акционеров материнской компании, Капитал акционеров Компании]
-      en: [Equity attributable to owners of the parent, Equity attributable to shareholders of the Company]
+    ru: ["Капитал, относящийся к акционерам компании", "Капитал акционеров Компании"]
+    en: ["Equity attributable to owners of the parent"]
     rsbu_codes: []
 
   - id: non_controlling_interests
+    name: "Неконтролирующие доли"
     statement: balance
-    name: Неконтролирующие доли
+    source: balance
+    value_kind: stock
     sign: natural
-    ifrs_synonyms:
-      ru: [Неконтролирующие доли участия, Доля неконтролирующих акционеров]
-      en: [Non-controlling interests]
+    ru: ["Неконтролирующие доли участия", "Доля неконтролирующих акционеров"]
+    en: ["Non-controlling interests"]
     rsbu_codes: []
 
   - id: non_current_liabilities
+    name: "Долгосрочные обязательства"
     statement: balance
-    name: Долгосрочные обязательства
+    source: balance
+    value_kind: stock
     sign: natural
-    ifrs_synonyms:
-      ru: [Итого долгосрочные обязательства]
-      en: [Total non-current liabilities]
+    ru: ["Итого долгосрочные обязательства"]
+    en: ["Total non-current liabilities"]
     rsbu_codes: ["1400"]
-
-  - id: debt_long_term
-    statement: balance
-    name: Долгосрочные кредиты, займы и облигации
-    sign: natural
-    notes: Без аренды. Кредиты + займы + облигации, долгосрочная часть.
-    ifrs_synonyms:
-      ru: [Долгосрочные кредиты и займы, Кредиты и займы (долгосрочные), Долгосрочные заёмные средства]
-      en: [Long-term borrowings, Non-current borrowings, Loans and borrowings, non-current]
-    rsbu_codes: ["1410"]
-
-  - id: lease_liabilities_long
-    statement: balance
-    name: Долгосрочные обязательства по аренде
-    sign: natural
-    ifrs_synonyms:
-      ru: [Долгосрочные обязательства по аренде, Обязательства по аренде (долгосрочные)]
-      en: [Non-current lease liabilities, Lease liabilities, non-current]
-    rsbu_codes: []
+    core: true
 
   - id: current_liabilities
+    name: "Краткосрочные обязательства"
     statement: balance
-    name: Краткосрочные обязательства
+    source: balance
+    value_kind: stock
     sign: natural
-    ifrs_synonyms:
-      ru: [Итого краткосрочные обязательства]
-      en: [Total current liabilities]
+    ru: ["Итого краткосрочные обязательства"]
+    en: ["Total current liabilities"]
     rsbu_codes: ["1500"]
+    core: true
+
+  - id: debt_long_term
+    name: "Долгосрочные кредиты, займы и облигации"
+    statement: balance
+    source: balance
+    section: non_current_liabilities
+    value_kind: stock
+    sign: natural
+    ru: ["Кредиты и займы", "Долговые обязательства", "Заемные средства"]
+    en: ["Loans and borrowings"]
+    rsbu_codes: ["1410"]
+    core: true
+    hint: "Только из раздела долгосрочных обязательств; без аренды и без средств клиентов банка."
 
   - id: debt_short_term
+    name: "Краткосрочные кредиты, займы и облигации"
     statement: balance
-    name: Краткосрочные кредиты, займы и облигации
+    source: balance
+    section: current_liabilities
+    value_kind: stock
     sign: natural
-    notes: Без аренды. Включает текущую часть долгосрочного долга.
-    ifrs_synonyms:
-      ru: [Краткосрочные кредиты и займы, Кредиты и займы (краткосрочные), Текущая часть долгосрочных кредитов и займов]
-      en: [Short-term borrowings, Current borrowings, Current portion of long-term borrowings]
+    ru: ["Кредиты и займы", "Долговые обязательства", "Краткосрочная часть долгосрочных займов"]
+    en: ["Short-term loans and borrowings"]
     rsbu_codes: ["1510"]
+    core: true
+    hint: "Только из раздела краткосрочных обязательств; без аренды и без средств клиентов банка."
+
+  - id: lease_liabilities_long
+    name: "Долгосрочные обязательства по аренде"
+    statement: balance
+    source: balance
+    section: non_current_liabilities
+    value_kind: stock
+    sign: natural
+    ru: ["Обязательства по аренде"]
+    en: ["Lease liabilities"]
+    rsbu_codes: []
+    hint: "Только из раздела долгосрочных обязательств."
 
   - id: lease_liabilities_short
+    name: "Краткосрочные обязательства по аренде"
     statement: balance
-    name: Краткосрочные обязательства по аренде
+    source: balance
+    section: current_liabilities
+    value_kind: stock
     sign: natural
-    ifrs_synonyms:
-      ru: [Краткосрочные обязательства по аренде, Текущая часть обязательств по аренде]
-      en: [Current lease liabilities, Lease liabilities, current]
+    ru: ["Обязательства по аренде"]
+    en: ["Lease liabilities"]
     rsbu_codes: []
+    hint: "Только из раздела краткосрочных обязательств."
 
   - id: trade_payables
+    name: "Кредиторская задолженность"
     statement: balance
-    name: Кредиторская задолженность
+    source: balance
+    section: current_liabilities
+    value_kind: stock
     sign: natural
-    ifrs_synonyms:
-      ru: [Торговая и прочая кредиторская задолженность, Кредиторская задолженность]
-      en: [Trade and other payables, Trade payables]
+    ru: ["Торговая и прочая кредиторская задолженность"]
+    en: ["Trade and other payables"]
     rsbu_codes: ["1520"]
+    hint: "Только из раздела краткосрочных обязательств."
 
   - id: total_equity_and_liabilities
+    name: "Итого капитал и обязательства"
     statement: balance
-    name: Итого капитал и обязательства
+    source: balance
+    value_kind: stock
     sign: natural
-    ifrs_synonyms:
-      ru: [Итого капитал и обязательства, Итого обязательства и капитал]
-      en: [Total equity and liabilities]
+    ru: ["Итого капитал и обязательства"]
+    en: ["Total equity and liabilities"]
     rsbu_codes: ["1700"]
-
-  # Составляющие долга (необязательные, из примечания «Кредиты и займы»).
-  # Сумма по долгосрочной и краткосрочной частям = debt_long_term + debt_short_term.
-  - id: bank_loans
-    statement: balance
-    name: Банковские кредиты
-    sign: natural
-    component_of: debt
-    optional: true
-    ifrs_synonyms:
-      ru: [Банковские кредиты, Кредиты банков]
-      en: [Bank loans]
-    rsbu_codes: []
-
-  - id: bonds
-    statement: balance
-    name: Облигации
-    sign: natural
-    component_of: debt
-    optional: true
-    ifrs_synonyms:
-      ru: [Облигации, Облигационные займы, Биржевые облигации]
-      en: [Bonds, Notes]
-    rsbu_codes: []
-
-  - id: other_borrowings
-    statement: balance
-    name: Прочие займы
-    sign: natural
-    component_of: debt
-    optional: true
-    ifrs_synonyms:
-      ru: [Прочие займы, Займы от связанных сторон]
-      en: [Other borrowings, Loans from related parties]
-    rsbu_codes: []
+    core: true
 
   # ---------- Отчёт о прибылях и убытках ----------
   - id: revenue
+    name: "Выручка"
     statement: income
-    name: Выручка
+    source: income
+    value_kind: flow
     sign: natural
-    ifrs_synonyms:
-      ru: [Выручка, Выручка от реализации, Выручка по договорам с покупателями]
-      en: [Revenue, Revenue from contracts with customers]
+    ru: ["Выручка", "Итого выручка"]
+    en: ["Revenue"]
     rsbu_codes: ["2110"]
+    core: true
+    hint: "Итоговая строка выручки, не выручка по видам."
 
   - id: cost_of_sales
+    name: "Себестоимость продаж"
     statement: income
-    name: Себестоимость продаж
+    source: income
+    value_kind: flow
     sign: outflow
-    ifrs_synonyms:
-      ru: [Себестоимость продаж, Себестоимость реализации]
-      en: [Cost of sales, Cost of revenue]
+    ru: ["Себестоимость реализации", "Себестоимость реализованной продукции", "Себестоимость"]
+    en: ["Cost of sales"]
     rsbu_codes: ["2120"]
+    hint: "Если в отчёте только себестоимость по видам без итога — не складывать, вернуть отсутствие."
 
   - id: gross_profit
+    name: "Валовая прибыль"
     statement: income
-    name: Валовая прибыль
+    source: income
+    value_kind: flow
     sign: natural
-    ifrs_synonyms:
-      ru: [Валовая прибыль]
-      en: [Gross profit]
+    ru: ["Валовая прибыль", "Валовый убыток"]
+    en: ["Gross profit"]
     rsbu_codes: ["2100"]
-
-  - id: selling_expenses
-    statement: income
-    name: Коммерческие расходы
-    sign: outflow
-    ifrs_synonyms:
-      ru: [Коммерческие расходы, Расходы на продажу]
-      en: [Selling expenses, Selling and distribution expenses]
-    rsbu_codes: ["2210"]
-
-  - id: admin_expenses
-    statement: income
-    name: Управленческие расходы
-    sign: outflow
-    ifrs_synonyms:
-      ru: [Общехозяйственные и административные расходы, Управленческие расходы]
-      en: [General and administrative expenses, Administrative expenses]
-    rsbu_codes: ["2220"]
+    hint: "Только если строка есть в отчёте."
 
   - id: operating_profit
+    name: "Операционная прибыль"
     statement: income
-    name: Операционная прибыль (EBIT)
+    source: income
+    value_kind: flow
     sign: natural
-    notes: >-
-      РСБУ 2200 — «прибыль (убыток) от продаж», это НЕ операционная прибыль МСФО
-      (не включает прочие доходы и расходы). Для РСБУ EBIT/EBITDA не считаем.
-    ifrs_synonyms:
-      ru: [Операционная прибыль, Прибыль от операционной деятельности, Операционный убыток]
-      en: [Operating profit, Operating income, Profit from operations]
+    ru: ["Операционная прибыль", "Операционный убыток", "Прибыль от операционной деятельности"]
+    en: ["Operating profit"]
     rsbu_codes: []
-
-  - id: d_and_a
-    statement: income
-    source_forms: [income, cash_flow]
-    name: Амортизация (ОС, НМА, права пользования)
-    sign: outflow
-    notes: Источник — ОДДС (корректировки) или примечания. В основных формах РСБУ нет.
-    ifrs_synonyms:
-      ru: [Амортизация, Износ и амортизация, Амортизация основных средств и нематериальных активов]
-      en: [Depreciation and amortisation, Depreciation and amortization, D&A]
-    rsbu_codes: []
+    core: true
 
   - id: impairment_noncurrent
+    name: "Обесценение внеоборотных активов"
     statement: income
-    name: Обесценение внеоборотных активов (в составе операционной прибыли)
+    source: income
+    value_kind: flow
     sign: outflow
-    notes: Включается в EBITDA, только если отражено в операционной прибыли и раскрыто.
-    ifrs_synonyms:
-      ru: [Обесценение основных средств, Обесценение внеоборотных активов, Обесценение гудвила]
-      en: [Impairment of property, plant and equipment, Impairment of non-current assets, Impairment of goodwill]
+    ru: ["Убыток от обесценения внеоборотных активов", "Убыток от обесценения нефинансовых активов", "Убыток от обесценения"]
+    en: ["Impairment of non-current assets"]
     rsbu_codes: []
-
-  - id: interest_income
-    statement: income
-    name: Процентные доходы
-    sign: natural
-    ifrs_synonyms:
-      ru: [Процентные доходы, Финансовые доходы]
-      en: [Interest income, Finance income]
-    rsbu_codes: ["2320"]
-
-  - id: interest_expense
-    statement: income
-    name: Процентные расходы
-    sign: outflow
-    notes: Расход по ОПУ/примечаниям; отличается от interest_paid (капитализация по IAS 23).
-    ifrs_synonyms:
-      ru: [Процентные расходы, Финансовые расходы]
-      en: [Interest expense, Finance costs]
-    rsbu_codes: ["2330"]
+    hint: "Только в составе операционной прибыли. Не ожидаемые кредитные убытки и не обесценение запасов."
 
   - id: profit_before_tax
+    name: "Прибыль до налогообложения"
     statement: income
-    name: Прибыль до налогообложения
+    source: income
+    value_kind: flow
     sign: natural
-    ifrs_synonyms:
-      ru: [Прибыль до налогообложения, Прибыль до налога на прибыль, Убыток до налогообложения]
-      en: [Profit before tax, Profit before income tax]
+    ru: ["Прибыль до налогообложения", "Убыток до налогообложения"]
+    en: ["Profit before tax"]
     rsbu_codes: ["2300"]
+    core: true
 
   - id: income_tax
-    rsbu_positive_item: income_tax_benefit
+    name: "Расход по налогу на прибыль"
     statement: income
-    name: Налог на прибыль
-    sign: outflow
-    notes: >-
-      Расход по налогу для эффективной ставки. Налоговый доход не подменять положительным расходом:
-      при его раскрытии отдельно не создавать фиктивный income_tax; для ROIC будет номинальная ставка с пометкой.
-    ifrs_synonyms:
-      ru: [Расход по налогу на прибыль, Налог на прибыль]
-      en: [Income tax expense]
-    rsbu_codes: ["2410"]
-
-  - id: income_tax_benefit
-    statement: income
-    name: Доход по налогу на прибыль
+    source: income
+    value_kind: flow
     sign: natural
-    notes: Положительная строка 2410 ГИР БО — доход по налогу, не расход; хранится отдельно.
-    ifrs_synonyms:
-      ru: [Доход по налогу на прибыль]
-      en: [Income tax benefit]
-    rsbu_codes: []
+    ru: ["Расход по налогу на прибыль", "Налог на прибыль"]
+    en: ["Income tax expense"]
+    rsbu_codes: ["2410"]
+    hint: "Расход — положительное число, налоговый доход (возмещение) — отрицательное."
 
   - id: net_profit
+    name: "Чистая прибыль"
     statement: income
-    name: Чистая прибыль
+    source: income
+    value_kind: flow
     sign: natural
-    ifrs_synonyms:
-      ru: [Чистая прибыль, Прибыль за год, Прибыль за период, Чистый убыток]
-      en: [Net profit, Profit for the year, Profit for the period]
+    ru: ["Прибыль за период", "Чистая прибыль", "Чистый убыток"]
+    en: ["Profit for the period"]
     rsbu_codes: ["2400"]
+    core: true
+    hint: "Всей группы, включая неконтролирующие доли."
 
   - id: net_profit_parent
+    name: "Чистая прибыль акционеров материнской компании"
     statement: income
-    name: Чистая прибыль акционеров материнской компании
+    source: income
+    value_kind: flow
     sign: natural
-    ifrs_synonyms:
-      ru: [Прибыль, приходящаяся на акционеров материнской компании, Акционерам Компании]
-      en: [Profit attributable to owners of the parent, Attributable to shareholders of the Company]
+    ru: ["Прибыль, относящаяся к акционерам компании"]
+    en: ["Profit attributable to owners of the parent"]
     rsbu_codes: []
+    hint: "Не прочий совокупный доход."
 
   # ---------- Отчёт о движении денежных средств ----------
-  - id: cfo
-    rsbu_cash_flow_section: operating
+  - id: d_and_a
+    name: "Амортизация"
     statement: cash_flow
-    name: Денежный поток от операционной деятельности
+    source: cash_flow
+    value_kind: flow
+    sign: outflow
+    ru: ["Амортизация", "Амортизация основных средств, нематериальных активов и активов в форме права пользования"]
+    en: ["Depreciation and amortisation"]
+    rsbu_codes: []
+    core: true
+    hint: "Полная сумма корректировки прибыли, включая права пользования."
+
+  - id: cfo
+    name: "Денежный поток от операционной деятельности (CFO)"
+    statement: cash_flow
+    source: cash_flow
+    value_kind: flow
     sign: natural
-    ifrs_synonyms:
-      ru: [Чистые денежные средства от операционной деятельности, Чистый денежный поток от операционной деятельности]
-      en: [Net cash from operating activities, Net cash generated from operating activities]
+    ru: ["Чистые денежные средства от операционной деятельности", "Чистый приток от операционной деятельности"]
+    en: ["Net cash from operating activities"]
     rsbu_codes: ["4100"]
+    core: true
+    hint: "Итоговая строка раздела, после уплаты процентов и налога."
 
   - id: capex_ppe
+    name: "Приобретение основных средств"
     statement: cash_flow
-    name: Приобретение основных средств
+    source: cash_flow
+    value_kind: flow
     sign: outflow
-    ifrs_synonyms:
-      ru: [Приобретение основных средств, Покупка основных средств]
-      en: [Purchase of property, plant and equipment, Acquisition of property, plant and equipment]
+    ru: ["Приобретение основных средств"]
+    en: ["Purchase of property, plant and equipment"]
     rsbu_codes: []
+    hint: "Только если основные средства показаны отдельной строкой от НМА."
 
   - id: capex_intangibles
+    name: "Приобретение нематериальных активов"
     statement: cash_flow
-    name: Приобретение нематериальных активов
+    source: cash_flow
+    value_kind: flow
     sign: outflow
-    ifrs_synonyms:
-      ru: [Приобретение нематериальных активов]
-      en: [Purchase of intangible assets, Acquisition of intangible assets]
+    ru: ["Приобретение нематериальных активов"]
+    en: ["Purchase of intangible assets"]
     rsbu_codes: []
+    hint: "Только если НМА показаны отдельной строкой."
+
+  - id: capex_combined
+    name: "Приобретение ОС и НМА одной строкой"
+    statement: cash_flow
+    source: cash_flow
+    value_kind: flow
+    sign: outflow
+    ru: ["Приобретение основных средств и нематериальных активов"]
+    en: ["Purchase of property, plant and equipment and intangible assets"]
+    rsbu_codes: []
+    hint: "Только если в отчёте одна общая строка на ОС и НМА вместе."
 
   - id: cfi
-    rsbu_cash_flow_section: investing
+    name: "Денежный поток от инвестиционной деятельности"
     statement: cash_flow
-    name: Денежный поток от инвестиционной деятельности
+    source: cash_flow
+    value_kind: flow
     sign: natural
-    ifrs_synonyms:
-      ru: [Чистые денежные средства, использованные в инвестиционной деятельности]
-      en: [Net cash used in investing activities]
+    ru: ["Чистые денежные средства от инвестиционной деятельности"]
+    en: ["Net cash from investing activities"]
     rsbu_codes: ["4200"]
+    hint: "Итоговая строка раздела."
 
   - id: cff
-    rsbu_cash_flow_section: financing
+    name: "Денежный поток от финансовой деятельности"
     statement: cash_flow
-    name: Денежный поток от финансовой деятельности
+    source: cash_flow
+    value_kind: flow
     sign: natural
-    ifrs_synonyms:
-      ru: [Чистые денежные средства от финансовой деятельности, Чистые денежные средства, использованные в финансовой деятельности]
-      en: [Net cash from financing activities, Net cash used in financing activities]
+    ru: ["Чистые денежные средства от финансовой деятельности"]
+    en: ["Net cash from financing activities"]
     rsbu_codes: ["4300"]
+    hint: "Итоговая строка раздела."
 
   - id: interest_paid
-    rsbu_cash_flow_section: operating
+    name: "Проценты уплаченные"
     statement: cash_flow
-    name: Проценты уплаченные
+    source: cash_flow
+    value_kind: flow
     sign: outflow
-    notes: >-
-      Раздел ОДДС хранится в source_values.cash_flow_section: operating/investing/financing.
-      Включает все уплаченные проценты, в том числе процентную часть аренды; основная сумма аренды — отдельно.
-      Если проценты распределены по разделам, извлекать каждую часть отдельно из одного документа,
-      с указанием раздела и страницы. mixed означает итог без разбивки — FCF акционерам не рассчитывается.
-    ifrs_synonyms:
-      ru: [Проценты уплаченные, Уплаченные проценты]
-      en: [Interest paid]
-    rsbu_codes: ["4123"]
+    ru: ["Проценты уплаченные", "Уплаченные проценты", "Финансовые расходы уплаченные"]
+    en: ["Interest paid"]
+    rsbu_codes: []
 
   - id: lease_principal_paid
+    name: "Погашение основной суммы аренды"
     statement: cash_flow
-    name: Погашение основной суммы обязательств по аренде
+    source: cash_flow
+    value_kind: flow
     sign: outflow
-    ifrs_synonyms:
-      ru: [Погашение основной суммы обязательств по аренде, Платежи по аренде (основная сумма)]
-      en: [Repayment of principal portion of lease liabilities, Principal elements of lease payments]
+    ru: ["Погашение основной суммы обязательств по аренде", "Платежи по обязательствам по аренде"]
+    en: ["Repayment of lease liabilities"]
     rsbu_codes: []
+    hint: "Из раздела финансовой деятельности ОДДС."
 
   - id: dividends_paid
-    rsbu_cash_flow_section: financing
+    name: "Дивиденды выплаченные"
     statement: cash_flow
-    name: Дивиденды уплаченные
+    source: cash_flow
+    value_kind: flow
     sign: outflow
-    ifrs_synonyms:
-      ru: [Дивиденды уплаченные, Выплата дивидендов акционерам]
-      en: [Dividends paid]
+    ru: ["Выплата дивидендов", "Дивиденды выплаченные"]
+    en: ["Dividends paid"]
     rsbu_codes: ["4322"]
 
-  - id: debt_proceeds
+  - id: fx_effect_on_cash
+    name: "Влияние курсов на денежные средства"
     statement: cash_flow
-    name: Привлечение кредитов, займов и облигаций
+    source: cash_flow
+    value_kind: flow
     sign: natural
-    ifrs_synonyms:
-      ru: [Поступления от кредитов и займов, Привлечение кредитов и займов, Поступления от выпуска облигаций]
-      en: [Proceeds from borrowings, Proceeds from bonds issued]
-    rsbu_codes: []
+    ru: ["Влияние изменения обменного курса на денежные средства"]
+    en: ["Effect of exchange rate changes on cash"]
+    rsbu_codes: ["4490"]
 
-  - id: debt_repayments
+  - id: cash_opening
+    name: "Денежные средства на начало периода (ОДДС)"
     statement: cash_flow
-    name: Погашение кредитов, займов и облигаций
-    sign: outflow
-    ifrs_synonyms:
-      ru: [Погашение кредитов и займов, Погашение облигаций]
-      en: [Repayment of borrowings, Repayment of bonds]
-    rsbu_codes: []
+    source: cash_flow
+    value_kind: stock
+    sign: natural
+    ru: ["Денежные средства и их эквиваленты на начало периода", "Денежные средства и их эквиваленты на 1 января"]
+    en: ["Cash at the beginning of the period"]
+    rsbu_codes: ["4450"]
+    hint: "Остаток на день ПЕРЕД началом периода."
 
-  # ---------- Контрольные статьи МСФО; не расчётные показатели ----------
-  - id: net_profit_nci
+  - id: cash_closing
+    name: "Денежные средства на конец периода (ОДДС)"
+    statement: cash_flow
+    source: cash_flow
+    value_kind: stock
+    sign: natural
+    ru: ["Денежные средства и их эквиваленты на конец периода"]
+    en: ["Cash at the end of the period"]
+    rsbu_codes: ["4500"]
+    hint: "Последняя строка отчёта."
+
+  # ---------- Примечания ----------
+  - id: interest_expense
+    name: "Процентные расходы"
     statement: income
-    name: Прибыль за период, приходящаяся на неконтролирующие доли
-    sign: natural
-    ifrs_synonyms:
-      ru: [Прибыль доле неконтролирующих акционеров, Неконтролирующим долям участия]
-      en: [Profit attributable to non-controlling interests]
-    rsbu_codes: []
-
-  - id: cf_starting_net_profit
-    statement: cash_flow
-    name: Чистая прибыль в начале косвенной сверки CFO
-    sign: natural
-    notes: Только прибыль за период. Прибыль до налога или операционная прибыль — другие базы.
-    ifrs_synonyms:
-      ru: [Прибыль за период, Чистая прибыль за период]
-      en: [Profit for the period, Net profit]
-    rsbu_codes: []
-
-  - id: cf_cash_change
-    statement: cash_flow
-    name: Изменение денег, включая валютный эффект и все корректировки ОДДС
-    sign: natural
-    notes: Не подменять изменением до валютного эффекта; извлекать только раскрытый итог.
-    ifrs_synonyms:
-      ru: [Чистое уменьшение денежных средств и их эквивалентов, Чистое увеличение денежных средств и их эквивалентов]
-      en: [Net decrease in cash and cash equivalents, Net increase in cash and cash equivalents]
-    rsbu_codes: []
-
-  - id: cf_fx_effect
-    statement: cash_flow
-    name: Валютный эффект на деньги в ОДДС
-    sign: natural
-    ifrs_synonyms:
-      ru: [Эффект изменения обменного курса на остаток денежных средств и их эквивалентов]
-      en: [Effect of exchange rate changes on cash and cash equivalents]
-    rsbu_codes: []
-
-  - id: cf_cash_change_before_fx
-    statement: cash_flow
-    name: Изменение денег до отдельно представленного валютного эффекта
-    sign: natural
-    notes: Только раскрытый итог до курсового эффекта. Не суммировать потоки в ответе ИИ и не подменять cf_cash_change, который уже включает валютный эффект.
-    ifrs_synonyms:
-      ru: [Чистое снижение денежных средств и их эквивалентов, Чистое увеличение денежных средств и их эквивалентов]
-      en: [Net decrease in cash and cash equivalents, Net increase in cash and cash equivalents]
-    rsbu_codes: []
-
-  - id: cf_other_cash_changes
-    statement: cash_flow
-    name: Прочие отдельно раскрытые изменения денег вне CFO/CFI/CFF и валютного эффекта
-    sign: natural
-    notes: Только явный агрегат прочих изменений; отсутствие не равно нулю.
-    ifrs_synonyms:
-      ru: [Прочие изменения денежных средств]
-      en: [Other changes in cash and cash equivalents]
-    rsbu_codes: []
-
-  - id: cf_cash_opening
-    statement: cash_flow
-    value_kind: stock
-    date_role: cash_opening
-    name: Деньги на начало периода ОДДС
-    sign: natural
-    notes: Остаток на день до начала потока; не суммируется как поток в LTM.
-    ifrs_synonyms:
-      ru: [Денежные средства и их эквиваленты на начало периода]
-      en: [Cash and cash equivalents at the beginning of the period]
-    rsbu_codes: []
-
-  - id: cf_cash_closing_gross
-    statement: cash_flow
-    value_kind: stock
-    date_role: cash_closing
-    name: Деньги на конец периода ОДДС до корректировок состава
-    sign: natural
-    notes: Итог rollforward, включая деньги активов для продажи, если так раскрыто; не равен автоматически строке баланса.
-    ifrs_synonyms:
-      ru: [Денежные средства и их эквиваленты на конец периода включая активы для продажи]
-      en: [Cash and cash equivalents at the end of the period including held for sale]
-    rsbu_codes: []
-
-  - id: cf_cash_held_for_sale
-    statement: cash_flow
-    value_kind: stock
-    date_role: cash_closing
-    name: Деньги активов для продажи в сверке ОДДС
-    sign: outflow
-    notes: Вычитаемая корректировка состава; прочерк не извлекать как ноль.
-    ifrs_synonyms:
-      ru: [За минусом денежных средств и их эквивалентов в составе активов для продажи]
-      en: [Less cash and cash equivalents in assets held for sale]
-    rsbu_codes: []
-
-  - id: cf_cash_closing_after_hfs
-    statement: cash_flow
-    value_kind: stock
-    date_role: cash_closing
-    name: Конечные деньги ОДДС после исключения денег активов для продажи
-    sign: natural
-    notes: Не подтверждает остальные различия состава с балансом (например, овердрафт) без отдельной сверки.
-    ifrs_synonyms:
-      ru: [Денежные средства и их эквиваленты на конец периода после корректировки]
-      en: [Cash and cash equivalents at the end after held-for-sale adjustment]
-    rsbu_codes: []
-
-  # Отчёт об изменениях капитала: самостоятельные источники для сверок с балансом/ОПУ.
-  - id: eq_opening_total
-    statement: equity
-    value_kind: stock
-    date_role: period_opening
-    name: Итого капитал на начало периода из отчёта об изменениях капитала
-    sign: natural
-    notes: Только соответствующая колонка капитала; количество акций не денежная величина. Остаток, не поток.
-    ifrs_synonyms:
-      ru: [Сальдо, Итого капитал]
-      en: [Balance, Total equity]
-    rsbu_codes: []
-
-  - id: eq_closing_total
-    statement: equity
-    value_kind: stock
-    date_role: period_closing
-    name: Итого капитал на конец периода из отчёта об изменениях капитала
-    sign: natural
-    notes: Только соответствующая колонка капитала; количество акций не денежная величина. Остаток, не поток.
-    ifrs_synonyms:
-      ru: [Сальдо, Итого капитал]
-      en: [Balance, Total equity]
-    rsbu_codes: []
-
-  - id: eq_opening_parent
-    statement: equity
-    value_kind: stock
-    date_role: period_opening
-    name: Капитал акционеров Компании на начало периода из отчёта об изменениях капитала
-    sign: natural
-    notes: Только соответствующая колонка капитала; количество акций не денежная величина. Остаток, не поток.
-    ifrs_synonyms:
-      ru: [Сальдо, Капитал акционеров Компании]
-      en: [Balance, Equity attributable to owners]
-    rsbu_codes: []
-
-  - id: eq_closing_parent
-    statement: equity
-    value_kind: stock
-    date_role: period_closing
-    name: Капитал акционеров Компании на конец периода из отчёта об изменениях капитала
-    sign: natural
-    notes: Только соответствующая колонка капитала; количество акций не денежная величина. Остаток, не поток.
-    ifrs_synonyms:
-      ru: [Сальдо, Капитал акционеров Компании]
-      en: [Balance, Equity attributable to owners]
-    rsbu_codes: []
-
-  - id: eq_opening_nci
-    statement: equity
-    value_kind: stock
-    date_role: period_opening
-    name: Неконтролирующие доли на начало периода из отчёта об изменениях капитала
-    sign: natural
-    notes: Только соответствующая колонка капитала; количество акций не денежная величина. Остаток, не поток.
-    ifrs_synonyms:
-      ru: [Сальдо, Неконтролирующие доли]
-      en: [Balance, Non-controlling interests]
-    rsbu_codes: []
-
-  - id: eq_closing_nci
-    statement: equity
-    value_kind: stock
-    date_role: period_closing
-    name: Неконтролирующие доли на конец периода из отчёта об изменениях капитала
-    sign: natural
-    notes: Только соответствующая колонка капитала; количество акций не денежная величина. Остаток, не поток.
-    ifrs_synonyms:
-      ru: [Сальдо, Неконтролирующие доли]
-      en: [Balance, Non-controlling interests]
-    rsbu_codes: []
-
-  - id: eq_profit_total
-    statement: equity
-    name: Прибыль за период всей группы из отчёта об изменениях капитала
-    sign: natural
-    notes: Только строка прибыли за период и соответствующая колонка; не совокупный доход.
-    ifrs_synonyms:
-      ru: [Прибыль за период]
-      en: [Profit for the period]
-    rsbu_codes: []
-
-  - id: eq_profit_parent
-    statement: equity
-    name: Прибыль за период акционеров материнской компании из отчёта об изменениях капитала
-    sign: natural
-    notes: Только строка прибыли за период и соответствующая колонка; не совокупный доход.
-    ifrs_synonyms:
-      ru: [Прибыль за период]
-      en: [Profit for the period]
-    rsbu_codes: []
-
-  - id: eq_profit_nci
-    statement: equity
-    name: Прибыль за период неконтролирующих участников из отчёта об изменениях капитала
-    sign: natural
-    notes: Только строка прибыли за период и соответствующая колонка; не совокупный доход.
-    ifrs_synonyms:
-      ru: [Прибыль за период]
-      en: [Profit for the period]
-    rsbu_codes: []
-
-  # Примечания: полный состав долга/аренды и процентов хранится отдельно от форм.
-  - id: note_debt_total
-    statement: notes
-    source_forms: [notes]
-    source_topics: [debt]
-    value_kind: stock
-    name: Полный долг по примечанию без аренды
-    sign: natural
-    notes: Только раскрытая полная сумма группы. Не подменять средствами клиентов банка, связанными сторонами или сегментом. Пропуск не равен нулю.
-    ifrs_synonyms:
-      ru: [Полный долг по примечанию без аренды]
-      en: []
-    rsbu_codes: []
-
-  - id: note_debt_current
-    statement: notes
-    source_forms: [notes]
-    source_topics: [debt]
-    value_kind: stock
-    name: Краткосрочная часть долга по примечанию
-    sign: outflow
-    notes: Только раскрытая полная сумма группы. Не подменять средствами клиентов банка, связанными сторонами или сегментом. Пропуск не равен нулю.
-    ifrs_synonyms:
-      ru: [Краткосрочная часть долга по примечанию]
-      en: []
-    rsbu_codes: []
-
-  - id: note_debt_noncurrent
-    statement: notes
-    source_forms: [notes]
-    source_topics: [debt]
-    value_kind: stock
-    name: Долгосрочная часть долга по примечанию
-    sign: natural
-    notes: Только раскрытая полная сумма группы. Не подменять средствами клиентов банка, связанными сторонами или сегментом. Пропуск не равен нулю.
-    ifrs_synonyms:
-      ru: [Долгосрочная часть долга по примечанию]
-      en: []
-    rsbu_codes: []
-
-  - id: note_loans_and_other_borrowings
-    statement: notes
-    source_forms: [notes]
-    source_topics: [debt]
-    value_kind: stock
-    name: Банковские кредиты и прочие займы вместе по примечанию
-    sign: natural
-    notes: Только раскрытая полная сумма группы. Не подменять средствами клиентов банка, связанными сторонами или сегментом. Пропуск не равен нулю.
-    ifrs_synonyms:
-      ru: [Банковские кредиты и прочие займы вместе по примечанию]
-      en: []
-    rsbu_codes: []
-
-  - id: note_bonds
-    statement: notes
-    source_forms: [notes]
-    source_topics: [debt]
-    value_kind: stock
-    name: Облигации по долговому примечанию
-    sign: natural
-    notes: Только раскрытая полная сумма группы. Не подменять средствами клиентов банка, связанными сторонами или сегментом. Пропуск не равен нулю.
-    ifrs_synonyms:
-      ru: [Облигации по долговому примечанию]
-      en: []
-    rsbu_codes: []
-
-  - id: note_lease_undiscounted
-    statement: notes
-    source_forms: [notes]
-    source_topics: [leases]
-    value_kind: stock
-    date_role: period_closing
-    name: Недисконтированные будущие арендные платежи
-    sign: natural
-    notes: Только раскрытая полная сумма группы. Не подменять средствами клиентов банка, связанными сторонами или сегментом. Пропуск не равен нулю.
-    ifrs_synonyms:
-      ru: [Недисконтированные будущие арендные платежи]
-      en: []
-    rsbu_codes: []
-
-  - id: note_lease_discount
-    statement: notes
-    source_forms: [notes]
-    source_topics: [leases]
-    value_kind: stock
-    date_role: period_closing
-    name: Эффект дисконтирования будущих арендных платежей
-    sign: outflow
-    notes: Только раскрытая полная сумма группы. Не подменять средствами клиентов банка, связанными сторонами или сегментом. Пропуск не равен нулю.
-    ifrs_synonyms:
-      ru: [Эффект дисконтирования будущих арендных платежей]
-      en: []
-    rsbu_codes: []
-
-  - id: note_lease_present_value
-    statement: notes
-    source_forms: [notes]
-    source_topics: [leases]
-    value_kind: stock
-    date_role: period_closing
-    name: Приведённая стоимость обязательств по аренде
-    sign: natural
-    notes: Только раскрытая полная сумма группы. Не подменять средствами клиентов банка, связанными сторонами или сегментом. Пропуск не равен нулю.
-    ifrs_synonyms:
-      ru: [Приведённая стоимость обязательств по аренде]
-      en: []
-    rsbu_codes: []
-
-  - id: note_lease_current
-    statement: notes
-    source_forms: [notes]
-    source_topics: [leases]
-    value_kind: stock
-    date_role: period_closing
-    name: Краткосрочная часть обязательств по аренде из примечания
-    sign: outflow
-    notes: Только раскрытая полная сумма группы. Не подменять средствами клиентов банка, связанными сторонами или сегментом. Пропуск не равен нулю.
-    ifrs_synonyms:
-      ru: [Краткосрочная часть обязательств по аренде из примечания]
-      en: []
-    rsbu_codes: []
-
-  - id: note_lease_noncurrent
-    statement: notes
-    source_forms: [notes]
-    source_topics: [leases]
-    value_kind: stock
-    date_role: period_closing
-    name: Долгосрочная часть обязательств по аренде из примечания
-    sign: natural
-    notes: Только раскрытая полная сумма группы. Не подменять средствами клиентов банка, связанными сторонами или сегментом. Пропуск не равен нулю.
-    ifrs_synonyms:
-      ru: [Долгосрочная часть обязательств по аренде из примечания]
-      en: []
-    rsbu_codes: []
-
-  - id: note_interest_borrowings
-    statement: notes
-    source_forms: [notes]
-    source_topics: [interest]
+    source: note_interest
     value_kind: flow
-    name: Процентный расход по кредитам и облигациям
     sign: outflow
-    notes: Только раскрытая полная сумма группы. Не подменять средствами клиентов банка, связанными сторонами или сегментом. Пропуск не равен нулю.
-    ifrs_synonyms:
-      ru: [Процентный расход по кредитам и облигациям]
-      en: []
-    rsbu_codes: []
+    ru: ["Процентные расходы", "Итого процентный расход"]
+    en: ["Interest expense"]
+    rsbu_codes: ["2330"]
+    hint: "Итог процентных расходов, включая проценты по аренде, до вычета капитализированных."
 
-  - id: note_interest_leases
-    statement: notes
-    source_forms: [notes]
-    source_topics: [interest]
+  - id: interest_expense_loans
+    name: "Процентные расходы по кредитам, займам и облигациям"
+    statement: income
+    source: note_interest
     value_kind: flow
-    name: Процентный расход по обязательствам аренды
     sign: outflow
-    notes: Только раскрытая полная сумма группы. Не подменять средствами клиентов банка, связанными сторонами или сегментом. Пропуск не равен нулю.
-    ifrs_synonyms:
-      ru: [Процентный расход по обязательствам аренды]
-      en: []
+    ru: ["Процентный расход по кредитам и облигациям", "Проценты по кредитам и займам", "Расходы по процентам, за вычетом капитализированных процентов"]
+    en: ["Interest on loans and borrowings"]
     rsbu_codes: []
+    hint: "Без аренды. Нужна, когда общего итога процентных расходов в примечании нет; итог складывает Python."
 
-  - id: note_interest_unwinding
-    statement: notes
-    source_forms: [notes]
-    source_topics: [interest]
+  - id: lease_interest_expense
+    name: "Процентные расходы по аренде"
+    statement: income
+    source: note_interest
     value_kind: flow
-    name: Прирост обязательства на демонтаж
     sign: outflow
-    notes: Только раскрытая полная сумма группы. Не подменять средствами клиентов банка, связанными сторонами или сегментом. Пропуск не равен нулю.
-    ifrs_synonyms:
-      ru: [Прирост обязательства на демонтаж]
-      en: []
+    ru: ["Процентные расходы по обязательствам по аренде", "Проценты по обязательствам по аренде"]
+    en: ["Interest on lease liabilities"]
     rsbu_codes: []
+    hint: "Часть процентных расходов; к итогу не прибавлять."
 
-  - id: note_interest_total
-    statement: notes
-    source_forms: [notes]
-    source_topics: [interest]
-    value_kind: flow
-    name: Полный процентный расход по примечанию
-    sign: outflow
-    notes: Только раскрытая полная сумма группы. Не подменять средствами клиентов банка, связанными сторонами или сегментом. Пропуск не равен нулю.
-    ifrs_synonyms:
-      ru: [Полный процентный расход по примечанию]
-      en: []
-    rsbu_codes: []
-
-  - id: note_finance_other_expense
-    statement: notes
-    source_forms: [notes]
-    source_topics: [interest]
-    value_kind: flow
-    name: Прочие финансовые расходы
-    sign: outflow
-    notes: Только раскрытая полная сумма группы. Не подменять средствами клиентов банка, связанными сторонами или сегментом. Пропуск не равен нулю.
-    ifrs_synonyms:
-      ru: [Прочие финансовые расходы]
-      en: []
-    rsbu_codes: []
-
-  - id: note_finance_expense_gross
-    statement: notes
-    source_forms: [notes]
-    source_topics: [interest]
-    value_kind: flow
-    name: Финансовые расходы до капитализации и модификаций
-    sign: outflow
-    notes: Только раскрытая полная сумма группы. Не подменять средствами клиентов банка, связанными сторонами или сегментом. Пропуск не равен нулю.
-    ifrs_synonyms:
-      ru: [Финансовые расходы до капитализации и модификаций]
-      en: []
-    rsbu_codes: []
-
-  - id: note_capitalized_interest_expense
-    statement: notes
-    source_forms: [notes]
-    source_topics: [interest]
-    value_kind: flow
-    name: Капитализированные процентные расходы IAS 23
-    sign: outflow
-    notes: Только раскрытая полная сумма группы. Не подменять средствами клиентов банка, связанными сторонами или сегментом. Пропуск не равен нулю.
-    ifrs_synonyms:
-      ru: [Капитализированные процентные расходы IAS 23]
-      en: []
-    rsbu_codes: []
-
-  - id: note_finance_modification_expense
-    statement: notes
-    source_forms: [notes]
-    source_topics: [interest]
-    value_kind: flow
-    name: Модификация займов и прекращение признания
-    sign: natural
-    notes: Только раскрытая полная сумма группы. Не подменять средствами клиентов банка, связанными сторонами или сегментом. Пропуск не равен нулю.
-    ifrs_synonyms:
-      ru: [Модификация займов и прекращение признания]
-      en: []
-    rsbu_codes: []
-
-  - id: note_finance_expense_net
-    statement: notes
-    source_forms: [notes]
-    source_topics: [interest]
-    value_kind: flow
-    name: Финансовые расходы после капитализации и модификаций
-    sign: outflow
-    notes: Только раскрытая полная сумма группы. Не подменять средствами клиентов банка, связанными сторонами или сегментом. Пропуск не равен нулю.
-    ifrs_synonyms:
-      ru: [Финансовые расходы после капитализации и модификаций]
-      en: []
-    rsbu_codes: []

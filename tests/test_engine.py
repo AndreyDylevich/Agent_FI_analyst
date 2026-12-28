@@ -38,15 +38,85 @@ def ebitda_facts():
             for item, value in [('operating_profit', op), ('d_and_a', da)]]
 
 
+def test_verified_mode_keeps_conflicts_and_selects_verified_duplicate_provenance():
+    approved = fact('current_assets', '40', stock=True)
+    unchecked = replace(approved, source_id=next(IDS), check_status='не_проверено')
+    liability = fact('current_liabilities', '20', stock=True)
+    calc = engine([approved, unchecked, liability], require_verified=True).calculate('current_ratio', H1)
+    assert calc.result.value == D('2')
+    assert calc.inputs['current_assets'].source_ids == (approved.source_id,)
+    conflict = replace(unchecked, value=D('41'))
+    calc = engine([approved, conflict, liability], require_verified=True).calculate('current_ratio', H1)
+    assert calc.result.value is None and calc.blocked
+
+
+def test_verified_mode_does_not_replace_unchecked_optional_input_with_zero():
+    rows = [fact('operating_profit', '100', FY), fact('d_and_a', '20', FY),
+            fact('impairment_noncurrent', '5', FY, check_status='не_проверено')]
+    strict = engine(rows, require_verified=True).calculate('ebitda', FY)
+    assert strict.result.value is None and strict.blocked
+    assert 'нет финансовой проверки' in strict.result.reason
+    assert engine(rows).calculate('ebitda', FY).result.value == D('125')
+
+
+def test_unchecked_input_blocks_only_dependent_metric():
+    rows = [fact('current_assets', '40', FY, stock=True, check_status='не_проверено'),
+            fact('current_liabilities', '20', FY, stock=True),
+            fact('net_profit', '10', FY), fact('revenue', '100', FY)]
+    strict = engine(rows, require_verified=True)
+    assert strict.calculate('current_ratio', FY).result.value is None
+    assert strict.calculate('net_margin', FY).result.value == D('10')
+
+
+def test_optional_absence_requires_request_for_the_actual_window():
+    rows = [fact('operating_profit', '100', FY), fact('d_and_a', '20', FY)]
+    for requests in (frozenset(), frozenset({('impairment_noncurrent', H1.start, H1.end)})):
+        result = engine(rows, require_verified=True, queried_observations=requests).calculate('ebitda', FY)
+        assert result.result.value is None and result.blocked
+        assert 'статья не запрашивалась' in result.result.reason
+    result = engine(rows, require_verified=True, queried_observations=frozenset({
+        ('impairment_noncurrent', FY.start, FY.end)})).calculate('ebitda', FY)
+    assert result.result.value == D('120')
+
+
+def test_source_issue_in_optional_input_blocks_instead_of_becoming_zero():
+    rows = [fact('operating_profit', '100', FY), fact('d_and_a', '20', FY),
+            fact('impairment_noncurrent', '5', FY, source_issue='Не подтверждено направление корректировки')]
+    for strict in (False, True):
+        result = engine(rows, require_verified=strict).calculate('ebitda', FY)
+        assert result.result.value is None and result.blocked
+        assert 'направление корректировки' in result.result.reason
+
+
+def test_extraction_gap_does_not_prove_optional_nondisclosure():
+    rows = [fact('operating_profit', '100', FY), fact('d_and_a', '20', FY)]
+    key = ('impairment_noncurrent', FY.start, FY.end)
+    for strict in (False, True):
+        result = engine(rows, require_verified=strict, queried_observations=frozenset({key}),
+                        unavailable_observations={key: 'Числовая строка найдена, но не извлечена'}).calculate('ebitda', FY)
+        assert result.result.value is None and result.blocked
+        assert 'не считается нулевым' in result.result.reason
+    # Новое исходное нулевое значение закрывает старый пропуск; ноль не выдумывается.
+    result = engine([*rows, fact('impairment_noncurrent', '0', FY)], require_verified=True,
+                    unavailable_observations={key: 'старый пропуск'}).calculate('ebitda', FY)
+    assert result.result.value == D('120')
+
+
+def lease_facts():
+    # Аренда (основная сумма + проценты): FY=20+10=30, H1=12+8=20, H1 прошлого года=6+4=10; LTM=40.
+    return [fact(item, value, p) for p, body, interest in [(FY, '20', '10'), (H1, '12', '8'), (OLD_H1, '6', '4')]
+            for item, value in [('lease_principal_paid', body), ('lease_interest_expense', interest)]]
+
+
 def test_ltm_of_derived_ebitda_and_debt_dependencies():
-    facts = ebitda_facts() + [fact('debt_long_term', '300', stock=True),
+    facts = ebitda_facts() + lease_facts() + [fact('debt_long_term', '300', stock=True),
                              fact('debt_short_term', '150', stock=True),
                              fact('cash_and_equivalents', '50', stock=True)]
     c = engine(facts).calculate('net_debt_to_ebitda', H1)
-    assert c.result.value == D('2')  # (300 + 150 − 50) / (150 + 110 − 60)
-    assert c.result.inputs_used == {'net_debt': D('400'), 'ebitda': D('200')}
-    assert len(c.inputs['ebitda'].source_ids) == 6
-    assert {p.period for p in c.inputs['ebitda'].calculations} == {FY, H1, OLD_H1}
+    assert c.result.value == D('2.5')  # (300 + 150 − 50) / ((150 + 110 − 60) − (30 + 20 − 10)) = 400 / 160
+    assert c.result.inputs_used == {'net_debt': D('400'), 'ebitda_after_leases': D('160')}
+    assert len(c.inputs['ebitda_after_leases'].source_ids) == 12
+    assert {p.period for p in c.inputs['ebitda_after_leases'].calculations} == {FY, H1, OLD_H1}
     assert any('impairment_noncurrent' in n for n in c.result.notes)
     assert any('LTM' in n for n in c.result.notes)
 
@@ -208,7 +278,7 @@ def test_database_wrong_normalized_value_rejected(conn):
 
 
 def test_save_records_whole_formula_graph_and_does_not_overwrite(conn):
-    facts = ebitda_facts() + [fact('debt_long_term', '300', stock=True),
+    facts = ebitda_facts() + lease_facts() + [fact('debt_long_term', '300', stock=True),
                              fact('debt_short_term', '150', stock=True),
                              fact('cash_and_equivalents', '50', stock=True)]
     for f in facts:
@@ -219,12 +289,12 @@ def test_save_records_whole_formula_graph_and_does_not_overwrite(conn):
     with conn:
         saved_id = e.save(conn, calculation)
     saved = conn.execute('SELECT * FROM metric_values WHERE id=?', (saved_id,)).fetchone()
-    assert D(saved['value']) == D('2')
+    assert D(saved['value']) == D('2.5')
     assert saved['formula_version'] == 1
     assert saved['period_start'] is None  # остаток / EBITDA LTM, результат на дату
     assert saved['period_end'] == '2026-06-30'
-    # Корень, чистый долг и три EBITDA: каждому результату сохранена собственная версия формулы.
-    assert conn.execute('SELECT count(*) FROM metric_values').fetchone()[0] == 5
+    # Корень, чистый долг, три «EBITDA после аренды» и три EBITDA.
+    assert conn.execute('SELECT count(*) FROM metric_values').fetchone()[0] == 8
     dependencies = conn.execute('SELECT input_metric_value_id FROM metric_inputs '
                                 'WHERE metric_value_id=?', (saved_id,)).fetchall()
     assert len(dependencies) == 4
@@ -233,4 +303,4 @@ def test_save_records_whole_formula_graph_and_does_not_overwrite(conn):
                                             'WHERE source_value_id IS NOT NULL')}
     assert referenced == {f.source_id for f in facts}
     e.save(conn, calculation)
-    assert conn.execute('SELECT count(*) FROM metric_values').fetchone()[0] == 10
+    assert conn.execute('SELECT count(*) FROM metric_values').fetchone()[0] == 16

@@ -1,0 +1,91 @@
+# Эталон: выписан из распознанного скана; каждая цифра баланса и ОДДС подтверждена суммой своего раздела (млн руб.).
+ticker: MVID
+unit: млн руб.
+interest_paid_section: operating
+documents:
+  fy_2025: {title: МСФО за 2025 год (скан), url: null}
+  h1_2026: {title: МСФО за 1П2026 (скан), url: "https://www.mvideoeldorado.ru/fileadmin/user_upload/IFRS/IRFS_2026/pao-mvideo-msfo-6-mes-2026.pdf"}
+balances:
+  - date: 2026-06-30
+    document: h1_2026
+    values:
+      total_assets: ["256504", 5]
+      non_current_assets: ["164758", 5]
+      current_assets: ["91746", 5]
+      inventories: ["70586", 5]
+      trade_receivables: ["10883", 5]
+      cash_and_equivalents: ["846", 5]
+      equity_total: ["-81714", 5]
+      non_current_liabilities: ["61834", 5]
+      current_liabilities: ["276384", 5]
+      debt_long_term: ["26723", 5]
+      debt_short_term: ["132504", 5]
+      lease_liabilities_long: ["33073", 5]
+      lease_liabilities_short: ["16916", 5]
+      trade_payables: ["105536", 5]
+      total_equity_and_liabilities: ["256504", 5]
+flows:
+  - period: [2026-01-01, 2026-06-30, H1]
+    document: h1_2026
+    values:
+      revenue: ["108171", 6]
+      cost_of_sales: ["104069", 6]
+      gross_profit: ["4102", 6]
+      operating_profit: ["-25625", 6]
+      profit_before_tax: ["-47889", 6]
+      income_tax: ["-11771", 6]
+      net_profit: ["-36118", 6]
+      d_and_a: ["10906", 8]
+      cfo: ["5293", 8]
+      capex_ppe: ["67", 9]
+      capex_intangibles: ["2831", 9]
+      cfi: ["-2495", 9]
+      cff: ["-6689", 9]
+      interest_paid: ["11126", 8]
+      lease_principal_paid: ["4808", 9]
+      interest_expense: ["22368", 8]
+      lease_interest_expense: ["5221", 27]
+    cash: {opening: "4737", closing: "846"}
+  - period: [2025-01-01, 2025-06-30, H1]
+    document: h1_2026
+    values:
+      revenue: ["171233", 6]
+      cost_of_sales: ["144244", 6]
+      gross_profit: ["26989", 6]
+      operating_profit: ["-7559", 6]
+      profit_before_tax: ["-33686", 6]
+      income_tax: ["-8527", 6]
+      net_profit: ["-25159", 6]
+      d_and_a: ["11512", 8]
+      cfo: ["-27387", 8]
+      capex_ppe: ["504", 9]
+      capex_intangibles: ["2158", 9]
+      cfi: ["-2510", 9]
+      cff: ["13115", 9]
+      interest_paid: ["22969", 8]
+      lease_principal_paid: ["4598", 9]
+      interest_expense: ["26632", 8]
+      lease_interest_expense: ["6151", 27]
+    cash: {opening: "22659", closing: "5877"}
+  # чистый убыток 63 638 на стр. 9 при 300 dpi распознаётся как 53 638; верное число подтверждено ОДДС (стр. 11)
+  - period: [2025-01-01, 2025-12-31, FY]
+    document: fy_2025
+    values:
+      revenue: ["324761", 9]
+      cost_of_sales: ["287074", 9]
+      gross_profit: ["37687", 9]
+      operating_profit: ["-30111", 9]
+      profit_before_tax: ["-83007", 9]
+      income_tax: ["-19369", 9]
+      net_profit: ["-63638", 9]
+      d_and_a: ["23046", 11]
+      cfo: ["-58183", 11]
+      capex_ppe: ["921", 12]
+      capex_intangibles: ["3801", 12]
+      cfi: ["-4439", 12]
+      cff: ["44700", 12]
+      interest_paid: ["36426", 11]
+      lease_principal_paid: ["10474", 12]
+      interest_expense_loans: ["40759", 55]
+      lease_interest_expense: ["12001", 55]
+    cash: {opening: "22659", closing: "4737"}

@@ -1,226 +1,98 @@
-"""Текст страниц МСФО и выбор форм/примечаний; финансовые таблицы Python не разбирает."""
+"""PDF → текст страниц и поиск нужных форм. Числа здесь не извлекаются."""
 
 import hashlib
+import os
 import re
 import shutil
 import subprocess
 import tempfile
-from dataclasses import dataclass, field
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import dataclass
 from pathlib import Path
 
-from pypdf import PdfReader, PdfWriter
-from importlib.metadata import version
+from pypdf import PdfReader
 
-from agent.sources.files import MAX_PDF_BYTES
+from agent.config import ROOT
 
 
 @dataclass(frozen=True)
 class Page:
-    """Физический номер PDF с единицы; печатный номер в колонтитуле может отличаться."""
-
-    number: int
+    number: int          # физический номер страницы PDF, с единицы
     text: str
-    method: str = 'native'
+    ocr: bool = False    # текст распознан с картинки
 
 
-@dataclass(frozen=True)
-class PDFText:
-    sha256: str
-    pages: tuple[Page, ...]
-    warnings: tuple[str, ...] = ()
-    processing: dict = field(default_factory=dict)
+def ocr(path: Path, number: int, dpi: int = 300) -> str:
+    """Распознанная страница; повторно тот же файл не распознаём — результат лежит в data/cache."""
+    digest = hashlib.sha256(path.read_bytes()).hexdigest()[:24]
+    cached = ROOT / "data" / "cache" / f"ocr_{digest}_{number}_{dpi}.txt"
+    if not cached.exists():
+        cached.parent.mkdir(parents=True, exist_ok=True)
+        cached.write_text(_recognize(path, number, dpi), encoding="utf-8")
+    return cached.read_text(encoding="utf-8")
 
 
-@dataclass(frozen=True)
-class OCRResult:
-    text: str
-    rotation: int = 0
-    orientation_confidence: float | None = None
+def _recognize(path: Path, number: int, dpi: int) -> str:
+    """Распознаёт одну страницу локально (Poppler + Tesseract), сохраняя расстояния между колонками."""
+    if not shutil.which("pdftoppm") or not shutil.which("tesseract"):
+        raise RuntimeError("Страница без текста, а для распознавания нужны pdftoppm и tesseract")
+    with tempfile.TemporaryDirectory() as directory:
+        image = Path(directory) / "page"
+        subprocess.run(["pdftoppm", "-f", str(number), "-singlefile", "-r", str(dpi), "-png", str(path), str(image)],
+                       check=True, capture_output=True, timeout=60)
+        result = subprocess.run(["tesseract", f"{image}.png", "stdout", "-l", "rus+eng", "--psm", "6",
+                                 "-c", "preserve_interword_spaces=1"],
+                                check=True, capture_output=True, text=True, timeout=90,
+                                env={**os.environ, "OMP_THREAD_LIMIT": "1"})
+        # распознавание путает круглые скобки с фигурными и квадратными, а рамки — с «|»
+        return result.stdout.translate(str.maketrans("{}[]|", "()() "))
 
 
-def ocr_orientation(text: str) -> tuple[int,float | None]:
-    """Метаданные Tesseract OSD, не финансовые данные. Слабый/неполный ответ не поворачивает PDF."""
-    rotation=re.search(r'^Rotate:\s*(0|90|180|270)\s*$',text,re.M)
-    confidence=re.search(r'^Orientation confidence:\s*(\d+(?:\.\d+)?)\s*$',text,re.M)
-    if not rotation or not confidence:return 0,None
-    score=float(confidence[1])
-    return (int(rotation[1]) if score>=5 else 0),score
+def read_pdf(path: Path) -> list[Page]:
+    reader = PdfReader(path)
+    if reader.is_encrypted and not reader.decrypt(""):
+        raise ValueError("PDF защищён паролем")
+    texts = {n: p.extract_text(extraction_mode="layout") or "" for n, p in enumerate(reader.pages, 1)}
+    scanned = [n for n, text in texts.items() if len(re.sub(r"\s", "", text)) < 30]
+    with ThreadPoolExecutor(max_workers=4) as pool:   # распознавание долгое — по 4 страницы сразу
+        recognized = dict(zip(scanned, pool.map(lambda n: ocr(path, n), scanned)))
+    return [Page(n, recognized.get(n, text), ocr=n in recognized) for n, text in texts.items()]
 
 
-def ocr_page(path: Path, number: int, *, dpi: int = 320) -> OCRResult:
-    """Локальный OCR Poppler + Tesseract rus/eng, без загрузки изображений во внешнюю модель."""
-    if not shutil.which('pdftoppm') or not shutil.which('tesseract'):
-        raise ValueError('Для OCR нужны pdftoppm и tesseract с языками rus+eng')
-    with tempfile.TemporaryDirectory(prefix='fi-ocr-') as directory:
-        prefix = Path(directory)/'page'
-        subprocess.run(['pdftoppm', '-f', str(number), '-singlefile', '-r', str(dpi), '-png', str(path), str(prefix)],
-                       check=True, capture_output=True, timeout=45)
-        rotation,confidence=0,None
-        try:
-            orientation=subprocess.run(['tesseract',str(prefix.with_suffix('.png').resolve()),'stdout','-l','osd','--psm','0'],
-                                       capture_output=True,text=True,timeout=30)
-            if orientation.returncode==0:rotation,confidence=ocr_orientation(orientation.stdout)
-        except (OSError,subprocess.SubprocessError):
-            pass
-        if rotation:
-            # Меняется только временная копия одной страницы; оригинал и физический номер прежние.
-            rotated=Path(directory)/'rotated.pdf'
-            with path.open('rb') as stream:
-                reader=PdfReader(stream)
-                if reader.is_encrypted and not reader.decrypt(''):raise ValueError('PDF требует пароль')
-                writer=PdfWriter();writer.add_page(reader.pages[number-1]);writer.pages[0].rotate(rotation)
-                with rotated.open('wb') as target:writer.write(target)
-            subprocess.run(['pdftoppm','-f','1','-singlefile','-r',str(dpi),'-png',str(rotated),str(prefix)],
-                           check=True,capture_output=True,timeout=45)
-        result = subprocess.run(['tesseract', str(prefix.with_suffix('.png')), 'stdout', '-l', 'rus+eng', '--psm', '6',
-                                 '-c', 'preserve_interword_spaces=1'],
-                                check=True, capture_output=True, text=True, timeout=60)
-        return OCRResult(result.stdout,rotation,confidence)
+def flat(text: str) -> str:
+    """Нижний регистр, ё → е, одиночные пробелы — для поиска."""
+    return " ".join(text.lower().replace("ё", "е").split())
 
 
-def read_pdf(path: Path, *, use_ocr: bool = False, max_ocr_pages: int = 20, ocr=ocr_page, ocr_dpi: int = 320) -> PDFText:
-    """Читает PDF локально. Непрочитанные страницы остаются явно отмеченными, не пустыми фактами."""
-    if path.stat().st_size > MAX_PDF_BYTES:
-        raise ValueError('PDF превышает лимит 20 МБ')
-    if max_ocr_pages < 0:
-        raise ValueError('Лимит OCR не может быть отрицательным')
-    if ocr_dpi not in (320,400):raise ValueError('Поддерживается OCR 320 или 400 dpi')
-    raw = path.read_bytes()
-    if not raw.startswith(b'%PDF-'):
-        raise ValueError('Нет сигнатуры PDF')
-    pages, warnings, used, orientations = [], [], 0, {}
-    with path.open('rb') as stream:
-        reader = PdfReader(stream)
-        if reader.is_encrypted and not reader.decrypt(''):
-            raise ValueError('PDF требует пароль')
-        if not 1 <= len(reader.pages) <= 200:
-            raise ValueError('Поддерживается PDF от 1 до 200 страниц')
-        for number, source in enumerate(reader.pages, 1):
-            text = source.extract_text(extraction_mode='layout') or ''
-            method = 'native'
-            if len(re.sub(r'\s', '', text)) < 30:
-                method = 'unreadable'
-                if use_ocr and used < max_ocr_pages:
-                    used += 1
-                    try:
-                        recognized = ocr(path, number,dpi=ocr_dpi) if ocr is ocr_page else ocr(path, number)
-                        if isinstance(recognized,OCRResult):
-                            text=recognized.text
-                            orientations[str(number)]={'rotation':recognized.rotation,
-                                                       'confidence':recognized.orientation_confidence}
-                        else:text=recognized
-                        method = 'ocr' if len(re.sub(r'\s', '', text)) >= 30 else 'unreadable'
-                    except (ValueError, OSError, subprocess.SubprocessError) as error:
-                        warnings.append(f'Страница {number}: OCR недоступен ({type(error).__name__})')
-                if method == 'unreadable':
-                    warnings.append(f'Страница {number}: недостаточно читаемого текста; требуется OCR/ручная проверка')
-            pages.append(Page(number, text, method))
-    processing={'pypdf':version('pypdf'),'native_mode':'layout','ocr_requested':use_ocr}
-    if use_ocr:
-        processing['ocr']={'version':4,'dpi':ocr_dpi,'languages':'rus+eng','psm':6,'preserve_interword_spaces':True,
-                           'orientation_detection':'tesseract_osd','min_orientation_confidence':5,
-                           'page_orientations':orientations,
-                           'max_pages':max_ocr_pages,'attempted_pages':used}
-    return PDFText(hashlib.sha256(raw).hexdigest(), tuple(pages), tuple(warnings),processing)
-
-
-HEADINGS = {
-    'balance': r'отчет.{0,80}финансовом положении|statement.{0,80}financial position',
-    'income': r'отчет.{0,80}(?:прибылях|прибыли)|statement.{0,80}(?:profit|income)',
-    'cash_flow': r'отчет.{0,80}движении денежных средств|statement.{0,80}cash flows',
-    'equity': r'отчет.{0,80}изменени.{0,15}капитал|statement.{0,80}changes in equity',
-    'debt': r'долговые обязательства|кредиты и займы|кредиты и прочие финансовые обязательства|заемные средства|loans and borrowings',
-    'leases': r'активы в форме права пользования|обязательства по аренде|lease liabilities|leases',
-    'interest': r'финансовые доходы и расходы|finance income and costs|finance costs|interest expense',
-    'perimeter': r'выбытие компаний|приобретение компаний|объединени.{0,10}бизнес|disposal of subsidiar|business combinations|acquisitions',
-    'segments': r'сегментная информация|информация по сегментам|операционные сегменты|segment information|operating segments',
-    'basis': r'основа подготовки|основы подготовки|принципы подготовки|принцип.{0,20}учетной политик|положени.{0,20}учетной политик|международн.{0,60}стандарт|international financial reporting|basis of preparation|accounting policies',
+FORMS = {
+    "balance": r"отчет(?: .{0,40}?)? о финансовом положении|statement of financial position",
+    "income": r"отчет(?: .{0,40}?)? о прибылях и убытках|отчет(?: .{0,40}?)? о прибыли|statement of profit or loss|income statement",
+    "cash_flow": r"отчет(?: .{0,40}?)? о движении денежных средств|statement of cash flows",
 }
+NOTE_INTEREST = r"процентны[йе]\s+расход|расходы по процентам|interest expense"
+NOT_A_FORM = r"содержание|примечания к|заключение|notes to|table of contents"
 
 
-def _note_topics(pdf: PDFText) -> dict[str, set[int]]:
-    """Находит нумерованные заголовки примечаний и их продолжения, без разбора финансовых таблиц."""
-    topics = {key: set() for key in HEADINGS if key not in ('balance','income','cash_flow','equity')}
-    active: set[str] = set()
-    for page in pdf.pages:
-        if page.method == 'unreadable':
-            active = set()
-            continue
-        if not re.search(r'примечания к|notes to',page.text[:700],re.I):
-            continue
-        # Начало страницы может продолжать прежнее примечание до нового заголовка.
-        encountered = set(active)
-        lines=page.text.splitlines()
-        for index,line in enumerate(lines):
-            title = re.match(r'^\s*\d{1,2}\.\s+([^\d].{3,180})$', line)
-            if title:
-                parts=[title[1]]
-                for following in lines[index+1:index+3]:
-                    following=following.strip()
-                    if following and following.isupper() and not re.search(r'\d',following):
-                        parts.append(following)
-                    else:
-                        break
-                name = ' '.join(' '.join(parts).lower().replace('ё','е').split())
-                active = {key for key in topics if re.search(HEADINGS[key],name)}
-                encountered.update(active)
-        for key in encountered:
-            topics[key].add(page.number)
-    return topics
-
-
-@dataclass(frozen=True)
-class Selection:
-    groups: dict[str, tuple[int, ...]]
-    missing_forms: tuple[str, ...]
-
-
-def heading_matches(pattern: str, text: str) -> bool:
-    """Пробелы между глифами заголовка не меняют исходный текст/адреса финансовых цитат."""
-    return bool(re.search(pattern,text) or re.search(pattern.replace(' ',''),re.sub(r'\s+','',text)))
-
-
-def find_sections(pdf: PDFText) -> Selection:
-    """Ищет заголовки форм и тем примечаний, не извлекает числа и не трактует таблицы."""
-    groups = {key: [] for key in HEADINGS}
-    for page in pdf.pages:
-        if page.method == 'unreadable':
-            continue
-        full = ' '.join(page.text.lower().replace('ё', 'е').split())
-        heading = full[:1100]
-        if re.search(r'\bсодержание\b|table of contents', heading[:150]):
-            continue
-        for key, pattern in HEADINGS.items():
-            if key in ('balance', 'income', 'cash_flow', 'equity'):
-                if re.search(r'примечания к|notes to|заключение|обзорной проверки', heading[:250]):
-                    continue
-                candidate = heading[:450]
-            else:
-                candidate = full if key == 'basis' else heading
-            if heading_matches(pattern, candidate):
-                groups[key].append(page.number)
-    # При явных заголовках примечаний не считаем каждое упоминание аренды/долга полным раскрытием.
-    # В частности, таблица связанных сторон не заменяет долговое примечание всей группы.
-    for key,numbers in _note_topics(pdf).items():
-        if numbers:
-            groups[key] = sorted(numbers)
-    return Selection({k: tuple(v) for k, v in groups.items()},
-                     tuple(k for k in ('balance', 'income', 'cash_flow', 'equity') if not groups[k]))
-
-
-def page_batches(pages: tuple[Page, ...], *, max_chars: int = 18000, max_pages: int = 3) -> list[tuple[Page, ...]]:
-    """Ни одна выбранная страница не обрезается молча: длинную нужно подготовить отдельно."""
-    batches, current, size = [], [], 0
-    if max_chars < 1 or max_pages < 1:
-        raise ValueError('Лимиты пакета должны быть положительными')
+def find_pages(pages: list[Page]) -> dict[str, list[Page]]:
+    """Основные формы — по заголовку вверху страницы; примечание о процентах — по содержанию."""
+    found: dict[str, list[Page]] = {name: [] for name in (*FORMS, "note_interest")}
+    reserve = []   # примечания, где есть строка с процентами по аренде, но нет процентных доходов
     for page in pages:
-        if page.method == 'unreadable':
-            raise ValueError(f'Нельзя отправлять нечитаемую страницу {page.number}')
-        if len(page.text) > max_chars:
-            raise ValueError(f'Страница {page.number} превышает лимит текста; требуется ручная подготовка')
-        if current and (size + len(page.text) > max_chars or len(current) >= max_pages):
-            batches.append(tuple(current)); current, size = [], 0
-        current.append(page); size += len(page.text)
-    if current:
-        batches.append(tuple(current))
-    return batches
+        head, body = flat(page.text)[:400], flat(page.text)
+        if not re.search(NOT_A_FORM, head):
+            for name, pattern in FORMS.items():
+                if re.search(pattern, head) and len(re.findall(r"\d[ ,]\d{3}\b", body)) >= 5:
+                    found[name].append(page)
+                    break
+        elif re.search(r"примечания к|notes to", head):
+            # нужна таблица с процентами по аренде и по кредитам, а не простое упоминание
+            if (re.search(NOTE_INTEREST, body) and re.search(r"аренд|lease", body)
+                    and re.search(r"финансовые (доходы|расходы)|finance (income|costs)", body)
+                    and re.search(r"процентные доходы|процентный доход|interest income", body)):
+                found["note_interest"].append(page)
+            elif (re.search(NOTE_INTEREST, body) and re.search(r"финансовые расходы|finance costs", body)
+                  and any(re.search(r"аренд|lease", flat(line)) and re.search(r"\s{2,}\(?\d[\d ,]*\)?\s*$", line)
+                          for line in page.text.splitlines())):
+                reserve.append(page)
+    found["note_interest"] = (found["note_interest"] or reserve)[:3]
+    return found

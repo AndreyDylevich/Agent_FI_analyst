@@ -1,0 +1,97 @@
+# Эталон: значения выписаны из PDF вручную, как в отчёте (млн руб.). С ним сверяется извлечение через GigaChat.
+# Формат: статья: [значение, страница PDF]. Расходы и выплаты — положительные числа.
+ticker: MTSS
+unit: млн руб.
+interest_paid_section: operating   # в каком разделе ОДДС показаны уплаченные проценты
+documents:
+  h1_2026: {title: МСФО за 1П2026, url: "https://static.mts.ru/mts_rf/contents/10677/mts_ifrs_cons_cond_i_fs_q2_26_2608_final.pdf"}
+  fy_2025: {title: МСФО за 2025 год, url: "https://static.mts.ru/mts_rf/contents/10677/MTS_IFRS_Cons_FS_24-25-rus.pdf"}
+balances:
+  - date: 2026-06-30
+    document: h1_2026
+    values:
+      total_assets: ["1835600", 5]
+      non_current_assets: ["1183681", 5]
+      current_assets: ["651919", 5]
+      inventories: ["12500", 5]
+      trade_receivables: ["83599", 5]
+      short_term_investments: ["178905", 5]
+      cash_and_equivalents: ["64487", 5]
+      equity_total: ["34662", 6]
+      equity_parent: ["4142", 6]
+      non_controlling_interests: ["30520", 6]
+      non_current_liabilities: ["480620", 6]
+      current_liabilities: ["1320318", 6]
+      debt_long_term: ["321871", 6]
+      debt_short_term: ["394470", 6]
+      lease_liabilities_long: ["136810", 6]
+      lease_liabilities_short: ["35425", 6]
+      trade_payables: ["173473", 6]
+      total_equity_and_liabilities: ["1835600", 6]
+flows:
+  - period: [2026-01-01, 2026-06-30, H1]
+    document: h1_2026
+    values:
+      revenue: ["414729", 7]
+      operating_profit: ["89215", 7]
+      profit_before_tax: ["86243", 7]
+      income_tax: ["10385", 7]
+      net_profit: ["75858", 7]
+      net_profit_parent: ["74030", 7]
+      d_and_a: ["70131", 10]
+      cfo: ["-1595", 10]
+      capex_ppe: ["35052", 10]
+      capex_intangibles: ["40853", 10]
+      cfi: ["-43806", 10]
+      cff: ["32216", 11]
+      interest_paid: ["64603", 10]
+      lease_principal_paid: ["9517", 11]
+      dividends_paid: ["68", 11]
+      fx_effect_on_cash: ["-294", 11]
+      interest_expense: ["64829", 20]
+      lease_interest_expense: ["8289", 20]
+    cash: {opening: "77966", closing: "64487"}
+  - period: [2025-01-01, 2025-06-30, H1]
+    document: h1_2026
+    values:
+      revenue: ["370906", 7]
+      operating_profit: ["71263", 7]
+      profit_before_tax: ["10243", 7]
+      income_tax: ["1376", 7]
+      net_profit: ["8867", 7]
+      net_profit_parent: ["7695", 7]
+      d_and_a: ["64814", 10]
+      cfo: ["117071", 10]
+      capex_ppe: ["29046", 10]
+      capex_intangibles: ["33352", 10]
+      cfi: ["-191574", 10]
+      cff: ["36347", 11]
+      interest_paid: ["70956", 10]
+      lease_principal_paid: ["10392", 11]
+      dividends_paid: ["7", 11]
+      fx_effect_on_cash: ["-311", 11]
+      interest_expense: ["75178", 20]
+      lease_interest_expense: ["7515", 20]
+    cash: {opening: "109776", closing: "71309"}
+  - period: [2025-01-01, 2025-12-31, FY]
+    document: fy_2025
+    values:
+      revenue: ["807186", 11]
+      operating_profit: ["154609", 11]
+      profit_before_tax: ["47021", 11]
+      income_tax: ["8384", 11]
+      net_profit: ["38637", 11]
+      net_profit_parent: ["35220", 11]
+      d_and_a: ["125086", 14]
+      cfo: ["274431", 14]
+      capex_ppe: ["61249", 14]
+      capex_intangibles: ["59361", 14]
+      cfi: ["-321939", 14]
+      cff: ["15927", 15]
+      interest_paid: ["142984", 14]
+      lease_principal_paid: ["20269", 15]
+      dividends_paid: ["49279", 15]
+      fx_effect_on_cash: ["-229", 15]
+      interest_expense: ["151338", 33]
+      lease_interest_expense: ["15199", 33]
+    cash: {opening: "109776", closing: "77966"}

@@ -64,10 +64,7 @@ class Fact:
     check_status: str = "проверено_авто"
     cash_flow_section: str | None = None
     document_id: int | None = None
-    accounting_basis: str | None = None
-    perimeter_basis: str | None = None
-    methodology_version: str | None = None
-    comparison_evidence: str | None = None
+    source_issue: str | None = None
 
     def __post_init__(self) -> None:
         if not isinstance(self.value, Decimal) or not self.value.is_finite():
@@ -112,7 +109,9 @@ class Engine:
     def __init__(
         self, facts: Iterable[Fact], *, company_id: int, standard: str,
         scope: str, industry_id: str, industries: dict, segment_name: str | None = None,
-        require_comparability: bool = False,
+        require_verified: bool = False,
+        queried_observations: frozenset[tuple[str, date, date]] | None = None,
+        unavailable_observations: dict[tuple[str, date | None, date], str] | None = None,
     ) -> None:
         if standard not in ("IFRS", "RSBU"):
             raise ValueError("Нужен стандарт IFRS или RSBU")
@@ -122,7 +121,9 @@ class Engine:
             raise ValueError("РСБУ анализируется в охвате отдельного юрлица (entity)")
         self.company_id, self.standard, self.scope = company_id, standard, scope
         self.segment_name = segment_name
-        self.require_comparability = require_comparability
+        self.require_verified = require_verified
+        self.queried_observations = queried_observations
+        self.unavailable_observations = dict(unavailable_observations or {})
         self.allowed = {d.id for d in for_industry(industry_id, industries)}
         note = industries[industry_id].get("notes")
         self.company_notes = (note,) if note else ()
@@ -153,14 +154,16 @@ class Engine:
             prepared = {name: self._prepare_input(d, name, rule, target)
                         for name, rule in {**d.inputs, **d.optional_inputs}.items()}
             result = evaluate(metric_id, {name: p.value for name, p in prepared.items()})
-            comparison_problem = self._comparison_problem(prepared)
-            if comparison_problem:
-                result = replace(result,status=Status.INSUFFICIENT_DATA,value=None,explanation=None,
-                                 reason=comparison_problem)
+            if any(part.blocked for part in prepared.values()):
+                result = replace(result, status=Status.INSUFFICIENT_DATA, value=None, explanation=None,
+                                 reason='; '.join(dict.fromkeys(
+                                     ([result.reason] if result.reason else []) +
+                                     [part.reason or 'заблокированы исходные данные'
+                                      for part in prepared.values() if part.blocked])))
             for name in d.positive_inputs:
                 if any(v <= 0 for v in prepared[name].observations):
                     result = replace(result, status=Status.NOT_APPLICABLE, value=None, explanation=None,
-                                     reason=f"{name} ≤ 0 на границе периода — показатель неприменим")
+                                     reason=f"{name} ≤ 0 на границе периода или внутри него — показатель неприменим")
             for name in d.nonnegative_inputs:
                 if any(v < 0 for v in prepared[name].observations):
                     result = replace(result, status=Status.NOT_APPLICABLE, value=None, explanation=None,
@@ -174,39 +177,12 @@ class Engine:
             calculation = Calculation(
                 replace(result, notes=notes), target, prepared,
                 absent=bool(mandatory) and all(p.absent for p in mandatory),
-                blocked=bool(comparison_problem) or any(p.blocked for p in prepared.values()),
+                blocked=any(p.blocked for p in prepared.values()),
             )
             self._cache[key] = calculation
             return calculation
         finally:
             self._active.remove(key)
-
-    def _comparison_problem(self, prepared: dict[str, Prepared]) -> str | None:
-        """Автоматический путь МСФО требует раскрытий для YoY/CAGR/LTM и средних остатков.
-
-        Одни даты/равные числа не подтверждают одинаковые политику, периметр и определение статьи.
-        Старый диагностический режим расчётов остаётся явно отключаемым от этого строгого пути.
-        """
-        if not self.require_comparability or self.standard!='IFRS':
-            return None
-        used = {source for part in prepared.values() for source in part.source_ids}
-        groups: dict[str,list[Fact]] = {}
-        for fact in self.facts:
-            if fact.source_id in used:
-                groups.setdefault(fact.item_id,[]).append(fact)
-        reasons = []
-        for item,observations in groups.items():
-            if len({(fact.start,fact.end) for fact in observations})<2:
-                continue
-            for field in ('accounting_basis','perimeter_basis','methodology_version'):
-                values = {getattr(fact,field) for fact in observations}
-                if any(not value or not value.strip() for value in values):
-                    reasons.append(f'{item}: не подтверждена {field}')
-                elif len(values)>1:
-                    reasons.append(f'{item}: различается {field}')
-            if any(not fact.comparison_evidence or not fact.comparison_evidence.strip() for fact in observations):
-                reasons.append(f'{item}: нет источника подтверждения сопоставимости')
-        return ('Сопоставимость периодов МСФО не подтверждена: '+'; '.join(reasons)) if reasons else None
 
     def _prepare_input(self, definition: MetricDef, name: str, rule: PeriodRule, period: Period) -> Prepared:
         """Разрешает псевдоним и сдвиг года из реестра до применения правила периода."""
@@ -234,6 +210,15 @@ class Engine:
         if item_id != name or offset:
             note = f"{name}: {item_id}, {shifted.start} — {shifted.end} ({shifted.kind})"
             prepared = replace(prepared, notes=prepared.notes + (note,))
+        if (name in definition.optional_inputs and prepared.absent and self.queried_observations is not None
+                and (item_id, shifted.start, shifted.end) not in self.queried_observations):
+            prepared = replace(prepared, absent=False, blocked=True,
+                               reason=f'статья не запрашивалась: {item_id}, {shifted.start} — {shifted.end}')
+        if name in definition.optional_inputs and prepared.absent:
+            issue = self.unavailable_observations.get((item_id, shifted.start, shifted.end))
+            if issue:
+                prepared = replace(prepared, absent=False, blocked=True,
+                                   reason=f'{item_id}: {issue}; необязательный вход не считается нулевым')
         return prepared
 
     def _resolve(self, name: str, rule: PeriodRule, period: Period,
@@ -250,11 +235,17 @@ class Engine:
                 # Замена концом допустима при отсутствии начала, но не при конфликте/расхождении.
                 if not begin.absent:
                     return begin
-                return replace(end, notes=end.notes + (f"{name}: начало периода отсутствует, использован конец",))
+                inside = tuple(f.value for f in self.facts if f.item_id == name and f.start is None
+                               and period.start <= f.end < period.end)
+                return replace(end, observations=(*end.observations, *inside),
+                               notes=end.notes + (f"{name}: начало периода отсутствует, использован конец",))
+            # Известные остатки внутри периода участвуют только в проверке знака, не в среднем.
+            inside = tuple(f.value for f in self.facts if f.item_id == name and f.start is None
+                           and period.start <= f.end < period.end)
             # Средний остаток = (начало периода + конец периода) / 2.
             return Prepared((begin.value + end.value) / Decimal("2"),
                             _unique((*begin.source_ids, *end.source_ids)),
-                            _unique((*begin.notes, *end.notes)), (begin.value, end.value),
+                            _unique((*begin.notes, *end.notes)), (begin.value, end.value, *inside),
                             calculations=(*begin.calculations, *end.calculations))
         if rule is PeriodRule.LTM or period.kind == "LTM":
             target = period.ltm()
@@ -308,6 +299,10 @@ class Engine:
                       and f.start == start and (start is None or f.period_type == kind)]
         if not candidates:
             return Prepared(None, reason="нет исходных данных", absent=True)
+        if any(f.source_issue for f in candidates):
+            return Prepared(None, source_ids=_unique(f.source_id for f in candidates),
+                            reason='; '.join(dict.fromkeys(f.source_issue for f in candidates if f.source_issue)),
+                            blocked=True)
         if any(f.check_status == "расхождение" for f in candidates):
             return Prepared(None, source_ids=_unique(f.source_id for f in candidates),
                             reason=f"расхождение в исходных данных: {name}, {end}", blocked=True)
@@ -326,6 +321,16 @@ class Engine:
             if None in documents or None in groups or 'mixed' in groups or not complete:
                 return Prepared(None, source_ids=_unique(f.source_id for f in candidates),
                                 reason=f'несогласованная классификация по разделам ОДДС: {name}, {end}', blocked=True)
+        if self.require_verified:
+            verified = {section: [f for f in group if f.check_status in
+                                 ('проверено_авто', 'проверено_вручную')]
+                        for section, group in groups.items()}
+            if any(not group for group in verified.values()):
+                return Prepared(None, source_ids=_unique(f.source_id for f in candidates),
+                                reason=f'нет финансовой проверки: {name}, {end}', blocked=True)
+            # Противоречия проверены выше, в том числе в неподтверждённых дубликатах.
+            groups = verified
+            candidates = [f for group in groups.values() for f in group]
         notes = (f"{name}, {end}: данные не проверены",) if any(
             f.check_status == "не_проверено" for f in candidates) else ()
         observations = tuple(group[0].value for group in groups.values())

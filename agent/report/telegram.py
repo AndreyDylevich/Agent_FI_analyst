@@ -1,1 +1,61 @@
-"""Telegram: краткое сообщение (≤ 4096 символов) и файлы через sendDocument. Этап 6."""
+"""Отправка сообщений в Telegram. Токен не попадает ни в логи, ни в тексты ошибок."""
+
+import os
+
+import requests
+from dotenv import load_dotenv
+
+from agent.config import ROOT
+
+LIMIT = 4096   # максимум символов в одном сообщении
+
+
+class TelegramError(Exception):
+    pass
+
+
+def call(method: str, **params: str) -> object:
+    load_dotenv(ROOT / ".env")
+    token = os.environ.get("TG_TOKEN", "").strip()
+    if not token:
+        raise TelegramError("Не задан TG_TOKEN")
+    try:
+        payload = requests.post(f"https://api.telegram.org/bot{token}/{method}", data=params, timeout=(10, 30)).json()
+    except (requests.RequestException, ValueError) as error:   # в тексте ошибки requests есть адрес с токеном
+        raise TelegramError(f"{method}: {type(error).__name__}") from None
+    if not payload.get("ok"):
+        raise TelegramError(f"{method}: {payload.get('description', 'ошибка')}")
+    return payload["result"]
+
+
+def split(text: str) -> list[str]:
+    """Делит длинный текст по строкам, чтобы каждая часть помещалась в сообщение."""
+    parts, current = [], ""
+    for line in text.splitlines(keepends=True):
+        while len(line) > LIMIT:
+            line, rest = line[:LIMIT], line[LIMIT:]
+            parts, current, line = parts + [p for p in (current, line) if p], "", rest
+        if len(current) + len(line) > LIMIT:
+            parts, current = parts + [current], ""
+        current += line
+    return parts + [current] if current.strip() else parts
+
+
+def send(text: str) -> None:
+    load_dotenv(ROOT / ".env")
+    chat_id = os.environ.get("TG_CHAT_ID", "").strip()
+    if not chat_id:
+        raise TelegramError("Не задан TG_CHAT_ID")
+    for part in split(text):
+        call("sendMessage", chat_id=chat_id, text=part)
+
+
+def find_chats() -> dict[int, str]:
+    """Каналы и чаты, где бот недавно видел сообщения: id → название."""
+    chats = {}
+    for update in call("getUpdates"):
+        for value in update.values():
+            if isinstance(value, dict) and "chat" in value:
+                chat = value["chat"]
+                chats[chat["id"]] = f"{chat.get('title') or 'личный чат'} ({chat['type']})"
+    return chats
