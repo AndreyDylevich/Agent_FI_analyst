@@ -52,6 +52,12 @@ def test_debt_and_liquidity_are_explained_once():
     assert "Что это значит" not in ratio.split("Для инвестора:")[0]
 
 
+def test_balance_date_is_stated_once_under_debt_heading():
+    text = text_of("SGZH")
+    assert "<b>ДОЛГ И ЛИКВИДНОСТЬ</b>\nПоследний опубликованный баланс — на 30.06.2026, более свежего компания ещё не раскрыла\n\n" in text
+    assert text.count("Последний опубликованный баланс") == 1
+
+
 def test_source_link_is_last():
     lines = text_of("SGZH", sources=[("Отчёт", "https://example.org/a.pdf?x=1&y=2")]).splitlines()
     assert lines[-1] == '📄 <a href="https://example.org/a.pdf?x=1&amp;y=2">Отчёт</a>'

@@ -244,7 +244,9 @@ def build(name: str, engine: Engine, period: Period, notes: list[str], *, bank: 
             explained |= {metric} if block else set()
             body += block
         if body:
-            lines += [f"<b>{section.upper()}</b>", "", *body]
+            fresh = ([f"Последний опубликованный баланс — на {period.end:%d.%m.%Y}, более свежего компания ещё не раскрыла"]
+                     if section == "Долг и ликвидность" else [])
+            lines += [f"<b>{section.upper()}</b>", *fresh, "", *body]
     lines += _signals(engine, period, explained, bank)
     if background is not None:
         lines += _news(background, period, today or date.today())
