@@ -1,9 +1,9 @@
-# Проверка новых отчётов раз в 6 часов. Вручную: Actions → «Проверка отчётов» → Run workflow.
+# Проверка новых отчётов раз в 3 часа. Вручную: Actions → «Проверка отчётов» → Run workflow.
 name: Проверка отчётов
 
 on:
   schedule:
-    - cron: "17 */6 * * *"      # UTC; не в начале часа — там очередь GitHub длиннее
+    - cron: "17 */3 * * *"      # UTC; не в начале часа — там очередь GitHub длиннее
   workflow_dispatch:
   push:
     branches: [main]
