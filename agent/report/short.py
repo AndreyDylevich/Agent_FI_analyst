@@ -72,19 +72,17 @@ def _source(article) -> str:
 
 
 def _factor(change: Change, background: Background | None, engine: Engine, period: Period, drivers: list[Driver],
-            unit: str, shown: set[str]) -> list[str]:
-    """Фактор сильного изменения: цитата из релиза или новости, а если её нет — расчёт по строкам отчёта."""
+            unit: str) -> list[str]:
+    """Фактор сильного изменения: причина из релиза или новости без чужих цифр, а если её нет — расчёт по строкам отчёта."""
     causes = [c for c in background.causes if c.metric == change.metric] if background else []
     causes.sort(key=lambda c: "скан" in c.article.source)   # распознанный текст бывает с опечатками
     text = from_report(change, engine, period, drivers, unit)
-    # цитата об одном квартале объясняет весь период хуже, чем строки отчёта за этот период
+    # новость об одном квартале объясняет весь период хуже, чем строки отчёта за этот период
     causes = [c for c in causes if not (text and quarter_only(c.article, c.quote))]
     if causes:
         best = causes[0]
-        quote = "тот же, что выше" if best.quote in shown else f"«{escape(best.quote, quote=False)}»"
-        shown.add(best.quote)
         note = " (о квартале)" if quarter_only(best.article, best.quote) else ""
-        return [f"Фактор{note}: {quote} — {_source(best.article)}"]
+        return [f"Фактор{note}: {escape(best.reason, quote=False)} — {_source(best.article)}"]
     return [f"Фактор (из отчёта): {escape(text, quote=False)}"] if text else []
 
 
@@ -208,7 +206,7 @@ def build(name: str, engine: Engine, period: Period, notes: list[str], *, bank: 
           background: Background | None = None, changes: list[Change] = (), sources: list[tuple[str, str]] = (),
           today: date | None = None) -> str:
     """industry — запись из config/industries.yaml; sources — (название отчёта, ссылка)."""
-    industry, sharp, shown = industry or {}, {c.metric: c for c in changes}, set()
+    industry, sharp = industry or {}, {c.metric: c for c in changes}
     chosen = [m for m in dict.fromkeys([*industry.get("key_metrics", ["ebitda_margin"]), *extra_metrics]) if m in engine.allowed]
 
     def star(metric: str) -> str:
@@ -223,7 +221,7 @@ def build(name: str, engine: Engine, period: Period, notes: list[str], *, bank: 
     for section, (always, if_sharp) in SECTIONS.items():
         body = []
         for metric in [*always, *(m for m in if_sharp if m in sharp)]:
-            factor = _factor(sharp[metric], background, engine, period, drivers, unit, shown) if metric in sharp else []
+            factor = _factor(sharp[metric], background, engine, period, drivers, unit) if metric in sharp else []
             body += _sum(metric, engine, period, sharp.get(metric), factor, star(metric))
         ratios = _debt_ratios(engine, period, industry.get("leases_matter", False)) if section == "Долг и ликвидность" else [
             m for m in chosen if GROUPS.get(get(m).group) == section]

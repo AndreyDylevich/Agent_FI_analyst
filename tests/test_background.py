@@ -111,11 +111,11 @@ def test_every_large_item_is_checked_and_small_ones_skipped():
 def test_factor_stands_under_strong_change():
     data = reference.load("SGZH_9M26")
     engine, period = reference.build_engine(data), Period(*data["flows"][0]["period"])
-    background = bg.Background(causes=(bg.Cause("interest_paid", "Ставка <снизилась>", article("Альфа")),))
+    background = bg.Background(causes=(bg.Cause("interest_paid", "Ставка снизилась на 5%", article("Альфа"), "снижение <ставки>"),))
     text = build("Альфа", engine, period, [], background=background, changes=bg.sharp_changes(engine, period), today=date(2026, 12, 29))
     assert ("<b>Краткосрочный долг:</b>\n<b>30.09.2026: 54,7 млрд ₽</b>\n<b>31.12.2025: 25,0 млрд ₽</b>\n<b>(+119,0%)</b>\n"
             "Фактор (из отчёта): одновременно долгосрочный долг снизился на 15,8 млрд") in text
-    assert "Фактор: «Ставка &lt;снизилась&gt;» — <a href=" in text
+    assert "Фактор: снижение &lt;ставки&gt; — <a href=" in text and "Ставка снизилась на 5%" not in text
 
 
 def test_change_is_compared_with_own_history(monkeypatch):
@@ -196,3 +196,36 @@ def test_key_events_are_shown_even_if_model_chose_nothing(monkeypatch):
     monkeypatch.setattr(news, "read_all", lambda items: list(items))
     result = bg.collect(["Альфа"], [], H1, Provider(), date(2026, 9, 1))
     assert [a.title for a in result.events] == ["Альфа разместила облигации"]
+
+
+def test_reason_has_no_numbers_and_nothing_new():
+    cause = bg.Cause("net_profit", "Прибыль выросла в 6 раз до 85 млрд руб. благодаря росту OIBDA и продаже доли в компании.", article("Альфа"))
+
+    def reason(text):
+        class Provider:
+            def ask_json(self, *_):
+                return Answer({"reason": text}, 1)
+        return bg._reason(Provider(), cause)
+    assert reason("рост OIBDA, продажа доли в компании") == "рост OIBDA, продажа доли в компании"
+    assert reason("рост до 85 млрд руб.") == "" and reason("снижение налогов") == "" and reason("") == ""
+
+
+def test_period_is_taken_from_nearest_sentence_above():
+    text = "За девять месяцев выручка выросла.\nВ III квартале прибыль снизилась.\nРентабельность улучшилась благодаря экономии."
+    assert bg.quarter_only(article("Альфа", text), "Рентабельность улучшилась благодаря экономии.")
+    assert not bg.quarter_only(article("Альфа", text), "За девять месяцев выручка выросла.")
+
+
+def test_numbers_without_period_are_not_used_when_article_covers_two_periods():
+    text = "Рентабельность по OIBDA улучшилась до 33,8% благодаря контролю над издержками компании."
+    assert quotes("ebitda", article("Альфа отчиталась за полугодие", text + "\nВо II квартале выручка выросла.")) == []
+    assert quotes("ebitda", article("Альфа отчиталась за полугодие", text)) == [text]
+
+
+def test_interest_cannot_explain_operating_result():
+    class Provider:
+        def ask_json(self, *_):
+            return Answer({"reason": "рост продаж, снижение финансовых расходов"}, 1)
+    reason = lambda metric: bg._reason(Provider(), bg.Cause(metric, "Рост продаж и снижение финансовых расходов помогли.", article("Альфа")))
+    assert reason("ebitda") == reason("operating_profit") == "рост продаж"
+    assert reason("net_profit") == "рост продаж, снижение финансовых расходов"
