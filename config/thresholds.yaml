@@ -17,11 +17,11 @@ quantitative:
 
   - id: net_debt_to_ebitda_jump
     metric: net_debt_to_ebitda
-    condition: increase_gt   # рост с начала года, в «иксах»
+    condition: increase_gt   # рост к той же дате прошлого года, в «иксах»
     threshold: "1.0"
     severity: warning
-    message: Чистый долг / EBITDA вырос больше чем на 1,0x с начала года
-    means: "С начала года долговая нагрузка выросла на {v}x"
+    message: Чистый долг / EBITDA вырос за год больше чем на 1,0x
+    means: "За год долговая нагрузка выросла на {v}x"
     leads_to: "Рынок обычно требует за такой риск скидку к аналогам; под вопросом дивиденды, если их выплата привязана к долговой нагрузке"
 
   - id: interest_coverage_low

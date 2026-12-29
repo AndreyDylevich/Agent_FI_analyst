@@ -8,13 +8,14 @@ from decimal import ROUND_HALF_UP, Decimal
 from html import escape
 
 from agent.analysis.alerts import find_alerts
-from agent.analysis.background import ALL_TITLES, Background, Change, quarter_only
+from agent.analysis.background import ALL_TITLES, Background, Change, base_date, quarter_only
 from agent.analysis.factors import bln, from_report
 from agent.config import is_stock, line_items, load
 from agent.metrics.engine import Engine, Period
 from agent.metrics.registry import MONEY_UNIT, PeriodRule, format_number, get
 from agent.pipeline import Driver
 
+MONTHS = {3: "марта", 6: "июня", 9: "сентября", 12: "декабря"}
 NAMES = {"Q1": "1 квартал", "H1": "1 полугодие", "9M": "9 месяцев", "FY": "год"}
 # Категория → суммы, которые показываются всегда, и строки отчёта, которые показываются только при сильном изменении
 SECTIONS = {
@@ -54,17 +55,17 @@ def change_percent(now: Decimal, before: Decimal) -> Decimal | None:
 
 def _signed(value: Decimal, unit: str) -> str:
     """«+11,8%», «−0,4 п.п.»."""
-    rounded = value.quantize(Decimal("0.1"), rounding=ROUND_HALF_UP)
+    rounded = value.quantize(Decimal("0.1"), rounding=ROUND_HALF_UP) + 0   # + 0 убирает «−0,0»
     return f"{'+' if rounded > 0 else ''}{rounded:f}{unit}".replace(".", ",", 1).replace("-", "−")
 
 
 def _block(title: str, now: tuple[str, str], before: tuple[str, str] | None, change: str = "", *, bold: bool = False,
            mark: str = "") -> list[str]:
-    """Название и по строке на каждый период, ниже — изменение в скобках. Сильное изменение — жирным."""
+    """Название и по строке на каждый период, ниже — изменение в скобках. Сильное изменение — жирным курсивом, чтобы не путать с заголовками."""
     lines = [f"{title}:", f"{now[0]}: {now[1]}{mark}"]
     lines += [f"{before[0]}: {before[1]}"] if before else []
     lines += [f"({change})"] if change else []
-    return [f"<b>{line}</b>" if bold else line for line in lines]
+    return [f"<b><i>{line}</i></b>" if bold else line for line in lines]
 
 
 def _source(article) -> str:
@@ -86,7 +87,7 @@ def _factor(change: Change, background: Background | None, engine: Engine, perio
     return [f"Фактор (из отчёта): {escape(text, quote=False)}"] if text else []
 
 
-def _explain_sum(metric: str, now: Decimal, before: Decimal | None) -> list[str]:
+def _explain_sum(metric: str, now: Decimal, before: Decimal | None, day: str) -> list[str]:
     """Что сумма долга значит для компании."""
     texts = load("explain")["metrics"].get(metric)
     if not texts or before is None:
@@ -97,7 +98,7 @@ def _explain_sum(metric: str, now: Decimal, before: Decimal | None) -> list[str]
         kind = "up" if now > before else "down"
         if "flat" in texts and abs(now - before) < abs(before) * 3 / 100:
             kind = "flat"
-    return [f"Что это значит: {texts[kind].format(m=bln(abs(now)) + ' ₽', d=bln(abs(now - before)) + ' ₽')}."]
+    return [f"Что это значит: {texts[kind].format(m=bln(abs(now)) + ' ₽', d=bln(abs(now - before)) + ' ₽', day=day)}."]
 
 
 def _explain_ratio(metric: str, value: Decimal) -> list[str]:
@@ -115,15 +116,23 @@ def _short(value: Decimal) -> str:
     return f"{value.quantize(Decimal(digits), rounding=ROUND_HALF_UP):f}".replace(".", ",").replace("-", "−")
 
 
+def _labels(period: Period, last: date) -> tuple[str, str]:
+    """«2026» и «2025», если даты совпадают с точностью до года; иначе — полные даты, чтобы разница была видна."""
+    if (period.end.month, period.end.day) == (last.month, last.day):
+        return str(period.end.year), str(last.year)
+    return f"{period.end:%d.%m.%Y}", f"{last:%d.%m.%Y}"
+
+
 def _sum(metric: str, engine: Engine, period: Period, change: Change | None, factor: list[str], mark: str) -> list[str]:
     items = line_items()
     stock = metric == "net_debt" or (metric in items and is_stock(items[metric]))
     if stock:
-        now, before = engine._stock(metric, period.end).value, engine._stock(metric, period.year_end().end).value
-        labels = f"{period.end:%d.%m.%Y}", f"{period.year_end().end:%d.%m.%Y}"
+        last = base_date(engine, period).end
+        now, before = engine._stock(metric, period.end).value, engine._stock(metric, last).value
+        labels, day = _labels(period, last), f"на {last:%d.%m.%Y}"
     else:
         now, before = engine._flow(metric, period).value, engine._flow(metric, period.shift_years(-1)).value
-        labels = str(period.end.year), str(period.end.year - 1)
+        labels, day = _labels(period, period.shift_years(-1).end), ""
     if now is None:
         return []
     title, shown_now, shown_before, percent = ALL_TITLES[metric], now, before, None
@@ -135,19 +144,22 @@ def _sum(metric: str, engine: Engine, period: Period, change: Change | None, fac
         return bln(value) + " ₽" + (" (доход)" if metric == "income_tax" and value < 0 else "")
     return [*_block(title, (labels[0], money(shown_now)), (labels[1], money(shown_before)) if before is not None else None,
                     _signed(percent, "%") if percent is not None else "", bold=change is not None, mark=mark),
-            *factor, *([] if mark else _explain_sum(metric, now, before)), ""]
+            *factor, *([] if mark else _explain_sum(metric, now, before, day)), ""]
 
 
 def _ratio(metric: str, engine: Engine, period: Period, mark: str) -> list[str]:
-    """Коэффициент. За период — к тому же периоду прошлого года; на дату и за 12 месяцев — к концу прошлого года."""
+    """Коэффициент. Сравнивается с тем же периодом или той же датой прошлого года."""
     d = get(metric)
-    last = period.shift_years(-1) if d.result_period is PeriodRule.FLOW else period.year_end()
+    last = period.shift_years(-1) if d.result_period is PeriodRule.FLOW else base_date(engine, period)
     now, before = engine.calculate(metric, period).result.value, engine.calculate(metric, last).result.value
     if now is None:
         return []
-    labels = {PeriodRule.FLOW: (str(period.end.year), str(last.end.year)),
-              PeriodRule.LTM: (f"12 месяцев до {period.end:%d.%m.%Y}", f"{last.end.year} год")}.get(
-        d.result_period, (f"{period.end:%d.%m.%Y}", f"{last.end:%d.%m.%Y}"))
+    # одно значение по среднему остатку, другое только по остатку на конец — такие числа не сравниваем
+    ends_only = [any("использован конец" in n for n in engine.calculate(metric, p).result.notes) for p in (period, last)]
+    if ends_only[0] != ends_only[1]:
+        before = None
+    labels = _labels(period, last.end)
+    name = d.name + (" (за 12 месяцев)" if d.result_period is PeriodRule.LTM and period.kind != "FY" else "")
 
     def text(value: Decimal) -> str:
         shown = f"{value.quantize(Decimal('1' if d.unit == 'дн.' else '0.1' if d.unit == '%' else '0.01'), rounding=ROUND_HALF_UP):f}"
@@ -161,7 +173,7 @@ def _ratio(metric: str, engine: Engine, period: Period, mark: str) -> list[str]:
             change = _signed(percent, "%") if percent is not None else ""
     explained = (["Что это значит: вклады клиентов банка группы искажают показатель, судить по нему о нехватке денег нельзя."]
                  if mark else _explain_ratio(metric, now))
-    return [*_block(d.name, (labels[0], text(now)), (labels[1], text(before)) if before is not None else None, change, mark=mark),
+    return [*_block(name, (labels[0], text(now)), (labels[1], text(before)) if before is not None else None, change, mark=mark),
             *explained, ""]
 
 
@@ -216,6 +228,8 @@ def build(name: str, engine: Engine, period: Period, notes: list[str], *, bank: 
     lines = [head, f"МСФО, {NAMES[period.kind]} {period.end.year}"]
     if period.kind != "FY":
         lines.append(f"{period.end.year} и {period.end.year - 1} — {NAMES[period.kind]} каждого года")
+    if base_date(engine, period) == period.shift_years(-1):
+        lines.append(f"Долг, ликвидность и баланс — на {period.end.day} {MONTHS[period.end.month]} каждого года")
     lines.append("")
     explained = set()
     for section, (always, if_sharp) in SECTIONS.items():
@@ -236,9 +250,9 @@ def build(name: str, engine: Engine, period: Period, notes: list[str], *, bank: 
         lines += _news(background, period, today or date.today())
     small = []
     if any(c.years for c in changes):
-        small.append("Жирным выделены изменения сильнее обычных для этой компании: больше, чем в трёх четвертях её прошлых лет")
+        small.append("Жирным курсивом выделены изменения сильнее обычных для этой компании: больше, чем в трёх четвертях её прошлых лет")
     elif changes:
-        small.append(f"Жирным — изменения от {load('news')['sharp_change_percent']}% (истории компании пока мало для сравнения)")
+        small.append(f"Жирным курсивом — изменения от {load('news')['sharp_change_percent']}% (истории компании пока мало для сравнения)")
     if bank:
         small.append("* вклады и кредиты клиентов банка группы входят в показатель")
     lines += small

@@ -23,6 +23,11 @@ def test_nine_months_are_taken_not_three():
     assert cut(swapped + row, date(2026, 9, 30))[-1] == "Выручка 5 164,673 143,180"
 
 
+def test_scanned_rules_in_header_are_ignored():
+    text = "Девять месяцев,   Три месяца,\nПрим. _ 2024 года _ 2023 года _ 2024 года _ 2023 года\nВыручка   5    371,035    328,885    129,472    116,100"
+    assert cut(text, date(2024, 9, 30))[-1] == "Выручка 5 371,035 328,885"
+
+
 def test_third_year_is_dropped_and_dash_kept():
     text = "Прим.   2025   2024   2023\nДивиденды   (1 612)   (130 613)   –\nИнструменты   –   –   10 301"
     assert cut(text, date(2025, 12, 31))[1:] == ["Дивиденды (1 612) (130 613)", "Инструменты – –"]

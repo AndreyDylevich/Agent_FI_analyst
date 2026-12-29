@@ -76,7 +76,7 @@ def flat(text: str) -> str:
 
 FORMS = {
     "balance": r"отчеты?(?: .{0,40}?)? о финансовом положении|statement of financial position",
-    "income": r"отчеты?(?: .{0,40}?)? о прибылях и убытках|отчеты?(?: .{0,40}?)? о прибыли|statement of profit or loss|income statement",
+    "income": r"отчеты?(?: .{0,40}?)? о прибылях (?:и|или) убытках|отчеты?(?: .{0,40}?)? о прибыли|statement of profit or loss|income statement",
     "cash_flow": r"отчеты?(?: .{0,40}?)? о движении денежных средств|statement of cash flows",
 }
 NOTE_INTEREST = r"процентны[йе]\s+расход|расходы по процентам|interest expense"

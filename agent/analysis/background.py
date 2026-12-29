@@ -70,7 +70,7 @@ class Change:
     metric: str
     now: Decimal
     before: Decimal
-    stock: bool = False   # остаток на дату: сравнивается с 31 декабря, а не с тем же периодом прошлого года
+    stock: bool = False   # остаток на дату, а не сумма за период
     years: int = 0        # со сколькими прошлыми годами сравнили размер изменения (0 — истории мало)
 
     @property
@@ -112,21 +112,28 @@ def _history(engine: Engine, metric: str, stock: bool, last_year: int) -> list[D
     return found
 
 
+def base_date(engine: Engine, period: Period) -> Period:
+    """С чем сравнивать остатки: с той же датой прошлого года, как и потоки. Её баланс берётся из прошлогоднего отчёта;
+    если его в базе нет — 31 декабря, единственная другая дата в самом отчёте."""
+    same = period.shift_years(-1)
+    return same if engine._stock("total_assets", same.end).value is not None else period.year_end()
+
+
 def sharp_changes(engine: Engine, period: Period) -> list[Change]:
     """Изменения, которые сильнее обычных для этой компании.
 
-    Потоки сравниваются с тем же периодом прошлого года, остатки — с 31 декабря. Размер изменения = |стало − было| / база,
+    Потоки сравниваются с тем же периодом прошлого года, остатки — с той же датой (base_date). Размер изменения = |стало − было| / база,
     база — выручка (потоки) или активы (остатки). Он должен быть больше, чем в history_share процентах прошлых лет,
     и не меньше material_percent. Истории мало — запасное правило sharp_change_percent или смена знака."""
     settings, items, found = load("news"), line_items(), []
     limit, least = Decimal(settings["sharp_change_percent"]) / 100, Decimal(settings["material_percent"]) / 100
     share = Decimal(settings["history_share"]) / 100
-    before_period, year_end = period.shift_years(-1), period.year_end().end
+    before_period, base_day = period.shift_years(-1), base_date(engine, period).end
     revenue, assets = engine._flow("revenue", period).value, engine._stock("total_assets", period.end).value
     for metric in ALL_TITLES:
         stock = metric == "net_debt" or (metric in items and is_stock(items[metric]))
         if stock:
-            now, before = engine._stock(metric, period.end).value, engine._stock(metric, year_end).value
+            now, before = engine._stock(metric, period.end).value, engine._stock(metric, base_day).value
         else:
             now, before = engine._flow(metric, period).value, engine._flow(metric, before_period).value
         base = assets if stock else revenue
@@ -412,7 +419,7 @@ def collect(names: list[str], changes: list[Change], period: Period, provider: P
         own = candidates(change.metric, list(releases), period, names, change.now)
         options = candidates(change.metric, articles, period, names, change.now)
         head = (f"Компания: {names[0]}. Период: {span}. Показатель «{ALL_TITLES[change.metric]}» "
-                f"{change.direction} {'с начала года' if change.stock else 'год к году'}.")
+                f"{change.direction} год к году.")
         def rows(found: list[Cause]) -> list[str]:
             return [f"{c.quote} (статья: {c.article.title}; {c.article.published})" for c in found]
         try:

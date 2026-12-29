@@ -3,9 +3,9 @@
 import re
 from decimal import Decimal
 
-from agent.analysis.background import Change
+from agent.analysis.background import Change, base_date
 from agent.metrics.engine import Engine, Period
-from agent.metrics.registry import MONEY_UNIT, format_number
+from agent.metrics.registry import MONEY_UNIT, PeriodRule, format_number
 from agent.pipeline import Driver
 
 SHARE = Decimal("0.2")   # строка заметна, если дала не меньше пятой части изменения показателя
@@ -56,7 +56,7 @@ def from_report(change: Change, engine: Engine, period: Period, drivers: list[Dr
         found = []
         for name, title, sign in PARTS[change.metric]:
             if change.stock:
-                now, before = engine._stock(name, period.end).value, engine._stock(name, period.year_end().end).value
+                now, before = engine._stock(name, period.end).value, engine._stock(name, base_date(engine, period).end).value
             else:
                 now, before = engine._flow(name, period).value, engine._flow(name, period.shift_years(-1)).value
             if None in (now, before):
@@ -65,13 +65,15 @@ def from_report(change: Change, engine: Engine, period: Period, drivers: list[Dr
                 found.append(_moved(title, before, now))
         return "; ".join(found) or None
     if change.metric == "equity_parent":
-        profit = engine._flow("net_profit", period).value
+        base = base_date(engine, period)
+        same = base.end == period.shift_years(-1).end   # между датами ровно год — нужна прибыль за 12 месяцев
+        profit = engine._resolve("net_profit", PeriodRule.LTM if same else PeriodRule.FLOW, period).value
         # капитал меняется на прибыль или убыток периода: годится, только если они дают не меньше половины изменения
         if profit is not None and profit * delta > 0 and abs(profit) >= abs(delta) / 2:
-            return f"{'прибыль' if profit > 0 else 'убыток'} за период {bln(abs(profit))} ₽"
+            return f"{'прибыль' if profit > 0 else 'убыток'} за {'12 месяцев' if same else 'период'} {bln(abs(profit))} ₽"
     if change.metric in ("debt_long_term", "debt_short_term"):
         other = "debt_short_term" if change.metric == "debt_long_term" else "debt_long_term"
-        now, before = engine._stock(other, period.end).value, engine._stock(other, period.year_end().end).value
+        now, before = engine._stock(other, period.end).value, engine._stock(other, base_date(engine, period).end).value
         if None not in (now, before) and (now - before) * delta < 0 and abs(now - before) >= abs(delta) / 2:
             name = "краткосрочный" if other == "debt_short_term" else "долгосрочный"
             return (f"одновременно {name} долг {'вырос' if now > before else 'снизился'} на {bln(abs(now - before))} ₽: "

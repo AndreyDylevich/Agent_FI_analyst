@@ -90,7 +90,8 @@ def _by_groups(years: list[int], above: list[str], end: date, cells: list[str]) 
 def two_columns(page: Page, end: date, *, strict: bool = True) -> Page:
     """Оставляет в таблицах страницы две нужные колонки. Обычные двухколоночные таблицы не меняются.
     strict=False — для примечаний: на странице бывают посторонние широкие таблицы."""
-    lines, count, pick, header_seen = page.text.splitlines(), 2, (0, 1), False
+    # линейки таблицы распознавание превращает в «_»: «_ 2024 года _ 2023 года»
+    lines, count, pick, header_seen = page.text.replace("_", " ").splitlines(), 2, (0, 1), False
     result, wide = [], 0
     for index, line in enumerate(lines):
         years = header_years(line)

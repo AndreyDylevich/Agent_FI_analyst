@@ -3,6 +3,7 @@
 from dataclasses import dataclass
 from decimal import ROUND_HALF_UP, Decimal
 
+from agent.analysis.background import base_date
 from agent.config import load
 from agent.metrics.engine import Engine, Period
 from agent.metrics.registry import MONEY_UNIT, REGISTRY, PeriodRule, format_number
@@ -45,8 +46,8 @@ def find_alerts(engine: Engine, period: Period) -> tuple[list[Alert], list[str]]
     for signal in load("thresholds")["quantitative"]:
         name, condition = signal["metric"], CONDITIONS.get(signal["condition"])
         value = _value(engine, name, period)
-        if signal["condition"] == "increase_gt":   # рост к 31 декабря прошлого года
-            start = _value(engine, name, period.year_end())
+        if signal["condition"] == "increase_gt":   # рост к прошлому году
+            start = _value(engine, name, base_date(engine, period))
             value, condition = None if None in (value, start) else value - start, CONDITIONS["gt"]
         elif signal["condition"] == "lt_consecutive":   # тот же период в этом и в прошлом году
             value, before = (engine._flow(name, p).value for p in (period, period.shift_years(-1)))

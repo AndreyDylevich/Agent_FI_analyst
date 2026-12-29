@@ -60,9 +60,9 @@ def remarks(report: Report, *, latest: bool) -> list[str]:
 
 
 def source_links(conn, company_id: int, period: Period) -> list[tuple[str, str]]:
-    """Официальные адреса отчётов, из которых взяты цифры: свежий и годовой за прошлый год."""
+    """Официальные адреса отчётов, из которых взяты цифры: свежий, за тот же период прошлого года и годовой."""
     found = []
-    for end in (period.end, period.year_end().end):
+    for end in dict.fromkeys((period.end, period.shift_years(-1).end, period.year_end().end)):
         row = conn.execute("SELECT url, period_type FROM documents WHERE company_id = ? AND doc_type = 'ifrs' AND period_end = ? "
                            "AND url LIKE 'http%' AND status = 'extracted' ORDER BY id DESC", (company_id, str(end))).fetchone()
         if row:

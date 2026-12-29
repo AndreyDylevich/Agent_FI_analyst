@@ -1,5 +1,6 @@
 """Новости и строки отчёта — без сети: статьи и модель подменены."""
 
+from dataclasses import replace
 from datetime import date
 from decimal import Decimal as D
 
@@ -7,7 +8,7 @@ from agent.analysis import background as bg
 from agent.analysis.alerts import find_alerts
 from agent.extract.llm import Answer, LLMBlocked, LLMError
 from agent.metrics.engine import Period
-from agent.report.short import build, change_percent
+from agent.report.short import _signed, build, change_percent
 from agent.sources import news
 from agent.sources.news import Article
 from agent.tools import reference
@@ -67,6 +68,10 @@ def test_page_text_takes_article_not_neighbours():
     assert news.page_text(page.encode()) == "Прибыль компании снизилась из-за подорожания сырья, говорится в отчётности за полугодие."
 
 
+def test_zero_change_has_no_sign():
+    assert _signed(D("-0.04"), "%") == "0,0%" and _signed(D("-0.06"), "%") == "−0,1%"
+
+
 def test_change_percent_sign():
     assert change_percent(D(110), D(100)) == 10
     assert change_percent(D(-12), D(-10)) == 20 and change_percent(D(-5), D(-10)) == -50   # убыток вырос — плюс, сократился — минус
@@ -113,7 +118,7 @@ def test_factor_stands_under_strong_change():
     engine, period = reference.build_engine(data), Period(*data["flows"][0]["period"])
     background = bg.Background(causes=(bg.Cause("interest_paid", "Ставка снизилась на 5%", article("Альфа"), "снижение <ставки>"),))
     text = build("Альфа", engine, period, [], background=background, changes=bg.sharp_changes(engine, period), today=date(2026, 12, 29))
-    assert ("<b>Краткосрочный долг:</b>\n<b>30.09.2026: 54,7 млрд ₽</b>\n<b>31.12.2025: 25,0 млрд ₽</b>\n<b>(+119,0%)</b>\n"
+    assert ("<b><i>Краткосрочный долг:</i></b>\n<b><i>30.09.2026: 54,7 млрд ₽</i></b>\n<b><i>31.12.2025: 25,0 млрд ₽</i></b>\n<b><i>(+119,0%)</i></b>\n"
             "Фактор (из отчёта): одновременно долгосрочный долг снизился на 15,8 млрд") in text
     assert "Фактор: снижение &lt;ставки&gt; — <a href=" in text and "Ставка снизилась на 5%" not in text
 
@@ -229,3 +234,21 @@ def test_interest_cannot_explain_operating_result():
     reason = lambda metric: bg._reason(Provider(), bg.Cause(metric, "Рост продаж и снижение финансовых расходов помогли.", article("Альфа")))
     assert reason("ebitda") == reason("operating_profit") == "рост продаж"
     assert reason("net_profit") == "рост продаж, снижение финансовых расходов"
+
+
+def test_balance_is_compared_with_same_date_last_year():
+    """Есть прошлогодний баланс на ту же дату — сравниваем с ним, 31 декабря в отчёте не появляется."""
+    data = reference.load("SGZH_9M26")
+    engine, period = reference.build_engine(data), Period(*data["flows"][0]["period"])
+    assert bg.base_date(engine, period) == period.year_end()   # прошлогоднего баланса нет — запасной вариант
+    old = [replace(f, end=date(2025, 9, 30), value=f.value * 2, source_id=f.source_id + 10_000)
+           for f in engine.facts if f.start is None and f.end == date(2025, 12, 31)]
+    engine.facts = (*engine.facts, *old)
+    engine._cache.clear()
+    assert bg.base_date(engine, period) == period.shift_years(-1)
+    text = build("Альфа", engine, period, [], changes=bg.sharp_changes(engine, period))
+    assert "31.12.2025" not in text and "Долг, ликвидность и баланс — на 30 сентября каждого года" in text
+    # капитал: 0,2 × 2 → −22,1 млрд; между датами год, поэтому в факторе убыток за 12 месяцев
+    assert "Фактор (из отчёта): убыток за 12 месяцев" in text
+    # чистый долг год назад: 67,0 × 2 = 134,1 млрд; 82,1 / 134,1 − 1 = −38,8%
+    assert "Чистый долг:\n2026: 82,1 млрд ₽\n2025: 134,1 млрд ₽\n(−38,8%)" in text.replace("<b><i>", "").replace("</i></b>", "")
