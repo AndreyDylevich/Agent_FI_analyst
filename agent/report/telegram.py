@@ -1,6 +1,7 @@
 """Отправка сообщений в Telegram. Токен не попадает ни в логи, ни в тексты ошибок."""
 
 import os
+import re
 
 import requests
 from dotenv import load_dotenv
@@ -29,9 +30,12 @@ def call(method: str, **params: str) -> object:
 
 
 def split(text: str) -> list[str]:
-    """Делит длинный текст по строкам, чтобы каждая часть помещалась в сообщение."""
+    """Делит длинный текст по пустым строкам (показатель не разрывается), а слишком длинный кусок — по строкам."""
+    pieces = []
+    for block in re.findall(r"(?:.*\S.*\n?)+\n*|\n+", text):
+        pieces += [block] if len(block) <= LIMIT else block.splitlines(keepends=True)
     parts, current = [], ""
-    for line in text.splitlines(keepends=True):
+    for line in pieces:
         while len(line) > LIMIT:
             line, rest = line[:LIMIT], line[LIMIT:]
             parts, current, line = parts + [p for p in (current, line) if p], "", rest

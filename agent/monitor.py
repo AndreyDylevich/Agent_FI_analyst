@@ -118,7 +118,7 @@ def handle(conn: sqlite3.Connection, company_id: int, company: dict, link: sqlit
     if newest and str(end) < newest:
         return f"отчёт за {end} старше последнего разобранного ({newest})"
     report = ingest(conn, company_id, path, provider, url=link["url"], source="ir_page")
-    text = compose(conn, company_id, company, report, remarks(report, latest=True), provider, link=link["url"])
+    text = compose(conn, company_id, company, report, remarks(report, latest=True), provider)
     send("🆕 Вышел новый отчёт\n" + text)
     return "отчёт отправлен"
 

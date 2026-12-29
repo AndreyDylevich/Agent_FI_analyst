@@ -6,7 +6,7 @@
 #   allowed_hosts — с каких адресов можно скачивать файлы.
 # news_names — как компанию называют в новостях; первое имя идёт в поиск.
 # inn: null — ещё не найден; по памяти не вписывать, подтверждает пользователь.
-# industry.confirmed: false — отрасль предложена, но не подтверждена пользователем.
+# industry.confirmed: true — отрасль предложена, но не подтверждена пользователем.
 
 companies:
   - ticker: MTSS
@@ -20,7 +20,7 @@ companies:
         allowed_hosts: [moskva.mts.ru, static.mts.ru]
       - url: https://ir.mts.ru/investors/financial_center/financial_results   # пресс-релизы и таблицы Excel
         allowed_hosts: [ir.mts.ru, storage.ir.mts.ru]
-    industry: {id: telecom, confirmed: false}
+    industry: {id: telecom, confirmed: true}
     consolidated_bank: true   # банк внутри группы: ликвидность и CFO искажены, в отчёте нужна пометка
 
   - ticker: MVID
@@ -33,7 +33,7 @@ companies:
         allowed_hosts: [www.mvideoeldorado.ru, mvideoeldorado.ru]
       - url: https://www.mvideoeldorado.ru/ru/shareholders-and-investors/news-and-events/investor-news   # пресс-релизы
         allowed_hosts: [www.mvideoeldorado.ru, mvideoeldorado.ru]
-    industry: {id: retail, confirmed: false}
+    industry: {id: retail, confirmed: true}
     consolidated_bank: false
 
   - ticker: SGZH
@@ -46,7 +46,7 @@ companies:
         allowed_hosts: [segezha-group.com, www.segezha-group.com]
       - url: https://segezha-group.com/press-center/news/
         allowed_hosts: [segezha-group.com, www.segezha-group.com]
-    industry: {id: forestry, confirmed: false}
+    industry: {id: forestry, confirmed: true}
     consolidated_bank: false
 
   - ticker: PHOR
@@ -59,7 +59,7 @@ companies:
         allowed_hosts: [www.phosagro.ru, cdn.phosagro.ru]
       - url: https://www.phosagro.ru/investors/reports_and_results/
         allowed_hosts: [www.phosagro.ru, cdn.phosagro.ru]
-    industry: {id: fertilizers, confirmed: false}
+    industry: {id: fertilizers, confirmed: true}
     consolidated_bank: false
 
   - ticker: GMKN
@@ -72,5 +72,5 @@ companies:
         allowed_hosts: [nornickel.ru, nornik-upload.storage.yandexcloud.net]
       - url: https://nornickel.ru/investors/reports-and-results/current-results/
         allowed_hosts: [nornickel.ru, nornik-upload.storage.yandexcloud.net]
-    industry: {id: mining_metals, confirmed: false}
+    industry: {id: mining_metals, confirmed: true}
     consolidated_bank: false

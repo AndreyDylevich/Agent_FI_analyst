@@ -19,7 +19,7 @@ from agent.sources.news import Article
 
 TITLES = {"revenue": "Выручка", "ebitda": "EBITDA", "operating_profit": "Операционная прибыль",
           "net_profit": "Чистая прибыль", "cfo": "Операционный денежный поток", "capex": "Капитальные затраты",
-          "net_debt": "Чистый долг"}
+          "fcf_simple": "Свободный денежный поток", "net_debt": "Чистый долг"}
 # остальные крупные статьи отчёта: название — в config/news.yaml
 EXTRA = {k: v["title"] for k, v in load("news")["topics"].items() if "title" in v}
 ALL_TITLES = TITLES | EXTRA
@@ -66,6 +66,7 @@ class Change:
     now: Decimal
     before: Decimal
     stock: bool = False   # остаток на дату: сравнивается с 31 декабря, а не с тем же периодом прошлого года
+    years: int = 0        # со сколькими прошлыми годами сравнили размер изменения (0 — истории мало)
 
     @property
     def direction(self) -> str:
@@ -90,15 +91,31 @@ class Background:
     has_release: bool = False           # пресс-релиз компании за период найден
 
 
-def sharp_changes(engine: Engine, period: Period) -> list[Change]:
-    """Все статьи отчёта, изменившиеся больше порога или сменившие знак.
+def _history(engine: Engine, metric: str, stock: bool, last_year: int) -> list[Decimal]:
+    """Изменения показателя в прошлые годы в долях выручки или активов: |стало − было| / база того же года."""
+    base, found = "total_assets" if stock else "revenue", []
 
-    Потоки сравниваются с тем же периодом прошлого года, остатки — с 31 декабря. Мелкие статьи пропускаются:
-    |сейчас − было| должно быть не меньше material_percent от выручки (потоки) или от активов (остатки)."""
-    settings, found = load("news"), []
+    def value(name: str, year: int) -> Decimal | None:
+        if stock:
+            return engine._stock(name, date(year, 12, 31)).value
+        return engine._flow(name, Period(date(year, 1, 1), date(year, 12, 31), "FY")).value
+    for year in range(last_year - 6, last_year + 1):
+        now, before, scale = value(metric, year), value(metric, year - 1), value(base, year)
+        if None not in (now, before, scale) and scale > 0:
+            found.append(abs(now - before) / scale)
+    return found
+
+
+def sharp_changes(engine: Engine, period: Period) -> list[Change]:
+    """Изменения, которые сильнее обычных для этой компании.
+
+    Потоки сравниваются с тем же периодом прошлого года, остатки — с 31 декабря. Размер изменения = |стало − было| / база,
+    база — выручка (потоки) или активы (остатки). Он должен быть больше, чем в history_share процентах прошлых лет,
+    и не меньше material_percent. Истории мало — запасное правило sharp_change_percent или смена знака."""
+    settings, items, found = load("news"), line_items(), []
     limit, least = Decimal(settings["sharp_change_percent"]) / 100, Decimal(settings["material_percent"]) / 100
-    before_period, year_end = period.shift_years(-1), date(period.end.year - 1, 12, 31)
-    items = line_items()
+    share = Decimal(settings["history_share"]) / 100
+    before_period, year_end = period.shift_years(-1), period.year_end().end
     revenue, assets = engine._flow("revenue", period).value, engine._stock("total_assets", period.end).value
     for metric in ALL_TITLES:
         stock = metric == "net_debt" or (metric in items and is_stock(items[metric]))
@@ -106,13 +123,14 @@ def sharp_changes(engine: Engine, period: Period) -> list[Change]:
             now, before = engine._stock(metric, period.end).value, engine._stock(metric, year_end).value
         else:
             now, before = engine._flow(metric, period).value, engine._flow(metric, before_period).value
-        if now is None or before is None or before == 0:
-            continue
         base = assets if stock else revenue
-        if metric in EXTRA and (base is None or abs(now - before) < least * base):
+        if now is None or before is None or not base or base <= 0 or abs(now - before) < least * base:
             continue
-        # относительное изменение = |сейчас − было| / |было|
-        if now * before < 0 or abs(now - before) / abs(before) >= limit:
+        size, past = abs(now - before) / base, _history(engine, metric, stock, period.end.year - 1)
+        if len(past) >= settings["history_least"]:
+            if sum(size > p for p in past) >= share * len(past):
+                found.append(Change(metric, now, before, stock, len(past)))
+        elif before == 0 or now * before < 0 or abs(now - before) / abs(before) >= limit:
             found.append(Change(metric, now, before, stock))
     return found
 
@@ -153,7 +171,7 @@ def about_period(article: Article, period: Period) -> bool:
 
 # обзоры отчётности, прогнозы, дивиденды и разговоры об акциях — не события в бизнесе
 NOT_EVENT = (r"владел[еь]ц|отч[её]т|чист\w+ прибыл|прогноз|дивиденд|акци[яийю]|акционер|инвестор|мсфо|рсбу|к 20[3-9]\d|спас[её]т|обзор|"
-             r"чист\w+ долг|долгов\w+ нагрузк|выручк|ebitda|oibda|финансов\w+ результат")
+             r"чист\w+ долг|долгов\w+ нагрузк|выручк|ebitda|oibda|финансов\w+ результат|убыточн|прибыльн")
 
 
 RECAP = r"отч[её]т(?!н\w+ дат)|мсфо|рсбу|прогноз|обзор|инвестор|чист\w+ долг|выручк|ebitda|oibda"
@@ -162,13 +180,10 @@ KEY_EVENT = (r"атак|удар|авари|пожар|рейтинг|допэм
 
 
 def in_period(article: Article, period: Period) -> bool:
-    """Событие самого периода: статья вышла до отчётной даты либо заголовок прямо подводит итог периода или года.
+    """Событие самого периода: новость вышла внутри него.
 
     Октябрьская авария не объясняет цифры на 30 сентября, даже если о ней пишут рядом с отчётом."""
-    title = article.title.lower()
-    if re.search(NOT_EVENT, title):
-        return False
-    return article.published <= period.end or bool(re.search(PERIOD_WORDS[period.kind] + r"|за год\b", title))
+    return period.start <= article.published <= period.end and not re.search(NOT_EVENT, article.title.lower())
 
 
 def _other_period(sentence: str, period: Period) -> bool:
@@ -214,6 +229,13 @@ def _has_value(sentence: str, value: Decimal | None) -> bool:
     return bool(re.search(rf"(?<![\d,.]){re.escape(shown)} млрд(?! долл)", sentence))
 
 
+def _is_reason(words: str, text: str) -> bool:
+    """Показатель сам назван причиной чего-то другого: «на результат повлияли рост OIBDA…» ничего не говорит о том, почему вырос OIBDA."""
+    before = r"из-за|за сч[её]т|благодаря|вследствие|вызван\w*|обусловлен\w*|связан\w* с|на фоне|в результате|повлия\w+(?!\s+на\b)"
+    reason = rf"(?:{before})\s+(?:\S+\s+){{0,2}}?(?:рост|снижени|увеличени|падени|динамик|сокращени)\w*\s+(?:[\w-]+,?\s+){{0,3}}?(?:{words})"
+    return bool(re.search(reason, text)) and not re.search(words, re.sub(reason, " ", text, count=1))
+
+
 def candidates(metric: str, articles: list[Article], period: Period, names: list[str],
                value: Decimal | None = None) -> list[Cause]:
     """Предложения, где вместе стоят показатель (название или само значение), его изменение и слово о причине."""
@@ -225,6 +247,8 @@ def candidates(metric: str, articles: list[Article], period: Period, names: list
         rows += [s for s in _sentences(article) if re.search(CAUSE, s.lower())]
         for sentence in rows:
             text = sentence.lower()
+            if _is_reason(words, text) and not _has_value(sentence, value):
+                continue
             if ((re.search(words, text) or _has_value(sentence, value)) and re.search(MOVE, text)
                     and not re.search(FORECAST, text) and not _other_period(sentence, period)):
                 found.append(Cause(metric, sentence, article))
@@ -362,7 +386,7 @@ def collect(names: list[str], changes: list[Change], period: Period, provider: P
             unexplained.append(change.metric)
 
     # сначала существенные события, внутри группы — свежие
-    later = sorted((a for a in seen.values() if a.published > period.end and not re.search(RECAP, a.title.lower())),
+    later = sorted((a for a in seen.values() if a.published > period.end and not re.search(f"{RECAP}|{FORECAST}", a.title.lower())),
                    key=lambda a: (bool(re.search(KEY_EVENT, a.title.lower())), a.published), reverse=True)[:40]
     quoted = {c.article.link for c in causes} | {c.article.link for c in related}
     inside = [a for a in inside if a.link not in quoted][:40]
@@ -370,6 +394,8 @@ def collect(names: list[str], changes: list[Change], period: Period, provider: P
         provider, SYSTEM_CONTEXT, f"Компания: {names[0]}. Период: {span}.", [f"{a.published}: {a.title}" for a in inside])],
         [c.article for c in related])
     chosen = _or_empty(provider, SYSTEM_EVENTS, f"Компания: {names[0]}.", [f"{a.published}: {a.title}" for a in later])
+    if not chosen:   # модель ничего не выбрала, но сделки, рейтинги и облигации важны всегда
+        chosen = [n for n, a in enumerate(later, 1) if re.search(KEY_EVENT, a.title.lower())]
     events = _distinct([later[n - 1] for n in chosen], context)
     # у заголовков-событий раскрываем ссылку до самой статьи
     pages = dict(zip([c.article for c in related], news.read_all([c.article for c in related])))

@@ -40,6 +40,10 @@ class Period:
         """Последние двенадцать месяцев на дату окончания отчёта."""
         return Period(self.end.replace(year=self.end.year - 1) + timedelta(days=1), self.end, "LTM")
 
+    def year_end(self) -> 'Period':
+        """Прошлый календарный год: с его концом (31 декабря) сравниваются остатки."""
+        return Period(date(self.end.year - 1, 1, 1), date(self.end.year - 1, 12, 31), "FY")
+
     def shift_years(self, offset: int) -> 'Period':
         """Сдвигает обе границы, сохраняя длительность и тип сопоставимого периода."""
         return Period(self.start.replace(year=self.start.year + offset),

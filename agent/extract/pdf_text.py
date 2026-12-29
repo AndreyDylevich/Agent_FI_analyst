@@ -55,9 +55,18 @@ def read_pdf(path: Path, limit: int | None = None) -> list[Page]:
         raise ValueError("PDF защищён паролем")
     texts = {n: p.extract_text(extraction_mode="layout") or "" for n, p in enumerate(reader.pages[:limit], 1)}
     scanned = [n for n, text in texts.items() if len(re.sub(r"\s", "", text)) < 30]
+    if _cyrillic("".join(texts.values())) > 0.5:
+        # в русском отчёте страница из латиницы — испорченный текст под картинкой («Bblpy4Ka» вместо «Выручка»)
+        scanned += [n for n, text in texts.items() if n not in scanned and _cyrillic(text) < 0.3]
     with ThreadPoolExecutor(max_workers=4) as pool:   # распознавание долгое — по 4 страницы сразу
         recognized = dict(zip(scanned, pool.map(lambda n: ocr(path, n), scanned)))
     return [Page(n, recognized.get(n, text), ocr=n in recognized) for n, text in texts.items()]
+
+
+def _cyrillic(text: str) -> float:
+    """Доля кириллицы среди букв."""
+    letters = [c for c in text.lower() if c.isalpha()]
+    return sum("а" <= c <= "я" or c == "ё" for c in letters) / len(letters) if letters else 1.0
 
 
 def flat(text: str) -> str:
@@ -66,9 +75,9 @@ def flat(text: str) -> str:
 
 
 FORMS = {
-    "balance": r"отчет(?: .{0,40}?)? о финансовом положении|statement of financial position",
-    "income": r"отчет(?: .{0,40}?)? о прибылях и убытках|отчет(?: .{0,40}?)? о прибыли|statement of profit or loss|income statement",
-    "cash_flow": r"отчет(?: .{0,40}?)? о движении денежных средств|statement of cash flows",
+    "balance": r"отчеты?(?: .{0,40}?)? о финансовом положении|statement of financial position",
+    "income": r"отчеты?(?: .{0,40}?)? о прибылях и убытках|отчеты?(?: .{0,40}?)? о прибыли|statement of profit or loss|income statement",
+    "cash_flow": r"отчеты?(?: .{0,40}?)? о движении денежных средств|statement of cash flows",
 }
 NOTE_INTEREST = r"процентны[йе]\s+расход|расходы по процентам|interest expense"
 NOT_A_FORM = r"содержание|примечания к|заключение|notes to|table of contents"
@@ -82,7 +91,8 @@ def find_pages(pages: list[Page]) -> dict[str, list[Page]]:
         head, body = flat(page.text)[:400], flat(page.text)
         if not re.search(NOT_A_FORM, head):
             for name, pattern in FORMS.items():
-                if re.search(pattern, head) and len(re.findall(r"\d[ ,]\d{3}\b", body)) >= 5:
+                # в части PDF слова разорваны пробелами («ОТ ЧЕТ О ПРИБЫЛЯХ»), поэтому сравниваем и без пробелов
+                if (re.search(pattern, head) or re.search(pattern.replace(" ", ""), head.replace(" ", ""))) and len(re.findall(r"\d[ ,]\d{3}\b", body)) >= 5:
                     found[name].append(page)
                     break
         elif re.search(r"примечания к|notes to", head):

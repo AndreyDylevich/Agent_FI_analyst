@@ -17,7 +17,7 @@ class Alert:
     value: Decimal
     metric: str
     means: str = ""      # что это значит, с числами компании
-    leads_to: str = ""   # к чему может привести
+    leads_to: str = ""   # что это меняет для инвестора
 
 
 def _means(signal: dict, value: Decimal) -> str:
@@ -31,20 +31,28 @@ def money(value: Decimal) -> str:
     return format_number(value / 1000, MONEY_UNIT) + " млрд ₽"
 
 
+def _value(engine: Engine, name: str, period: Period) -> Decimal | None:
+    """Поток (EBITDA) — за 12 месяцев, остальное — на дату."""
+    if name not in REGISTRY:
+        return engine._stock(name, period.end).value
+    flow = REGISTRY[name].result_period is PeriodRule.FLOW
+    return engine.calculate(name, period.ltm() if flow and period.kind != "FY" else period).result.value
+
+
 def find_alerts(engine: Engine, period: Period) -> tuple[list[Alert], list[str]]:
     """Возвращает сигналы и названия порогов, которые проверить не удалось: молчание не означает «всё хорошо»."""
     alerts, unchecked = [], []
     for signal in load("thresholds")["quantitative"]:
         name, condition = signal["metric"], CONDITIONS.get(signal["condition"])
-        if condition is None:
-            unchecked.append(signal["message"])   # сравнение с прошлым годом — когда будет история
-            continue
-        if name in REGISTRY:
-            # EBITDA проверяется за 12 месяцев, остаточные показатели — на дату
-            flow = REGISTRY[name].result_period is PeriodRule.FLOW
-            value = engine.calculate(name, period.ltm() if flow else period).result.value
-        else:
-            value = engine._stock(name, period.end).value
+        value = _value(engine, name, period)
+        if signal["condition"] == "increase_gt":   # рост к 31 декабря прошлого года
+            start = _value(engine, name, period.year_end())
+            value, condition = None if None in (value, start) else value - start, CONDITIONS["gt"]
+        elif signal["condition"] == "lt_consecutive":   # тот же период в этом и в прошлом году
+            value, before = (engine._flow(name, p).value for p in (period, period.shift_years(-1)))
+            condition = CONDITIONS["lt"]
+            if value is not None and (before is None or before >= Decimal(signal["threshold"])):
+                value = None if before is None else before
         if value is None:
             unchecked.append(signal["message"])
         elif condition(value, Decimal(signal["threshold"])):

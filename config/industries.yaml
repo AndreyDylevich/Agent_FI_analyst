@@ -6,6 +6,8 @@
 # exclude_metrics  — общие показатели, которые для отрасли не считаются, даже если группа применима;
 # metrics          — отраслевые показатели (agent/metrics/industries/<id>.py):
 #                    kind: calculated — считает Python; disclosed — берётся из раскрытий как есть.
+# key_metrics     — что показывать в отчёте сверх общих сумм и долга; не задано — рентабельность EBITDA;
+# leases_matter   — нагрузка показывается с арендой: без неё картина отрасли неполная.
 #
 # Добавление отрасли = новая запись здесь (+ модуль с отраслевыми показателями).
 
@@ -42,6 +44,7 @@ industries:
 
   - id: mining_metals
     name: Горнодобывающие компании и металлургия
+    key_metrics: [ebitda_margin, capex_to_revenue, roic]
     detect:
       okved: ["05", "07", "08", "09.9", "24"]
       keywords: [добыча руды, металлург, сталь, уголь, золото, цветные металлы]
@@ -61,6 +64,8 @@ industries:
 
   - id: retail
     name: Розничная торговля
+    key_metrics: [gross_margin, ebitda_margin, inventory_days, payables_days]
+    leases_matter: true
     detect:
       okved: ["47"]
       keywords: [розничн, магазин, торговая площадь, сопоставимые продажи, LFL]
@@ -97,6 +102,7 @@ industries:
 
   - id: telecom
     name: Телекоммуникации
+    key_metrics: [ebitda_margin, capex_to_revenue]
     detect:
       okved: ["61"]
       keywords: [связь, мобильная связь, абонент, ARPU, широкополосный доступ]
@@ -203,6 +209,7 @@ industries:
 
   - id: fertilizers
     name: Производители удобрений
+    key_metrics: [ebitda_margin, roic]
     detect:
       okved: ["20.15"]
       keywords: [удобрения, азотные, фосфорные, калийные]
@@ -212,6 +219,7 @@ industries:
 
   - id: forestry
     name: Лесная и целлюлозно-бумажная промышленность
+    key_metrics: [ebitda_margin, capex_to_revenue]
     detect:
       okved: ["02", "16", "17"]
       keywords: [лесозаготовка, пиломатериалы, фанера, целлюлоза, бумага, мешки, лесопиление]

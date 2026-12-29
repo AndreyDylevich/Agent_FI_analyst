@@ -90,7 +90,7 @@ def test_link_is_done_only_after_message_is_sent(world, monkeypatch):
     monkeypatch.setattr(monitor, "detect_end", lambda *_: date(2026, 9, 30))
     monkeypatch.setattr(monitor, "ingest", lambda *_, **__: None)
     monkeypatch.setattr(monitor, "remarks", lambda *_, **__: [])
-    monkeypatch.setattr(monitor, "compose", lambda *_, **k: k["link"])
+    monkeypatch.setattr(monitor, "compose", lambda *_, **k: NEW.url)
 
     def fail(_):
         raise OSError("нет связи")

@@ -33,6 +33,7 @@ class Driver:
     label: str
     now: Decimal
     before: Decimal
+    operating: bool = False   # стоит выше операционной прибыли
 
 
 @dataclass
@@ -169,6 +170,8 @@ def profit_drivers(report: Report, pages: list[Page]) -> list[Driver]:
         return []
     totals = {r.line for k, r in report.rows.items() if r.page == page.number and k in (
         "gross_profit", "operating_profit", "profit_before_tax")}
+    operating = report.rows.get("operating_profit")
+    border = operating.line if operating and operating.page == page.number else 0
     found, pending, sign = [], [], None
     for index, line in enumerate(page.text.splitlines()[:profit.line]):
         if index < revenue.line:
@@ -188,7 +191,7 @@ def profit_drivers(report: Report, pages: list[Page]) -> list[Driver]:
             if sign is None:   # первая строка после выручки — себестоимость или расходы: по ней видно, как пишут расход
                 sign = -1 if (now or before) > 0 else 1
             now, before = now * sign, before * sign
-        found.append(Driver(name, now, before))
+        found.append(Driver(name, now, before, index < border))
     for column, total in (("now", profit.current), ("before", profit.previous)):
         if abs(sum(getattr(d, column) for d in found) - total) > Decimal(len(found) + 1) / 2:
             return []

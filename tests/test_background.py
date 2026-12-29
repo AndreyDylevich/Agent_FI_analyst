@@ -7,7 +7,7 @@ from agent.analysis import background as bg
 from agent.analysis.alerts import find_alerts
 from agent.extract.llm import Answer, LLMBlocked, LLMError
 from agent.metrics.engine import Period
-from agent.report.short import _change, build
+from agent.report.short import build, change_percent
 from agent.sources import news
 from agent.sources.news import Article
 from agent.tools import reference
@@ -67,11 +67,11 @@ def test_page_text_takes_article_not_neighbours():
     assert news.page_text(page.encode()) == "Прибыль компании снизилась из-за подорожания сырья, говорится в отчётности за полугодие."
 
 
-def test_change_wording():
-    m = D(10) ** 9
-    assert _change(110 * m, 100 * m, "2025") == " (2025: 100,0 млрд, +10,0%)"
-    assert _change(-5 * m, -10 * m, "2025", "cfo") == " (2025: −10,0 млрд, отток меньше на 50,0%)"
-    assert _change(-5 * m, 10 * m, "2025", "cfo") == " (2025: 10,0 млрд, теперь минус)"
+def test_change_percent_sign():
+    assert change_percent(D(110), D(100)) == 10
+    assert change_percent(D(-12), D(-10)) == 20 and change_percent(D(-5), D(-10)) == -50   # убыток вырос — плюс, сократился — минус
+    assert change_percent(D(5), D(-10)) == 150 and change_percent(D(-5), D(10)) == -150     # смена знака
+    assert change_percent(D(-22100), D(200)) is None and change_percent(D(1), D(0)) is None
 
 
 def test_every_alert_is_explained_with_company_numbers():
@@ -93,7 +93,7 @@ def test_october_attack_is_not_an_event_of_nine_months():
     period = Period(date(2026, 1, 1), date(2026, 9, 30), "9M")
     assert not bg.in_period(article("Дата-центр Альфы пострадал из-за атаки БПЛА", day=date(2026, 10, 9)), period)
     assert bg.in_period(article("Дата-центр Альфы остановлен после пожара", day=date(2026, 5, 9)), period)
-    assert bg.in_period(article("Альфа закрыла почти половину магазинов за год", day=date(2026, 11, 1)), period)
+    assert not bg.in_period(article("Альфа закрыла почти половину магазинов за год", day=date(2026, 11, 1)), period)
     assert not bg.in_period(article("Альфа опубликовала сильную отчётность", day=date(2026, 2, 12)), period)
 
 
@@ -108,15 +108,25 @@ def test_every_large_item_is_checked_and_small_ones_skipped():
     assert not {"cash_and_equivalents", "inventories"} & found.keys()
 
 
-def test_news_stands_under_changed_item():
+def test_factor_stands_under_strong_change():
     data = reference.load("SGZH_9M26")
     engine, period = reference.build_engine(data), Period(*data["flows"][0]["period"])
-    event = article("Сегежа перенесла <погашение> долга")
-    background = bg.Background(related=(bg.Cause("debt_short_term", event.title, event),), unexplained=("interest_paid",))
-    lines = build("Сегежа", engine, period, [], background=background, changes=bg.sharp_changes(engine, period)).splitlines()
-    at = next(i for i, l in enumerate(lines) if l.startswith("• Краткосрочный долг: 54,7 млрд (31.12.2025: 25,0 млрд, +119,0%)"))
-    assert "Возможно, связано: Сегежа перенесла &lt;погашение&gt; долга" in lines[at + 1]
-    assert "Причину искали в новостях (пресс-релиза за период на сайте компании нет), но не нашли: проценты уплаченные" in lines
+    background = bg.Background(causes=(bg.Cause("interest_paid", "Ставка <снизилась>", article("Альфа")),))
+    text = build("Альфа", engine, period, [], background=background, changes=bg.sharp_changes(engine, period), today=date(2026, 12, 29))
+    assert ("<b>Краткосрочный долг:</b>\n<b>30.09.2026: 54,7 млрд ₽</b>\n<b>31.12.2025: 25,0 млрд ₽</b>\n<b>(+119,0%)</b>\n"
+            "Фактор (из отчёта): одновременно долгосрочный долг снизился на 15,8 млрд") in text
+    assert "Фактор: «Ставка &lt;снизилась&gt;» — <a href=" in text
+
+
+def test_change_is_compared_with_own_history(monkeypatch):
+    """Прибыль выросла на 5% выручки. Обычные колебания 1–2% — это много, 10–20% — обычное дело."""
+    data = reference.load("SGZH_9M26")
+    engine, period = reference.build_engine(data), Period(*data["flows"][0]["period"])
+    sharp = lambda: {c.metric for c in bg.sharp_changes(engine, period)}
+    monkeypatch.setattr(bg, "_history", lambda *_: [D("0.01"), D("0.01"), D("0.02"), D("9")])   # один бурный год не мешает
+    assert "net_profit" in sharp()
+    monkeypatch.setattr(bg, "_history", lambda *_: [D("0.01"), D("9"), D("9")])
+    assert not sharp()
 
 
 def test_related_event_is_chosen_from_topic_only():
@@ -168,3 +178,21 @@ def test_article_about_legal_entity_or_other_quarter_is_not_a_cause():
     assert names("Альфа в первом полугодии увеличила прибыль по МСФО.") == [quote]
     assert bg.quarter_only(article("Выручка Альфы в III квартале выросла на 15%"))
     assert not bg.quarter_only(article("Прибыль Альфы за девять месяцев выросла", "В III квартале — на 5%."))
+
+
+def test_metric_named_as_a_reason_is_not_explained_by_the_sentence():
+    text = "На результат за первое полугодие повлияли рост OIBDA, снижение финансовых расходов и продажа доли в компании."
+    assert quotes("ebitda", article("Альфа отчиталась", text)) == []
+    text = "За первое полугодие OIBDA выросла на 14% благодаря росту продаж телеком-услуг и рекламы."
+    assert quotes("ebitda", article("Альфа отчиталась", text)) == [text]
+
+
+def test_key_events_are_shown_even_if_model_chose_nothing(monkeypatch):
+    class Provider:
+        def ask_json(self, *_):
+            return Answer({"numbers": []}, 1)
+    found = [article("Альфа разместила облигации", day=date(2026, 8, 1)), article("Альфа провела концерт", day=date(2026, 8, 2))]
+    monkeypatch.setattr(news, "search", lambda *_: found)
+    monkeypatch.setattr(news, "read_all", lambda items: list(items))
+    result = bg.collect(["Альфа"], [], H1, Provider(), date(2026, 9, 1))
+    assert [a.title for a in result.events] == ["Альфа разместила облигации"]

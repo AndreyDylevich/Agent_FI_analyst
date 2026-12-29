@@ -48,6 +48,27 @@ def capex(x: Values) -> Decimal:
 
 
 @metric(
+    id='capex_to_revenue',
+    name='Капитальные затраты / выручка',
+    industry="common",
+    group='cash_flow',
+    formula='CapEx / Выручка × 100%',
+    expression='{capex} / {revenue} × 100%',
+    inputs={'capex': PeriodRule.FLOW, 'revenue': PeriodRule.FLOW},
+    unit='%',
+    result_period=PeriodRule.FLOW,
+    missing_data_rule='Нет обязательного входа — не рассчитывается.',
+    meaning='Какую часть выручки компания вкладывает в оборудование, стройку и нематериальные активы.',
+    limitations='Зависит от инвестиционного цикла: крупная стройка временно повышает показатель.',
+    version=1,
+    applicable=lambda x: 'Выручка ≤ 0 — показатель неприменим' if x['revenue'] <= 0 else None,
+)
+def capex_to_revenue(x: Values) -> Decimal:
+    # CapEx / Выручка × 100%
+    return x['capex'] / x['revenue'] * 100
+
+
+@metric(
     id='fcf_simple',
     name='Свободный денежный поток (простой)',
     industry="common",

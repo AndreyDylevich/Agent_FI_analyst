@@ -42,38 +42,54 @@ def ingest(conn, company_id: int, path: Path, provider: Provider, *, url: str, s
 
 
 def remarks(report: Report, *, latest: bool) -> list[str]:
-    """Оговорки к отчёту словами."""
+    """Только оговорки, которые меняют смысл показанных цифр. О том, чего нет, в отчёте не пишем."""
     title, notes = f"{NAMES[report.kind]} {report.end.year}", []
     for column, r in report.checks:
         if r.status == accounting.MISMATCH:
-            which = "текущий период" if column == "current" else "колонка прошлого периода"
-            notes.append(f"Отчёт за {title}, {which}: не сошлось «{r.rule.name}», разница {r.difference} {report.unit}")
+            text = f"не сошлось «{r.rule.name}», разница {r.difference} {report.unit}"
+            print(f"  {title}, {column}: {text}", flush=True)
+            if latest or column == "current":
+                notes.append(f"Отчёт за {title}: {text}")
     if report.missing_core:
-        names = ", ".join(config.line_items()[k]["name"] for k in report.missing_core)
-        notes.append(f"Отчёт за {title}: не найдены статьи: {names}")
-    # оговорки свежего отчёта; про обесценение и перечитанный скан — из любого
-    notes += [f"{title}: {n}" for n in report.notes if latest or n.startswith(("Обесценение", "Скан"))]
+        print(f"  {title}: не найдены статьи: {', '.join(report.missing_core)}", flush=True)
+    keep = ("Обесценение", "Курсовые", "Компания пересчитала")
+    notes += [n if latest else f"{title}: {n}" for n in report.notes if n.startswith(keep) and (latest or not n.startswith("Курсовые"))]
     if report.ocr:
-        notes.append("Отчёт — скан: цифры распознаны с картинки, сверьте ключевые с оригиналом")
+        notes.append(f"Отчёт за {title} — скан: цифры распознаны с картинки, ключевые сверьте с оригиналом")
     return notes
 
 
+def source_links(conn, company_id: int, period: Period) -> list[tuple[str, str]]:
+    """Официальные адреса отчётов, из которых взяты цифры: свежий и годовой за прошлый год."""
+    found = []
+    for end in (period.end, period.year_end().end):
+        row = conn.execute("SELECT url, period_type FROM documents WHERE company_id = ? AND doc_type = 'ifrs' AND period_end = ? "
+                           "AND url LIKE 'http%' AND status = 'extracted' ORDER BY id DESC", (company_id, str(end))).fetchone()
+        if row:
+            what = "Таблицы МСФО (Excel)" if row["url"].lower().endswith(".xlsx") else "Отчёт МСФО"
+            found.append((f"{what} за {NAMES[row['period_type']]} {end.year}" if row["period_type"] != "FY" else f"{what} за {end.year} год", row["url"]))
+    return found
+
+
 def compose(conn, company_id: int, company: dict, latest: Report, notes: list[str], provider: Provider, *,
-            with_news: bool = True, link: str | None = None) -> str:
-    """Показатели из базы, причины изменений из пресс-релиза и новостей, готовый текст сообщения."""
-    if company.get("consolidated_bank"):
-        notes = [*notes, "Внутри группы есть банк; активы и обязательства по сегментам не выделены, поэтому точно исключить его нельзя"]
+            with_news: bool = True) -> str:
+    """Показатели из базы, факторы из пресс-релиза, новостей и отчёта, готовый текст сообщения."""
     facts = load_facts(conn, company_id=company_id, standard="IFRS", scope="group", segment_name=None,
                        line_items=config.line_items())
+    industries = config.industries()
     engine = Engine(facts, company_id=company_id, standard="IFRS", scope="group",
-                    industry_id=company["industry"]["id"], industries=config.industries())
+                    industry_id=company["industry"]["id"], industries=industries)
     period = Period(date(latest.end.year, 1, 1), latest.end, latest.kind)
     background, changes = None, sharp_changes(engine, period)
     if with_news:
         background = collect(company["news_names"], changes, period, provider, date.today(),
                              company.get("news_exclude", []), releases.find(company, period, date.today()))
+        for metric in background.unchecked:
+            print(f"  фактор не проверен (модель не ответила): {metric}", flush=True)
     return build(company["name"], engine, period, list(dict.fromkeys(notes)), bank=bool(company.get("consolidated_bank")),
-                 drivers=latest.drivers, unit=latest.unit, background=background, changes=changes, link=link)
+                 industry=industries[company["industry"]["id"]], extra_metrics=tuple(company.get("extra_metrics", ())),
+                 drivers=latest.drivers, unit=latest.unit, background=background, changes=changes,
+                 sources=source_links(conn, company_id, period))
 
 
 def main(argv: list[str], db_path: Path = db.DB_PATH) -> int:
