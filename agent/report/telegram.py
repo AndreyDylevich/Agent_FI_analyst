@@ -2,6 +2,7 @@
 
 import os
 import re
+import time
 
 import requests
 from dotenv import load_dotenv
@@ -9,6 +10,7 @@ from dotenv import load_dotenv
 from agent.config import ROOT
 
 LIMIT = 4096   # максимум символов в одном сообщении
+PAUSES = (3, 10)   # секунд между попытками, если связь оборвалась
 
 
 class TelegramError(Exception):
@@ -20,10 +22,15 @@ def call(method: str, **params: str) -> object:
     token = os.environ.get("TG_TOKEN", "").strip()
     if not token:
         raise TelegramError("Не задан TG_TOKEN")
-    try:
-        payload = requests.post(f"https://api.telegram.org/bot{token}/{method}", data=params, timeout=(10, 30)).json()
-    except (requests.RequestException, ValueError) as error:   # в тексте ошибки requests есть адрес с токеном
-        raise TelegramError(f"{method}: {type(error).__name__}") from None
+    for pause in (*PAUSES, None):
+        try:
+            payload = requests.post(f"https://api.telegram.org/bot{token}/{method}", data=params, timeout=(10, 30)).json()
+            break
+        except (requests.RequestException, ValueError) as error:   # в тексте ошибки requests есть адрес с токеном
+            # ReadTimeout не повторяем: сообщение могло уже дойти, и оно пришло бы дважды
+            if pause is None or isinstance(error, requests.ReadTimeout):
+                raise TelegramError(f"{method}: {type(error).__name__}") from None
+        time.sleep(pause)
     if not payload.get("ok"):
         raise TelegramError(f"{method}: {payload.get('description', 'ошибка')}")
     return payload["result"]
