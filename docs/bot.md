@@ -51,6 +51,14 @@
 Файл `cloudflare/worker.js` сам на Cloudflare не попадает. Если он изменился: Cloudflare → Workers & Pages → `agent-bot` → Edit code →
 удалить всё → вставить новое содержимое файла → Deploy. Значения из шага 4 вводить заново не нужно.
 
+## Продлить ключ GitHub
+
+Когда срок ключа из шага 3 закончится, бот ответит «GitHub не принял ключ». Автоматические проверки и кнопка «Посмотреть отчёт» продолжат работать.
+
+1. GitHub → фото профиля → Settings → Developer settings → Personal access tokens → Fine-grained tokens → ваш ключ → Regenerate token.
+2. Выберите срок подольше, например год, и скопируйте новый ключ: его показывают один раз.
+3. Cloudflare → Workers & Pages → `agent-bot` → Settings → Variables and Secrets → `GITHUB_TOKEN` → вставьте новое значение → Deploy.
+
 ## Если бот молчит
 
 - Не отвечает совсем: проверьте `OWNER_ID`, `WEBHOOK_SECRET` и `TG_TOKEN` на Cloudflare.
