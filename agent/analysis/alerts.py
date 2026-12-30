@@ -15,10 +15,12 @@ CONDITIONS = {"gt": lambda v, t: v > t, "lt": lambda v, t: v < t, "le": lambda v
 class Alert:
     severity: str
     message: str
-    value: Decimal
+    value: Decimal | None
     metric: str
     means: str = ""      # что это значит, с числами компании
     leads_to: str = ""   # что это меняет для инвестора
+    quote: str = ""      # дословно из отчёта
+    source: tuple[str, str] | None = None   # название документа со страницей и ссылка
 
 
 def _means(signal: dict, value: Decimal) -> str:

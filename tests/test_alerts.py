@@ -140,3 +140,10 @@ def test_sharp_change_is_marked():
     change = Change("revenue", Decimal(38), Decimal(45), False)
     text = text_of("SGZH", changes=[change])
     assert "🔸 <b><i>Выручка:</i></b>\n<b><i>2026: 38,0 млрд ₽</i></b>" in text and text.count("🔸") == 2   # показатель и пояснение внизу
+
+
+def test_disclosure_comes_first_with_quote_and_page():
+    found = signals.Alert("critical", "Нарушены условия", None, "", "", "Риск", quote="не были соблюдены", source=("Отчёт, стр. 7", "https://a.example/1.pdf#page=7"))
+    text = text_of("SGZH", disclosures=[found])
+    assert "<b>ТРЕВОЖНЫЕ СИГНАЛЫ</b>\n<b>Нарушены условия</b>\nВ отчёте сказано: «не были соблюдены» — " in text
+    assert '<a href="https://a.example/1.pdf#page=7">Отчёт, стр. 7</a>\nДля инвестора: Риск.' in text

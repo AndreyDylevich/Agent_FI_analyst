@@ -8,6 +8,7 @@ from datetime import date
 from decimal import Decimal
 from pathlib import Path
 
+from agent.analysis import disclosures
 from agent.checks import accounting
 from agent import db
 from agent.config import is_stock, line_items
@@ -50,6 +51,7 @@ class Report:
     tokens: int = 0
     notes: list[str] = field(default_factory=list)   # оговорки к отчёту
     drivers: list[Driver] = field(default_factory=list)
+    findings: list[disclosures.Finding] = field(default_factory=list)   # тревожные места в тексте
 
     @property
     def kind(self) -> str:
@@ -118,6 +120,7 @@ def process(path: Path, provider: Provider) -> Report:
         report.notes.append("Общего итога процентных расходов в отчёте нет: взята сумма процентов по займам и по аренде")
     if not forms["note_interest"] and "lease_interest_expense" not in report.rows:
         report.notes.append("В кратких формах нет примечания о процентах по аренде: показатели, где они нужны, не посчитаны")
+    report.findings = [] if excel else disclosures.find(pages)
     report.checks = run_checks(report)
     if report.ocr:
         reread(report, forms, provider)

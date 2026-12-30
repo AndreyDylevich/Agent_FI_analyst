@@ -11,13 +11,15 @@ from pathlib import Path
 
 import agent.metrics  # noqa: F401
 from agent import config, db
+from agent.analysis import disclosures
 from agent.analysis.background import collect, sharp_changes
 from agent.checks import accounting
 from agent.extract.llm import GigaChatProvider, Provider
 from agent.metrics.data import load_facts
 from agent.metrics.engine import Engine, Period
 from agent.pipeline import Report, process, save
-from agent.report.short import NAMES, build
+from agent.report.names import NAMES, report_title
+from agent.report.short import build
 from agent.report.telegram import send
 from agent.sources import releases
 
@@ -32,7 +34,8 @@ def company_id_of(conn, ticker: str, name: str) -> int:
 def ingest(conn, company_id: int, path: Path, provider: Provider, *, url: str, source: str) -> Report:
     """Один файл: извлечение, проверки, запись в базу."""
     report = process(path, provider)
-    save(conn, company_id, report, url=url, source=source)
+    document_id = save(conn, company_id, report, url=url, source=source)
+    disclosures.save(conn, company_id, document_id, report.findings)
     done = [r.status for _, r in report.checks]
     print(f"[{path.name}] {report.kind} {report.end}, {report.unit}: статей {len(report.rows)}, проверок сошлось "
           f"{done.count(accounting.OK)}, расхождений {done.count(accounting.MISMATCH)}, токенов {report.tokens}", flush=True)
@@ -63,11 +66,10 @@ def source_links(conn, company_id: int, period: Period) -> list[tuple[str, str]]
     """Официальные адреса отчётов, из которых взяты цифры: свежий, за тот же период прошлого года и годовой."""
     found = []
     for end in dict.fromkeys((period.end, period.shift_years(-1).end, period.year_end().end)):
-        row = conn.execute("SELECT url, period_type FROM documents WHERE company_id = ? AND doc_type = 'ifrs' AND period_end = ? "
+        row = conn.execute("SELECT url, period_type, period_end FROM documents WHERE company_id = ? AND doc_type = 'ifrs' AND period_end = ? "
                            "AND url LIKE 'http%' AND status = 'extracted' ORDER BY id DESC", (company_id, str(end))).fetchone()
         if row:
-            what = "Таблицы МСФО (Excel)" if row["url"].lower().endswith(".xlsx") else "Отчёт МСФО"
-            found.append((f"{what} за {NAMES[row['period_type']]} {end.year}" if row["period_type"] != "FY" else f"{what} за {end.year} год", row["url"]))
+            found.append((report_title(row), row["url"]))
     return found
 
 
@@ -89,7 +91,8 @@ def compose(conn, company_id: int, company: dict, latest: Report, notes: list[st
     return build(company["name"], engine, period, list(dict.fromkeys(notes)), bank=bool(company.get("consolidated_bank")),
                  industry=industries[company["industry"]["id"]], extra_metrics=tuple(company.get("extra_metrics", ())),
                  drivers=latest.drivers, unit=latest.unit, background=background, changes=changes,
-                 sources=source_links(conn, company_id, period))
+                 sources=source_links(conn, company_id, period),
+                 disclosures=disclosures.current(conn, company_id, str(latest.end)))
 
 
 def main(argv: list[str], db_path: Path = db.DB_PATH) -> int:

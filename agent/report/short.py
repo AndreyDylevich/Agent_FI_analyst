@@ -14,9 +14,9 @@ from agent.config import is_stock, line_items, load
 from agent.metrics.engine import Engine, Period
 from agent.metrics.registry import MONEY_UNIT, PeriodRule, format_number, get
 from agent.pipeline import Driver
+from agent.report.names import NAMES
 
 MONTHS = {3: "марта", 6: "июня", 9: "сентября", 12: "декабря"}
-NAMES = {"Q1": "1 квартал", "H1": "1 полугодие", "9M": "9 месяцев", "FY": "год"}
 # Категория → суммы, которые показываются всегда, и строки отчёта, которые показываются только при сильном изменении
 SECTIONS = {
     "Результаты": (("revenue", "ebitda", "operating_profit", "net_profit"),
@@ -210,6 +210,9 @@ def _signals(title: str, alerts: list[Alert], explained: set[str], bank: bool) -
         lines.append(f"<b>{escape(a.message)}</b>")
         if a.means and a.metric not in explained:   # иначе то же самое уже сказано выше, под показателем
             lines.append(f"Что это значит: {escape(a.means, quote=False)}.")
+        if a.source:
+            link = f'<a href="{escape(a.source[1], quote=True)}">{escape(a.source[0])}</a>'
+            lines.append(f"В отчёте сказано: «{escape(a.quote, quote=False)}» — {link}" if a.quote else f"Где это написано: {link}")
         lines += [f"Для инвестора: {escape(a.leads_to, quote=False)}.", ""] if a.leads_to else [""]
     return lines if alerts else [*lines, "По рассчитанным показателям сигналов нет", ""]
 
@@ -217,8 +220,8 @@ def _signals(title: str, alerts: list[Alert], explained: set[str], bank: bool) -
 def build(name: str, engine: Engine, period: Period, notes: list[str], *, bank: bool = False, industry: dict | None = None,
           extra_metrics: tuple[str, ...] = (), drivers: list[Driver] = (), unit: str = "млн руб.",
           background: Background | None = None, changes: list[Change] = (), sources: list[tuple[str, str]] = (),
-          today: date | None = None) -> str:
-    """industry — запись из config/industries.yaml; sources — (название отчёта, ссылка)."""
+          disclosures: list[Alert] = (), today: date | None = None) -> str:
+    """industry — запись из config/industries.yaml; sources — (название отчёта, ссылка); disclosures — сигналы из текста отчёта."""
     industry, sharp = industry or {}, {c.metric: c for c in changes}
     chosen = [m for m in dict.fromkeys([*industry.get("key_metrics", ["ebitda_margin"]), *extra_metrics]) if m in engine.allowed]
 
@@ -248,7 +251,7 @@ def build(name: str, engine: Engine, period: Period, notes: list[str], *, bank: 
             fresh = ([f"Последний опубликованный баланс — на {period.end:%d.%m.%Y}, более свежего компания ещё не раскрыла"]
                      if section == "Долг и ликвидность" else [])
             lines += [f"<b>{section.upper()}</b>", *fresh, "", *body]
-    lines += _signals("ТРЕВОЖНЫЕ СИГНАЛЫ", find_alerts(engine, period)[0], explained, bank)
+    lines += _signals("ТРЕВОЖНЫЕ СИГНАЛЫ", [*disclosures, *find_alerts(engine, period)[0]], explained, bank)
     lines += _signals("ПОЗИТИВНЫЕ СИГНАЛЫ", find_positive(engine, period, changes), explained, bank)
     if background is not None:
         lines += _news(background, period, today or date.today())
