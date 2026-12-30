@@ -32,6 +32,7 @@ class Point:
     text: str
     main: bool = False
     short: str = ""
+    charted: bool = False   # то же видно на графике или в таблице: в списках и резюме остаётся, в тексте раздела не повторяется
 
 
 def period_name(period: Period) -> str:
@@ -105,7 +106,7 @@ def growth(engine: Engine, period: Period) -> list[Point]:
         word = "больше" if percent >= 0 else "меньше"
         points.append(Point("growth", GOOD if percent > 0 else BAD,
                             f"Выручка за {period_name(period)} — {bln(now)} ₽, на {ratio(abs(percent), '%')} {word}, чем за {period_name(period.shift_years(-1))}.", True,
-                            f"выручка {_moved(percent)}, {_to(percent)} {bln(now)} ₽"))
+                            f"выручка {_moved(percent)}, {_to(percent)} {bln(now)} ₽", charted=True))
         # темп сравниваем с прошлым полным годом, а для годового отчёта — с позапрошлым
         year = last_year(period) - (period.kind == "FY")
         past = _growth(value(engine, "revenue", fiscal(year)), value(engine, "revenue", fiscal(year - 1)))
@@ -148,7 +149,7 @@ def margins(engine: Engine, period: Period) -> list[Point]:
         tone = GOOD if years[last] - years[first] >= MARGIN else BAD if years[first] - years[last] >= MARGIN else PLAIN
         points.append(Point("margin", tone, f"По годам рентабельность EBITDA изменилась с {ratio(years[first], '%')} ({first}) до {ratio(years[last], '%')} ({last}). "
                             f"Лучший год — {best} ({ratio(years[best], '%')}), худший — {worst} ({ratio(years[worst], '%')}).",
-                            short=f"рентабельность EBITDA за {first}–{last} годы: {ratio(years[first], '%')} → {ratio(years[last], '%')}"))
+                            short=f"рентабельность EBITDA за {first}–{last} годы: {ratio(years[first], '%')} → {ratio(years[last], '%')}", charted=True))
     # расходы против выручки: одинаковые периоды
     sales = _growth(value(engine, "revenue", period), value(engine, "revenue", before_period))
     profit = _growth(value(engine, "ebitda", period), value(engine, "ebitda", before_period))
@@ -163,7 +164,7 @@ def margins(engine: Engine, period: Period) -> list[Point]:
         past = "прибыль" if before >= 0 else "убыток"
         points.append(Point("margin", GOOD if now > before else BAD if now < before else PLAIN,
                             f"{kind} — {bln(abs(now))} ₽, годом ранее {past} {bln(abs(before))} ₽.", True,
-                            f"{kind.lower()} {bln(abs(now))} ₽ против {f'{bln(before)} ₽' if now * before >= 0 and before >= 0 else f'убытка {bln(abs(before))} ₽' if before < 0 and now >= 0 else f'прибыли {bln(before)} ₽' if before >= 0 else f'{bln(-before)} ₽'} годом ранее"))
+                            f"{kind.lower()} {bln(abs(now))} ₽ против {f'{bln(before)} ₽' if now * before >= 0 and before >= 0 else f'убытка {bln(abs(before))} ₽' if before < 0 and now >= 0 else f'прибыли {bln(before)} ₽' if before >= 0 else f'{bln(-before)} ₽'} годом ранее", charted=True))
     return points
 
 
@@ -182,7 +183,7 @@ def returns(engine: Engine, period: Period) -> list[Point]:
         if before is not None and abs(before) <= NO_MEANING:
             text += f". На {base_date(engine, period).end:%d.%m.%Y} было {ratio(before, '%')}"
             tone = PLAIN if abs(now - before) < MARGIN else GOOD if now > before else BAD
-        points.append(Point("returns", tone, text + ".", short=f"{name} {ratio(now, '%')}" + (f" против {ratio(before, '%')} годом ранее" if tone != PLAIN else "")))
+        points.append(Point("returns", tone, text + ".", short=f"{name} {ratio(now, '%')}" + (f" против {ratio(before, '%')} годом ранее" if tone != PLAIN else ""), charted=True))
     equity = value(engine, "equity_total", period)
     if equity is not None and equity <= 0:
         points.append(Point("returns", BAD, "ROE не рассчитывается: капитал отрицательный, прибыль на него делить нельзя.", short="капитал отрицательный"))
@@ -253,7 +254,7 @@ def dividends(engine: Engine, period: Period, bank: bool) -> list[Point]:
     text = "Выплаченные дивиденды по годам: " + ", ".join(f"{y} — {f'{bln(v)} ₽' if v else 'не платила'}" for y, v in paid.items()) + "."
     if end not in paid:
         text += f" В отчёте за {end} год такой строки нет."
-    points.append(Point("dividends", PLAIN, text))
+    points.append(Point("dividends", PLAIN, text, charted=True))
     free = value(engine, "fcf_to_equity", fiscal(end))
     if end in paid and free is not None and paid[end] > 0:
         enough = free >= paid[end]
@@ -287,7 +288,7 @@ def debt(engine: Engine, period: Period, leases_matter: bool) -> list[Point]:
         if load is None:
             text += f" На {period.end:%d.%m.%Y} показатель не считается: EBITDA отрицательная." if (value(engine, "ebitda", period.ltm()) or 0) < 0 else ""
         points.append(Point("debt", PLAIN, text, load is not None,
-                            f"это {ratio(load, 'x')} EBITDA" + (" с учётом аренды" if metric != "net_debt_to_ebitda" else "") if load is not None else ""))
+                            f"это {ratio(load, 'x')} EBITDA" + (" с учётом аренды" if metric != "net_debt_to_ebitda" else "") if load is not None else "", load is not None))
     cover = history(engine, "ebitda_interest_coverage", period)
     if len(cover) >= 3:
         first, last = min(cover), max(cover)

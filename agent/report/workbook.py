@@ -21,11 +21,18 @@ from agent.metrics.data import UNIT_MULTIPLIERS
 from agent.metrics.engine import Calculation, Period, Prepared
 from agent.metrics.registry import MONEY_UNIT, REGISTRY, PeriodRule, get
 from agent.report.dossier import Dossier, why_not
-from agent.report.full_report import CASH, DEBT, MARGINS, RESULTS, name_of, unit_of
+from agent.report.formulas import FROM_REPORT, formula_of
+from agent.report.full_report import MARGINS, name_of, unit_of
 from agent.report.names import report_title
 
 MILLION = Decimal(10) ** 6
 SOURCE, CALC, MARKET, KEY, SECTOR, CHECKS, DOCS = "Исходные", "Расчёты", "Рынок", "Показатели", "Отрасль", "Проверки", "Источники"
+# в Excel — полный набор показателей за все годы; в PDF вошли главные
+RESULTS = ("revenue", "ebitda", "operating_profit", "net_profit")
+CASH = ("cfo", "capex", "fcf_simple", "fcf_to_equity", "dividends_paid", "cash_conversion", "capex_to_revenue")
+DEBT = ("total_debt", "debt_short_term", "cash_and_equivalents", "net_debt", "net_debt_incl_leases", "equity_total", "net_debt_to_ebitda",
+        "net_debt_incl_leases_to_ebitda", "ebitda_interest_coverage", "ebitda_cash_interest_coverage", "debt_to_equity", "equity_ratio",
+        "short_term_debt_share", "current_ratio", "quick_ratio", "cash_to_short_term_debt")
 CLOSE = Decimal("1e-9")   # относительная погрешность при сверке формулы с расчётом агента
 
 
@@ -238,10 +245,12 @@ class Workbook:
         columns, row = d.columns, 3
         sheet.set_column(0, 0, 46)
         sheet.set_column(1, len(columns), 13)
+        sheet.set_column(len(columns) + 1, len(columns) + 1, 80)   # формула словами: справа, чтобы не мешать смотреть годы подряд
         for title, metrics in (("Результаты", RESULTS), ("Прибыльность и эффективность", ("revenue_yoy", *MARGINS)), ("Денежные потоки", CASH), ("Долг и ликвидность", DEBT)):
             sheet.write(row, 0, title, f["head"])
             for c, (label, _) in enumerate(columns, 1):
                 sheet.write(row, c, label, f["year"])
+            sheet.write(row, len(columns) + 1, "формула", f["head"])
             row += 1
             for metric in metrics:
                 if metric in REGISTRY and metric not in d.engine.allowed:
@@ -251,6 +260,8 @@ class Workbook:
                     continue
                 unit = unit_of(metric)
                 sheet.write_string(row, 0, name_of(metric), f["text"])
+                words = formula_of(metric)
+                sheet.write_string(row, len(columns) + 1, get(metric).formula if words == FROM_REPORT and metric in REGISTRY else words, f["text"])
                 for c, cell in enumerate(found, 1):
                     if cell:
                         sheet.write_formula(row, c, f"={cell[0]}", f["cross" + (unit if unit != MONEY_UNIT else "")], float(cell[1]))
@@ -260,9 +271,11 @@ class Workbook:
         if any(shown.values()):
             sheet.write(row, 0, "Рыночная оценка", f["head"])
             sheet.write(row, 1, f"{d.quote.day:%d.%m.%Y}" if d.quote else "", f["year"])
+            sheet.write(row, len(columns) + 1, "формула", f["head"])
             row += 1
             for metric, cell in shown.items():
                 sheet.write_string(row, 0, get(metric).name, f["text"])
+                sheet.write_string(row, len(columns) + 1, get(metric).formula, f["text"])
                 if cell:
                     sheet.write_formula(row, 1, f"={cell[0]}", f["cross" + get(metric).unit], float(cell[1]))
                 else:

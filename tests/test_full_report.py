@@ -10,7 +10,8 @@ from pypdf import PdfReader
 from agent import config, db
 from agent.analysis import dynamics, peers
 from agent.analysis.dynamics import ASK, BAD, GOOD
-from agent.report import dossier, full_report, workbook
+from agent.metrics.registry import REGISTRY
+from agent.report import charts, dossier, formulas, full_report, workbook
 from agent.sources import moex
 from agent.tools import full
 
@@ -100,6 +101,51 @@ def test_pdf_has_every_section(conn, tmp_path):
         assert title in text, title
     assert "Капитализация на 02.03.2026 — 1,2 млрд ₽" in text and "10,00x" in text   # P/E = 1 200 / 120
     assert "Сравнивать пока не с кем" in text and "■" not in text
+    for part in ("Операционная прибыль + амортизация + обесценение", "Долг без аренды − деньги", "Капитализация / Прибыль акционеров за 12 месяцев", "строка отчёта"):
+        assert part in text, part   # рядом с каждым показателем — формула
+    assert "Что ухудшилось" in text and "Что улучшилось" in text and "Что стоит проверить" in text
+
+
+def test_every_calculated_metric_has_its_formula(conn):
+    tables = {*full_report.MARGINS, *full_report.CASH, *full_report.DEBT, *workbook.CASH, *workbook.DEBT, *full_report.RESULT_CHARTS} & set(REGISTRY)
+    assert tables <= set(formulas.FORMULAS)
+    for metric, (version, _) in formulas.FORMULAS.items():
+        assert REGISTRY[metric].version == version, f"формула {metric} изменилась: обновите её описание в formulas.py"
+    assert formulas.formula_of("revenue") == formulas.FROM_REPORT
+    assert set(peers.FORMULAS) == {title for _, title in peers.METRICS}
+    [head, *rows] = full_report.ratios_table(dossier.collect(conn, "PHOR"), full_report.DEBT)[-1]._cellvalues
+    assert head[1].text == "формула" and rows and all(row[1].text for row in rows)
+
+
+def test_charts_label_every_number():
+    texts = lambda drawing: [s.text for s in drawing.contents if hasattr(s, "text")]   # noqa: E731
+    fonts = ("Helvetica", "Helvetica-Bold")
+    assert [charts.label(Decimal(v) * 10 ** 6) for v in ("1316900", "61400", "-61400", "-30", "0")] == ["1 317", "61,4", "−61,4", "0", "0"]
+    assert charts.label(Decimal("-40.46"), "%") == "−40,5%" and charts.label(Decimal("2.69"), "x") == "2,7x"
+    one = texts(charts.columns("Долг", [("2024", Decimal(5 * 10 ** 9)), ("2025", None)], 200, 100, fonts))
+    assert one == ["Долг", "2024", "5,0", "2025", "нет"]   # пустое место подписано, легенды нет
+    two = texts(charts.columns("Долг и деньги", [("2025", Decimal(5 * 10 ** 9))], 200, 100, fonts, second=[("2025", Decimal(2 * 10 ** 9))], names=("долг", "деньги")))
+    assert two == ["Долг и деньги", "долг", "деньги", "2025", "5,0", "2,0"]
+    parts = texts(charts.split("Бизнес", [("капитализация", Decimal(990 * 10 ** 9)), ("аренда", Decimal(10 ** 9))], 400, fonts))
+    assert parts == ["Бизнес", "990", "капитализация", "аренда: 1,0"]   # узкая часть подписана в легенде
+
+
+def test_text_does_not_repeat_charts(conn):
+    d = dossier.collect(conn, "PHOR")
+    hidden = [p for p in d.points if p.charted]
+    assert hidden and any("Выручка за 2025 год" in p.text for p in hidden)
+    full_report._fonts()
+    shown = " ".join(p.text for p in full_report._items(d.points, *{p.topic for p in d.points}))
+    assert not [p.text for p in hidden if p.text in shown]
+    listed = " ".join(p.text.replace("\xa0", " ") for tone in (GOOD, BAD) for p in full_report._listed(d.points, tone))
+    assert "Выручка выросла на 10,0%" in listed   # из отчёта вывод не пропал: он в разделе 9 и в резюме
+
+
+def test_excel_keeps_all_metrics_with_formulas(conn, tmp_path):
+    workbook.build(dossier.collect(conn, "PHOR"), tmp_path / "r.xlsx")
+    rows = {r[0]: r for r in openpyxl.load_workbook(tmp_path / "r.xlsx", data_only=True)["Показатели"].iter_rows(min_row=4, values_only=True) if r[0]}
+    assert {"Выручка", "Капитальные затраты", "Чистый долг", "Капитал / активы"} <= set(rows)
+    assert "Долг без аренды − деньги" in rows["Чистый долг"] and "строка отчёта" in rows["Выручка"]
 
 
 def test_excel_formulas_give_the_same_numbers(conn, tmp_path):
