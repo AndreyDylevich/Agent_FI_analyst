@@ -359,7 +359,7 @@ Agent_FI_analyst/
   причины капзатрат в прессе находятся редко (дальше — искать в примечаниях и пресс-релизе); для сравнения остатков нужен прошлогодний отчёт за тот же период.
 - GigaChat на бесплатном тарифе принимает один запрос одновременно, иногда отдаёт пустой ответ (есть повторы);
   отчёт стоит примерно 5–11 тыс. токенов.
-- Команды: `python -m agent.monitor [--dry]`; `python -m agent.tools.check_keys`; `python -m agent.tools.analyze ТИКЕР свежий.pdf|xlsx годовой.pdf [--no-news] [--send]`;
+- Команды: `python -m agent.monitor [--dry]`; `python -m agent.tools.check_keys [--send]` (на GitHub — workflow `keys.yml`: проверка ключей и одно сообщение в канал, запуск вручную или при правке самого файла); `python -m agent.tools.analyze ТИКЕР свежий.pdf|xlsx годовой.pdf [--no-news] [--send]`;
   `python -m agent.tools.backfill ТИКЕР часть_адреса` (отчёты прошлых лет); `python -m agent.tools.try_extract файл.pdf ТИКЕР` (сверка с эталоном).
 
 Обновляй этот раздел по мере выполнения этапов.

@@ -1,19 +1,23 @@
-"""Проверка ключей из .env: GigaChat и Telegram. Значения ключей не печатаются, сообщения не отправляются.
+"""Проверка ключей из .env: GigaChat и Telegram. Значения ключей не печатаются.
 
-Запуск:  .venv/bin/python -m agent.tools.check_keys
+Запуск:  .venv/bin/python -m agent.tools.check_keys [--send]
+С --send, если оба ключа рабочие, в канал уходит одно короткое проверочное сообщение.
 """
 
 import os
 import ssl
+import sys
 
 import requests
 from dotenv import load_dotenv
 from gigachat import GigaChat
 
 from agent.config import ROOT
+from agent.report import telegram
 
 MODEL = "GigaChat-2-Max"
 CA_PATH = ROOT / "certs" / "russian_trusted_root_ca.cer"
+TEST_MESSAGE = "✅ Проверка связи: агент на GitHub работает, доступ к GigaChat и к каналу есть."
 
 
 def check_gigachat(key: str) -> str:
@@ -47,7 +51,7 @@ def check_telegram(token: str, chat_id: str) -> str:
     return "ОК, бот может публиковать" if allowed else "бот видит чат, но не администратор с правом публикации"
 
 
-def main() -> int:
+def main(send: bool = False) -> int:
     load_dotenv(ROOT / ".env")
     keys = {name: (os.environ.get(name) or "").strip() for name in ("GIGACHAT_KEY", "TG_TOKEN", "TG_CHAT_ID")}
     checks = {
@@ -55,22 +59,36 @@ def main() -> int:
         "Telegram": (("TG_TOKEN", "TG_CHAT_ID"), lambda: check_telegram(keys["TG_TOKEN"], keys["TG_CHAT_ID"])),
     }
     failed = False
+
+    def report(name: str, message: str) -> None:
+        nonlocal failed
+        for secret in keys.values():
+            if secret:
+                message = message.replace(secret, "***")
+        ok = message.startswith("ОК")
+        failed |= not ok
+        # на GitHub строка становится заметкой прогона: итог виден без чтения журнала
+        prefix = f"::{'notice' if ok else 'error'}::" if os.environ.get("GITHUB_ACTIONS") == "true" else ""
+        print(f"{prefix}{name}: {message}", flush=True)
+
     for name, (required, run) in checks.items():
         empty = [k for k in required if not keys[k]]
         if empty:
-            message = f"не заполнено в .env: {', '.join(empty)}"
+            message = f"не заполнено: {', '.join(empty)}"
         else:
             try:
                 message = run()
             except Exception as error:   # текст чужой ошибки может содержать адрес с токеном — не печатаем
                 message = f"ошибка: {error if isinstance(error, ValueError) else type(error).__name__}"
-        for secret in keys.values():
-            if secret:
-                message = message.replace(secret, "***")
-        failed |= not message.startswith("ОК")
-        print(f"{name}: {message}", flush=True)
+        report(name, message)
+    if send and not failed:
+        try:
+            telegram.send(TEST_MESSAGE)
+            report("Сообщение", "ОК, отправлено в канал")
+        except telegram.TelegramError as error:
+            report("Сообщение", f"ошибка: {error}")
     return int(failed)
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    raise SystemExit(main(send="--send" in sys.argv[1:]))
