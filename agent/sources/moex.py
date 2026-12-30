@@ -2,16 +2,20 @@
 
 Капитализация = Σ (цена закрытия × число выпущенных акций) по обыкновенным и привилегированным акциям.
 Число акций — все выпущенные, вместе с выкупленными самой компанией: так же считает биржа.
+
+Серверам GitHub биржа отвечает не всегда, поэтому каждая автоматическая проверка сохраняет цены впрок:
+.venv/bin/python -m agent.sources.moex
 """
 
 import sqlite3
 import time
 from dataclasses import dataclass
-from datetime import date
+from datetime import date, timedelta
 from decimal import Decimal
 
 import requests
 
+from agent import config, db
 from agent.config import ROOT
 from agent.sources.ir_pages import HEADERS
 
@@ -24,6 +28,10 @@ TRIES, PAUSE = 3, 3   # секунды
 
 class MarketError(Exception):
     pass
+
+
+class Unreachable(MarketError):
+    """Нет связи с биржей: спрашивать о других компаниях сейчас бесполезно."""
 
 
 @dataclass(frozen=True)
@@ -91,7 +99,7 @@ def fetch(ticker: str) -> Quote:
         return parse(response.json(), ticker)
     except (requests.RequestException, ValueError, KeyError) as error:
         code = getattr(getattr(error, "response", None), "status_code", None)
-        raise MarketError(f"Мосбиржа не ответила: {type(error).__name__}{f' {code}' if code else ''}") from None
+        raise Unreachable(f"Мосбиржа не ответила: {type(error).__name__}{f' {code}' if code else ''}") from None
 
 
 def save(conn: sqlite3.Connection, company_id: int, quote: Quote) -> None:
@@ -110,3 +118,26 @@ def last_saved(conn: sqlite3.Connection, company_id: int) -> Quote | None:
                         (company_id, SOURCE, company_id, SOURCE)).fetchall()
     shares = tuple(Share(r["share_class"], Decimal(r["price"]), Decimal(r["shares_outstanding"]), date.fromisoformat(r["date"])) for r in rows)
     return Quote(shares) if shares else None
+
+
+def refresh(conn: sqlite3.Connection, today: date) -> int:
+    """Сохраняет цены закрытия по всем компаниям, у которых нет вчерашней. Возвращает, по скольким цена получена."""
+    done = 0
+    for ticker in config.companies():
+        row = conn.execute("SELECT id FROM companies WHERE ticker = ?", (ticker,)).fetchone()
+        saved = last_saved(conn, row["id"]) if row else None
+        if row is None or (saved and saved.day >= today - timedelta(days=1)):
+            continue
+        try:
+            save(conn, row["id"], fetch(ticker))
+            done += 1
+        except Unreachable as error:
+            print(f"Цены: {error}", flush=True)
+            break
+        except MarketError as error:
+            print(f"Цены: {error}", flush=True)
+    return done
+
+
+if __name__ == "__main__":
+    print(f"Цены: получено по компаниям — {refresh(db.init_db(), date.today())}")

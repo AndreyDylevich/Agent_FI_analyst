@@ -118,3 +118,27 @@ def test_exchange_retries_but_never_skips_certificate(monkeypatch, answers, trus
         with pytest.raises(moex.MarketError, match="Мосбиржа не ответила"):
             moex.fetch("AAA")
     assert seen == trusted
+
+
+def test_prices_are_saved_in_advance_once_a_day(tmp_path, monkeypatch):
+    conn = db.init_db(tmp_path / "a.db")
+    conn.execute("INSERT INTO companies (id, ticker, name) VALUES (1, 'AAA', 'А'), (2, 'BBB', 'Б'), (3, 'CCC', 'В')")
+    monkeypatch.setattr(moex.config, "companies", lambda: dict.fromkeys(["AAA", "BBB", "CCC", "NEW"]))   # NEW ещё нет в базе
+    asked = []
+
+    def fetch(ticker):
+        asked.append(ticker)
+        if ticker == "BBB":
+            raise moex.MarketError("не торгуется")
+        return moex.parse(payload((ticker, 10, "2026-12-29", 100, "1", "SUR")), ticker)
+    monkeypatch.setattr(moex, "fetch", fetch)
+    assert moex.refresh(conn, date(2026, 12, 30)) == 2 and asked == ["AAA", "BBB", "CCC"]   # одна неудача другим не мешает
+    asked.clear()
+    assert moex.refresh(conn, date(2026, 12, 30)) == 0 and asked == ["BBB"]   # вчерашняя цена есть — не спрашиваем
+    asked.clear()
+
+    def silent(ticker):
+        asked.append(ticker)
+        raise moex.Unreachable("нет связи")
+    monkeypatch.setattr(moex, "fetch", silent)
+    assert moex.refresh(conn, date(2027, 1, 5)) == 0 and asked == ["AAA"]   # связи нет — остальных не ждём

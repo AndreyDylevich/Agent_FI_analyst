@@ -54,6 +54,10 @@ jobs:
             [ -n "${!name}" ] || echo "::error::В настройках репозитория не задан секрет $name"
           done
           python -m agent.monitor
+      - name: Цены акций впрок
+        if: ${{ !cancelled() }}
+        continue-on-error: true   # биржа отвечает серверам GitHub не всегда; не ответила — попробуем в следующий раз
+        run: python -m agent.sources.moex
       - name: Меню бота
         if: always()
         env:
