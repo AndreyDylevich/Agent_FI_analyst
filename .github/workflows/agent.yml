@@ -32,7 +32,14 @@ jobs:
           python-version: "3.12"
           cache: pip
       - name: Распознавание сканов
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq tesseract-ocr tesseract-ocr-rus poppler-utils
+        timeout-minutes: 8
+        run: |                  # сервер пакетов иногда зависает: короткие попытки вместо долгого ожидания
+          for try in 1 2 3; do
+            sudo timeout -k 5 60 apt-get -o Acquire::http::Timeout=15 -o Acquire::Retries=2 update -qq &&
+            sudo timeout -k 5 90 apt-get -o Acquire::http::Timeout=15 -o Acquire::Retries=2 install -y -qq tesseract-ocr tesseract-ocr-rus poppler-utils && exit 0
+            sudo dpkg --configure -a || true
+          done
+          exit 1
       - name: Зависимости
         run: pip install -q -r requirements.txt
       - name: Тесты
