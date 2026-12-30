@@ -1,18 +1,16 @@
 # Проверяет ключи GigaChat и Telegram из настроек репозитория и отправляет в канал одно проверочное сообщение.
-# Запуск: вкладка Actions → «Проверка ключей» → Run workflow. Сам по расписанию не запускается.
+# Запуск: вкладка Actions → «Проверка ключей» → Run workflow. Сам никогда не запускается.
 name: Проверка ключей
 
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths: [".github/workflows/keys.yml"]
 
 permissions:
   contents: read
 
 concurrency:
   group: agent                # GigaChat принимает запросы строго по одному
+  queue: max                  # ждут очереди все: иначе новый запуск отменил бы ждущую команду боту
 
 jobs:
   keys:

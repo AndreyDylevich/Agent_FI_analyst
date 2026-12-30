@@ -120,6 +120,7 @@ def handle(conn: sqlite3.Connection, company_id: int, company: dict, link: sqlit
     report = ingest(conn, company_id, path, provider, url=link["url"], source="ir_page")
     text = compose(conn, company_id, company, report, remarks(report, latest=True), provider)
     send("🆕 Вышел новый отчёт\n" + text)
+    db.save_report(conn, company_id, str(end), KINDS[end.month], text)
     return "отчёт отправлен"
 
 

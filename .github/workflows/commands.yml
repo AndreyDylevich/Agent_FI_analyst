@@ -1,0 +1,52 @@
+# Выполняет команду, которую владелец написал боту. Запускает посредник cloudflare/worker.js.
+name: Команда боту
+
+on:
+  workflow_dispatch:
+    inputs:
+      text:
+        description: "Команда: проверь / проверь МТС / МТС"
+        required: true
+        type: string
+
+permissions:
+  contents: write               # проверка может найти новый отчёт и обновить базу
+
+concurrency:
+  group: agent
+  queue: max                  # ждут очереди все: иначе новый запуск отменил бы ждущую команду боту
+
+jobs:
+  command:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      PYTHONUNBUFFERED: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Распознавание сканов
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq tesseract-ocr tesseract-ocr-rus poppler-utils
+      - name: Зависимости
+        run: pip install -q -r requirements.txt
+      - name: Выполнить команду
+        env:
+          GIGACHAT_KEY: ${{ secrets.GIGACHAT_KEY }}
+          TG_TOKEN: ${{ secrets.TG_TOKEN }}
+          TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
+          TG_OWNER_ID: ${{ secrets.TG_OWNER_ID }}
+        run: python -m agent.commands
+      - name: Сохранить базу
+        if: always()
+        run: |
+          git diff --quiet -- data/agent.db && { echo "Изменений нет"; exit 0; }
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/agent.db
+          git commit -q -m "База: команда боту $(date -u +%F\ %H:%M) UTC"
+          git pull -q --rebase origin main && git push -q origin HEAD:main

@@ -207,12 +207,22 @@ CREATE TABLE IF NOT EXISTS alerts (
     sent_at         TEXT,
     created_at      TEXT NOT NULL DEFAULT (datetime('now'))
 );
+
+-- Готовые тексты отчётов: бот присылает последний по команде, не собирая его заново.
+CREATE TABLE IF NOT EXISTS reports (
+    id          INTEGER PRIMARY KEY,
+    company_id  INTEGER NOT NULL REFERENCES companies(id),
+    period_end  TEXT NOT NULL,
+    period_type TEXT NOT NULL CHECK (period_type IN ('FY', 'Q1', 'H1', '9M')),
+    text        TEXT NOT NULL,
+    created_at  TEXT NOT NULL DEFAULT (datetime('now'))
+);
 """
 
 TABLES = (
     "meta", "companies", "documents", "company_industry", "source_values",
     "metric_values", "metric_inputs", "market_data", "alerts", "ir_pages", "ir_links",
-    "ir_observations", "document_classifications",
+    "ir_observations", "document_classifications", "reports",
 )
 
 
@@ -235,6 +245,18 @@ def init_db(path: Path | str = DB_PATH) -> sqlite3.Connection:
     )
     conn.commit()
     return conn
+
+
+def save_report(conn: sqlite3.Connection, company_id: int, period_end: str, period_type: str, text: str) -> None:
+    with conn:
+        conn.execute("INSERT INTO reports (company_id, period_end, period_type, text) VALUES (?, ?, ?, ?)",
+                     (company_id, period_end, period_type, text))
+
+
+def last_report(conn: sqlite3.Connection, ticker: str) -> sqlite3.Row | None:
+    """Отчёт за самый свежий период; если его собирали несколько раз — последняя версия."""
+    return conn.execute("SELECT r.* FROM reports r JOIN companies c ON c.id = r.company_id WHERE c.ticker = ? "
+                        "ORDER BY r.period_end DESC, r.id DESC LIMIT 1", (ticker,)).fetchone()
 
 
 def supersede(conn: sqlite3.Connection, old_id: int, new_id: int) -> None:

@@ -104,6 +104,7 @@ def main(argv: list[str], db_path: Path = db.DB_PATH) -> int:
     print("\n" + text)
     if "--send" in flags:
         send(text)
+        db.save_report(conn, company_id, str(latest.end), latest.kind, text)
         print("\nОтправлено в Telegram")
     return 0
 

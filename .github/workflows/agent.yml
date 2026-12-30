@@ -14,6 +14,7 @@ permissions:
 
 concurrency:                    # два прогона одновременно испортили бы базу и лимит GigaChat
   group: agent
+  queue: max                  # ждут очереди все: иначе новый запуск отменил бы ждущую команду боту
   cancel-in-progress: false
 
 jobs:

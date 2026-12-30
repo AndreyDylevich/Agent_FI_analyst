@@ -45,10 +45,10 @@ def split(text: str) -> list[str]:
     return parts + [current] if current.strip() else parts
 
 
-def send(text: str) -> None:
-    """Текст с разметкой HTML: каждая строка закрывает свои теги, поэтому делить можно по строкам."""
+def send(text: str, chat_id: str | None = None) -> None:
+    """В канал или, если указан chat_id, в личный чат. Текст с разметкой HTML: каждая строка закрывает свои теги, поэтому делить можно по строкам."""
     load_dotenv(ROOT / ".env")
-    chat_id = os.environ.get("TG_CHAT_ID", "").strip()
+    chat_id = chat_id or os.environ.get("TG_CHAT_ID", "").strip()
     if not chat_id:
         raise TelegramError("Не задан TG_CHAT_ID")
     for part in split(text):
