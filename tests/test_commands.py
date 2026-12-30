@@ -69,7 +69,13 @@ def test_reply_goes_only_to_owner(tmp_path, monkeypatch, capsys):
     assert commands.main([]) == 0 and sent == ["42"]
     monkeypatch.setattr(commands, "answer", lambda _: 1 / 0)
     assert commands.main([]) == 1 and sent == ["42", "42"]
-    assert "личный текст" not in capsys.readouterr().out
+
+    def refuse(*_):
+        raise commands.TelegramError("sendMessage: chat 42 not found")
+    monkeypatch.setattr(commands, "send", refuse)
+    assert commands.main([]) == 1
+    out = capsys.readouterr().out
+    assert "личный текст" not in out and "::error::Ответ не отправлен: sendMessage: chat *** not found" in out
 
 
 def test_owner_is_saved_and_not_printed(tmp_path, monkeypatch, capsys):

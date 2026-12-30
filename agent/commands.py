@@ -18,7 +18,7 @@ from dotenv import load_dotenv
 
 from agent import config, db, monitor
 from agent.report.short import NAMES
-from agent.report.telegram import send
+from agent.report.telegram import TelegramError, send
 
 CHECK = {"проверь", "проверить", "проверка", "проверьте", "check"}
 SIMILAR = 0.75   # «Сегежу» → «Сегежа»; короткие названия (до 4 букв) — только точное совпадение
@@ -99,13 +99,17 @@ def main(argv: list[str]) -> int:
         print("::error::В настройках репозитория не задан секрет TG_OWNER_ID")
         return 1
     # Текст берём из файла события: переменная окружения попала бы в открытый журнал GitHub.
-    text = json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text(encoding="utf-8"))["inputs"]["text"]
     try:
+        text = json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text(encoding="utf-8"))["inputs"]["text"]
         reply, code = answer(text), 0
     except Exception as problem:
         print(f"::error::Команда не выполнена: {type(problem).__name__}")
         reply, code = "Не получилось выполнить команду: сбой в агенте. Попробуйте ещё раз чуть позже.", 1
-    send(reply, owner)
+    try:
+        send(reply, owner)
+    except TelegramError as problem:
+        print(f"::error::Ответ не отправлен: {str(problem).replace(owner, '***')}")
+        return 1
     return code
 
 
