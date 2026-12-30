@@ -69,3 +69,9 @@ jobs:
           git add data/agent.db data/bot.json
           git commit -q -m "База: проверка отчётов $(date -u +%F\ %H:%M) UTC"
           git pull -q --rebase origin main && git push -q origin HEAD:main
+      - name: Пробная сборка полного отчёта
+        if: ${{ !cancelled() && github.event_name == 'push' }}   # только после изменения кода; база уже сохранена, в Telegram ничего не уходит
+        run: |
+          python -m agent.tools.full MTSS "$RUNNER_TEMP/full" | tee "$RUNNER_TEMP/full.txt"
+          ls -l "$RUNNER_TEMP/full"
+          ! grep -q "бирж" "$RUNNER_TEMP/full.txt" || echo "::warning::Полный отчёт собран без цены акций: Мосбиржа не ответила"
