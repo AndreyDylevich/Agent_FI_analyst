@@ -12,7 +12,7 @@ python3.12 -m venv .venv && .venv/bin/pip install -r requirements.txt
 cp .env.example .env        # вписать ключи
 .venv/bin/python -m agent.tools.check_keys
 .venv/bin/python -m agent.tools.analyze PHOR свежий.pdf годовой.pdf          # показать на экране
-.venv/bin/python -m agent.tools.analyze PHOR свежий.pdf годовой.pdf --send   # и отправить в канал
+.venv/bin/python -m agent.tools.analyze PHOR свежий.pdf годовой.pdf --send   # и отправить себе в Telegram
 .venv/bin/python -m pytest -q
 ```
 
@@ -22,13 +22,13 @@ cp .env.example .env        # вписать ключи
 ## Автоматическая проверка
 
 GitHub Actions раз в 3 часа открывает страницы компаний из `config/watchlist.yaml`. Вышел новый отчёт МСФО — агент
-разбирает его и присылает сообщение в канал. Запустить вручную: Actions → «Проверка отчётов» → Run workflow.
+разбирает его и присылает его владельцу в личный чат с ботом. Запустить вручную: Actions → «Проверка отчётов» → Run workflow.
 
 ```
 .venv/bin/python -m agent.monitor --dry     # посмотреть, что нового, ничего не записывая и не отправляя
 ```
 
-Нужны секреты репозитория: `GIGACHAT_KEY`, `TG_TOKEN`, `TG_CHAT_ID`.
+Нужны секреты репозитория: `GIGACHAT_KEY`, `TG_TOKEN`, `TG_OWNER_ID`.
 
 ## Команды боту
 

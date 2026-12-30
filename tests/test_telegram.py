@@ -47,3 +47,16 @@ def test_broken_connection_is_retried_but_message_is_not_doubled(monkeypatch, er
         with pytest.raises(telegram.TelegramError):
             telegram.call("sendMessage")
     assert len(calls) == attempts
+
+
+def test_everything_goes_to_owner(monkeypatch):
+    monkeypatch.setattr(telegram, "load_dotenv", lambda *_: None)
+    calls = []
+    monkeypatch.setattr(telegram, "call", lambda method, **params: calls.append(params["chat_id"]))
+    monkeypatch.setenv("TG_CHAT_ID", "канал")
+    monkeypatch.delenv("TG_OWNER_ID", raising=False)
+    with pytest.raises(telegram.TelegramError):
+        telegram.send("текст")
+    monkeypatch.setenv("TG_OWNER_ID", "42")
+    telegram.send("текст")
+    assert calls == ["42"]

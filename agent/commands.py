@@ -1,7 +1,7 @@
 """Команды боту в личных сообщениях: «проверь», «проверь МТС», «МТС».
 
 Сообщение принимает посредник cloudflare/worker.js и запускает workflow commands.yml; здесь команда выполняется.
-Ответ уходит только владельцу (TG_OWNER_ID), новые отчёты — как обычно, в канал.
+Ответ, как и новые отчёты, уходит только владельцу (TG_OWNER_ID).
 Локально, без Telegram: .venv/bin/python -m agent.commands --print "проверь МТС"
 """
 
@@ -59,7 +59,7 @@ def run_check(tickers: list[str]) -> str:
     for ticker in tickers:
         company, report = config.companies()[ticker], db.last_report(conn, ticker)
         if report and report["id"] > before:
-            fresh.append(f"🆕 <b>{escape(company['name'])}</b>: новый отчёт за {_period(report)} — в канале")
+            fresh.append(f"🆕 <b>{escape(company['name'])}</b>: новый отчёт за {_period(report)}, он в сообщении выше")
         else:
             lines.append(f"• {escape(company['name'])}: последний отчёт — {_period(report) if report else 'ещё не разобран'}")
         silent += [urlsplit(page["url"]).hostname for page in company["ir_pages"] if conn.execute(
@@ -95,7 +95,7 @@ def main(argv: list[str]) -> int:
         return 0
     load_dotenv(config.ROOT / ".env")
     owner = os.environ.get("TG_OWNER_ID", "").strip()
-    if not owner:   # без адресата send() отправил бы ответ в канал
+    if not owner:
         print("::error::В настройках репозитория не задан секрет TG_OWNER_ID")
         return 1
     # Текст берём из файла события: переменная окружения попала бы в открытый журнал GitHub.
@@ -106,7 +106,7 @@ def main(argv: list[str]) -> int:
         print(f"::error::Команда не выполнена: {type(problem).__name__}")
         reply, code = "Не получилось выполнить команду: сбой в агенте. Попробуйте ещё раз чуть позже.", 1
     try:
-        send(reply, owner)
+        send(reply)
     except TelegramError as problem:
         print(f"::error::Ответ не отправлен: {str(problem).replace(owner, '***')}")
         return 1

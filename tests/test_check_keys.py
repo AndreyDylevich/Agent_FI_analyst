@@ -5,7 +5,7 @@ from agent.tools import check_keys
 
 def test_secret_never_printed(monkeypatch, capsys):
     monkeypatch.setattr(check_keys, "load_dotenv", lambda *_: None)
-    for name in ("GIGACHAT_KEY", "TG_TOKEN", "TG_CHAT_ID"):
+    for name in ("GIGACHAT_KEY", "TG_TOKEN", "TG_OWNER_ID"):
         monkeypatch.setenv(name, f"secret-{name}")
 
     def fail(*args):
@@ -19,17 +19,17 @@ def test_secret_never_printed(monkeypatch, capsys):
 
 def test_empty_keys_are_named(monkeypatch, capsys):
     monkeypatch.setattr(check_keys, "load_dotenv", lambda *_: None)
-    for name in ("GIGACHAT_KEY", "TG_TOKEN", "TG_CHAT_ID"):
+    for name in ("GIGACHAT_KEY", "TG_TOKEN", "TG_OWNER_ID"):
         monkeypatch.setenv(name, "")
     assert check_keys.main() == 1
     out = capsys.readouterr().out
-    assert "GIGACHAT_KEY" in out and "TG_CHAT_ID" in out
+    assert "GIGACHAT_KEY" in out and "TG_OWNER_ID" in out
 
 
 def _ready(monkeypatch, telegram_status):
     sent = []
     monkeypatch.setattr(check_keys, "load_dotenv", lambda *_: None)
-    for name in ("GIGACHAT_KEY", "TG_TOKEN", "TG_CHAT_ID"):
+    for name in ("GIGACHAT_KEY", "TG_TOKEN", "TG_OWNER_ID"):
         monkeypatch.setenv(name, f"secret-{name}")
     monkeypatch.setattr(check_keys, "check_gigachat", lambda *_: "ОК")
     monkeypatch.setattr(check_keys, "check_telegram", lambda *_: telegram_status)
@@ -50,7 +50,7 @@ def test_failed_send_is_reported_on_github(monkeypatch, capsys):
     monkeypatch.setenv("GITHUB_ACTIONS", "true")
 
     def fail(_):
-        raise check_keys.telegram.TelegramError("sendMessage: secret-TG_CHAT_ID")
+        raise check_keys.telegram.TelegramError("sendMessage: secret-TG_OWNER_ID")
 
     monkeypatch.setattr(check_keys.telegram, "send", fail)
     assert check_keys.main(send=True) == 1

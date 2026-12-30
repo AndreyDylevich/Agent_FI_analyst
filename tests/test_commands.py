@@ -52,7 +52,7 @@ def test_check_reports_news_and_failures(base, monkeypatch):
         return 1
     monkeypatch.setattr(commands.monitor, "main", check)
     text = commands.answer("проверь мтс")
-    assert "новый отчёт за год 2026 — в канале" in text and "Не открылись страницы: moskva.mts.ru" in text
+    assert "новый отчёт за год 2026, он в сообщении выше" in text and "Не открылись страницы: moskva.mts.ru" in text
     assert "обработать не удалось" in text and "нового нет" not in text
 
 
@@ -62,13 +62,13 @@ def test_reply_goes_only_to_owner(tmp_path, monkeypatch, capsys):
     monkeypatch.setenv("GITHUB_EVENT_PATH", str(event))
     monkeypatch.setattr(commands, "load_dotenv", lambda *_: None)
     sent = []
-    monkeypatch.setattr(commands, "send", lambda text, chat: sent.append(chat))
+    monkeypatch.setattr(commands, "send", sent.append)
     monkeypatch.setenv("TG_OWNER_ID", "")
-    assert commands.main([]) == 1 and sent == []   # иначе ответ ушёл бы в канал
+    assert commands.main([]) == 1 and sent == []
     monkeypatch.setenv("TG_OWNER_ID", "42")
-    assert commands.main([]) == 0 and sent == ["42"]
+    assert commands.main([]) == 0 and len(sent) == 1
     monkeypatch.setattr(commands, "answer", lambda _: 1 / 0)
-    assert commands.main([]) == 1 and sent == ["42", "42"]
+    assert commands.main([]) == 1 and len(sent) == 2
 
     def refuse(*_):
         raise commands.TelegramError("sendMessage: chat 42 not found")

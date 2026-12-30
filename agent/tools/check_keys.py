@@ -1,7 +1,7 @@
 """Проверка ключей из .env: GigaChat и Telegram. Значения ключей не печатаются.
 
 Запуск:  .venv/bin/python -m agent.tools.check_keys [--send]
-С --send, если оба ключа рабочие, в канал уходит одно короткое проверочное сообщение.
+С --send, если оба ключа рабочие, владельцу уходит одно короткое проверочное сообщение.
 """
 
 import os
@@ -17,7 +17,7 @@ from agent.report import telegram
 
 MODEL = "GigaChat-2-Max"
 CA_PATH = ROOT / "certs" / "russian_trusted_root_ca.cer"
-TEST_MESSAGE = "✅ Проверка связи: агент на GitHub работает, доступ к GigaChat и к каналу есть."
+TEST_MESSAGE = "✅ Проверка связи: агент на GitHub работает, доступ к GigaChat и к Telegram есть."
 
 
 def check_gigachat(key: str) -> str:
@@ -39,24 +39,19 @@ def _telegram(token: str, method: str, **params: str) -> dict:
     return payload["result"]
 
 
-def check_telegram(token: str, chat_id: str) -> str:
-    """Бот существует, видит канал и может в нём публиковать."""
-    bot = _telegram(token, "getMe")
-    chat = _telegram(token, "getChat", chat_id=chat_id)
-    if chat["type"] == "private":
-        return "ОК, личный чат"
-    member = _telegram(token, "getChatMember", chat_id=chat_id, user_id=str(bot["id"]))
-    allowed = member["status"] == "creator" or (member["status"] == "administrator"
-                                                and (chat["type"] != "channel" or member.get("can_post_messages")))
-    return "ОК, бот может публиковать" if allowed else "бот видит чат, но не администратор с правом публикации"
+def check_telegram(token: str, owner: str) -> str:
+    """Бот существует и может писать владельцу (тот хотя бы раз написал боту)."""
+    _telegram(token, "getMe")
+    chat = _telegram(token, "getChat", chat_id=owner)
+    return "ОК, бот может писать владельцу" if chat["type"] == "private" else "TG_OWNER_ID — это не личный чат"
 
 
 def main(send: bool = False) -> int:
     load_dotenv(ROOT / ".env")
-    keys = {name: (os.environ.get(name) or "").strip() for name in ("GIGACHAT_KEY", "TG_TOKEN", "TG_CHAT_ID")}
+    keys = {name: (os.environ.get(name) or "").strip() for name in ("GIGACHAT_KEY", "TG_TOKEN", "TG_OWNER_ID")}
     checks = {
         "GigaChat": (("GIGACHAT_KEY",), lambda: check_gigachat(keys["GIGACHAT_KEY"])),
-        "Telegram": (("TG_TOKEN", "TG_CHAT_ID"), lambda: check_telegram(keys["TG_TOKEN"], keys["TG_CHAT_ID"])),
+        "Telegram": (("TG_TOKEN", "TG_OWNER_ID"), lambda: check_telegram(keys["TG_TOKEN"], keys["TG_OWNER_ID"])),
     }
     failed = False
 
@@ -84,7 +79,7 @@ def main(send: bool = False) -> int:
     if send and not failed:
         try:
             telegram.send(TEST_MESSAGE)
-            report("Сообщение", "ОК, отправлено в канал")
+            report("Сообщение", "ОК, отправлено в личный чат")
         except telegram.TelegramError as error:
             report("Сообщение", f"ошибка: {error}")
     return int(failed)

@@ -46,7 +46,6 @@ jobs:
         env:
           GIGACHAT_KEY: ${{ secrets.GIGACHAT_KEY }}
           TG_TOKEN: ${{ secrets.TG_TOKEN }}
-          TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
           TG_OWNER_ID: ${{ secrets.TG_OWNER_ID }}
         run: python -m agent.commands
       - name: Меню бота

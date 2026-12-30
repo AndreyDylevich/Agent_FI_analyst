@@ -48,9 +48,9 @@ jobs:
         env:
           GIGACHAT_KEY: ${{ secrets.GIGACHAT_KEY }}
           TG_TOKEN: ${{ secrets.TG_TOKEN }}
-          TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
+          TG_OWNER_ID: ${{ secrets.TG_OWNER_ID }}
         run: |
-          for name in GIGACHAT_KEY TG_TOKEN TG_CHAT_ID; do
+          for name in GIGACHAT_KEY TG_TOKEN TG_OWNER_ID; do
             [ -n "${!name}" ] || echo "::error::В настройках репозитория не задан секрет $name"
           done
           python -m agent.monitor

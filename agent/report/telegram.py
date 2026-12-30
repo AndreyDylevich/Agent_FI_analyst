@@ -52,23 +52,12 @@ def split(text: str) -> list[str]:
     return parts + [current] if current.strip() else parts
 
 
-def send(text: str, chat_id: str | None = None) -> None:
-    """В канал или, если указан chat_id, в личный чат. Текст с разметкой HTML: каждая строка закрывает свои теги, поэтому делить можно по строкам."""
+def send(text: str) -> None:
+    """Всё уходит в личный чат владельца. Текст с разметкой HTML: каждая строка закрывает свои теги, поэтому делить можно по строкам."""
     load_dotenv(ROOT / ".env")
-    chat_id = chat_id or os.environ.get("TG_CHAT_ID", "").strip()
+    chat_id = os.environ.get("TG_OWNER_ID", "").strip()
     if not chat_id:
-        raise TelegramError("Не задан TG_CHAT_ID")
+        raise TelegramError("Не задан TG_OWNER_ID")
     for part in split(text):
         call("sendMessage", chat_id=chat_id, text=part, parse_mode="HTML",
              link_preview_options='{"is_disabled": true}')
-
-
-def find_chats() -> dict[int, str]:
-    """Каналы и чаты, где бот недавно видел сообщения: id → название."""
-    chats = {}
-    for update in call("getUpdates"):
-        for value in update.values():
-            if isinstance(value, dict) and "chat" in value:
-                chat = value["chat"]
-                chats[chat["id"]] = f"{chat.get('title') or 'личный чат'} ({chat['type']})"
-    return chats
