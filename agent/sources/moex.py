@@ -5,6 +5,7 @@
 """
 
 import sqlite3
+import time
 from dataclasses import dataclass
 from datetime import date
 from decimal import Decimal
@@ -12,11 +13,13 @@ from decimal import Decimal
 import requests
 
 from agent.config import ROOT
+from agent.sources.ir_pages import HEADERS
 
 URL = "https://iss.moex.com/iss/engines/stock/markets/shares/boards/TQBR/securities.json"
 CA_PATH = ROOT / "certs" / "russian_trusted_root_ca.cer"   # у биржи сертификат Минцифры
 CLASSES = {"1": "common", "2": "preferred"}
 SOURCE = "moex"
+TRIES, PAUSE = 3, 3   # секунды
 
 
 class MarketError(Exception):
@@ -63,15 +66,32 @@ def parse(payload: dict, ticker: str) -> Quote:
     return Quote(tuple(shares))
 
 
+def _load(params: dict[str, str]) -> requests.Response:
+    """Три попытки с паузой. Сертификат сверяется с корневым Минцифры, а если выдан не им — с обычным набором; без проверки не читаем."""
+    for attempt in range(TRIES):
+        for trusted in (str(CA_PATH), True):
+            try:
+                response = requests.get(URL, params=params, headers=HEADERS, timeout=(10, 30), verify=trusted)
+                response.raise_for_status()
+                return response
+            except requests.exceptions.SSLError as error:
+                problem = error
+            except requests.RequestException as error:
+                problem = error
+                break   # дело не в сертификате
+        if attempt < TRIES - 1:
+            time.sleep(PAUSE)
+    raise problem
+
+
 def fetch(ticker: str) -> Quote:
     try:
-        response = requests.get(URL, params={
-            "iss.meta": "off", "iss.only": "securities", "securities": f"{ticker},{ticker}P",
-            "securities.columns": "SECID,PREVPRICE,PREVDATE,ISSUESIZE,SECTYPE,CURRENCYID"}, timeout=(10, 30), verify=str(CA_PATH))
-        response.raise_for_status()
+        response = _load({"iss.meta": "off", "iss.only": "securities", "securities": f"{ticker},{ticker}P",
+                          "securities.columns": "SECID,PREVPRICE,PREVDATE,ISSUESIZE,SECTYPE,CURRENCYID"})
         return parse(response.json(), ticker)
     except (requests.RequestException, ValueError, KeyError) as error:
-        raise MarketError(f"Мосбиржа не ответила: {type(error).__name__}") from None
+        code = getattr(getattr(error, "response", None), "status_code", None)
+        raise MarketError(f"Мосбиржа не ответила: {type(error).__name__}{f' {code}' if code else ''}") from None
 
 
 def save(conn: sqlite3.Connection, company_id: int, quote: Quote) -> None:

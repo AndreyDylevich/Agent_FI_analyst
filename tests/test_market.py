@@ -91,3 +91,30 @@ def test_price_is_not_used_for_other_dates_and_does_not_leak():
 
 def test_banks_have_no_enterprise_value():
     assert set(valuation.calculate(engine("banks", **FULL), QUOTE, YEAR)) == {"pe", "pb", "ps", "dividend_yield", "dividend_payout"}
+
+
+@pytest.mark.parametrize("answers,trusted", [
+    (["ssl", "ok"], [False, True]),                       # сертификат не Минцифры — проверяем обычным набором
+    (["timeout", "timeout", "ok"], [False, False, False]),   # сеть: повтор с паузой
+    (["timeout"] * 3, [False] * 3), (["ssl"] * 6, [False, True] * 3)])
+def test_exchange_retries_but_never_skips_certificate(monkeypatch, answers, trusted):
+    seen, queue = [], list(answers)
+
+    class Reply:
+        def raise_for_status(self): pass
+        def json(self): return payload(("AAA", 10, "2026-12-29", 100, "1", "SUR"))
+
+    def get(url, *, verify, **rest):
+        seen.append(verify is True)
+        kind = queue.pop(0)
+        if kind != "ok":
+            raise {"ssl": moex.requests.exceptions.SSLError, "timeout": moex.requests.exceptions.ConnectTimeout}[kind]()
+        return Reply()
+    monkeypatch.setattr(moex.requests, "get", get)
+    monkeypatch.setattr(moex.time, "sleep", lambda seconds: None)
+    if answers[-1] == "ok":
+        assert moex.fetch("AAA").market_cap == 1000
+    else:
+        with pytest.raises(moex.MarketError, match="Мосбиржа не ответила"):
+            moex.fetch("AAA")
+    assert seen == trusted

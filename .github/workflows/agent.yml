@@ -75,5 +75,5 @@ jobs:
           set -o pipefail         # иначе сбой сборки потерялся бы за tee
           python -m agent.tools.full MTSS "$RUNNER_TEMP/full" | tee "$RUNNER_TEMP/full.txt"
           test -s "$RUNNER_TEMP"/full/*_report.pdf && test -s "$RUNNER_TEMP"/full/*_data.xlsx
-          if grep -q "бирж" "$RUNNER_TEMP/full.txt"; then echo "::warning::Полный отчёт собран, но Мосбиржа не ответила"
+          if note=$(grep "бирж" "$RUNNER_TEMP/full.txt"); then echo "::warning::Полный отчёт собран, но: $note"
           else echo "::notice::Полный отчёт собран, цена акций с Мосбиржи получена"; fi
