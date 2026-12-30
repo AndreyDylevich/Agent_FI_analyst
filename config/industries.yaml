@@ -4,8 +4,10 @@
 # detect.keywords  — слова в описании деятельности / сегментной информации (для LLM-подсказки);
 # common_groups    — какие группы общих показателей применимы (agent/metrics/common/);
 # exclude_metrics  — общие показатели, которые для отрасли не считаются, даже если группа применима;
-# metrics          — отраслевые показатели (agent/metrics/industries/<id>.py):
-#                    kind: calculated — считает Python; disclosed — берётся из раскрытий как есть.
+# metrics          — операционные показатели, которые компании раскрывают сами: берутся как есть из релизов и таблиц (agent/extract/operating.py).
+#                    words — по каким словам узнать показатель; unit — в чём он измеряется, если не в штуках, тоннах и т.п.;
+#                    signed — значение само бывает отрицательным; why — почему он важен.
+# why              — почему для отрасли важны рассчитываемые показатели из key_metrics (раздел 3 полного отчёта).
 # key_metrics     — что показывать в отчёте сверх общих сумм и долга; не задано — рентабельность EBITDA;
 # leases_matter   — нагрузка показывается с арендой: без неё картина отрасли неполная.
 #
@@ -20,7 +22,7 @@ industries:
       okved: ["64.19", "64.1"]
       keywords: [банк, кредитная организация, чистый процентный доход, лицензия Банка России]
     common_groups: [growth, profitability, market]
-    exclude_metrics: [roic, invested_capital, ebitda_margin, ebitda, ebitda_after_leases, net_debt, net_debt_incl_leases, net_debt_to_ebitda, ev_to_ebitda, current_ratio]
+    exclude_metrics: [roic, invested_capital, ebitda_margin, ebitda, ebitda_after_leases, net_debt, net_debt_incl_leases, net_debt_to_ebitda, ev_to_ebitda, ev_incl_leases_to_ebitda, ev_to_ebit, enterprise_value, enterprise_value_incl_leases, fcf_yield, current_ratio]
     notes: Нормативы достаточности капитала — только из регуляторных данных (Н1.0 и т.д.).
     metrics: []  # TODO: NIM, ЧПД, ЧКД, CoR, NPL, покрытие резервами, Н1.0, CIR
 
@@ -30,7 +32,7 @@ industries:
       okved: ["65"]
       keywords: [страхов, страховые премии, страховые выплаты, перестрахование]
     common_groups: [growth, profitability, market]
-    exclude_metrics: [roic, invested_capital, ebitda_margin, ebitda, ebitda_after_leases, net_debt, net_debt_incl_leases, net_debt_to_ebitda, ev_to_ebitda, current_ratio]
+    exclude_metrics: [roic, invested_capital, ebitda_margin, ebitda, ebitda_after_leases, net_debt, net_debt_incl_leases, net_debt_to_ebitda, ev_to_ebitda, ev_incl_leases_to_ebitda, ev_to_ebit, enterprise_value, enterprise_value_incl_leases, fcf_yield, current_ratio]
     metrics: []  # TODO: премии, выплаты, убыточность, расходы, комбинированный коэффициент
 
   - id: oil_gas
@@ -40,18 +42,21 @@ industries:
       keywords: [нефть, газ, добыча углеводородов, нефтепереработка]
     common_groups: [growth, profitability, cash_flow, leverage, liquidity, turnover, market]
     exclude_metrics: []
-    metrics: []  # TODO: добыча, себестоимость добычи на единицу, выручка по сегментам
-
+    metrics:
+      - {id: production_volume, name: Объёмы производства, words: "производств|выпуск|выработ|добыч|заготовк", why: "Добыча и переработка — основа выручки: цену нефти и газа задаёт рынок, а объём зависит от самой компании"}
+      - {id: sales_volume, name: Объёмы продаж, words: "продаж|реализаци|отгруз|сбыт", why: "Показывают, сколько продукции дошло до покупателей и не копится ли она в запасах"}
   - id: mining_metals
     name: Горнодобывающие компании и металлургия
     key_metrics: [ebitda_margin, capex_to_revenue, roic]
+    why: {ebitda_margin: "Цены на металлы задаёт рынок, поэтому рентабельность показывает уровень собственных расходов", capex_to_revenue: "Рудники истощаются, и на поддержание добычи нужны постоянные вложения", roic: "Показывает, окупаются ли крупные вложения в рудники и заводы"}
     detect:
       okved: ["05", "07", "08", "09.9", "24"]
       keywords: [добыча руды, металлург, сталь, уголь, золото, цветные металлы]
     common_groups: [growth, profitability, cash_flow, leverage, liquidity, turnover, market]
     exclude_metrics: []
-    metrics: []  # TODO: объёмы производства и продаж, себестоимость единицы, рентабельность сегментов
-
+    metrics:
+      - {id: production_volume, name: Объёмы производства, words: "производств|выпуск|выработ|добыч|заготовк", why: "Цену металла задаёт рынок, поэтому рост выручки без роста производства держится только на ценах"}
+      - {id: sales_volume, name: Объёмы продаж, words: "продаж|реализаци|отгруз|сбыт", why: "Показывают, продаётся ли произведённый металл или копится в запасах"}
   - id: developers
     name: Девелоперы и строительные компании
     detect:
@@ -60,11 +65,13 @@ industries:
     common_groups: [growth, profitability, cash_flow, leverage, liquidity, market]
     exclude_metrics: []
     notes: Выручка и денежные поступления могут существенно различаться (признание выручки, эскроу).
-    metrics: []  # TODO: продажи м², поступления от покупателей, портфель проектов, ввод
-
+    metrics:
+      - {id: presales_area, name: Продажи недвижимости, words: "продаж|реализаци|договор", unit: "кв\\.? ?м|м2|м²", why: "Продажи опережают выручку: она признаётся по мере строительства"}
+      - {id: commissioned_area, name: Ввод жилья, words: "ввод|введено|сдан", unit: "кв\\.? ?м|м2|м²", why: "Показывает, выполняет ли компания обязательства перед покупателями и когда раскроются счета эскроу"}
   - id: retail
     name: Розничная торговля
     key_metrics: [gross_margin, ebitda_margin, inventory_days, payables_days]
+    why: {gross_margin: "Наценка магазина: из неё платят за аренду, персонал и проценты", ebitda_margin: "В рознице она низкая, поэтому даже небольшое снижение быстро превращает прибыль в убыток", inventory_days: "Товар на складе — это замороженные деньги, взятые часто в долг", payables_days: "Розница живёт на отсрочке от поставщиков: если её сокращают, магазину срочно нужны свои деньги"}
     leases_matter: true
     detect:
       okved: ["47"]
@@ -73,14 +80,11 @@ industries:
     exclude_metrics: []
     notes: Крупная аренда (МСФО 16) — долговые метрики с арендой и без. GMV ≠ выручка.
     metrics:
-      - {id: lfl_sales_growth, name: Рост сопоставимых продаж (LFL), kind: disclosed}
-      - {id: stores_count, name: Количество магазинов, kind: disclosed}
-      - {id: selling_space, name: Торговая площадь, kind: disclosed}
-      - {id: selling_space_growth, name: Рост торговой площади, kind: calculated}
-      - {id: revenue_per_sqm, name: Выручка на м² торговой площади, kind: calculated}
-      - {id: gmv, name: GMV (не выручка), kind: disclosed}
-      - {id: online_share_gmv, name: Доля онлайн-продаж в GMV, kind: disclosed}
-
+      - {id: gmv, name: Общие продажи (GMV), words: "gmv|общие продажи|товарооборот", unit: "руб", why: "Все продажи через компанию вместе с НДС и товарами партнёров. Это не выручка: в выручку входят только свои товары и комиссии"}
+      - {id: lfl_sales_growth, name: Сопоставимые продажи (LFL), words: "lfl|сопоставим\\w+ продаж", unit: "%", signed: true, why: "Рост продаж в магазинах, работающих больше года: показывает спрос без влияния открытий и закрытий"}
+      - {id: stores_count, name: Количество магазинов, words: "магазин", unit: "магазин", why: "Показывает, расширяется сеть или сокращается; от этого зависят аренда и расходы на персонал"}
+      - {id: selling_space, name: Торговая площадь, words: "площад", unit: "кв\\.? ?м|м2|м²", why: "Вместе с выручкой показывает, сколько продаёт каждый метр магазина"}
+      - {id: online_share_gmv, name: Доля онлайн-продаж, words: "онлайн", unit: "%", why: "Показывает, насколько компания успевает за уходом покупателей в интернет"}
   - id: fmcg
     name: Производители товаров повседневного спроса
     detect:
@@ -88,8 +92,9 @@ industries:
       keywords: [продукты питания, напитки, товары повседневного спроса, FMCG]
     common_groups: [growth, profitability, cash_flow, leverage, liquidity, turnover, market]
     exclude_metrics: []
-    metrics: []  # TODO: объёмы продаж, доля рынка, если раскрывается
-
+    metrics:
+      - {id: production_volume, name: Объёмы производства, words: "производств|выпуск|выработ|добыч|заготовк", why: "Показывает загрузку мощностей и спрос на продукцию"}
+      - {id: sales_volume, name: Объёмы продаж, words: "продаж|реализаци|отгруз|сбыт", why: "Рост выручки без роста объёмов продаж означает, что выросли только цены"}
   - id: it_software
     name: IT-компании и разработчики программного обеспечения
     detect:
@@ -103,17 +108,17 @@ industries:
   - id: telecom
     name: Телекоммуникации
     key_metrics: [ebitda_margin, capex_to_revenue]
+    why: {ebitda_margin: "Сеть уже построена, и каждый новый рубль выручки почти целиком идёт в прибыль: по рентабельности видно, сдерживает ли компания расходы", capex_to_revenue: "Связь требует постоянных вложений в сеть: чем больше они забирают из выручки, тем меньше остаётся на дивиденды и долг"}
     detect:
       okved: ["61"]
       keywords: [связь, мобильная связь, абонент, ARPU, широкополосный доступ]
     common_groups: [growth, profitability, cash_flow, leverage, liquidity, market]
     exclude_metrics: []
     metrics:
-      - {id: subscribers, name: Количество абонентов, kind: disclosed}
-      - {id: arpu, name: ARPU, kind: disclosed}
-      - {id: capex_to_revenue, name: CapEx / выручка, kind: calculated}
-      - {id: segment_revenue_share, name: Доля сегментов в выручке, kind: calculated}
-
+      - {id: subscribers, name: Абоненты, words: "абонент", why: "Рынок связи насыщен: рост базы показывает, отбирает ли компания клиентов у конкурентов"}
+      - {id: arpu, name: Выручка на абонента (ARPU), words: "arpu|доход на абонента", unit: "руб", why: "Показывает, растёт ли выручка за счёт цен и дополнительных услуг, а не числа клиентов"}
+      - {id: data_traffic, name: Трафик данных, words: "передаваемых данных|трафик", unit: "тб|пб|гб", why: "Чем больше трафика, тем больше нужно вкладывать в сеть"}
+      - {id: digital_users, name: Пользователи цифровых сервисов, words: "пользовател|mau", why: "Показывает, растёт ли бизнес за пределами обычной связи"}
   - id: utilities
     name: Электроэнергетика и коммунальная инфраструктура
     detect:
@@ -121,8 +126,8 @@ industries:
       keywords: [электроэнергия, генерация, сетевая компания, теплоснабжение, тариф]
     common_groups: [growth, profitability, cash_flow, leverage, liquidity, market]
     exclude_metrics: []
-    metrics: []  # TODO: выработка/передача, тарифы, износ ОС
-
+    metrics:
+      - {id: power_output, name: Выработка и передача энергии, words: "выработ|отпуск|передач|генераци", unit: "квт|мвт|гвт|гкал", why: "Тарифы задаёт государство, поэтому выручка зависит в основном от объёма"}
   - id: pharma
     name: Фармацевтика и биотехнологии
     detect:
@@ -139,8 +144,9 @@ industries:
       keywords: [машиностроение, автомобили, оборудование, производство техники]
     common_groups: [growth, profitability, cash_flow, leverage, liquidity, turnover, market]
     exclude_metrics: []
-    metrics: []  # TODO: произведено и продано единиц
-
+    metrics:
+      - {id: production_volume, name: Объёмы производства, words: "производств|выпуск|выработ|добыч|заготовк", why: "Показывает загрузку заводов: при простое расходы на единицу растут"}
+      - {id: sales_volume, name: Объёмы продаж, words: "продаж|реализаци|отгруз|сбыт", why: "Показывают спрос на технику и цену единицы, если сравнить их с выручкой"}
   - id: transport
     name: Транспорт и авиаперевозки
     detect:
@@ -149,8 +155,9 @@ industries:
     common_groups: [growth, profitability, cash_flow, leverage, liquidity, market]
     exclude_metrics: []
     notes: Существенные арендные обязательства — долговые метрики с арендой и без.
-    metrics: []  # TODO: пассажирооборот, загрузка, доход на пкм, топливо
-
+    metrics:
+      - {id: passengers, name: Перевозки, words: "пассажир|перевоз|грузооборот", unit: "пассажир|чел|пкм|тонн|ткм|т-км", why: "Показывают спрос; от объёма зависит, окупаются ли постоянные расходы на парк"}
+      - {id: load_factor, name: Загрузка, words: "загрузк|занятост", unit: "%", why: "Каждый занятый процент кресел или вагонов почти без расходов добавляет прибыль"}
   - id: rental_real_estate
     name: Владельцы арендной недвижимости
     detect:
@@ -166,7 +173,7 @@ industries:
       okved: ["64.3", "64.99", "66.3"]
       keywords: [управление активами, паевые фонды, AUM, инвестиционная компания]
     common_groups: [growth, profitability, market]
-    exclude_metrics: [roic, invested_capital, ebitda_margin, ebitda, ebitda_after_leases, net_debt_to_ebitda, ev_to_ebitda, current_ratio]
+    exclude_metrics: [roic, invested_capital, ebitda_margin, ebitda, ebitda_after_leases, net_debt_to_ebitda, ev_to_ebitda, ev_incl_leases_to_ebitda, ev_to_ebit, enterprise_value, enterprise_value_incl_leases, fcf_yield, current_ratio]
     metrics: []  # TODO: AUM, чистые притоки, комиссионные доходы
 
   - id: brokers
@@ -175,7 +182,7 @@ industries:
       okved: ["66.12"]
       keywords: [брокерск, инвестиционный банк, клиентские активы]
     common_groups: [growth, profitability, market]
-    exclude_metrics: [roic, invested_capital, ebitda_margin, ebitda, ebitda_after_leases, net_debt, net_debt_incl_leases, net_debt_to_ebitda, ev_to_ebitda, current_ratio]
+    exclude_metrics: [roic, invested_capital, ebitda_margin, ebitda, ebitda_after_leases, net_debt, net_debt_incl_leases, net_debt_to_ebitda, ev_to_ebitda, ev_incl_leases_to_ebitda, ev_to_ebit, enterprise_value, enterprise_value_incl_leases, fcf_yield, current_ratio]
     metrics: []  # TODO: комиссионные и процентные доходы, клиенты, регуляторные нормативы
 
   - id: exchanges
@@ -184,7 +191,7 @@ industries:
       okved: ["66.11"]
       keywords: [биржа, клиринг, депозитарий, объём торгов]
     common_groups: [growth, profitability, market]
-    exclude_metrics: [roic, invested_capital, ebitda_margin, ebitda, ebitda_after_leases, net_debt, net_debt_incl_leases, net_debt_to_ebitda, ev_to_ebitda, current_ratio]
+    exclude_metrics: [roic, invested_capital, ebitda_margin, ebitda, ebitda_after_leases, net_debt, net_debt_incl_leases, net_debt_to_ebitda, ev_to_ebitda, ev_incl_leases_to_ebitda, ev_to_ebit, enterprise_value, enterprise_value_incl_leases, fcf_yield, current_ratio]
     metrics: []  # TODO: объём торгов, комиссионные доходы, доля процентных доходов
 
   - id: marketplaces
@@ -195,8 +202,10 @@ industries:
     common_groups: [growth, profitability, cash_flow, leverage, liquidity, turnover, market]
     exclude_metrics: []
     notes: GMV не приравнивать к выручке; take rate — только при сопоставимых показателях.
-    metrics: []  # TODO: GMV, take rate, заказы, средний чек, логистика
-
+    metrics:
+      - {id: gmv, name: Оборот площадки (GMV), words: "gmv|оборот", unit: "руб", why: "Весь оборот продавцов на площадке. Это не выручка: компании достаётся только комиссия"}
+      - {id: orders, name: Заказы, words: "заказ", why: "Показывают, растёт ли оборот за счёт числа покупок или только среднего чека"}
+      - {id: active_buyers, name: Активные покупатели, words: "покупател|клиент", why: "Чем чаще возвращаются покупатели, тем дешевле обходится рост"}
   - id: agriculture
     name: Сельское хозяйство
     detect:
@@ -205,29 +214,30 @@ industries:
     common_groups: [growth, profitability, cash_flow, leverage, liquidity, turnover, market]
     exclude_metrics: []
     notes: Сезонность и биологические активы.
-    metrics: []  # TODO: объёмы производства и реализации, себестоимость
-
+    metrics:
+      - {id: production_volume, name: Объёмы производства, words: "производств|выпуск|выработ|добыч|заготовк", why: "Урожай и выпуск продукции зависят от сезона и погоды и определяют выручку следующих месяцев"}
+      - {id: sales_volume, name: Объёмы продаж, words: "продаж|реализаци|отгруз|сбыт", why: "Показывают, сколько продукции продано, а сколько осталось в запасах"}
   - id: fertilizers
     name: Производители удобрений
     key_metrics: [ebitda_margin, roic]
+    why: {ebitda_margin: "Показывает преимущество дешёвого сырья: при падении мировых цен выигрывают те, у кого ниже расходы", roic: "Заводы дорогие и строятся годами: показатель отвечает, окупаются ли вложения"}
     detect:
       okved: ["20.15"]
       keywords: [удобрения, азотные, фосфорные, калийные]
     common_groups: [growth, profitability, cash_flow, leverage, liquidity, turnover, market]
     exclude_metrics: []
-    metrics: []  # TODO: объёмы производства и продаж, себестоимость, цены на сырьё
-
+    metrics:
+      - {id: production_volume, name: Объёмы производства, words: "производств|выпуск|выработ|добыч|заготовк", why: "Цены на удобрения задаёт мировой рынок, а объём производства — это то, чем управляет сама компания"}
+      - {id: sales_volume, name: Объёмы продаж, words: "продаж|реализаци|отгруз|сбыт", why: "Показывают, есть ли спрос на продукцию: рост выручки при падении продаж держится только на ценах"}
   - id: forestry
     name: Лесная и целлюлозно-бумажная промышленность
     key_metrics: [ebitda_margin, capex_to_revenue]
+    why: {ebitda_margin: "Расходы в рублях, а цены часто мировые: рентабельность показывает, выдерживает ли бизнес слабый спрос и крепкий рубль", capex_to_revenue: "Комбинаты требуют постоянного ремонта: слишком низкие вложения сегодня — это остановки завтра"}
     detect:
       okved: ["02", "16", "17"]
       keywords: [лесозаготовка, пиломатериалы, фанера, целлюлоза, бумага, мешки, лесопиление]
     common_groups: [growth, profitability, cash_flow, leverage, liquidity, turnover, market]
     exclude_metrics: []
     metrics:
-      - {id: production_volume, name: Объёмы производства по продуктам, kind: disclosed}
-      - {id: sales_volume, name: Объёмы продаж по продуктам, kind: disclosed}
-      - {id: segment_ebitda_margin, name: Рентабельность EBITDA по сегментам, kind: calculated}
-      - {id: unit_cost, name: Себестоимость единицы продукции (если раскрыта), kind: disclosed}
-      - {id: capex_to_revenue, name: CapEx / выручка, kind: calculated}
+      - {id: production_volume, name: Объёмы производства, words: "производств|выпуск|выработ|добыч|заготовк", why: "Заготовка своего леса и выпуск продукции показывают загрузку мощностей: при простое расходы на тонну растут"}
+      - {id: sales_volume, name: Объёмы продаж, words: "продаж|реализаци|отгруз|сбыт", why: "По ним видно, из-за чего меняется выручка: из-за спроса или из-за цен и курса рубля"}

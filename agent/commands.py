@@ -1,4 +1,4 @@
-"""Команды боту в личных сообщениях: «проверь», «проверь МТС», «МТС».
+"""Команды боту в личных сообщениях: «проверь», «проверь МТС», «МТС», «полный МТС».
 
 Сообщение принимает посредник cloudflare/worker.js и запускает workflow commands.yml; здесь команда выполняется.
 Ответ, как и новые отчёты, уходит только владельцу (TG_OWNER_ID).
@@ -9,17 +9,21 @@ import json
 import os
 import re
 import sys
+import tempfile
 from difflib import SequenceMatcher
 from html import escape
 from pathlib import Path
+from typing import Callable
 from urllib.parse import urlsplit
 
 from dotenv import load_dotenv
 
 from agent import config, db, monitor
 from agent.report.short import NAMES
-from agent.report.telegram import TelegramError, send
+from agent.report.telegram import TelegramError, send, send_file
+from agent.tools import full
 
+FULL = {"полный", "full"}
 CHECK = {"проверь", "проверить", "проверка", "проверьте", "check"}
 SIMILAR = 0.75   # «Сегежу» → «Сегежа»; короткие названия (до 4 букв) — только точное совпадение
 
@@ -47,7 +51,7 @@ def _period(report) -> str:
 def help_text() -> str:
     names = ", ".join(c["name"] for c in config.companies().values())
     return ("Что можно написать:\n• <b>проверь</b> — проверить все компании\n• <b>проверь МТС</b> — проверить одну\n"
-            f"• <b>МТС</b> — последний отчёт\n\nКомпании: {escape(names)}")
+            f"• <b>МТС</b> — последний отчёт\n• <b>полный МТС</b> — полный отчёт в PDF и Excel\n\nКомпании: {escape(names)}")
 
 
 def run_check(tickers: list[str]) -> str:
@@ -75,8 +79,26 @@ def run_check(tickers: list[str]) -> str:
     return "\n\n".join(parts)
 
 
-def answer(text: str) -> str:
+def full_report(ticker: str, deliver: Callable[[Path, str], None]) -> str:
+    """Собирает PDF и Excel с сегодняшней ценой акций и отдаёт файлы. Возвращает оговорку, если она нужна."""
+    name = escape(config.companies()[ticker]["name"])
+    with tempfile.TemporaryDirectory() as folder:
+        try:
+            made = full.make(db.init_db(), ticker, Path(folder))
+        except LookupError:
+            return f"По компании {name} отчётов в базе ещё нет."
+        deliver(made.pdf, f"📑 <b>{name}</b>: полный отчёт за {made.period}")
+        deliver(made.xlsx, "Исходные цифры, страницы отчётов и формулы")
+    return escape(made.note)
+
+
+def answer(text: str, deliver: Callable[[Path, str], None] = send_file) -> str:
+    """Текст ответа; пустой, если всё уже отправлено файлами."""
     first, _, rest = text.strip().lstrip("/").partition(" ")
+    if _plain(first) in FULL:
+        asked = re.sub(r"^отч[её]т\w*\s*(?:по\s+)?", "", rest.strip(), flags=re.I)
+        ticker = find_company(asked)
+        return full_report(ticker, deliver) if ticker else f"Не знаю компанию «{escape(asked)}».\n\n{help_text()}"
     if _plain(first) in CHECK:
         if not _plain(rest) or _plain(rest) in ("все", "всех", "всекомпании"):
             return run_check(list(config.companies()))
@@ -91,7 +113,11 @@ def answer(text: str) -> str:
 
 def main(argv: list[str]) -> int:
     if argv[:1] == ["--print"]:
-        print(answer(" ".join(argv[1:])))
+        def keep(path: Path, caption: str) -> None:
+            """Вместо отправки файл остаётся в текущей папке."""
+            Path(path.name).write_bytes(path.read_bytes())
+            print(f"{path.name}: {caption}")
+        print(answer(" ".join(argv[1:]), keep))
         return 0
     load_dotenv(config.ROOT / ".env")
     owner = os.environ.get("TG_OWNER_ID", "").strip()
@@ -106,7 +132,8 @@ def main(argv: list[str]) -> int:
         print(f"::error::Команда не выполнена: {type(problem).__name__}")
         reply, code = "Не получилось выполнить команду: сбой в агенте. Попробуйте ещё раз чуть позже.", 1
     try:
-        send(reply)
+        if reply:
+            send(reply)
     except TelegramError as problem:
         print(f"::error::Ответ не отправлен: {str(problem).replace(owner, '***')}")
         return 1

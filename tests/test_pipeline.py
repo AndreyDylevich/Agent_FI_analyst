@@ -57,6 +57,19 @@ def test_saved_periods_signs_and_sections(tmp_path):
     assert paid["cash_flow_section"] == "operating"                         # строка выше итога CFO
 
 
+def test_dash_means_there_was_nothing(tmp_path):
+    """Строка в отчёте есть, вместо числа прочерк: это ноль, который показала компания, а не отсутствие данных."""
+    report = make(tmp_path)
+    report.rows["dividends_paid"] = Extracted("dividends_paid", 1, "Дивиденды выплаченные", None, D("-11267"), 30)
+    rows, _ = stored(tmp_path, report)
+    assert rows["dividends_paid", "2026-06-30"]["value_norm"] == "0" and rows["dividends_paid", "2025-06-30"]["value_norm"] == "11267000000"
+    assert ("lease_principal_paid", "2026-06-30") not in rows   # строки нет — нет и значения
+    report.path = report.path.rename(tmp_path / "a.xlsx")        # в таблицах Excel пустая ячейка бывает и у неполного квартала
+    (tmp_path / "t.db").unlink()
+    rows, _ = stored(tmp_path, report)
+    assert ("dividends_paid", "2026-06-30") not in rows and ("dividends_paid", "2025-06-30") in rows
+
+
 def test_mismatch_blocks_values(tmp_path):
     rows, _ = stored(tmp_path, make(tmp_path, total="150"))
     assert rows["total_assets", "2026-06-30"]["check_status"] == accounting.MISMATCH

@@ -208,6 +208,26 @@ CREATE TABLE IF NOT EXISTS alerts (
     created_at      TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
+-- Операционные показатели из релизов и таблиц самой компании: абоненты, тонны, магазины (agent/extract/operating.py).
+CREATE TABLE IF NOT EXISTS operating_values (
+    id           INTEGER PRIMARY KEY,
+    company_id   INTEGER NOT NULL REFERENCES companies(id),
+    metric_id    TEXT NOT NULL,          -- id из metrics отрасли в config/industries.yaml
+    name         TEXT NOT NULL,          -- как называет компания: «Никель», «Абоненты МТС»
+    value        TEXT NOT NULL,
+    unit         TEXT NOT NULL,
+    value_before TEXT,                   -- годом ранее, если компания показала
+    change       TEXT,                   -- изменение в %, если прошлого значения нет
+    quote        TEXT NOT NULL,          -- фраза или строка таблицы
+    period       TEXT NOT NULL,          -- «9 месяцев 2026», «3 кв. 2026»
+    period_end   TEXT NOT NULL,
+    url          TEXT NOT NULL,
+    title        TEXT NOT NULL,
+    location     TEXT NOT NULL DEFAULT '',
+    created_at   TEXT NOT NULL DEFAULT (datetime('now')),
+    UNIQUE (company_id, metric_id, name, period_end, url)
+);
+
 -- Готовые тексты отчётов: бот присылает последний по команде, не собирая его заново.
 CREATE TABLE IF NOT EXISTS reports (
     id          INTEGER PRIMARY KEY,
@@ -222,7 +242,7 @@ CREATE TABLE IF NOT EXISTS reports (
 TABLES = (
     "meta", "companies", "documents", "company_industry", "source_values",
     "metric_values", "metric_inputs", "market_data", "alerts", "ir_pages", "ir_links",
-    "ir_observations", "document_classifications", "reports",
+    "ir_observations", "document_classifications", "reports", "operating_values",
 )
 
 

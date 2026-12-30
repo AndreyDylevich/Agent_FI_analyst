@@ -34,6 +34,23 @@ def test_company_name_gives_latest_report(base):
     assert "Что можно написать" in commands.answer("/start")
 
 
+@pytest.mark.parametrize("text", ["полный МТС", "Полный отчёт МТС", "полный отчет по мтс", "полный MTSS"])
+def test_full_report_sends_two_files(base, tmp_path, monkeypatch, text):
+    def make(conn, ticker, folder):
+        for name in ("a.pdf", "a.xlsx"):
+            (folder / name).write_bytes(b"1")
+        return commands.full.Made(folder / "a.pdf", folder / "a.xlsx", "9 месяцев 2026", "")
+    monkeypatch.setattr(commands.full, "make", make)
+    sent = []
+    assert commands.answer(text, lambda path, caption: sent.append((path.name, caption))) == ""
+    assert sent[0] == ("a.pdf", "📑 <b>МТС</b>: полный отчёт за 9 месяцев 2026") and sent[1][0] == "a.xlsx"
+
+
+def test_full_report_without_company_or_data(base):
+    assert "Не знаю компанию «Магнит»" in commands.answer("полный Магнит")
+    assert "отчётов в базе ещё нет" in commands.answer("полный Сегежа")
+
+
 def test_check_answers_even_without_news(base, monkeypatch):
     asked = []
     monkeypatch.setattr(commands.monitor, "main", lambda tickers: asked.append(tickers) or 0)

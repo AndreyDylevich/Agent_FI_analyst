@@ -536,3 +536,13 @@ items:
     rsbu_codes: []
     hint: "Часть процентных расходов; к итогу не прибавлять."
 
+  - id: market_cap
+    name: "Рыночная капитализация"
+    statement: market
+    source: moex
+    value_kind: stock
+    sign: natural
+    ru: ["Рыночная капитализация"]
+    en: ["Market capitalization"]
+    rsbu_codes: []
+    hint: "Не из отчётности: цена акции × число выпущенных акций по данным Мосбиржи, считает agent/sources/moex.py."

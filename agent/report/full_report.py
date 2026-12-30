@@ -1,0 +1,494 @@
+"""Полный отчёт в PDF: 11 разделов по docs/requirements.md (раздел 11) и приложение «Что не рассчитано».
+
+Все числа и фразы приходят готовыми из dossier.py; здесь только раскладка по страницам.
+"""
+
+import re
+from datetime import date
+from decimal import Decimal
+from html import escape
+from pathlib import Path
+
+from reportlab.lib.colors import HexColor
+from reportlab.lib.enums import TA_RIGHT
+from reportlab.lib.pagesizes import A4
+from reportlab.lib.styles import ParagraphStyle
+from reportlab.lib.units import mm
+from reportlab.pdfbase import pdfmetrics
+from reportlab.pdfbase.ttfonts import TTFont
+from reportlab.platypus import BaseDocTemplate, CondPageBreak, Flowable, Frame, KeepTogether, PageTemplate, Paragraph, Spacer, Table, TableStyle
+
+from agent.analysis.alerts import Alert
+from agent.analysis.background import ALL_TITLES
+from agent.analysis.industry import amount, movement
+from agent.analysis.dynamics import ASK, BAD, GOOD, NO_MEANING, Point, period_name, value
+from agent.config import ROOT, is_stock, line_items
+from agent.metrics.engine import Period
+from agent.metrics.registry import MONEY_UNIT, REGISTRY, PeriodRule, format_number, get
+from agent.numbers import bln, change_percent, ratio, signed
+from agent.report import charts
+from agent.report.dossier import Dossier, not_calculated
+from agent.report.names import report_title
+from agent.report.short import LOSS_TITLES
+
+FONT, BOLD = "FiraSans", "FiraSans-SemiBold"
+INK, MUTED, ACCENT, RULE, SOFT = (HexColor(c) for c in ("#191919", "#5c5c5c", "#1b62b5", "#d0d0d0", "#f3f6fa"))
+WIDTH = A4[0] - 36 * mm
+DASH = "—"
+
+
+def _style(name: str, size: float, lead: float, **more) -> ParagraphStyle:
+    return ParagraphStyle(name, fontName=more.pop("fontName", FONT), fontSize=size, leading=lead, textColor=more.pop("textColor", INK), **more)
+
+
+TITLE = _style("title", 22, 26, fontName=BOLD)
+LEAD = _style("lead", 10.5, 15, textColor=MUTED)
+HEAD = _style("head", 14, 18, fontName=BOLD, spaceBefore=14, spaceAfter=6, keepWithNext=1)
+SUB = _style("sub", 10, 14, fontName=BOLD, spaceBefore=8, spaceAfter=3, keepWithNext=1)
+TEXT = _style("text", 9.5, 13.5, spaceAfter=4)
+ITEM = _style("item", 9.5, 13.5, spaceAfter=3, leftIndent=10, bulletIndent=0)
+NOTE = _style("note", 8, 11, textColor=MUTED, spaceAfter=3)
+CELL = _style("cell", 8, 10.5)
+CELL_BOLD = _style("cell_bold", 8, 10.5, fontName=BOLD)
+NUMBER = _style("number", 8, 10.5, alignment=TA_RIGHT)
+NUMBER_BOLD = _style("number_bold", 8, 10.5, alignment=TA_RIGHT, fontName=BOLD)
+
+# показатель: какие показатели в какой таблице; порядок строк
+RESULTS = ("revenue", "ebitda", "operating_profit", "net_profit")
+MARGINS = ("gross_margin", "ebitda_margin", "operating_margin", "net_margin", "roe", "roa", "roic", "inventory_days", "receivables_days", "payables_days")
+CASH = ("cfo", "capex", "fcf_simple", "fcf_to_equity", "dividends_paid", "cash_conversion", "capex_to_revenue")
+DEBT = ("total_debt", "debt_short_term", "cash_and_equivalents", "net_debt", "net_debt_incl_leases", "equity_total", "net_debt_to_ebitda",
+        "net_debt_incl_leases_to_ebitda", "ebitda_interest_coverage", "ebitda_cash_interest_coverage", "debt_to_equity", "equity_ratio",
+        "short_term_debt_share", "current_ratio", "quick_ratio", "cash_to_short_term_debt")
+EXPLAINED_ABSENCE = (*MARGINS, *CASH, *(m for m in DEBT if m in REGISTRY))
+
+
+def _fonts() -> None:
+    if FONT not in pdfmetrics.getRegisteredFontNames():
+        for name in (FONT, BOLD):
+            pdfmetrics.registerFont(TTFont(name, str(ROOT / "assets" / "fonts" / f"{name if name != FONT else 'FiraSans-Regular'}.ttf")))
+        pdfmetrics.registerFontFamily(FONT, normal=FONT, bold=BOLD, italic=FONT, boldItalic=BOLD)
+
+
+# короткие названия для узкой колонки; остальные — из реестра и словаря статей
+SHORT = {"equity_total": "Капитал", "total_debt": "Долг без аренды", "fcf_to_equity": "Свободный поток для акционеров", "equity_ratio": "Капитал / активы",
+         "cash_conversion": "Операционный поток / EBITDA", "roic": "ROIC", "roe": "ROE", "roa": "ROA", "inventory_days": "Оборот запасов",
+         "receivables_days": "Оплата от покупателей", "payables_days": "Оплата поставщикам", "dividends_paid": "Выплаченные дивиденды"}
+
+
+def name_of(metric: str) -> str:
+    return SHORT.get(metric) or ALL_TITLES.get(metric) or (get(metric).name if metric in REGISTRY else line_items()[metric]["name"])
+
+
+def unit_of(metric: str) -> str:
+    return get(metric).unit if metric in REGISTRY else MONEY_UNIT
+
+
+def shown(metric: str, number: Decimal | None) -> str:
+    """Ячейка таблицы: суммы в млрд ₽ с одним знаком, коэффициенты со своей единицей, нет числа — прочерк."""
+    if number is None or (metric in ("roe", "roic", "roa") and abs(number) > NO_MEANING):
+        return DASH
+    unit = unit_of(metric)
+    return format_number(number / 1000, MONEY_UNIT) if unit == MONEY_UNIT else ratio(number, unit)
+
+
+def _text(value: str) -> str:
+    """Сумма не разрывается между строками: «1 055,9 млрд ₽» держится вместе."""
+    return escape(re.sub(r"(?<=\d) (?=\d{3}\b|млрд|млн)|(?<=млрд) (?=₽)", "\u00a0", value), quote=False)
+
+
+def _cap(text: str) -> str:
+    return text[:1].upper() + text[1:]
+
+
+def _low(text: str) -> str:
+    """Начало фразы внутри предложения; сокращения вроде EBITDA не трогаем."""
+    return text[:1].lower() + text[1:] if text[1:2].islower() else text
+
+
+def _items(points: list[Point], *topics: str) -> list[Flowable]:
+    return [Paragraph(_text(p.text), ITEM, bulletText="•") for p in points if p.topic in topics]
+
+
+def _grid(rows: list[list], widths: list[float], *, head: bool = True, extra: tuple = ()) -> Table:
+    style = [("VALIGN", (0, 0), (-1, -1), "TOP"), ("LINEBELOW", (0, 0), (-1, -1), 0.4, RULE), ("LEFTPADDING", (0, 0), (-1, -1), 3),
+             ("RIGHTPADDING", (0, 0), (-1, -1), 3), ("TOPPADDING", (0, 0), (-1, -1), 3), ("BOTTOMPADDING", (0, 0), (-1, -1), 3.5), *extra]
+    if head:
+        style += [("BACKGROUND", (0, 0), (-1, 0), SOFT), ("VALIGN", (0, 0), (-1, 0), "BOTTOM")]
+    return Table(rows, colWidths=widths, repeatRows=1 if head else 0, style=TableStyle(style))
+
+
+def history_table(d: Dossier, metrics: tuple[str, ...]) -> list[Flowable]:
+    """Годы и промежуточные периоды. Строка без единого числа не показывается."""
+    columns = d.columns
+    first = 58 * mm
+    widths = [first, *[(WIDTH - first) / len(columns)] * len(columns)]
+    rows = [[Paragraph("", CELL), *(Paragraph(label, NUMBER_BOLD) for label, _ in columns)]]
+    for metric in metrics:
+        if metric in REGISTRY and metric not in d.engine.allowed:
+            continue
+        cells = [shown(metric, value(d.engine, metric, p)) for _, p in columns]
+        if any(c != DASH for c in cells):
+            title = name_of(metric) + (", млрд ₽" if unit_of(metric) == MONEY_UNIT else "")
+            rows.append([Paragraph(_text(title), CELL), *(Paragraph(c, NUMBER) for c in cells)])
+    return [_grid(rows, widths)] if len(rows) > 1 else []
+
+
+def _change(metric: str, now: Decimal, before: Decimal | None) -> str:
+    if before is None:
+        return DASH
+    unit = unit_of(metric)
+    if unit == "%":
+        return signed(now - before, " п.п.")
+    if unit == "x":
+        return signed(now - before, "x") if abs(now - before) >= Decimal("0.05") else "без изменений"
+    percent = change_percent(now, before)
+    return signed(percent, "%") if percent is not None else DASH if now * before >= 0 else "из минуса в плюс" if now > 0 else "из плюса в минус"
+
+
+def _meaning(d: Dossier, metric: str, now: Decimal, before: Decimal | None) -> str:
+    """Короткое пояснение к строке главной таблицы — из других рассчитанных чисел."""
+    def get_(name: str, period: Period = d.period) -> Decimal | None:
+        return value(d.engine, name, period)
+    share = {"ebitda": "ebitda_margin", "operating_profit": "operating_margin", "net_profit": "net_margin"}.get(metric)
+    if share:
+        percent = get_(share)
+        return "" if percent is None else f"{ratio(percent, '%')} выручки" if percent >= 0 else "отрицательная" if metric == "ebitda" else "убыток"
+    if metric == "revenue" and before is not None:
+        return "продажи выросли" if now > before else "продажи снизились"
+    if metric == "cfo":
+        turned = get_("cash_conversion")
+        return "деньги ушли из бизнеса" if now < 0 else f"{ratio(turned * 100, '%')} EBITDA превратилось в деньги" if turned is not None else "поток положительный"
+    if metric == "capex":
+        part = get_("capex_to_revenue")
+        return f"{ratio(part, '%')} выручки" if part is not None else ""
+    if metric == "fcf_simple":
+        return "осталось после инвестиций" if now >= 0 else "инвестиции больше потока от бизнеса"
+    if metric == "net_debt":
+        for m in ("net_debt_to_ebitda", "net_debt_incl_leases_to_ebitda"):
+            if get_(m) is not None:
+                return f"{ratio(get_(m), 'x')} EBITDA" + (" с учётом аренды" if m != "net_debt_to_ebitda" else "")
+        return "EBITDA отрицательная, нагрузку не измерить" if (get_("ebitda", d.period.ltm()) or 0) < 0 else ""
+    if metric == "equity_total":
+        part = get_("equity_ratio")
+        return "обязательств больше, чем активов" if now < 0 else f"{ratio(part * 100, '%')} активов" if part is not None else ""
+    return ""
+
+
+def key_table(d: Dossier) -> Table:
+    """Последний период против сопоставимого прошлого: потоки — тот же период, остатки — та же дата."""
+    columns = [Paragraph(t, s) for t, s in (("млрд ₽", CELL), (d.columns[-1][0], NUMBER_BOLD), ("годом ранее", NUMBER_BOLD), ("изменение", NUMBER_BOLD), ("что это значит", CELL_BOLD))]
+    rows, items = [columns], line_items()
+    for metric in (*RESULTS, "cfo", "capex", "fcf_simple", "net_debt", "equity_total"):
+        if metric in REGISTRY and metric not in d.engine.allowed:
+            continue
+        stock = get(metric).result_period is PeriodRule.AT_DATE if metric in REGISTRY else is_stock(items[metric])
+        now, before = value(d.engine, metric, d.period), value(d.engine, metric, d.base if stock else d.period.shift_years(-1))
+        if now is None:
+            continue
+        title = name_of(metric)
+        if before is not None and now < 0 and before < 0 and metric in LOSS_TITLES:   # обе цифры отрицательные: «убыток» без минусов
+            title, now_shown, before_shown = LOSS_TITLES[metric], -now, -before
+        else:
+            now_shown, before_shown = now, before
+        if stock:
+            title += f" на {d.period.end:%d.%m.%Y}"
+        rows.append([Paragraph(_text(title), CELL), Paragraph(shown(metric, now_shown), NUMBER_BOLD), Paragraph(shown(metric, before_shown), NUMBER),
+                     Paragraph(_change(metric, now, before), NUMBER), Paragraph(_text(_meaning(d, metric, now, before)), CELL)])
+    return _grid(rows, [56 * mm, 22 * mm, 24 * mm, 24 * mm, WIDTH - 126 * mm])
+
+
+def _charts(d: Dossier) -> list[Flowable]:
+    """Четыре графика 2×2: выручка, EBITDA, чистая прибыль, чистый долг. Последний столбик — 12 месяцев до отчётной даты."""
+    points = [(label, p) for label, p in d.columns if p.kind == "FY"]
+    if d.period.kind != "FY":
+        points.append(("12 мес.", d.period.ltm()))
+    width, height = WIDTH / 2 - 6 * mm, 40 * mm
+    drawings, gaps = [], False
+    for metric, title in (("revenue", "Выручка"), ("ebitda", "EBITDA"), ("net_profit", "Чистая прибыль"), ("net_debt", "Чистый долг")):
+        if metric in REGISTRY and metric not in d.engine.allowed:
+            continue
+        series = []
+        for label, p in points:
+            if metric == "net_debt":
+                number = value(d.engine, metric, d.period if p.kind == "LTM" else p)
+            elif p.kind == "LTM":
+                number = d.engine._resolve(metric, PeriodRule.LTM, d.period).value
+            else:
+                number = value(d.engine, metric, p)
+            series.append((label if metric != "net_debt" or p.kind != "LTM" else f"{d.period.end:%m.%y}", number))
+        gaps = gaps or any(v is None for _, v in series)
+        if len([v for _, v in series if v is not None]) >= 2:
+            drawings.append(charts.columns(f"{title}, млрд ₽", series, width, height, (FONT, BOLD)))
+    rows = [drawings[i:i + 2] + [""] * (2 - len(drawings[i:i + 2])) for i in range(0, len(drawings), 2)]
+    plain = TableStyle([("LEFTPADDING", (0, 0), (-1, -1), 0), ("RIGHTPADDING", (0, 0), (-1, -1), 0), ("BOTTOMPADDING", (0, 0), (-1, -1), 8)])
+    notes = [f"«12 мес.» — двенадцать месяцев до {d.period.end:%d.%m.%Y}"] * (d.period.kind != "FY") + ["«нет» — в отчётах не хватает строк"] * gaps
+    note = [Paragraph("; ".join(notes) + ".", NOTE)] if notes else []
+    return [Table(rows, colWidths=[WIDTH / 2] * 2, style=plain), *note] if rows else []
+
+
+def _tiles(d: Dossier) -> Table:
+    """Четыре главных числа сверху первой страницы."""
+    cells = []
+    for metric, title in (("revenue", "Выручка"), ("ebitda", "EBITDA"), ("net_profit", "Чистая прибыль"), ("net_debt", "Чистый долг")):
+        if metric in REGISTRY and metric not in d.engine.allowed:
+            continue
+        now = value(d.engine, metric, d.period)
+        if now is None:
+            continue
+        before = value(d.engine, metric, d.base if metric == "net_debt" else d.period.shift_years(-1))
+        name = LOSS_TITLES[metric] if now < 0 and metric in LOSS_TITLES else title
+        change = _change(metric, now, before) if before is not None else DASH
+        if before is not None and now * before < 0:
+            change = f"годом ранее {bln(before)} ₽"
+        cells.append([Paragraph(name, NOTE), Paragraph(f"{bln(abs(now))} ₽", _style("tile", 14, 18, fontName=BOLD)),
+                      Paragraph(f"{change} за год" if "%" in change else change, NOTE)])
+    return Table([cells], colWidths=[WIDTH / len(cells)] * len(cells),
+                 style=TableStyle([("BACKGROUND", (0, 0), (-1, -1), SOFT), ("VALIGN", (0, 0), (-1, -1), "TOP"), ("LEFTPADDING", (0, 0), (-1, -1), 8),
+                                   ("TOPPADDING", (0, 0), (-1, -1), 7), ("BOTTOMPADDING", (0, 0), (-1, -1), 5)]))
+
+
+def _pairs(rows: list[tuple[str, str]], first: float = 45 * mm) -> Table:
+    return _grid([[Paragraph(_text(a), CELL_BOLD), Paragraph(b, CELL)] for a, b in rows], [first, WIDTH - first], head=False)
+
+
+def _link(url: str, title: str) -> str:
+    return f'<link href="{escape(url)}" color="#1b62b5">{_text(title)}</link>' if url.startswith("http") else _text(title)
+
+
+def profile(d: Dossier) -> list[Flowable]:
+    rows = [("Компания", _text(f"{d.company['legal_name']}, тикер {d.ticker}"))]
+    if about := d.sector.activity:   # слова самой компании, поэтому в кавычках и со страницей
+        page = about["location"].removeprefix("стр. ")
+        rows.append(("Чем занимается", f"«{_text(about['business_model'])}» — {_link(about['url'] + '#page=' + page, report_title(about) + ', ' + about['location'])}"))
+    rows.append(("Отрасль", _text(d.industry["name"])))
+    if d.sector.segments:
+        rows.append(("Сегменты", _text("; ".join(s.name for s in d.sector.segments.lines if not s.other))))
+    rows += [
+            ("Отчётность", "МСФО, консолидированная отчётность группы, рубли"),
+            ("Последний период", _text(f"{period_name(d.period)}; баланс на {d.period.end:%d.%m.%Y}")),
+            ("История в отчёте", _text(f"{d.columns[0][1].end.year}–{[p for _, p in d.columns if p.kind == 'FY'][-1].end.year} годы и промежуточные периоды"
+                                       if d.period.kind != "FY" else f"{d.columns[0][1].end.year}–{d.period.end.year} годы"))]
+    if d.bank:
+        rows.append(("Особенность", "В группу входит банк: вклады и кредиты его клиентов попадают в денежный поток и ликвидность, поэтому судить по ним о самом бизнесе труднее"))
+    return [_pairs(rows)]
+
+
+def _sector_table(d: Dossier) -> list[Flowable]:
+    """Рассчитанные показатели, по которым судят об отрасли, и почему они важны."""
+    why, rows = d.industry.get("why", {}), []
+    for metric in d.industry.get("key_metrics", ("ebitda_margin",)):
+        now = value(d.engine, metric, d.period) if metric in d.engine.allowed else None
+        if now is not None:
+            before = value(d.engine, metric, d.period.shift_years(-1))
+            rows.append([Paragraph(_text(name_of(metric)), CELL), Paragraph(shown(metric, now), NUMBER_BOLD), Paragraph(shown(metric, before), NUMBER),
+                         Paragraph(_text(why.get(metric) or get(metric).meaning), CELL)])
+    head = [Paragraph(t, s) for t, s in (("", CELL), (d.columns[-1][0], NUMBER_BOLD), ("годом ранее", NUMBER_BOLD), ("почему это важно", CELL_BOLD))]
+    return [_grid([head, *rows], [48 * mm, 20 * mm, 22 * mm, WIDTH - 90 * mm]), Spacer(1, 6)] if rows else []
+
+
+def _facts_table(d: Dossier) -> list[Flowable]:
+    """Что компания сообщает о производстве, клиентах, магазинах: по показателям, с пояснением и ссылкой."""
+    facts = d.sector.facts
+    if not facts:
+        return []
+    past, moved = any(f["value_before"] for f in facts), any(f["value_before"] or f["change"] for f in facts)
+    heads = [("", CELL), (facts[0]["period"], NUMBER_BOLD), *[("годом ранее", NUMBER_BOLD)] * past, *[("изменение", NUMBER_BOLD)] * moved]
+    rows, extra = [[Paragraph(t, s) for t, s in heads]], []   # пустых столбцов не показываем
+    for metric in d.sector.metrics:
+        own = [f for f in facts if f["metric_id"] == metric["id"]]
+        if not own:
+            continue
+        extra += [("SPAN", (0, len(rows)), (-1, len(rows)))]
+        rows.append([Paragraph(f"<b>{_text(metric['name'])}.</b> {_text(metric['why'])}.", CELL), *[""] * (len(heads) - 1)])
+        rows += [[Paragraph(_text(f["name"]), CELL), Paragraph(amount(f["value"], f["unit"]), NUMBER_BOLD),
+                  *[Paragraph(amount(f["value_before"], f["unit"]), NUMBER)] * past, *[Paragraph(movement(f), NUMBER)] * moved] for f in own]
+    source = facts[0]
+    return [Paragraph("Операционные показатели", SUB), _grid(rows, [WIDTH - 38 * mm - 38 * mm * past - 26 * mm * moved, 38 * mm, *[38 * mm] * past, *[26 * mm] * moved], extra=tuple(extra)), Spacer(1, 3),
+            Paragraph(f"Источник — {_link(source['url'], 'таблицы компании' if source['url'].lower().endswith('.xlsx') else 'пресс-релиз компании')}, {source['period']}."
+                      + (" Процент изменения указала сама компания." if moved and not past else "")
+                      + (" Более свежих данных в релизах на сайте компании нет." if source["period_end"] < str(d.period.end) else ""), NOTE)]
+
+
+def _segments_table(d: Dossier) -> list[Flowable]:
+    found = d.sector.segments
+    if not found:
+        return []
+    profit = bool(found.result_name)
+    heads = ["млрд ₽", "выручка", "годом ранее", "доля", *([found.result_name, "годом ранее", "рентабельность"] if profit else [])]
+    rows = [[Paragraph(_text(h), CELL if i == 0 else NUMBER_BOLD) for i, h in enumerate(heads)]]
+    for line in found.lines:
+        cells = [shown("revenue", line.revenue), shown("revenue", line.revenue_before), DASH if line.other and line.revenue <= 0 else ratio(found.share(line), "%")]
+        if profit:
+            cells += [shown("revenue", line.result), shown("revenue", line.result_before), DASH if line.margin is None else ratio(line.margin, "%")]
+        rows.append([Paragraph(_text(line.name), CELL), *(Paragraph(c, NUMBER) for c in cells)])
+    known = [[getattr(line, name) for line in found.lines] for name in ("revenue", "revenue_before", "result", "result_before")]
+    sums = [shown("revenue", sum(v, Decimal(0)) if None not in v else None) for v in known]
+    rows.append([Paragraph("Группа", CELL_BOLD), *(Paragraph(c, NUMBER_BOLD) for c in [*sums[:2], "100%", *([*sums[2:], ""] if profit else [])])])
+    widths = [WIDTH - 118 * mm, 19 * mm, 20 * mm, 16 * mm, 19 * mm, 20 * mm, 24 * mm] if profit else [WIDTH - 65 * mm, 22 * mm, 23 * mm, 20 * mm]
+    note = "Выручка — от внешних покупателей. " + (f"Рентабельность — {found.result_name} ко всей выручке сегмента вместе с продажами другим сегментам. " if profit else "")
+    return [Paragraph(f"Сегменты за {period_name(found.period)}", SUB), _grid(rows, widths), Spacer(1, 3),
+            Paragraph(_text(note) + f"Источник — {_link(found.url, found.title)}.", NOTE)]
+
+
+def industry_section(d: Dossier) -> list[Flowable]:
+    story = [*_sector_table(d), *_facts_table(d), *_segments_table(d), *_items(d.points, "segments")]
+    absent = []
+    if d.sector.missing:
+        absent.append("в последних релизах и таблицах компании не нашлись: " + ", ".join(_low(m) for m in d.sector.missing))
+    if not d.sector.segments:
+        absent.append("выручку по сегментам компания в отчётах не раскрывает")
+    if absent:
+        story.append(Paragraph(_text(_cap("; ".join(absent)) + "."), NOTE))
+    return story
+
+
+def market(d: Dossier) -> list[Flowable]:
+    if d.quote is None:
+        return [Paragraph(_text(d.quote_note), TEXT)]
+    shares = "; ".join(f"{'обыкновенные' if s.kind == 'common' else 'привилегированные'}: {format_number(s.price, '')} ₽ × "
+                       f"{f'{s.count:,.0f}'.replace(',', ' ')} шт." for s in d.quote.shares)
+    story = [Paragraph(f"Капитализация на {d.quote.day:%d.%m.%Y} — <b>{bln(d.quote.market_cap)} ₽</b> ({shares}). Цена закрытия Мосбиржи. "
+                       f"Прибыль, выручка и EBITDA — за 12 месяцев до {d.period.end:%d.%m.%Y}, долг и капитал — на эту же дату.", TEXT)]
+    if d.quote_note:
+        story.append(Paragraph(_text(d.quote_note), NOTE))
+    rows = [[Paragraph(t, CELL_BOLD) for t in ("показатель", "значение", "как посчитан", "что показывает")]]
+    for metric, c in d.multiples.items():
+        if c.result.value is not None:
+            m = get(metric)
+            rows.append([Paragraph(_text(m.name), CELL), Paragraph(ratio(c.result.value, m.unit), CELL_BOLD), Paragraph(_text(m.formula), CELL), Paragraph(_text(m.meaning), CELL)])
+    if len(rows) > 1:
+        story.append(_grid(rows, [38 * mm, 18 * mm, 60 * mm, WIDTH - 116 * mm]))
+    lost = [get(m).name for m, c in d.multiples.items() if c.result.value is None]
+    if lost:
+        story += [Spacer(1, 4), Paragraph(_text(f"Не показаны: {', '.join(lost)}. Причины — в приложении."), NOTE)]
+    limits = ["Мультипликатор сам по себе не говорит, дорогая компания или дешёвая: важны рост, рентабельность, долг и качество денежного потока.",
+              "Число акций — все выпущенные, вместе с теми, что компания выкупила у рынка."]
+    if d.bank:
+        limits.append("В денежном потоке есть вклады клиентов банка группы, поэтому доходность FCF здесь ненадёжна.")
+    return story + [Spacer(1, 4), *(Paragraph(_text(t), ITEM, bulletText="•") for t in limits)]
+
+
+def peers_section(d: Dossier) -> list[Flowable]:
+    if not d.peers.rows:
+        known = f" Есть только {', '.join(d.peers.names)}." if d.peers.names else ""
+        return [Paragraph(_text(f"Сравнивать пока не с кем: в списке наблюдения нет хотя бы двух других компаний сектора «{d.industry['name']}».{known} "
+                                "Когда они появятся, здесь будет таблица с медианой по аналогам."), TEXT)]
+    tickers = list(d.peers.rows[0][1])
+    first, width = 48 * mm, (WIDTH - 48 * mm) / (len(tickers) + 1)
+    rows = [[Paragraph("", CELL), *(Paragraph(_text(d.peer_names[t]), NUMBER_BOLD) for t in tickers), Paragraph("медиана аналогов", NUMBER_BOLD)]]
+    units = {"Выручка за 12 месяцев": MONEY_UNIT, "Чистый долг / EBITDA": "x", "EV/EBITDA": "x", "P/E": "x"}
+    for title, numbers, middle in d.peers.rows:
+        def cell(v, unit=units.get(title, "%")):
+            return DASH if v is None else f"{bln(v)} ₽" if unit == MONEY_UNIT else ratio(v, unit)
+        rows.append([Paragraph(_text(title), CELL), *(Paragraph(cell(numbers[t]), NUMBER) for t in tickers), Paragraph(cell(middle), NUMBER_BOLD)])
+    return [_grid(rows, [first, *[width] * (len(tickers) + 1)]), Spacer(1, 4),
+            Paragraph("Медиана считается без самой компании. У компаний одного сектора могут различаться масштаб, продукты и доля экспорта, поэтому сравнение — ориентир, а не оценка.", NOTE)]
+
+
+def _alert(a: Alert) -> KeepTogether:
+    parts = [Paragraph(_text(a.message), SUB)]
+    if a.means:
+        parts.append(Paragraph(f"Что это значит: {_text(a.means)}.", TEXT))
+    if a.source:
+        link = _link(a.source[1], a.source[0])
+        parts.append(Paragraph(f"В отчёте сказано: «{_text(a.quote)}» — {link}" if a.quote else f"Где это написано: {link}", TEXT))
+    if a.leads_to:
+        parts.append(Paragraph(f"Для инвестора: {_text(a.leads_to)}.", TEXT))
+    return KeepTogether(parts)
+
+
+def _listed(points: list[Point], tone: str) -> list[Flowable]:
+    """Выводы одной фразой: подробно они уже разобраны в разделах выше."""
+    return [Paragraph(_text(_cap(p.short)), ITEM, bulletText="•") for p in points if p.tone == tone and p.short]
+
+
+def _not_checked(d: Dossier) -> str:
+    why = " Ликвидность не оценивается: в неё входят вклады клиентов банка группы." if d.bank else ""
+    return f"Не удалось проверить пороги: {'; '.join(_low(u) for u in d.unchecked)}. Причины — в приложении.{why}" if d.unchecked else ""
+
+
+def risks(d: Dossier) -> list[Flowable]:
+    good, bad, ask = (_listed(d.points, tone) for tone in (GOOD, BAD, ASK))
+    story: list[Flowable] = [Paragraph("Тревожные сигналы", _style("risk", 11, 15, fontName=BOLD, spaceBefore=4, keepWithNext=1))]
+    story += [_alert(a) for a in d.alerts] or [Paragraph("По показателям, которые удалось рассчитать, тревожных сигналов нет.", TEXT)]
+    if d.unchecked:
+        story.append(Paragraph(_text(_not_checked(d)), NOTE))
+    if bad:
+        story += [Paragraph("Что ухудшилось", SUB), *bad]
+    story.append(Paragraph("Положительные факторы", _style("plus", 11, 15, fontName=BOLD, spaceBefore=10, keepWithNext=1)))
+    story += [_alert(a) for a in d.positives] or ([] if good else [Paragraph("По рассчитанным показателям их не нашлось.", TEXT)])
+    if good:
+        story += [Paragraph("Что улучшилось", SUB), *good]
+    if ask:
+        story += [Paragraph("Что стоит проверить", SUB), *ask]
+    return story
+
+
+def summary(d: Dossier) -> list[Flowable]:
+    """Резюме: по абзацу на тему. Плохое не опускается: в каждый абзац входят все главные выводы, хорошие и плохие."""
+    def prose(*topics: str) -> str:
+        return "; ".join(p.short for p in d.points if p.main and p.short and p.topic in topics and p.tone != ASK)
+
+    critical, other = ([_low(a.message) for a in d.alerts if (a.severity == "critical") == flag] for flag in (True, False))
+    asked = [_cap(p.short) + ("" if p.short.endswith("?") else ".") for p in d.points if p.tone == ASK and p.short]
+    parts = [("Результаты", prose("growth", "margin")), ("Сегменты", prose("segments")), ("Деньги", prose("cash", "capex", "dividends")), ("Долг", prose("debt")),
+             ("Главные риски", "; ".join(critical)), ("На что обратить внимание", "; ".join(other)), ("Что проверить", " ".join(asked))]
+    story = [Paragraph(f"<b>{title}.</b> {_text(_cap(text))}" + ("" if text[-1] in "?." else "."), TEXT) for title, text in parts if text]
+    if not d.alerts:
+        story.append(Paragraph("<b>Риски.</b> По показателям, которые удалось рассчитать, тревожных сигналов нет.", TEXT))
+    return story
+
+
+def sources(d: Dossier) -> list[Flowable]:
+    rows = [[Paragraph(t, CELL_BOLD) for t in ("документ", "на сайте с", "где взяты цифры")]]
+    for doc in d.documents:
+        title = _link(doc.url, doc.title)
+        day = f"{date.fromisoformat(doc.published):%d.%m.%Y}" if doc.published else DASH
+        rows.append([Paragraph(title, CELL), Paragraph(day, CELL), Paragraph(_text(", ".join(doc.pages).replace(", стр. ", ", ").replace(", лист ", ", ")), CELL)])
+    story = [_grid(rows, [82 * mm, 24 * mm, WIDTH - 106 * mm]), Spacer(1, 4),
+             Paragraph("«На сайте с» — дата файла на сайте компании: отдельно дату публикации сайты не указывают.", NOTE)]
+    story.append(Paragraph("Формулы, исходные цифры со страницами отчётов и проверка каждого показателя — в файле Excel, который приходит вместе с этим отчётом.", NOTE))
+    if d.quote:
+        story.append(Paragraph(f"Цена и число акций — Московская биржа, режим TQBR, {d.quote.day:%d.%m.%Y}.", NOTE))
+    return story
+
+
+def appendix(d: Dossier) -> list[Flowable]:
+    lost = not_calculated(d, EXPLAINED_ABSENCE)
+    return [Paragraph("Приложение. Что не рассчитано и почему", HEAD), _pairs([(name, _text(reason)) for name, reason in lost], 62 * mm)] if lost else []
+
+
+def build(d: Dossier, path: Path, today: date | None = None) -> Path:
+    _fonts()
+    today = today or date.today()
+
+    def footer(canvas, document) -> None:
+        canvas.saveState()
+        canvas.setFont(FONT, 7.5)
+        canvas.setFillColor(MUTED)
+        canvas.drawString(18 * mm, 10 * mm, f"{d.company['name']}, {period_name(d.period)}. Анализ отчётности, а не совет покупать или продавать.")
+        canvas.drawRightString(A4[0] - 18 * mm, 10 * mm, str(document.page))
+        canvas.restoreState()
+
+    story: list[Flowable] = [
+        Paragraph(_text(d.company["name"]), TITLE), Paragraph(_text(f"{d.industry['name']} · МСФО за {period_name(d.period)} · отчёт собран {today:%d.%m.%Y}"), LEAD),
+        Spacer(1, 8), _tiles(d),
+        Paragraph("1. Профиль компании", HEAD), *profile(d),
+        Paragraph("2. Ключевые финансовые результаты", HEAD), key_table(d), Spacer(1, 6),
+        *_items(d.points, "growth", "one_off"), Spacer(1, 6), *_charts(d),
+        CondPageBreak(60 * mm), Paragraph("3. Отраслевая аналитика", HEAD), *industry_section(d),
+        CondPageBreak(60 * mm), Paragraph("4. Прибыльность и эффективность", HEAD), *_items(d.points, "margin", "returns"), Spacer(1, 4), *history_table(d, (*RESULTS, *MARGINS)),
+        CondPageBreak(60 * mm), Paragraph("5. Денежные потоки", HEAD), *_items(d.points, "cash", "capex", "dividends", "working"), Spacer(1, 4), *history_table(d, CASH),
+        CondPageBreak(60 * mm), Paragraph("6. Финансовая устойчивость", HEAD), *_items(d.points, "debt"), Spacer(1, 4), *history_table(d, DEBT),
+        CondPageBreak(60 * mm), Paragraph("7. Рыночная оценка", HEAD), *market(d),
+        CondPageBreak(40 * mm), Paragraph("8. Сравнение с аналогами", HEAD), *peers_section(d),
+        CondPageBreak(60 * mm), Paragraph("9. Риски и положительные факторы", HEAD), *risks(d),
+        CondPageBreak(60 * mm), Paragraph("10. Итоговое резюме", HEAD), *summary(d),
+        CondPageBreak(50 * mm), Paragraph("11. Источники", HEAD), *sources(d), *appendix(d)]
+    document = BaseDocTemplate(str(path), pagesize=A4, leftMargin=18 * mm, rightMargin=18 * mm, topMargin=16 * mm, bottomMargin=18 * mm,
+                               title=f"{d.company['name']}: полный отчёт, {period_name(d.period)}", author="Агент финансового анализа")
+    frame = Frame(18 * mm, 18 * mm, WIDTH, A4[1] - 34 * mm, leftPadding=0, rightPadding=0, topPadding=0, bottomPadding=0)
+    document.addPageTemplates(PageTemplate(id="page", frames=[frame], onPage=footer))
+    document.build(story)
+    return path

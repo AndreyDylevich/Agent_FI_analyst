@@ -1,4 +1,22 @@
 {
+ "buttons": [
+  {
+   "action": "report",
+   "text": "📄 Посмотреть отчёт"
+  },
+  {
+   "action": "full",
+   "text": "📑 Полный отчёт",
+   "command": "полный {ticker}",
+   "reply": "Собираю полный отчёт: {name}. Пришлю PDF и Excel примерно через минуту."
+  },
+  {
+   "action": "check",
+   "text": "🔄 Запустить проверку",
+   "command": "проверь {ticker}",
+   "reply": "Проверяю: {name}. Отвечу примерно через минуту."
+  }
+ ],
  "companies": [
   {
    "ticker": "MTSS",

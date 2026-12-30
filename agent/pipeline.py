@@ -52,6 +52,7 @@ class Report:
     notes: list[str] = field(default_factory=list)   # оговорки к отчёту
     drivers: list[Driver] = field(default_factory=list)
     findings: list[disclosures.Finding] = field(default_factory=list)   # тревожные места в тексте
+    pages: list[Page] = field(default_factory=list)   # текст отчёта: по нему ищутся сегменты и описание бизнеса
 
     @property
     def kind(self) -> str:
@@ -120,7 +121,7 @@ def process(path: Path, provider: Provider) -> Report:
         report.notes.append("Общего итога процентных расходов в отчёте нет: взята сумма процентов по займам и по аренде")
     if not forms["note_interest"] and "lease_interest_expense" not in report.rows:
         report.notes.append("В кратких формах нет примечания о процентах по аренде: показатели, где они нужны, не посчитаны")
-    report.findings = [] if excel else disclosures.find(pages)
+    report.findings, report.pages = [] if excel else disclosures.find(pages), pages
     report.checks = run_checks(report)
     if report.ocr:
         reread(report, forms, provider)
@@ -302,6 +303,8 @@ def save(conn: sqlite3.Connection, company_id: int, report: Report, *, url: str,
             shift = 0 if column == "current" else 1
             for item_id, row in report.rows.items():
                 value = getattr(row, column)
+                if value is None and place == "стр.":
+                    value = Decimal("0")   # строка в отчёте есть, а вместо числа прочерк: суммы за этот период не было
                 if value is None or item_id in ("cash_opening", "cash_closing"):
                     continue   # остатки ОДДС нужны только для проверки движения денег
                 if is_stock(items[item_id]):

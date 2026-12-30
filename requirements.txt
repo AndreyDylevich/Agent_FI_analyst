@@ -8,3 +8,5 @@ gigachat==0.2.3
 httpx==0.28.1           # отдельные connect/read timeout адаптера GigaChat
 pytest==9.1.1
 openpyxl==3.1.5         # официальные таблицы компаний в Excel
+reportlab==5.2.0        # полный отчёт в PDF
+XlsxWriter==3.3.7       # Excel с формулами к полному отчёту

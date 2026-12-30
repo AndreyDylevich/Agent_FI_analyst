@@ -9,10 +9,12 @@ from html import escape
 
 from agent.analysis.alerts import Alert, find_alerts, find_positive
 from agent.analysis.background import ALL_TITLES, Background, Change, base_date, quarter_only
-from agent.analysis.factors import bln, from_report
+from agent.analysis.factors import from_report
 from agent.config import is_stock, line_items, load
 from agent.metrics.engine import Engine, Period
-from agent.metrics.registry import MONEY_UNIT, PeriodRule, format_number, get
+from agent.metrics.registry import PeriodRule, get
+from agent.numbers import bln, change_percent, ratio
+from agent.numbers import signed as _signed
 from agent.pipeline import Driver
 from agent.report.names import NAMES
 
@@ -37,27 +39,6 @@ LOSS_TITLES = {"net_profit": "Чистый убыток", "operating_profit": "�
 # Если в группе есть банк, вклады и кредиты клиентов попадают в эти показатели и искажают их
 BANK_DISTORTED = {"cfo", "fcf_simple", "current_ratio", "cash_to_short_term_debt"}
 SHARP = "🔸 "   # значок сильного изменения
-NO_PERCENT = 1000   # изменение больше этого процента ничего не говорит: прошлое значение было близко к нулю
-
-
-def change_percent(now: Decimal, before: Decimal) -> Decimal | None:
-    """Изменение в процентах.
-
-    Один знак: (|стало| / |было| − 1) × 100, поэтому выросший убыток — плюс, сократившийся — минус.
-    Знак сменился: |стало − было| / |было| × 100, плюс — из минуса в плюс, минус — наоборот."""
-    if before == 0:
-        return None
-    if now * before >= 0:
-        change = (abs(now) / abs(before) - 1) * 100
-    else:
-        change = (now - before) / abs(before) * 100
-    return change if abs(change) <= NO_PERCENT else None
-
-
-def _signed(value: Decimal, unit: str) -> str:
-    """«+11,8%», «−0,4 п.п.»."""
-    rounded = value.quantize(Decimal("0.1"), rounding=ROUND_HALF_UP) + 0   # + 0 убирает «−0,0»
-    return f"{'+' if rounded > 0 else ''}{rounded:f}{unit}".replace(".", ",", 1).replace("-", "−")
 
 
 def _block(title: str, now: tuple[str, str], before: tuple[str, str] | None, change: str = "", *, bold: bool = False,
@@ -163,9 +144,6 @@ def _ratio(metric: str, engine: Engine, period: Period, mark: str) -> list[str]:
     labels = _labels(period, last.end)
     name = d.name + (" (за 12 месяцев)" if d.result_period is PeriodRule.LTM and period.kind != "FY" else "")
 
-    def text(value: Decimal) -> str:
-        shown = f"{value.quantize(Decimal('1' if d.unit == 'дн.' else '0.1' if d.unit == '%' else '0.01'), rounding=ROUND_HALF_UP):f}"
-        return shown.replace(".", ",").replace("-", "−") + {"дн.": " дн."}.get(d.unit, d.unit)
     change = ""
     if before is not None:
         if d.unit == "%":
@@ -175,7 +153,7 @@ def _ratio(metric: str, engine: Engine, period: Period, mark: str) -> list[str]:
             change = _signed(percent, "%") if percent is not None else ""
     explained = (["Что это значит: вклады клиентов банка группы искажают показатель, судить по нему о нехватке денег нельзя."]
                  if mark else _explain_ratio(metric, now))
-    return [*_block(name, (labels[0], text(now)), (labels[1], text(before)) if before is not None else None, change, mark=mark),
+    return [*_block(name, (labels[0], ratio(now, d.unit)), (labels[1], ratio(before, d.unit)) if before is not None else None, change, mark=mark),
             *explained, ""]
 
 

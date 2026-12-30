@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       text:
-        description: "Команда: проверь / проверь МТС / МТС"
+        description: "Команда: проверь / проверь МТС / МТС / полный МТС"
         required: true
         type: string
 
@@ -31,6 +31,7 @@ jobs:
           python-version: "3.12"
           cache: pip
       - name: Распознавание сканов
+        if: ${{ !startsWith(inputs.text, 'полный') }}   # полный отчёт собирается из базы
         continue-on-error: true   # нужно только для нового отчёта-скана; ответить на команду можно и без этого
         timeout-minutes: 8
         run: |                  # сервер пакетов иногда зависает: короткие попытки вместо долгого ожидания

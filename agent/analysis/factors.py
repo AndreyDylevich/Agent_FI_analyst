@@ -5,7 +5,8 @@ from decimal import Decimal
 
 from agent.analysis.background import Change, base_date
 from agent.metrics.engine import Engine, Period
-from agent.metrics.registry import MONEY_UNIT, PeriodRule, format_number
+from agent.metrics.registry import PeriodRule
+from agent.numbers import bln
 from agent.pipeline import Driver
 
 SHARE = Decimal("0.2")   # строка заметна, если дала не меньше пятой части изменения показателя
@@ -13,11 +14,6 @@ SHARE = Decimal("0.2")   # строка заметна, если дала не �
 PARTS = {"fcf_simple": (("cfo", "операционный денежный поток", 1), ("capex", "капитальные затраты", -1)),
          "net_debt": (("debt_long_term", "долгосрочный долг", 1), ("debt_short_term", "краткосрочный долг", 1),
                       ("cash_and_equivalents", "денежные средства", -1))}
-
-
-def bln(value: Decimal) -> str:
-    """Рубли → «12,3 млрд»."""
-    return format_number(value / 1000, MONEY_UNIT) + " млрд"
 
 
 def _moved(title: str, before: Decimal, now: Decimal) -> str:

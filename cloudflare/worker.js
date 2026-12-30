@@ -1,5 +1,5 @@
-// Посредник между Telegram и GitHub. Меню и готовые отчёты показывает сразу (из data/bot.json),
-// проверку новых отчётов запускает на GitHub (workflow commands.yml).
+// Посредник между Telegram и GitHub. Меню, кнопки и готовые отчёты берёт из data/bot.json и показывает сразу,
+// остальное запускает на GitHub (workflow commands.yml). Новые кнопки добавляются в data/bot.json, этот файл менять не нужно.
 // Секреты (Settings → Variables and Secrets): OWNER_ID, WEBHOOK_SECRET, GITHUB_TOKEN, TG_TOKEN.
 // Чужие сообщения и запросы не от Telegram молча пропускаются.
 
@@ -38,24 +38,22 @@ export default {
   },
 };
 
-async function companies() {
+async function menu() {
   const answer = await fetch(DATA);
   if (!answer.ok) throw new Error("нет данных");
-  return (await answer.json()).companies;
+  return answer.json();   // { buttons, companies }
 }
 
 const plain = (text) => text.toLowerCase().replaceAll("ё", "е").replace(/[^a-zа-я0-9]/g, "");
 
 async function written(text, say, env) {
-  if (/^\/check(@|$)/.test(text)) return check("", "все компании", say, env);
-  const list = await companies();
+  if (/^\/check(@|$)/.test(text)) return start("проверь", "Проверяю все компании. Отвечу примерно через минуту.", say, env);
+  const { buttons, companies: list } = await menu();
   const asked = plain(text.split("@")[0]);
   const company = list.find((c) => [c.command, c.name].some((name) => plain(name) === asked));
   if (company) {
-    return say(`Вы выбрали <b>${company.name}</b>` + (company.period ? `\nПоследний отчёт: ${company.period}` : ""), [
-      [{ text: "📄 Посмотреть отчёт", callback_data: `report:${company.ticker}` }],
-      [{ text: "🔄 Запустить проверку", callback_data: `check:${company.ticker}` }],
-    ]);
+    return say(`Вы выбрали <b>${company.name}</b>` + (company.period ? `\nПоследний отчёт: ${company.period}` : ""),
+      buttons.map((b) => [{ text: b.text, callback_data: `${b.action}:${company.ticker}` }]));
   }
   if (text.startsWith("/")) {
     return say("Выберите компанию или нажмите «/» — там весь список.",
@@ -66,17 +64,18 @@ async function written(text, say, env) {
 
 async function pressed(data, say, env) {
   const [action, ticker] = data.split(":");
-  const company = (await companies()).find((c) => c.ticker === ticker);
+  const { buttons, companies } = await menu();
+  const company = companies.find((c) => c.ticker === ticker);
   if (!company) return say("Этой компании больше нет в списке.");
   if (action === "company") return written(`/${company.command}`, say, env);
-  if (action === "check") return check(ticker, company.name, say, env);
-  if (action !== "report") return;
+  if (action !== "report") {
+    const chosen = buttons.find((b) => b.action === action && b.command);
+    const fill = (pattern) => pattern.replaceAll("{ticker}", ticker).replaceAll("{name}", company.name);
+    return chosen && start(fill(chosen.command), fill(chosen.reply), say, env);
+  }
   if (!company.report.length) return say(`По компании ${company.name} готового отчёта ещё нет.`);
   for (const part of company.report) await say(part);
 }
-
-const check = (ticker, name, say, env) =>
-  start(`проверь ${ticker}`.trim(), `Проверяю: ${name}. Отвечу примерно через минуту.`, say, env);
 
 async function start(text, reply, say, env) {
   const answer = await fetch(WORKFLOW, {
@@ -89,5 +88,5 @@ async function start(text, reply, say, env) {
     body: JSON.stringify({ ref: "main", inputs: { text: text.slice(0, 100) } }),
   });
   if (answer.status === 401) return say("Не получилось: GitHub не принял ключ. Возможно, у него закончился срок.");
-  return say(answer.ok ? reply : `Не получилось запустить проверку: GitHub ответил ${answer.status}.`);
+  return say(answer.ok ? reply : `Не получилось запустить: GitHub ответил ${answer.status}.`);
 }

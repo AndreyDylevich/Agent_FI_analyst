@@ -18,6 +18,15 @@ from agent.report.telegram import TelegramError, call, split
 
 PATH = config.ROOT / "data" / "bot.json"
 MAX_COMMANDS = 100   # ограничение Telegram
+# Кнопки под выбранной компанией. command — что запустить на GitHub, reply — что ответить сразу; {ticker} и {name} подставит
+# посредник. Новая кнопка добавляется здесь, вставлять worker.js на Cloudflare заново не нужно.
+BUTTONS = [
+    {"action": "report", "text": "📄 Посмотреть отчёт"},
+    {"action": "full", "text": "📑 Полный отчёт", "command": "полный {ticker}",
+     "reply": "Собираю полный отчёт: {name}. Пришлю PDF и Excel примерно через минуту."},
+    {"action": "check", "text": "🔄 Запустить проверку", "command": "проверь {ticker}",
+     "reply": "Проверяю: {name}. Отвечу примерно через минуту."},
+]
 
 
 def entries(conn) -> list[dict]:
@@ -37,7 +46,7 @@ def entries(conn) -> list[dict]:
 def main(path: Path = PATH) -> int:
     load_dotenv(config.ROOT / ".env")
     companies = entries(db.init_db())
-    path.write_text(json.dumps({"companies": companies}, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    path.write_text(json.dumps({"buttons": BUTTONS, "companies": companies}, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     print(f"Компаний в меню: {len(companies)}")
     owner = os.environ.get("TG_OWNER_ID", "").strip()
     if not owner:

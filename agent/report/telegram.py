@@ -3,6 +3,7 @@
 import os
 import re
 import time
+from pathlib import Path
 
 import requests
 from dotenv import load_dotenv
@@ -17,14 +18,16 @@ class TelegramError(Exception):
     pass
 
 
-def call(method: str, **params: str) -> object:
+def call(method: str, files: dict | None = None, **params: str) -> object:
+    """files — поле → (имя, содержимое); содержимое в памяти, чтобы повтор отправил файл целиком."""
     load_dotenv(ROOT / ".env")
     token = os.environ.get("TG_TOKEN", "").strip()
     if not token:
         raise TelegramError("Не задан TG_TOKEN")
     for pause in (*PAUSES, None):
         try:
-            payload = requests.post(f"https://api.telegram.org/bot{token}/{method}", data=params, timeout=(10, 30)).json()
+            payload = requests.post(f"https://api.telegram.org/bot{token}/{method}", data=params, files=files,
+                                    timeout=(10, 120 if files else 30)).json()
             break
         except (requests.RequestException, ValueError) as error:   # в тексте ошибки requests есть адрес с токеном
             # ReadTimeout не повторяем: сообщение могло уже дойти, и оно пришло бы дважды
@@ -52,12 +55,22 @@ def split(text: str) -> list[str]:
     return parts + [current] if current.strip() else parts
 
 
-def send(text: str) -> None:
-    """Всё уходит в личный чат владельца. Текст с разметкой HTML: каждая строка закрывает свои теги, поэтому делить можно по строкам."""
+def _owner() -> str:
+    """Всё уходит в личный чат владельца."""
     load_dotenv(ROOT / ".env")
     chat_id = os.environ.get("TG_OWNER_ID", "").strip()
     if not chat_id:
         raise TelegramError("Не задан TG_OWNER_ID")
+    return chat_id
+
+
+def send_file(path: Path, caption: str = "") -> None:
+    call("sendDocument", files={"document": (path.name, path.read_bytes())}, chat_id=_owner(), caption=caption, parse_mode="HTML")
+
+
+def send(text: str) -> None:
+    """Текст с разметкой HTML: каждая строка закрывает свои теги, поэтому делить можно по строкам."""
+    chat_id = _owner()
     for part in split(text):
         call("sendMessage", chat_id=chat_id, text=part, parse_mode="HTML",
              link_preview_options='{"is_disabled": true}')

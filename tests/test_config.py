@@ -11,7 +11,7 @@ def test_line_items_complete_and_unique():
     rows = config.load("line_items")["items"]
     assert len({r["id"] for r in rows}) == len(rows)
     for r in rows:
-        assert r["statement"] in ("balance", "income", "cash_flow")
+        assert r["statement"] in ("balance", "income", "cash_flow", "market")
         assert r["value_kind"] in ("stock", "flow") and r["sign"] in ("natural", "outflow")
         assert r["name"] and r["ru"] and r["en"]
 
@@ -43,3 +43,14 @@ def test_threshold_metrics_exist():
     for signal in config.load("thresholds")["quantitative"]:
         assert signal["metric"] in REGISTRY or signal["metric"] in config.line_items(), signal["id"]
         Decimal(signal["threshold"])
+
+
+def test_sector_metrics_are_described():
+    """Каждый операционный показатель сектора можно найти в релизе (слова) и объяснить читателю (зачем он)."""
+    import re
+    for name, industry in config.industries().items():
+        ids = [m["id"] for m in industry["metrics"]]
+        assert len(ids) == len(set(ids)), name
+        for metric in industry["metrics"]:
+            assert metric["name"] and metric["words"] and metric["why"], f"{name}: {metric['id']}"
+            re.compile(metric["words"])

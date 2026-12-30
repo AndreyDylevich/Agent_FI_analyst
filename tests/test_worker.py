@@ -8,6 +8,7 @@ from pathlib import Path
 import pytest
 
 from agent.config import ROOT
+from agent.tools.bot_menu import BUTTONS
 
 JSC = "/System/Library/Frameworks/JavaScriptCore.framework/Versions/Current/Helpers/jsc"
 ENGINE = shutil.which("node") or (JSC if Path(JSC).exists() else None)
@@ -27,7 +28,7 @@ WORKER.fetch({ method: "POST", headers: { get: () => CASE.secret }, json: async 
   { OWNER_ID: "42\\n", WEBHOOK_SECRET: "s", GITHUB_TOKEN: "g", TG_TOKEN: "t" })
   .then((a) => (globalThis.print || console.log)(JSON.stringify({ body: a.body, calls })));
 """
-DATA = {"companies": [
+DATA = {"buttons": BUTTONS, "companies": [
     {"ticker": "MTSS", "command": "mtss", "name": "МТС", "period": "9 месяцев 2026", "report": ["<b>1</b>", "2"]},
     {"ticker": "NEW", "command": "new", "name": "Новая", "period": None, "report": []}]}
 
@@ -52,10 +53,10 @@ def press(data, user=42):
 
 
 @pytest.mark.parametrize("written", ["/mtss", "/mtss@some_bot", "мтс", "МТС"])
-def test_company_shows_two_buttons(tmp_path, written):
+def test_company_shows_buttons(tmp_path, written):
     [(method, body)] = run(tmp_path, text(written))
     assert method == "sendMessage" and body["text"] == "Вы выбрали <b>МТС</b>\nПоследний отчёт: 9 месяцев 2026"
-    assert [row[0]["callback_data"] for row in body["reply_markup"]["inline_keyboard"]] == ["report:MTSS", "check:MTSS"]
+    assert [row[0]["callback_data"] for row in body["reply_markup"]["inline_keyboard"]] == ["report:MTSS", "full:MTSS", "check:MTSS"]
 
 
 def test_buttons(tmp_path):
@@ -65,6 +66,9 @@ def test_buttons(tmp_path):
     calls = run(tmp_path, press("check:MTSS"))
     assert calls[1] == ["dispatches", {"ref": "main", "inputs": {"text": "проверь MTSS"}}]
     assert "Проверяю: МТС" in calls[2][1]["text"]
+    calls = run(tmp_path, press("full:MTSS"))
+    assert calls[1][1]["inputs"]["text"] == "полный MTSS" and "Собираю полный отчёт: МТС" in calls[2][1]["text"]
+    assert len(run(tmp_path, press("unknown:MTSS"))) == 1   # кнопки больше нет: только убираем «часики»
     assert "Вы выбрали <b>Новая</b>" == run(tmp_path, press("company:NEW"))[-1][1]["text"]
     assert "больше нет" in run(tmp_path, press("report:OLD"))[-1][1]["text"]
 

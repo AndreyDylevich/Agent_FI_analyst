@@ -22,6 +22,7 @@ from agent.report.names import NAMES, report_title
 from agent.report.short import build
 from agent.report.telegram import send
 from agent.sources import releases
+from agent.tools import enrich
 
 
 def company_id_of(conn, ticker: str, name: str) -> int:
@@ -36,6 +37,7 @@ def ingest(conn, company_id: int, path: Path, provider: Provider, *, url: str, s
     report = process(path, provider)
     document_id = save(conn, company_id, report, url=url, source=source)
     disclosures.save(conn, company_id, document_id, report.findings)
+    enrich.add(conn, company_id, document_id, path, report.pages, provider)
     done = [r.status for _, r in report.checks]
     print(f"[{path.name}] {report.kind} {report.end}, {report.unit}: статей {len(report.rows)}, проверок сошлось "
           f"{done.count(accounting.OK)}, расхождений {done.count(accounting.MISMATCH)}, токенов {report.tokens}", flush=True)
