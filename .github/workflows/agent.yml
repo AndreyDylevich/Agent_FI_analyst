@@ -47,12 +47,18 @@ jobs:
             [ -n "${!name}" ] || echo "::error::В настройках репозитория не задан секрет $name"
           done
           python -m agent.monitor
+      - name: Меню бота
+        if: always()
+        env:
+          TG_TOKEN: ${{ secrets.TG_TOKEN }}
+          TG_OWNER_ID: ${{ secrets.TG_OWNER_ID }}
+        run: python -m agent.tools.bot_menu
       - name: Сохранить базу
         if: always()
         run: |
-          git diff --quiet -- data/agent.db && { echo "Изменений нет"; exit 0; }
+          git diff --quiet -- data/agent.db data/bot.json && { echo "Изменений нет"; exit 0; }
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/agent.db
+          git add data/agent.db data/bot.json
           git commit -q -m "База: проверка отчётов $(date -u +%F\ %H:%M) UTC"
           git pull -q --rebase origin main && git push -q origin HEAD:main

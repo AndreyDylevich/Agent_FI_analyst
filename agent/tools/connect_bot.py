@@ -53,7 +53,7 @@ def set_webhook(url: str) -> int:
     if not secret or not url.startswith("https://"):
         print("Нужен адрес https://… и TG_WEBHOOK_SECRET в .env (сначала запустите без адреса).")
         return 1
-    call("setWebhook", url=url, secret_token=secret, allowed_updates='["message"]', drop_pending_updates="true")
+    call("setWebhook", url=url, secret_token=secret, allowed_updates='["message", "callback_query"]', drop_pending_updates="true")
     print("Готово: сообщения боту идут посреднику.")
     return 0
 

@@ -361,6 +361,8 @@ Agent_FI_analyst/
   отчёт стоит примерно 5–11 тыс. токенов.
 - **Команды боту** («проверь», «проверь МТС», «МТС», решение пользователя 30.12.2026): Telegram → `cloudflare/worker.js` →
   workflow `commands.yml` → `agent/commands.py`. Отвечает только владельцу в личные сообщения (`TG_OWNER_ID`), новые отчёты идут в канал.
+  Меню по «/» — все компании из `watchlist.yaml`, под выбранной кнопки «Посмотреть отчёт» и «Запустить проверку» (решение пользователя).
+  Меню и отчёты посредник читает из `data/bot.json`; его и список команд обновляет `python -m agent.tools.bot_menu` в каждом прогоне.
   Текст команды не печатать: журнал GitHub открыт. Готовые тексты отчётов хранятся в таблице `reports`. Подключение — `docs/bot.md`.
 - Команды: `python -m agent.monitor [--dry]`; `python -m agent.tools.check_keys [--send]` (на GitHub — workflow `keys.yml`: проверка ключей и одно сообщение в канал, только ручной запуск); `python -m agent.tools.analyze ТИКЕР свежий.pdf|xlsx годовой.pdf [--no-news] [--send]`;
   `python -m agent.commands --print "проверь МТС"`; `python -m agent.tools.connect_bot [адрес]`;

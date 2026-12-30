@@ -5,7 +5,7 @@ import json
 import pytest
 
 from agent import commands, db
-from agent.tools import connect_bot
+from agent.tools import bot_menu, connect_bot
 
 
 @pytest.fixture
@@ -84,3 +84,18 @@ def test_owner_is_saved_and_not_printed(tmp_path, monkeypatch, capsys):
     assert "TG_TOKEN=abc\nTG_OWNER_ID=777\nTG_WEBHOOK_SECRET=" in text
     out = capsys.readouterr().out
     assert "777" not in out and text.split("TG_WEBHOOK_SECRET=")[1].strip() not in out
+
+
+def test_menu_lists_every_company(base, tmp_path, monkeypatch, capsys):
+    calls, path = [], tmp_path / "bot.json"
+    monkeypatch.setattr(bot_menu, "load_dotenv", lambda *_: None)
+    monkeypatch.setattr(bot_menu, "call", lambda method, **params: calls.append((method, params)))
+    monkeypatch.setenv("TG_OWNER_ID", "777")
+    assert bot_menu.main(path) == 0
+    companies = {c["ticker"]: c for c in json.loads(path.read_text(encoding="utf-8"))["companies"]}
+    assert list(companies) == list(commands.config.companies())
+    assert companies["MTSS"]["report"] == ["<b>МТС</b> свежий"] and companies["PHOR"]["report"] == []
+    [(method, params)] = calls
+    menu = json.loads(params["commands"])
+    assert method == "setMyCommands" and menu[0] == {"command": "mtss", "description": "МТС"} and menu[-1]["command"] == "check"
+    assert "777" not in path.read_text(encoding="utf-8") + capsys.readouterr().out

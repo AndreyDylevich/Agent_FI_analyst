@@ -27,13 +27,14 @@
 1. Зарегистрируйтесь на cloudflare.com (бесплатный тариф) и откройте раздел Workers & Pages.
 2. Create application → простой шаблон «Hello World» → назовите `agent-bot` → Deploy.
 3. Edit code: удалите всё, вставьте содержимое файла `cloudflare/worker.js` → Deploy.
-4. Settings → Variables and Secrets → Add, тип **Secret**, три штуки:
+4. Settings → Variables and Secrets → Add, тип **Secret**, четыре штуки:
 
 | Имя | Значение |
 |---|---|
 | `OWNER_ID` | `TG_OWNER_ID` из `.env` |
 | `WEBHOOK_SECRET` | `TG_WEBHOOK_SECRET` из `.env` |
 | `GITHUB_TOKEN` | ключ из шага 3 |
+| `TG_TOKEN` | `TG_TOKEN` из `.env` |
 
 5. Нажмите Deploy и скопируйте адрес посредника вида `https://agent-bot.….workers.dev`. Адрес не секретный.
 
@@ -41,9 +42,10 @@
 
 `.venv/bin/python -m agent.tools.connect_bot https://agent-bot.….workers.dev`
 
-Напишите боту «проверь». Он сразу ответит «Принял», а примерно через минуту пришлёт итог.
+Нажмите в чате с ботом «/» и выберите компанию. Под сообщением «Вы выбрали …» будут кнопки: «Посмотреть отчёт» (приходит сразу)
+и «Запустить проверку» (итог примерно через минуту). `/check` проверяет все компании. Слова «проверь», «проверь МТС» тоже работают.
 
 ## Если бот молчит
 
-- Не пришло даже «Принял»: проверьте `OWNER_ID` и `WEBHOOK_SECRET` на Cloudflare.
-- «Принял» пришло, а ответа нет: откройте на GitHub Actions → «Команда боту», ошибка будет в последнем запуске.
+- Не отвечает совсем: проверьте `OWNER_ID`, `WEBHOOK_SECRET` и `TG_TOKEN` на Cloudflare.
+- Написал «Проверяю», а итога нет: откройте на GitHub Actions → «Команда боту», ошибка будет в последнем запуске.
