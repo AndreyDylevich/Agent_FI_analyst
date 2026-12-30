@@ -416,6 +416,7 @@ def risks(d: Dossier) -> list[Flowable]:
         story.append(Paragraph(_text(_not_checked(d)), NOTE))
     if bad:
         story += [Paragraph("Что ухудшилось", SUB), *bad]
+    story.append(CondPageBreak((45 if d.positives else 25) * mm))   # заголовок не должен остаться внизу страницы без первого пункта
     story.append(Paragraph("Положительные факторы", _style("plus", 11, 15, fontName=BOLD, spaceBefore=10, keepWithNext=1)))
     story += [_alert(a) for a in d.positives] or ([] if good else [Paragraph("По рассчитанным показателям их не нашлось.", TEXT)])
     if good:

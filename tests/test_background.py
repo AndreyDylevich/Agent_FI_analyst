@@ -4,6 +4,8 @@ from dataclasses import replace
 from datetime import date
 from decimal import Decimal as D
 
+import pytest
+
 from agent.analysis import background as bg
 from agent.analysis.alerts import find_alerts
 from agent.extract.llm import Answer, LLMBlocked, LLMError
@@ -131,7 +133,27 @@ def test_change_is_compared_with_own_history(monkeypatch):
     monkeypatch.setattr(bg, "_history", lambda *_: [D("0.01"), D("0.01"), D("0.02"), D("9")])   # один бурный год не мешает
     assert "net_profit" in sharp()
     monkeypatch.setattr(bg, "_history", lambda *_: [D("0.01"), D("9"), D("9")])
+    # обычным стало любое изменение: остались только скачки. Краткосрочный долг +119%; прибыль и проценты уплаченные (−45%) — не скачок
+    assert "debt_short_term" in sharp() and not {"net_profit", "interest_paid"} & sharp()
+    monkeypatch.setattr(bg, "_leap", lambda *_: False)
     assert not sharp()
+
+
+@pytest.mark.parametrize("now,before,leap", [
+    (200, 100, True), (199, 100, False), (49, 100, True), (50, 100, False),
+    (-200, -100, True), (-60, -100, False),                              # убыток вырос вдвое; сократился на 40%
+    (5, -100, True), (-5, 100, True), (0, 100, True), (100, 0, True)])   # смена знака, до нуля, из нуля
+def test_leap(now, before, leap):
+    assert bg._leap(D(now), D(before), bg.load("news")) is leap
+
+
+def test_small_leap_is_not_strong(monkeypatch):
+    """Втрое, но меньше 2% выручки — мелочь."""
+    data = reference.load("SGZH_9M26")
+    engine, period = reference.build_engine(data), Period(*data["flows"][0]["period"])
+    monkeypatch.setattr(bg, "_history", lambda *_: [D("9")] * 3)
+    monkeypatch.setattr(bg, "_leap", lambda *_: True)
+    assert "cash_and_equivalents" not in {c.metric for c in bg.sharp_changes(engine, period)}   # 0,8% активов
 
 
 def test_related_event_is_chosen_from_topic_only():

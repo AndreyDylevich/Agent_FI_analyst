@@ -235,7 +235,7 @@ def build(name: str, engine: Engine, period: Period, notes: list[str], *, bank: 
         lines += _news(background, period, today or date.today())
     small = []
     if any(c.years for c in changes):
-        small.append("🔸 — изменения сильнее обычных для этой компании: больше, чем в трёх четвертях её прошлых лет")
+        small.append("🔸 — изменения сильнее обычных для этой компании (больше, чем в трёх четвертях её прошлых лет), а также рост вдвое и падение больше чем наполовину")
     elif changes:
         small.append(f"🔸 — изменения от {load('news')['sharp_change_percent']}% (истории компании пока мало для сравнения)")
     if bank:

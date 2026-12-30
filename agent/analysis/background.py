@@ -119,12 +119,21 @@ def base_date(engine: Engine, period: Period) -> Period:
     return same if engine._stock("total_assets", same.end).value is not None else period.year_end()
 
 
+def _leap(now: Decimal, before: Decimal, settings: dict) -> bool:
+    """Вырос хотя бы вдвое или упал больше чем наполовину. Из нуля, до нуля и смена знака — тоже скачок. Убыток меряем так же, без знака."""
+    if now * before <= 0:
+        return True
+    times = abs(now) / abs(before)   # во сколько раз изменился
+    return times >= Decimal(settings["leap_up"]) or times < Decimal(settings["leap_down"])
+
+
 def sharp_changes(engine: Engine, period: Period) -> list[Change]:
-    """Изменения, которые сильнее обычных для этой компании.
+    """Изменения, которые сильнее обычных для этой компании, и скачки: рост вдвое, падение больше чем наполовину.
 
     Потоки сравниваются с тем же периодом прошлого года, остатки — с той же датой (base_date). Размер изменения = |стало − было| / база,
     база — выручка (потоки) или активы (остатки). Он должен быть больше, чем в history_share процентах прошлых лет,
-    и не меньше material_percent. Истории мало — запасное правило sharp_change_percent или смена знака."""
+    и не меньше material_percent. Скачок (_leap) прошлыми годами не проверяется, но material_percent нужен и ему.
+    Истории мало — запасное правило sharp_change_percent или смена знака."""
     settings, items, found = load("news"), line_items(), []
     limit, least = Decimal(settings["sharp_change_percent"]) / 100, Decimal(settings["material_percent"]) / 100
     share = Decimal(settings["history_share"]) / 100
@@ -141,7 +150,7 @@ def sharp_changes(engine: Engine, period: Period) -> list[Change]:
             continue
         size, past = abs(now - before) / base, _history(engine, metric, stock, period.end.year - 1)
         if len(past) >= settings["history_least"]:
-            if sum(size > p for p in past) >= share * len(past):
+            if sum(size > p for p in past) >= share * len(past) or _leap(now, before, settings):
                 found.append(Change(metric, now, before, stock, len(past)))
         elif before == 0 or now * before < 0 or abs(now - before) / abs(before) >= limit:
             found.append(Change(metric, now, before, stock))

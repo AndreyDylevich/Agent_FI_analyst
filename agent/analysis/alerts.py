@@ -71,7 +71,7 @@ def find_alerts(engine: Engine, period: Period) -> tuple[list[Alert], list[str]]
 def _improved(engine: Engine, signal: dict, period: Period, changes: dict[str, Change]) -> Decimal | None:
     """Число для текста, если условие позитивного сигнала выполнено, иначе None."""
     name, condition, change = signal["metric"], signal["condition"], changes.get(signal["metric"])
-    if condition in ("sharp_up", "sharp_down"):   # изменение сильнее обычного для самой компании
+    if condition in ("sharp_up", "sharp_down"):   # сильное изменение: sharp_changes
         if change is None or (change.now > change.before) != (condition == "sharp_up"):
             return None
         return abs(change.now - change.before) if condition == "sharp_down" or change.now > 0 else None
