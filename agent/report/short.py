@@ -7,7 +7,7 @@ from datetime import date, timedelta
 from decimal import ROUND_HALF_UP, Decimal
 from html import escape
 
-from agent.analysis.alerts import find_alerts
+from agent.analysis.alerts import Alert, find_alerts, find_positive
 from agent.analysis.background import ALL_TITLES, Background, Change, base_date, quarter_only
 from agent.analysis.factors import bln, from_report
 from agent.config import is_stock, line_items, load
@@ -36,6 +36,7 @@ LOSS_TITLES = {"net_profit": "Чистый убыток", "operating_profit": "�
                "equity_parent": "Дефицит капитала", "income_tax": "Налоговый доход", "net_debt": "Чистый запас денег"}
 # Если в группе есть банк, вклады и кредиты клиентов попадают в эти показатели и искажают их
 BANK_DISTORTED = {"cfo", "fcf_simple", "current_ratio", "cash_to_short_term_debt"}
+SHARP = "🔸 "   # значок сильного изменения
 NO_PERCENT = 1000   # изменение больше этого процента ничего не говорит: прошлое значение было близко к нулю
 
 
@@ -61,11 +62,12 @@ def _signed(value: Decimal, unit: str) -> str:
 
 def _block(title: str, now: tuple[str, str], before: tuple[str, str] | None, change: str = "", *, bold: bool = False,
            mark: str = "") -> list[str]:
-    """Название и по строке на каждый период, ниже — изменение в скобках. Сильное изменение — жирным курсивом, чтобы не путать с заголовками."""
+    """Название и по строке на каждый период, ниже — изменение в скобках. Сильное изменение — со значком и жирным курсивом:
+    курсив видно не во всех приложениях Telegram."""
     lines = [f"{title}:", f"{now[0]}: {now[1]}{mark}"]
     lines += [f"{before[0]}: {before[1]}"] if before else []
     lines += [f"({change})"] if change else []
-    return [f"<b><i>{line}</i></b>" if bold else line for line in lines]
+    return [(SHARP if i == 0 else "") + f"<b><i>{line}</i></b>" if bold else line for i, line in enumerate(lines)]
 
 
 def _source(article) -> str:
@@ -201,12 +203,11 @@ def _news(background: Background, period: Period, today: date) -> list[str]:
     return lines
 
 
-def _signals(engine: Engine, period: Period, explained: set[str], bank: bool) -> list[str]:
-    alerts, _ = find_alerts(engine, period)
-    lines = ["<b>ТРЕВОЖНЫЕ СИГНАЛЫ</b>"]
+def _signals(title: str, alerts: list[Alert], explained: set[str], bank: bool) -> list[str]:
+    lines = [f"<b>{title}</b>"]
     alerts = [a for a in alerts if not (bank and a.metric in BANK_DISTORTED)]
     for a in alerts:
-        lines.append(f"{'🔴' if a.severity == 'critical' else '🟠'} <b>{escape(a.message)}</b>")
+        lines.append(f"<b>{escape(a.message)}</b>")
         if a.means and a.metric not in explained:   # иначе то же самое уже сказано выше, под показателем
             lines.append(f"Что это значит: {escape(a.means, quote=False)}.")
         lines += [f"Для инвестора: {escape(a.leads_to, quote=False)}.", ""] if a.leads_to else [""]
@@ -247,14 +248,15 @@ def build(name: str, engine: Engine, period: Period, notes: list[str], *, bank: 
             fresh = ([f"Последний опубликованный баланс — на {period.end:%d.%m.%Y}, более свежего компания ещё не раскрыла"]
                      if section == "Долг и ликвидность" else [])
             lines += [f"<b>{section.upper()}</b>", *fresh, "", *body]
-    lines += _signals(engine, period, explained, bank)
+    lines += _signals("ТРЕВОЖНЫЕ СИГНАЛЫ", find_alerts(engine, period)[0], explained, bank)
+    lines += _signals("ПОЗИТИВНЫЕ СИГНАЛЫ", find_positive(engine, period, changes), explained, bank)
     if background is not None:
         lines += _news(background, period, today or date.today())
     small = []
     if any(c.years for c in changes):
-        small.append("Жирным курсивом выделены изменения сильнее обычных для этой компании: больше, чем в трёх четвертях её прошлых лет")
+        small.append("🔸 — изменения сильнее обычных для этой компании: больше, чем в трёх четвертях её прошлых лет")
     elif changes:
-        small.append(f"Жирным курсивом — изменения от {load('news')['sharp_change_percent']}% (истории компании пока мало для сравнения)")
+        small.append(f"🔸 — изменения от {load('news')['sharp_change_percent']}% (истории компании пока мало для сравнения)")
     if bank:
         small.append("* вклады и кредиты клиентов банка группы входят в показатель")
     lines += small

@@ -1,14 +1,14 @@
-"""Количественные тревожные сигналы по порогам из config/thresholds.yaml."""
+"""Тревожные и позитивные сигналы по порогам из config/thresholds.yaml."""
 
 from dataclasses import dataclass
 from decimal import ROUND_HALF_UP, Decimal
 
-from agent.analysis.background import base_date
-from agent.config import load
+from agent.analysis.background import Change, base_date
+from agent.config import is_stock, line_items, load
 from agent.metrics.engine import Engine, Period
 from agent.metrics.registry import MONEY_UNIT, REGISTRY, PeriodRule, format_number
 
-CONDITIONS = {"gt": lambda v, t: v > t, "lt": lambda v, t: v < t, "le": lambda v, t: v <= t}
+CONDITIONS = {"gt": lambda v, t: v > t, "lt": lambda v, t: v < t, "le": lambda v, t: v <= t, "ge": lambda v, t: v >= t}
 
 
 @dataclass(frozen=True)
@@ -64,3 +64,40 @@ def find_alerts(engine: Engine, period: Period) -> tuple[list[Alert], list[str]]
     alerts = [a for a in alerts if a.severity == "critical" or a.metric not in critical]
     alerts.sort(key=lambda a: a.severity != "critical")
     return alerts, unchecked
+
+
+def _improved(engine: Engine, signal: dict, period: Period, changes: dict[str, Change]) -> Decimal | None:
+    """Число для текста, если условие позитивного сигнала выполнено, иначе None."""
+    name, condition, change = signal["metric"], signal["condition"], changes.get(signal["metric"])
+    if condition in ("sharp_up", "sharp_down"):   # изменение сильнее обычного для самой компании
+        if change is None or (change.now > change.before) != (condition == "sharp_up"):
+            return None
+        return abs(change.now - change.before) if condition == "sharp_down" or change.now > 0 else None
+    if condition == "turned_positive":
+        items = line_items()
+        if name in items and is_stock(items[name]):
+            now, before = engine._stock(name, period.end).value, engine._stock(name, base_date(engine, period).end).value
+        else:
+            now, before = engine._flow(name, period).value, engine._flow(name, period.shift_years(-1)).value
+        return now if None not in (now, before) and before < 0 < now else None
+    limit = Decimal(signal["threshold"])
+    if condition == "gt_consecutive":   # тот же период в этом и в прошлом году
+        values = [engine._flow(name, p).value for p in (period, period.shift_years(-1))]
+        return min(values) if None not in values and min(values) > limit else None
+    value = _value(engine, name, period)
+    if condition == "decrease_gt":   # снижение к той же дате прошлого года
+        start = _value(engine, name, base_date(engine, period))
+        value = None if None in (value, start) else start - value
+        return value if value is not None and value > limit else None
+    return value if value is not None and CONDITIONS[condition](value, limit) else None
+
+
+def find_positive(engine: Engine, period: Period, changes: list[Change] = ()) -> list[Alert]:
+    """Позитивные сигналы: только выполненные условия, по одному на показатель (первый в конфиге важнее)."""
+    found, sharp = {}, {c.metric: c for c in changes}
+    for signal in load("thresholds")["positive"]:
+        value = _improved(engine, signal, period, sharp)
+        if value is not None:
+            found.setdefault(signal["metric"], Alert("positive", signal["message"], value, signal["metric"],
+                                                     _means(signal, value), signal.get("leads_to", "")))
+    return list(found.values())
