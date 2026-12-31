@@ -28,9 +28,11 @@ from agent.sources.ir_pages import Link, download, kind_of, read_page
 from agent.sources.releases import matches, paragraphs
 
 SCALE = r"(?:(?:тыс|млн|млрд)\.? ?)?"
-THINGS = r"(?:тонн\w*|тн?\b|м3|м³|куб\.? ?м\w*|шт\w*|унци\w*|тр\.? ?ун\.?|карат\w*|барр\w*|бнэ|тнэ|абонент\w*|пользовател\w*|заказ\w*|клиент\w*|покупател\w*|единиц\w*)"
+THINGS = r"(?<![а-яёa-z])(?:тонн\w*|тн?\b|м3|м³|куб\.? ?м\w*|шт\w*|унци\w*|тр\.? ?ун\.?|карат\w*|барр\w*|бнэ|тнэ|абонент\w*|пользовател\w*|заказ\w*|клиент\w*|покупател\w*|единиц\w*)"
 NUMBER = r"\d{1,3}(?: \d{3})+(?:[.,]\d+)?|\d+(?:[.,]\d+)?"
 OPERATING = re.compile(r"производствен\w+ (?:деятельност|результат|показател)|операционн\w+ (?:результат|показател)|production.results|trading.update")
+MONEY = r"(?:млн|млрд|тыс)\.? ?(?:руб|долл|\$|usd)|(?:\$|usd),? ?(?:млн|млрд|тыс)"
+FINANCIAL = r"выручк|прибыл|убыт|ebitda|затрат|расход|\bдолг|рентабельн|денежн|налог|капитал"   # денежная строка единицу таблицы не наследует
 FUTURE = r"ожида|планиру|прогноз|намерен|будет|будут|к концу|запланирован"
 MARKET = r"(?:оборот|объем|продаж)\w* рынка|рынок (?:вырос|сократ|упал|увелич|сниз)"   # это не показатель компании
 UP, DOWN = r"вырос|увелич|рост|прирост|прибав|больше", r"сниз|сократ|упал|уменьш|паден|сокращ|меньше"
@@ -83,10 +85,16 @@ def _name(text: str) -> str:
 
 # ---------- Таблицы в релизах ----------
 
-def _pair(cells: list[str]) -> tuple[Decimal, Decimal] | None:
+def _plain(label: str) -> str:
+    """Без номера сноски в конце: «Пятёрочка12» → «Пятёрочка», но «тыс. м3» остаётся."""
+    return re.sub(r"(?<=[А-Яа-яЁёA-Za-z)»])(?<!м)\d{1,2}$", "", label.strip())
+
+
+def _pair(cells: list[str], year_end: bool = False) -> tuple[Decimal, Decimal | None] | None:
     """Значения «сейчас» и «годом ранее»: их отношение совпадает с процентом, который напечатала компания.
 
-    В таблице бывают и кварталы, и период с начала года: нужен второй, он всегда больше."""
+    В таблице бывают и кварталы, и период с начала года: нужен второй, он всегда больше.
+    year_end — вторая колонка таблицы стоит на 31 декабря: тогда прошлый год ищется дальше, «сейчас | 31 дек. | % | год назад | %»."""
     numbers, found = [_number(c) for c in cells], []
     for i in range(len(cells) - 2):
         now, before, change = numbers[i:i + 3]
@@ -98,28 +106,41 @@ def _pair(cells: list[str]) -> tuple[Decimal, Decimal] | None:
             found.append((now, i, before))
     if not found:
         return None
+    if year_end:
+        ago = _pair([cells[0], *cells[3:5]]) if len(cells) >= 5 else None
+        return ago or (found[0][0], None)
     now, _, before = max(found)
     return now, before
 
 
 def from_tables(pages: list[Page], metrics: list[dict]) -> list[Fact]:
     found, metric, unit, group, silent, last = [], None, None, "", 0, None
+    year_end, used = False, None
     for page in pages:
-        for line in page.text.splitlines():
+        lines = page.text.splitlines()
+        for index, line in enumerate(lines):
+            if used == (page.number, index):
+                continue   # эта строка — единица измерения предыдущей
             plain, cells = " ".join(line.split()), re.split(r"\s{2,}", line.strip())
             if not plain:
                 continue
             numbers = []
             while len(cells) > 1 and _number(cells[-1]) is not None:
                 numbers.insert(0, cells.pop())
-            pair = _pair(numbers)
-            if pair and metric:
-                label = " ".join(cells)
-                own = re.search(rf",\s*({_unit_of(metric)})\s*$", label.lower())
-                measure = own[1] if own else unit
+            label = _plain(" ".join(cells))
+            named = next((m for m in metrics if re.search(m["words"], label.lower())), metric)   # «Реализация золота» в таблице о производстве
+            pair = _pair(numbers, year_end)
+            if pair and named:
+                if label.endswith(","):   # единица перенесена на следующую строку: «Производство золота, … / тыс. унций»
+                    after = next((i for i in range(index + 1, len(lines)) if lines[i].strip()), None)
+                    if after is not None and re.fullmatch(_unit_of(named), _plain(lines[after]).lower()):
+                        label, used = f"{label} {_plain(lines[after])}", (page.number, after)
+                own = re.search(rf"(?:,|\()\s*({_unit_of(named)})\s*\)?\s*$", label.lower())
+                money = re.search(FINANCIAL, label.lower()) and not re.search(named.get("unit") or "$^", "руб")
+                measure = own[1] if own else None if label.endswith(",") or money else unit
                 if measure:
                     name = _name(label[:own.start()] if own else label) + (f", {group}" if group else "")
-                    last = Fact(metric["id"], name, pair[0], _tidy(measure), pair[1], None, plain, page.number)
+                    last = Fact(named["id"], name, pair[0], _tidy(measure), pair[1], None, plain, page.number)
                     found.append(last)
                 silent = 0
                 continue
@@ -133,8 +154,11 @@ def from_tables(pages: list[Page], metrics: list[dict]) -> list[Fact]:
                 metric, unit, group = None, None, ""
             heading = next((m for m in metrics if re.search(m["words"], low)), None)
             if heading and len(plain) < 110 and not plain.endswith((".", ",", ";")):
-                metric, unit, group, silent = heading, None, "", 0
-            if re.search(r"(?:млн|млрд|тыс)\.? ?руб", low) and len(cells) + len(numbers) > 1:
+                metric, unit, group, silent, year_end = heading, None, "", 0, False
+            dates = re.findall(r"3[01] (мар|июн|сен|дек)\w*\.? 20\d\d", low)
+            if len(dates) >= 2:
+                year_end = dates[0] != "дек" and dates[1] == "дек"
+            if re.search(MONEY, low) and len(cells) + len(numbers) > 1:
                 unit = None if not metric or not re.search(metric.get("unit") or "$^", "руб") else re.search(SCALE + "руб", low)[0]
             elif metric and (measure := re.search(_unit_of(metric), low)) and (len(cells) > 1 or low == measure[0]):
                 unit = measure[0]
@@ -144,8 +168,14 @@ def from_tables(pages: list[Page], metrics: list[dict]) -> list[Fact]:
 
 
 def _limited(found: list[Fact]) -> list[Fact]:
+    def same(a: Decimal | None, b: Decimal | None) -> bool:
+        """Одно число с разным округлением: 1286,9 и 1287."""
+        return a is not None and b is not None and (a.quantize(b) == b or b.quantize(a) == a)
+
     kept: dict[tuple[str, str], Fact] = {}
     for f in found:
+        if any(k[0] == f.metric and g.unit == f.unit and same(g.value, f.value) and same(g.before, f.before) for k, g in kept.items()):
+            continue   # тот же показатель повторён в сводной таблице
         if sum(k[0] == f.metric for k in kept) < LIMIT:
             kept.setdefault((f.metric, f.name), f)
     return list(kept.values())
@@ -153,40 +183,73 @@ def _limited(found: list[Fact]) -> list[Fact]:
 
 # ---------- Таблицы Excel ----------
 
+SECTION = r"операционн\w+ (?:метрик|показател|данн|результат)|operating (?:results|metrics|data|highlights)"
+MEASURES = {"#": "", "тб": "ТБ", "пб": "ПБ", "тыс": "тыс.", "000 кв. м": "тыс. кв. м"}   # как единица показана в таблице → как в отчёте
+
+
+def _cells_in_percent(rows: list[tuple], column: int, first: int) -> bool:
+    """Доли в колонке «%» хранятся числами 0,074 — весь лист в одном виде, поэтому решаем по всем строкам сразу."""
+    values = sorted(abs(c) for r in rows if str(r[column]).strip() == "%" for c in r[first:] if isinstance(c, (int, float)))
+    return bool(values) and values[len(values) // 2] <= 1   # середина ряда: отдельный рост «в 4 раза» её не сдвигает
+
+
 def from_excel(path: Path, metrics: list[dict], end: date) -> tuple[list[Fact], str]:
-    """Раздел «операционные показатели» в книге компании: последний квартал и тот же квартал прошлого года."""
+    """Раздел «операционные показатели» в книге компании: последний квартал и тот же квартал прошлого года.
+
+    Единица стоит в названии строки или в отдельной колонке «Ед. изм.»; во втором случае строки без чисел — заголовки групп."""
     quarter, found = end.month // 3, []
     book = openpyxl.load_workbook(path, data_only=True, read_only=True)
     try:
         for number, sheet in enumerate(book, 1):
-            wanted, columns, parent = bool(re.search(r"операционн\w+ (?:метрик|показател|данн|результат)", flat(sheet.title))), {}, ""
-            for row in sheet.iter_rows(values_only=True):
+            rows = list(sheet.iter_rows(values_only=True))
+            wanted, columns, parent, measured, shares = bool(re.search(SECTION, flat(sheet.title))), {}, "", None, False
+            for row in rows:
                 periods = {c: i for i, cell in enumerate(row) if (c := column_of(cell))}
                 label = next((str(c).strip() for c in row if isinstance(c, str) and c.strip()), "")
                 if len(periods) >= 2:   # шапка: с неё начинается новый раздел
                     columns, parent = periods, ""
-                    wanted = wanted or bool(re.search(r"операционн\w+ (?:метрик|показател|данн|результат)", flat(label)))
+                    measured = next((i for i, c in enumerate(row) if isinstance(c, str) and re.match(r"ед\w*\.? ?изм", flat(c))), None)
+                    shares = measured is not None and _cells_in_percent(rows, measured, min(periods.values()))
+                    wanted = wanted or bool(re.search(SECTION, flat(label)))
                     if re.search(r"финансов|руб", flat(label)):
                         wanted = False
                     continue
+                if measured is not None and not label:
+                    parent = ""
                 now, before = (row[columns[k]] if (k := ("quarter", y, quarter)) in columns else None for y in (end.year, end.year - 1))
                 if not wanted or not label:
                     continue
                 if not isinstance(now, (int, float)):
-                    parent = label
+                    parent = label if measured is None or not isinstance(row[measured], str) else parent
                     continue
                 child = re.match(r"\s*[-–—]\s*", label)
-                full = f"{parent}: {label[child.end():]}" if child and parent else label
-                scale = re.search(r",?\s*\b(тыс|млн|млрд|тб|пб|%)\.?(?=$|:|\s*$)", full, re.I)
-                full = re.sub(r"^в т\.? ?ч\.?\s*", "", full, flags=re.I)
-                name = re.sub(r"\s+:", ":", full.replace(scale[0], "", 1) if scale else full)
-                metric = next((m for m in metrics if re.search(m["words"], flat(full)) and (not m.get("unit") or scale and re.fullmatch(m["unit"], scale[1].lower()))), None)
+                inside = parent and (child or measured is not None)
+                full = f"{parent}: {label[child.end() if child else 0:]}" if inside else label
+                if measured is not None:
+                    unit, factor = flat(str(row[measured] or "")), Decimal(100) if shares and str(row[measured]).strip() == "%" else Decimal(1)
+                    name, scale = re.sub(r"\s*\(\d{1,2}\)", "", full), unit
+                else:
+                    found_scale = re.search(r",?\s*\b(тыс|млн|млрд|тб|пб|%)\.?(?=$|:|\s*$)", full, re.I)
+                    full = re.sub(r"^в т\.? ?ч\.?\s*", "", full, flags=re.I)
+                    name = re.sub(r"\s+:", ":", full.replace(found_scale[0], "", 1) if found_scale else full)
+                    factor, scale = Decimal(1), found_scale[1].lower() if found_scale else ""
+                metric = next((m for m in metrics if re.search(m["words"], flat(full)) and _fits(m, scale, measured is not None, full)), None)
                 if metric:
-                    found.append(Fact(metric["id"], _name(name), Decimal(str(now)), {"тб": "ТБ", "пб": "ПБ", "тыс": "тыс."}.get(scale[1].lower(), scale[1]) if scale else "",
-                                      Decimal(str(before)) if isinstance(before, (int, float)) else None, None, label, number))
+                    was = Decimal(str(before)) * factor if isinstance(before, (int, float)) else None
+                    found.append(Fact(metric["id"], _name(name), Decimal(str(now)) * factor, MEASURES.get(scale, found_scale[1] if measured is None and found_scale else scale),
+                                      was, None, label, number))
     finally:
         book.close()
     return _limited(found), f"{quarter} кв. {end.year}"
+
+
+def _fits(metric: dict, scale: str, measured: bool, name: str) -> bool:
+    """Единица строки подходит показателю. «#» в колонке единиц — это штуки: что именно, сказано в названии."""
+    if measured and scale == "#":
+        return not metric.get("unit") or bool(re.search(metric["unit"], flat(name)))
+    if not metric.get("unit"):
+        return not measured or bool(re.fullmatch(SCALE + THINGS, scale))
+    return bool(scale) and bool(re.fullmatch(metric["unit"], scale) if not measured else re.fullmatch(SCALE + rf"(?:{metric['unit']})\.?", MEASURES.get(scale, scale)))
 
 
 # ---------- Фразы ----------
@@ -253,6 +316,25 @@ def confirm(row: dict, sentences: list[str], metrics: list[dict]) -> Fact | None
     return Fact(metric["id"], _name(row["name"]) if named else metric["name"], value, _tidy(unit), None, _signed(row["change"], sentence) if row["change"] else None, sentence)
 
 
+def stated(sentences: list[str], metrics: list[dict]) -> list[Fact]:
+    """Без модели: «Добыча углеводородов составила 514,4 млн бнэ, в том числе 64,80 млрд куб. м природного газа и 10,71 млн тонн …».
+    Процент — из этой же фразы или из следующей, если она о том же."""
+    found = []
+    for index, sentence in enumerate(sentences):
+        for metric in metrics:
+            main = re.search(rf"((?:(?:общий )?объем\w* )?[а-я]*(?:{metric['words']})[^,.;\d]{{0,60}}?),? состави\w* ({NUMBER}) ({_unit_of(metric)})", flat(sentence))
+            if main is None:
+                continue
+            after = sentences[index + 1] if index + 1 < len(sentences) and main[1] in flat(sentences[index + 1]) else ""
+            percent = next(((m[0], s) for s in (sentence, after) if (m := re.search(r"\d+(?:[.,]\d+)? ?%", s))), None)
+            found.append(Fact(metric["id"], _name(main[1]), _number(main[2]), _tidy(main[3]), None, _signed(*percent) if percent else None, sentence))
+            parts = flat(sentence)[main.end():].partition("в том числе ")[2]
+            found += [Fact(metric["id"], f"В том числе {m[3].strip()}", _number(m[1]), _tidy(m[2]), None, None, sentence)
+                      for m in re.finditer(rf"({NUMBER}) ({_unit_of(metric)}) ([а-я ]{{3,50}}?)(?= и \d| \(|[,.;]|$)", parts)]
+            break
+    return found
+
+
 def from_text(text: str, metrics: list[dict], kind: str, provider: Provider) -> list[Fact]:
     found = bullets(text, metrics)
     sentences = [c for c in candidates(text, metrics, kind) if not any(c.startswith(f.quote[:40]) for f in found)]
@@ -263,8 +345,14 @@ def from_text(text: str, metrics: list[dict], kind: str, provider: Provider) -> 
         "properties": {"n": {"type": "integer"}, "metric": {"type": "string", "enum": [m["id"] for m in metrics]},
                        **{k: {"type": "string"} for k in ("name", "value", "unit", "change")}}}}}}
     listed = "\n".join(f"- {m['id']}: {m['name']}" for m in metrics)
-    answer = provider.ask_json(SYSTEM, f"Показатели:\n{listed}\n\nПредложения:\n" + "\n".join(f"{i}. {s}" for i, s in enumerate(sentences, 1)), schema)
-    return _limited(found + [f for row in answer.data["rows"] if (f := confirm(row, sentences, metrics)) and (f.value, f.unit) not in {(k.value, k.unit) for k in found}])
+    try:
+        rows = provider.ask_json(SYSTEM, f"Показатели:\n{listed}\n\nПредложения:\n" + "\n".join(f"{i}. {s}" for i, s in enumerate(sentences, 1)), schema).data["rows"]
+        read = [f for row in rows if (f := confirm(row, sentences, metrics))]
+    except LLMError:   # на некоторые тексты модель не отвечает никогда: простые фразы «добыча составила …» читаем сами
+        if not (read := stated(sentences, metrics)):
+            raise
+    known = {(f.value, f.unit) for f in found}
+    return _limited(found + [f for f in read if (f.value, f.unit) not in known])
 
 
 # ---------- Релизы на сайте компании ----------

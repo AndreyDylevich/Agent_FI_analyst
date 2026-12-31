@@ -15,6 +15,7 @@ from agent.numbers import bln, change_percent, ratio, signed
 from agent.report.names import report_title
 
 NOTABLE = Decimal(5)   # сегмент меньше 5% выручки в выводах о росте не упоминаем
+VISIBLE = Decimal("50000000")   # 0,05 млрд ₽: меньшая сумма в отчёте выглядит как «0,0»
 
 
 @dataclass(frozen=True)
@@ -32,8 +33,10 @@ class Line:
 
     @staticmethod
     def _margin(result: Decimal | None, turnover: Decimal | None) -> Decimal | None:
-        """Прибыль сегмента / вся его выручка × 100."""
-        return result / turnover * 100 if result is not None and turnover and turnover > 0 else None
+        """Прибыль сегмента / вся его выручка × 100. Выручки почти нет, а расходы есть — процент (−4 800%) ничего не говорит."""
+        if result is None or not turnover or turnover < 0 or abs(result) > turnover:
+            return None
+        return result / turnover * 100
 
     @property
     def margin(self) -> Decimal | None:
@@ -55,6 +58,11 @@ class Segments:
     @property
     def total(self) -> Decimal:
         return sum((line.revenue for line in self.lines), Decimal(0))
+
+    @property
+    def mixed(self) -> Line | None:
+        """Строка, которая вычитает продажи сегментов друг другу. Есть она — выручка сегментов показана вместе с этими продажами."""
+        return next((line for line in self.lines if line.other and line.revenue < -self.total / 100), None)   # мелкие доли процента не в счёт
 
     def share(self, line: Line) -> Decimal:
         """Доля в выручке группы, %."""
@@ -124,8 +132,16 @@ def points(found: Segments | None) -> list[Point]:
             result.append(Point("segments", PLAIN, f"{among + 'быстрее' if among else 'Быстрее'} всего растёт выручка сегмента «{first.name}»: {signed(high, '%')} к прошлому году."))
         if low < 0:
             result.append(Point("segments", PLAIN, f"{among + 'сильнее' if among else 'Сильнее'} всего снизилась выручка сегмента «{worst.name}»: {signed(low, '%')} к прошлому году."))
+    earned = [line for line in earned if abs(line.result) >= VISIBLE]
+    losing = [line for line in earned if line.result < 0]
+    if len(losing) > 2:   # длинный перечень убыточных сегментов — одной фразой
+        listed = "; ".join(f"«{line.name}» {bln(line.result)} ₽" + ("" if line.result_before is None else f" (годом ранее {bln(line.result_before)} ₽)")
+                           for line in losing)
+        result.append(Point("segments", BAD, f"Убыточных сегментов — {len(losing)}, {name}: {listed}.", False, f"убыточных сегментов — {len(losing)}"))
     for line in earned:
         before = line.result_before
+        if line.result < 0 and len(losing) > 2:
+            continue
         if line.result < 0:
             past = "" if before is None else f", годом ранее {'убыток ' if before < 0 else ''}{bln(abs(before))} ₽"
             result.append(Point("segments", BAD, f"Сегмент «{line.name}» убыточен: {name} −{bln(-line.result)} ₽{past}.", False,
@@ -141,7 +157,8 @@ def amount(raw: str | Decimal | None, unit: str) -> str:
     if raw is None:
         return "—"
     number = Decimal(raw)
-    text = f"{number:,.0f}" if abs(number) >= 10000 or number == number.to_integral_value() else f"{number:,.1f}"
+    whole = number == number.to_integral_value() and not (unit == "%" and number.as_tuple().exponent < 0)   # «9.00» в процентах — это «9,0%»
+    text = f"{number:,.0f}" if abs(number) >= 10000 or whole else f"{number:,.1f}"
     text = text.replace(",", " ").replace(".", ",").replace("-", "−")
     return text + unit if unit == "%" else f"{text} {unit}".strip()
 

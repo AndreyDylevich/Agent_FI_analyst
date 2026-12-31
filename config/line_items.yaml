@@ -39,7 +39,7 @@ items:
     source: balance
     value_kind: stock
     sign: natural
-    ru: ["Итого оборотные активы", "Итого краткосрочные активы"]
+    ru: ["Итого оборотные активы", "Итого краткосрочные активы", "Итого текущие активы"]
     en: ["Total current assets"]
     rsbu_codes: ["1200"]
     core: true
@@ -89,11 +89,13 @@ items:
     name: "Запасы"
     statement: balance
     source: balance
+    section: current_assets
     value_kind: stock
     sign: natural
     ru: ["Запасы", "Товарно-материальные запасы"]
     en: ["Inventories"]
     rsbu_codes: ["1210"]
+    hint: "Только из раздела оборотных активов; строка «Запасы и прочие активы» не подходит."
 
   - id: trade_receivables
     name: "Дебиторская задолженность (краткосрочная)"
@@ -179,7 +181,7 @@ items:
     source: balance
     value_kind: stock
     sign: natural
-    ru: ["Итого краткосрочные обязательства"]
+    ru: ["Итого краткосрочные обязательства", "Итого текущие обязательства"]
     en: ["Total current liabilities"]
     rsbu_codes: ["1500"]
     core: true
@@ -204,7 +206,7 @@ items:
     section: current_liabilities
     value_kind: stock
     sign: natural
-    ru: ["Кредиты и займы", "Долговые обязательства", "Краткосрочная часть долгосрочных займов"]
+    ru: ["Кредиты и займы", "Долговые обязательства", "Краткосрочная часть долгосрочных займов", "Текущая часть долгосрочных заемных средств"]
     en: ["Short-term loans and borrowings"]
     rsbu_codes: ["1510"]
     core: true
@@ -366,7 +368,7 @@ items:
     source: cash_flow
     value_kind: flow
     sign: outflow
-    ru: ["Амортизация", "Амортизация основных средств, нематериальных активов и активов в форме права пользования"]
+    ru: ["Амортизация", "Износ, истощение и амортизация", "Амортизация основных средств, нематериальных активов и активов в форме права пользования"]
     en: ["Depreciation and amortisation"]
     rsbu_codes: []
     core: true

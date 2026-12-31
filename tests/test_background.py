@@ -94,6 +94,8 @@ def test_forecast_is_not_a_cause_and_same_event_is_shown_once():
     assert quotes("net_profit", article("Альфа отчиталась за полугодие", text)) == []
     same = [article("Альфа начала размещение облигаций серии 28"), article("Альфа начинает размещение облигаций серии 28")]
     assert len(bg._distinct([*same, article("Агентство понизило рейтинг Альфы")])) == 2
+    sale = [article("Легендарный сайт ушёл с молотка: Альфа избавилась от него за 35 миллиардов"), article("Альфа закрыла сделку по продаже сервиса за 35 млрд рублей")]
+    assert bg._distinct(sale) == sale[:1]   # одна и та же сумма — одно событие
 
 
 def test_october_attack_is_not_an_event_of_nine_months():
@@ -274,3 +276,11 @@ def test_balance_is_compared_with_same_date_last_year():
     assert "Фактор (из отчёта): убыток за 12 месяцев" in text
     # чистый долг год назад: 67,0 × 2 = 134,1 млрд; 82,1 / 134,1 − 1 = −38,8%
     assert "Чистый долг:\n2026: 82,1 млрд ₽\n2025: 134,1 млрд ₽\n(−38,8%)" in text.replace("<b><i>", "").replace("</i></b>", "")
+
+
+def test_site_section_is_cut_from_title():
+    def title(text):
+        raw = f"<rss><channel><item><title>{text} - Retail.ru</title><link>l</link><pubDate>Tue, 08 Sep 2026 07:00:00 GMT</pubDate><source>Retail.ru</source></item></channel></rss>"
+        return news._parse_feed(raw.encode(), {"Retail.ru"})[0].title
+    assert title("Сеть открыла фабрику в Самаре – Новости ритейла и розничной торговли") == "Сеть открыла фабрику в Самаре"
+    assert title("Сеть – лидер рынка: новости о слиянии") == "Сеть – лидер рынка: новости о слиянии"

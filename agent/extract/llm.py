@@ -14,6 +14,7 @@ from typing import Any, Protocol
 from dotenv import load_dotenv
 from gigachat import GigaChat
 from gigachat.models import Chat, Messages, MessagesRole
+from pydantic import ValidationError
 
 from agent.config import ROOT
 
@@ -81,6 +82,8 @@ class GigaChatProvider:
                 response_format={"type": "json_schema", "schema": schema, "strict": True}))
         except Exception as error:   # тело чужой ошибки может содержать заголовки запроса
             status = getattr(error, "status_code", "")
+            if isinstance(error, ValidationError):   # только имена полей, без содержания ответа
+                status = "; ".join(f"{'.'.join(map(str, e['loc']))}: {e['type']}" for e in error.errors()[:3])
             raise LLMError(f"GigaChat: {type(error).__name__} {status}".strip()) from None
         choice = result.choices[0]
         if choice.finish_reason == "blacklist":

@@ -4,7 +4,7 @@ from datetime import date, datetime
 
 import openpyxl
 
-from agent.extract.excel import column_of, read_excel
+from agent.extract.excel import column_of, read_excel, year_ago
 from agent.pipeline import detect_end
 
 
@@ -38,6 +38,16 @@ def test_balance_is_compared_with_december(tmp_path):
     header = [datetime(2025, 9, 30), datetime(2025, 12, 31), datetime(2026, 9, 30)]
     pages = book(tmp_path / "a.xlsx", "Отчет о финансовом положении", header, [["Запасы", 1, 10306, 10646]])
     assert "30 сентября 2026   31 декабря 2025" in pages[0].text and "Запасы    10 646    10 306" in pages[0].text
+
+
+def test_same_date_last_year_is_kept_apart(tmp_path):
+    header = [datetime(2025, 9, 30), datetime(2025, 12, 31), datetime(2026, 9, 30)]
+    pages = book(tmp_path / "a.xlsx", "Отчет о финансовом положении", header, [["АКТИВЫ"], ["Запасы", 1000.4, 10306, 10646.6], ["Новая статья", None, None, 5]])
+    [(place, pair)] = year_ago(tmp_path / "a.xlsx").items()
+    assert pages[0].text.splitlines()[place[1]].startswith("Запасы") and (place[0], pair) == (2, (10647, 1000))
+    # годовая таблица и таблица без такой колонки: та же дата — уже 31 декабря или её нет
+    book(tmp_path / "b.xlsx", "Отчет о финансовом положении", [datetime(2024, 12, 31), datetime(2025, 12, 31)], [["Запасы", 1, 2]])
+    assert year_ago(tmp_path / "b.xlsx") == {}
 
 
 def test_period_headers():

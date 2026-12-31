@@ -43,6 +43,7 @@ def _parse_feed(content: bytes, sources: set[str]) -> list[Article]:
         if source not in sources:
             continue
         title = re.sub(rf"\s+-\s+{re.escape(source)}$", "", item.findtext("title") or "")
+        title = re.sub(r"\s+[–—|-]\s+(?:Главные н|Последние н|Н)овости\b[^–—|]*$", "", title)   # название раздела сайта
         title = re.sub(r"\s+\d{2}\.\d{2}\.\d{4}$", "", title)
         found.append(Article(title, source, parsedate_to_datetime(item.findtext("pubDate")).date(), item.findtext("link")))
     return found

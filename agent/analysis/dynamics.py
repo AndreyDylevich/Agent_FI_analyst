@@ -155,7 +155,8 @@ def margins(engine: Engine, period: Period) -> list[Point]:
     profit = _growth(value(engine, "ebitda", period), value(engine, "ebitda", before_period))
     if None not in (sales, profit) and abs(profit - sales) >= PACE:
         better = profit > sales
-        why = (f"расходы росли {'медленнее' if better else 'быстрее'} выручки" if sales >= 0 else
+        why = ("прибыль росла быстрее продаж — расходы росли медленнее выручки или помогли разовые доходы" if better and sales >= 0 else
+               "расходы росли быстрее выручки" if sales >= 0 else
                "расходы сократились сильнее выручки" if better else "расходы сократились слабее выручки")
         points.append(Point("margin", GOOD if better else BAD, f"EBITDA {_moved(profit)}, выручка {_moved(sales)}: {why}."))
     now, before = value(engine, "net_profit", period), value(engine, "net_profit", before_period)
@@ -268,6 +269,12 @@ def debt(engine: Engine, period: Period, leases_matter: bool) -> list[Point]:
     points, order = [], ("net_debt_to_ebitda", "net_debt_incl_leases_to_ebitda")
     now, base = value(engine, "net_debt", period), base_date(engine, period)
     before = value(engine, "net_debt", base)
+    if now is None and None not in (whole := [value(engine, "total_debt", p) for p in (period, base)]):   # остаток денег не раскрыт
+        percent, word = change_percent(*whole), "вырос" if whole[0] > whole[1] else "снизился"
+        since = "за год" if base.end == period.shift_years(-1).end else f"с {base.end:%d.%m.%Y}"
+        points.append(Point("debt", BAD if whole[0] > whole[1] else GOOD, f"Долг (кредиты, займы, облигации) на {period.end:%d.%m.%Y} — {bln(whole[0])} ₽: {since} {word} на {bln(abs(whole[0] - whole[1]))} ₽"
+                            f"{f' ({signed(percent, chr(37))})' if percent is not None else ''}. Остаток денег компания не раскрыла, поэтому чистый долг не посчитать.", True,
+                            f"долг {word} {since} на {bln(abs(whole[0] - whole[1]))} ₽, до {bln(whole[0])} ₽"))
     if None not in (now, before):
         percent = change_percent(now, before)
         word = "вырос" if now > before else "снизился"
@@ -293,8 +300,11 @@ def debt(engine: Engine, period: Period, leases_matter: bool) -> list[Point]:
     if len(cover) >= 3:
         first, last = min(cover), max(cover)
         worse = cover[last] < cover[first]
+        fresh = value(engine, "ebitda_interest_coverage", period) if period.kind != "FY" else None   # за 12 месяцев до отчётной даты
+        turned = fresh is not None and (fresh > cover[last]) == worse and abs(fresh - cover[last]) >= Decimal("0.5")
         points.append(Point("debt", BAD if worse else GOOD, f"EBITDA к процентным расходам: {ratio(cover[first], 'x')} в {first} году и {ratio(cover[last], 'x')} в {last}. "
-                            f"Проценты {'забирают всё большую' if worse else 'забирают меньшую'} часть заработанного.",
+                            + (f"За 12 месяцев до {period.end:%d.%m.%Y} — {ratio(fresh, 'x')}: платить проценты {'снова легче' if worse else 'снова труднее'}." if turned else
+                               f"Проценты забирают {'всё большую' if worse else 'меньшую'} часть заработанного."),
                             short=f"EBITDA к процентам: {ratio(cover[first], 'x')} в {first} году, {ratio(cover[last], 'x')} в {last}"))
     return points
 

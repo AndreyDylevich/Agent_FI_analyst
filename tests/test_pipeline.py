@@ -10,13 +10,14 @@ from agent import db, pipeline
 from agent.checks import accounting
 from agent.extract.pdf_text import Page
 from agent.extract.statements import Extracted
-from agent.pipeline import Report, detect_end, detect_unit, run_checks, save
+from agent.pipeline import Report, detect_end, detect_unit, run_checks, save, named_depreciation, undivided
 
 
 @pytest.mark.parametrize("text,expected", [
     ("за шесть месяцев, закончившихся 30 июня 2026 года", date(2026, 6, 30)),
     ("Консолидированная отчетность за 2025 год и заключение от 5 марта 2026; на 31 декабря 2025 года", date(2025, 12, 31)),
     ("за год, закончившийся 31 декабря 2025 года", date(2025, 12, 31)),
+    ("for the years ended 31 December 2023, 31 December 2022", date(2023, 12, 31)),
 ])
 def test_detect_end(text, expected):
     assert detect_end([Page(1, text)]) == expected
@@ -24,6 +25,8 @@ def test_detect_end(text, expected):
 
 def test_unit_must_be_unambiguous():
     assert detect_unit([Page(1, "(в миллионах российских рублей)")]) == "млн руб."
+    assert detect_unit([Page(1, "(8 миллионах российских рублей")]) == "млн руб."   # предлог искажён на скане
+    assert detect_unit([Page(1, "(expressed in millions of Russian Roubles)")]) == "млн руб."
     with pytest.raises(ValueError):
         detect_unit([Page(1, "в миллионах и в тысячах")])
 
@@ -55,6 +58,35 @@ def test_saved_periods_signs_and_sections(tmp_path):
     paid = rows["interest_paid", "2026-06-30"]
     assert paid["value"] == "-7" and paid["value_norm"] == "7000000"       # как в отчёте и нормализовано
     assert paid["cash_flow_section"] == "operating"                         # строка выше итога CFO
+
+
+def test_depreciation_that_names_its_parts_beats_the_wide_one(tmp_path):
+    """В ОДДС «амортизация внеоборотных активов» вместе с контентом; для EBITDA нужна строка с основными средствами, НМА и арендой."""
+    note = "\n".join(["                                  Три месяца              Шесть месяцев", "                               2026       2025         2026       2025",
+                      "Aмортизация основных средств,", "нематериальных активов и активов в форме", "прав пользования по аренде      (25)       (19)         (49)       (37)", "Расходы      7   7   9   9"])
+    report = make(tmp_path)
+    wide = Extracted("d_and_a", 7, "Амортизация внеоборотных активов", D(58), D(45), 3)
+    report.rows["d_and_a"] = wide
+    better = named_depreciation(report, [Page(12, note)])["d_and_a"]
+    assert (better.current, better.previous, better.page) == (49, 37, 12) and better.label.endswith("прав пользования")
+    other = note.replace("(49)", "(48)")
+    assert named_depreciation(report, [Page(12, note), Page(18, other)]) == {}   # две разные суммы — не выбираем
+    report.rows["d_and_a"] = Extracted("d_and_a", 7, wide.label, D(40), D(45), 3)
+    assert named_depreciation(report, [Page(12, note)]) == {}                    # часть не может быть больше целого
+    report.rows["d_and_a"] = Extracted("d_and_a", 7, "Амортизация", D(58), D(45), 3)
+    assert named_depreciation(report, [Page(12, note)]) == {}                    # обычную строку не трогаем
+
+
+def test_balance_of_same_date_last_year_is_checked_and_saved(tmp_path):
+    """В таблицах Excel бывает баланс на ту же дату прошлого года: с ним и сравниваются остатки."""
+    for total, status in ((60, "проверено_авто"), (65, "расхождение")):
+        report = make(tmp_path)
+        report.year_ago = {"non_current_assets": D(45), "current_assets": D(15), "total_assets": D(total), "inventories": D(8)}
+        report.checks = run_checks(report)
+        rows, _ = stored(tmp_path, report)
+        assert (rows["total_assets", "2025-06-30"]["value"], rows["total_assets", "2025-06-30"]["check_status"]) == (str(total), status)
+        assert rows["total_assets", "2025-12-31"]["value"] == "100" and rows["cfo", "2025-06-30"]["value"] == "50" and len(rows) == 14 + 4
+        (tmp_path / "t.db").unlink()
 
 
 def test_dash_means_there_was_nothing(tmp_path):
@@ -118,3 +150,33 @@ def test_restated_value_replaces_old_and_history_is_kept(tmp_path):
     now = {(r["item_id"], r["value"]) for r in conn.execute("SELECT item_id, value FROM source_values_current")}
     assert now == {("revenue", "150"), ("cfo", "101"), ("net_profit", "100"), ("cfi", "100")}
     assert conn.execute("SELECT count(*) FROM source_values").fetchone()[0] == 8
+
+
+@pytest.mark.parametrize("title,accepted", [
+    ("Раскрываемая промежуточная сокращенная консолидированная финансовая отчетность", True),
+    ("Промежуточная сокращенная консолидированная финансовая отчетность", False)])
+def test_cash_flow_may_be_absent_only_in_abbreviated_report(tmp_path, monkeypatch, title, accepted):
+    numbers = "\n".join(f"Строка {i}     {i} 000     {i} 111" for i in range(1, 8))
+    pages = [Page(1, f"{title} за шесть месяцев, закончившихся 30 июня 2026 года"),
+             Page(2, f"Отчет о финансовом положении (в миллионах рублей)\n{numbers}"), Page(3, f"Отчет о прибылях или убытках\n{numbers}")]
+    monkeypatch.setattr(pipeline, "read_pdf", lambda path: pages)
+    monkeypatch.setattr(pipeline, "extract", lambda *_, **__: ([], [], 0))
+    if accepted:
+        assert pipeline.process(tmp_path / "a.pdf", None).kind == "H1"
+    else:
+        with pytest.raises(ValueError, match="cash_flow"):
+            pipeline.process(tmp_path / "a.pdf", None)
+
+
+def test_equity_is_undivided_only_when_nothing_says_otherwise(tmp_path):
+    """Других владельцев в форме нет — весь капитал и вся прибыль принадлежат акционерам."""
+    report = make(tmp_path)
+    report.rows |= {k: Extracted(k, 5, k, D(v), D(v), 9) for k, v in (("equity_total", "40"), ("net_profit", "12"))}
+    forms = {"balance": [Page(5, "Итого капитал 40 40")], "income": [Page(6, "Чистая прибыль 12 12")]}
+    found = undivided(report, forms)
+    assert (found["equity_parent"].current, found["net_profit_parent"].current) == (40, 12) and found["equity_parent"].item_id == "equity_parent"
+    assert undivided(report, forms | {"balance": [Page(5, "Неконтролирующие доли участия 1 1 Итого капитал 40 40")]}).keys() == {"net_profit_parent"}
+    report.path = report.path.with_suffix(".xlsx")   # таблицы компании сокращены: о прибыли судить нельзя
+    assert undivided(report, forms).keys() == {"equity_parent"}
+    report.rows["equity_parent"] = report.rows["equity_total"]
+    assert undivided(report, forms) == {}            # строка в отчёте есть — берём её

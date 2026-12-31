@@ -52,6 +52,25 @@ def bridge(engine: Engine, kind: str, period: Period) -> Bridge | None:
     return Bridge(kind, name, period, (stock, start), tuple(m for m in moves if m[2] is not None), end)
 
 
+def _debt_point(load: Bridge, deposits: Decimal) -> Point | None:
+    """deposits — насколько за период изменились краткосрочные вложения. В чистый долг они не входят, поэтому вклад, вернувшийся
+    на счета, снижает долг, а новый — увеличивает. Объяснение вложениями вычитается из необъяснённого остатка."""
+    limit, rest, extra = load.start[1] * NOTABLE_DEBT, load.other, ""
+    if abs(rest) < limit:
+        return None
+    if deposits * rest > 0 and abs(deposits) >= limit:
+        extra = (f"Краткосрочные вложения уменьшились на {bln(-deposits)} ₽: эти деньги вернулись на счета и снизили чистый долг. " if deposits < 0 else
+                 f"В краткосрочные вложения ушло {bln(deposits)} ₽: это тоже деньги компании, но в чистом долге они не вычитаются. ")
+        rest -= deposits
+        if abs(rest) < limit:
+            return None   # вложения объяснили почти всё
+    way = "вырос" if rest > 0 else "снизился"
+    return Point("debt", ASK, f"Чистый долг за {period_name(load.period)}: было {bln(load.start[1])} ₽, стало {bln(load.end)} ₽. Денежный поток и дивиденды объясняют не всё. {extra}"
+                 f"Ещё на {bln(abs(rest))} ₽ долг {way} по другим причинам. Обычно это покупка или продажа компаний, выкуп своих акций, обмен долга на акции, "
+                 "начисленные, но не уплаченные проценты или курс валют.", False,
+                 f"почему чистый долг {way} ещё на {bln(abs(rest))} ₽ сверх денежного потока за {period_name(load.period)}?")
+
+
 def points(engine: Engine, period: Period, *, bank: bool) -> list[Point]:
     """Крупные изменения капитала и долга, которых не объясняют прибыль и денежный поток."""
     found = []
@@ -65,10 +84,8 @@ def points(engine: Engine, period: Period, *, bank: bool) -> list[Point]:
                                "причина — в отчёте об изменениях капитала.", False,
                                f"за счёт чего капитал {way} на {bln(abs(equity.other))} ₽ сверх прибыли и дивидендов за {period_name(p)}?"))
         load = None if bank else bridge(engine, "debt", p)   # у группы с банком поток состоит в основном из вкладов клиентов
-        if load and load.start[1] > 0 and abs(load.other) >= load.start[1] * NOTABLE_DEBT:
-            way = "вырос" if load.other > 0 else "снизился"
-            found.append(Point("debt", ASK, f"Чистый долг за {period_name(p)}: было {bln(load.start[1])} ₽, стало {bln(load.end)} ₽. Денежный поток и дивиденды объясняют не всё: "
-                               f"ещё на {bln(abs(load.other))} ₽ долг {way} по другим причинам. Обычно это покупка или продажа компаний, обмен долга на акции, "
-                               "начисленные, но не уплаченные проценты или курс валют.", False,
-                               f"почему чистый долг {way} ещё на {bln(abs(load.other))} ₽ сверх денежного потока за {period_name(p)}?"))
+        if load and load.start[1] > 0:
+            placed = [value(engine, "short_term_investments", when) for when in (fiscal(p.end.year - 1), p)]
+            if point := _debt_point(load, Decimal(0) if None in placed else placed[1] - placed[0]):
+                found.append(point)
     return found

@@ -65,3 +65,13 @@ def test_latest_document_wins_and_nothing_is_doubled(tmp_path):
     [alert] = disclosures.current(conn, 1, "2026-09-30")
     assert alert.quote == "новое" and alert.source == ("Отчёт МСФО за 1 полугодие 2026, стр. 7", "https://a.example/3.pdf#page=7")
     assert [a.quote for a in disclosures.current(conn, 1, "2025-12-31")] == ["старое"]
+
+
+def test_opinion_reason_may_stand_on_the_next_page():
+    """Заголовок раздела внизу одной страницы, причина — на следующей; ссылка ведёт туда, где причина."""
+    first = Page(4, "Основание для выражения вывода с оговоркой Мы провели обзорную проверку в соответствии с международным стандартом обзорных проверок. 4")
+    second = Page(5, "Нам не удалось получить достаточные доказательства в отношении стороны, обладающей конечным контролем. Прочие сведения.")
+    [found] = disclosures.find([first, second])
+    assert (found.signal, found.page) == ("modified_audit_opinion", 5) and found.quote.startswith("Нам не удалось получить")
+    [alone] = disclosures.find([first])
+    assert alone.page == 4 and alone.quote.startswith("Мы провели обзорную проверку")

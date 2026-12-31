@@ -5,7 +5,7 @@ from decimal import Decimal as D
 import pytest
 
 from agent.config import line_items
-from agent.extract.llm import Answer
+from agent.extract.llm import Answer, LLMBlocked, LLMError
 from agent.extract.pdf_text import Page
 from agent.extract.statements import Extracted, Rejected, extract, fix_tax_sign, parse_number, verify
 
@@ -80,6 +80,26 @@ def test_wrong_answer_is_retried_once():
     assert provider.calls == 2 and tokens == 20
 
 
+def test_unanswered_long_question_is_split():
+    """Модель стабильно отдаёт пустой ответ на весь список — статьи спрашиваются двумя частями. Фильтр содержания так не обойти."""
+    right = dict(item_id="debt_long_term", page=6, label="Кредиты и займы", current="27 240", previous="45 076")
+
+    class Silent(FakeProvider):
+        def ask_json(self, system, text, schema):
+            wanted = schema["properties"]["rows"]["items"]["properties"]["item_id"]["enum"]
+            asked.append(len(wanted))
+            if error is LLMBlocked or len(wanted) > 10 and len(asked) == 1:
+                raise error("нет ответа")
+            return Answer({"rows": [right] if "debt_long_term" in wanted else []}, 10)
+    asked, error = [], LLMError
+    rows, _, _ = extract("balance", [BALANCE], Silent())
+    assert [r.current for r in rows] == [D("27240")] and asked[1] + asked[2] == asked[0]
+    asked, error = [], LLMBlocked
+    with pytest.raises(LLMBlocked):
+        extract("balance", [BALANCE], Silent())
+    assert len(asked) == 1
+
+
 def test_combined_capex_and_mixed_impairment():
     page = Page(8, "Приобретение основных средств и нематериальных активов   (1 840)   (2 863)\n"
                    "Убыток от обесценения и другие расходы   (700)   (5 574)\n")
@@ -120,3 +140,13 @@ def test_net_profit_is_not_total_comprehensive_income():
     rows = {r.item_id: r for r in extract("income", [page], provider)[0]}
     assert rows["net_profit"].previous == D("-25159")
     assert rows["income_tax"].current == D("-11771") and rows["income_tax"].previous == D("-8527")
+
+
+@pytest.mark.parametrize("item_id,label,fits", [
+    ("d_and_a", "Корректировки к прибыли до налога на прибыль", False), ("d_and_a", "Износ, истощение и амортизация", True),
+    ("operating_profit", "Прибыль до налогообложения", False), ("operating_profit", "Прибыль от операционной деятельности", True),
+    ("inventories", "Запасы и прочие оборотные активы", False), ("inventories", "Запасы", True)])
+def test_similar_rows_are_not_confused(item_id, label, fits):
+    page = Page(1, f"Оборотные активы\n{label}      463 248      405 585")
+    row = dict(item_id=item_id, page=1, label=label, current="463 248", previous="405 585")
+    assert isinstance(verify(row, {1: page}, line_items()), Extracted) == fits

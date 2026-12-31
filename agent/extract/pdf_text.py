@@ -60,7 +60,20 @@ def read_pdf(path: Path, limit: int | None = None) -> list[Page]:
         scanned += [n for n, text in texts.items() if n not in scanned and _cyrillic(text) < 0.3]
     with ThreadPoolExecutor(max_workers=4) as pool:   # распознавание долгое — по 4 страницы сразу
         recognized = dict(zip(scanned, pool.map(lambda n: ocr(path, n), scanned)))
-    return [Page(n, recognized.get(n, text), ocr=n in recognized) for n, text in texts.items()]
+    return [Page(n, tidy(recognized.get(n, text), scan=n in recognized), ocr=n in recognized) for n, text in texts.items()]
+
+
+def tidy(text: str, *, scan: bool = False) -> str:
+    """Разделитель тысяч бывает апострофом: «816'587» → «816 587», дальше все числа читаются одинаково."""
+    return re.sub(r"(?<=\d)['’‘`´](?=\d{3}(?!\d))", " ", _glued(text) if scan else text)
+
+
+def _glued(text: str) -> str:
+    """Скан: распознавание теряет или добавляет пробел внутри числа. Исправляется, только если прочитать можно одним способом:
+    «1925 482» → «1 925 482» (в первой группе не бывает четырёх цифр), «1 925.482» → «1 925 482», «828'67 1» → «828'671» (после апострофа всегда три цифры)."""
+    text = re.sub(r"(?<![\w.,'’])(?<!\d )(\d)(\d{3}) (\d{3})(?= \d{3}(?!\d)|\)|\s{2}|\s*$)", r"\1 \2 \3", text, flags=re.M)
+    text = re.sub(r"(?<=\d \d{3})[.,](?=\d{3}(?:\)|\s{2}|\s*$))", " ", text, flags=re.M)
+    return re.sub(r"(?<=\d)(['’‘`´])(\d) ?(\d) ?(\d)(?=\)|\s{2}|\s*$)", r"\1\2\3\4", text, flags=re.M)
 
 
 def _cyrillic(text: str) -> float:
@@ -83,12 +96,27 @@ NOTE_INTEREST = r"процентны[йе]\s+расход|расходы по п
 NOT_A_FORM = r"содержание|примечания к|заключение|notes to|table of contents"
 
 
+def _head(page: Page) -> str:
+    """Начало страницы. На скане логотип попадает внутрь заголовка («отчет о Х5 финансовом положении»), поэтому обрывки
+    короче четырёх букв, кроме предлогов и союзов, отбрасываются."""
+    text = flat(page.text)[:400]
+    small = {"о", "об", "и", "или", "к", "за", "по", "на", "of", "or", "and", "to"}
+    return " ".join(w for w in text.split() if len(w) > 3 or w in small) if page.ocr else text
+
+
+def _interest_rows(page: Page) -> bool:
+    """Рядом стоят две строки таблицы: проценты по кредитам и проценты по аренде. Заголовок примечания при этом бывает любым."""
+    rows = [flat(line) for line in page.text.splitlines() if re.search(r"\s{2,}\(?\d[\d ,]*\)?\s*$", line)]
+    loans = [i for i, r in enumerate(rows) if re.match(r"(?:процент|расходы в виде процент|interest).{0,40}(?:кредит|займ|заем|облигац|долгов|loans|borrowings)", r)]
+    return any(re.match(r"(?:процент|расходы в виде процент|interest).{0,40}(?:аренд|lease)", r) for i in loans for r in rows[i + 1:i + 4])
+
+
 def find_pages(pages: list[Page]) -> dict[str, list[Page]]:
     """Основные формы — по заголовку вверху страницы; примечание о процентах — по содержанию."""
     found: dict[str, list[Page]] = {name: [] for name in (*FORMS, "note_interest")}
     reserve = []   # примечания, где есть строка с процентами по аренде, но нет процентных доходов
     for page in pages:
-        head, body = flat(page.text)[:400], flat(page.text)
+        head, body = _head(page), flat(page.text)
         if not re.search(NOT_A_FORM, head):
             for name, pattern in FORMS.items():
                 # в части PDF слова разорваны пробелами («ОТ ЧЕТ О ПРИБЫЛЯХ»), поэтому сравниваем и без пробелов
@@ -104,6 +132,8 @@ def find_pages(pages: list[Page]) -> dict[str, list[Page]]:
             elif (re.search(NOTE_INTEREST, body) and re.search(r"финансовые расходы|finance costs", body)
                   and any(re.search(r"аренд|lease", flat(line)) and re.search(r"\s{2,}\(?\d[\d ,]*\)?\s*$", line)
                           for line in page.text.splitlines())):
+                reserve.append(page)
+            elif _interest_rows(page):
                 reserve.append(page)
     found["note_interest"] = (found["note_interest"] or reserve)[:3]
     return found

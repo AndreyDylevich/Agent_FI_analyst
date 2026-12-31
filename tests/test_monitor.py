@@ -1,12 +1,13 @@
 """Мониторинг без сети: страницы, файлы, модель и Telegram подменены."""
 
+import time
 from datetime import date
 
 import pytest
 
 from agent import db, monitor
 from agent.sources import ir_pages
-from agent.sources.ir_pages import Link, SourceError, kind_of, links
+from agent.sources.ir_pages import BLANK, Link, SourceError, kind_of, links
 
 PAGE = {"url": "https://a.example/ir", "allowed_hosts": ["a.example"]}
 COMPANY = {"name": "Альфа", "ir_pages": [PAGE]}
@@ -129,6 +130,7 @@ def test_links_are_read_from_any_markup():
     ("Databook", "a.xlsx", "databook"), ("Презентация", "МТС 3 кв. 2026.pdf", None),
     ("Пресс-релиз", "МТС 3 кв. 2026 Пресс-релиз.pdf", "release"),
     ("Компания публикует операционные и финансовые результаты за 9 месяцев 2025 г.", "a.pdf", "release"),
+    ("31 августа 2026 Финансовая отчетность в российских рублях", "a.pdf", "ifrs"), ("ESG-данные", "esg_databook_2025.xlsx", None),
     ("Итоги производственной деятельности за 9М 2026", "", None)])
 def test_document_kind(title, name, kind):
     assert kind_of(Link(f"https://a.example/{name}", title)) == kind
@@ -142,3 +144,33 @@ def test_download_refuses_foreign_host(monkeypatch):
     monkeypatch.setattr(ir_pages.requests, "get", lambda *_, **__: Answer())
     with pytest.raises(SourceError):
         ir_pages.download("https://a.example/a.pdf", ["a.example"])
+
+
+def test_empty_caption_is_taken_from_the_text_before():
+    """«Скачать PDF»: название документа стоит в соседней ячейке. Шапка таблицы и соседняя ссылка в него не попадают."""
+    page = ('<table><thead><tr><td>Название</td><td>Презентация</td></tr></thead><tr><td>Консолидированная финансовая отчетность за 2025 г.</td>'
+            '<td><a href="/a.pdf">Скачать pdf, 1.4 МБ</a></td><td><a href="/b.pdf">Скачать pdf</a></td></tr></table>'
+            '<div><span>31 августа 2026</span> Финансовая отчетность (USD) <a href="/c.pdf">Скачать</a></div>')
+    found = {l.url[-5:]: (l.title, kind_of(l)) for l in links(page, "https://a.example/ir/")}
+    assert found["a.pdf"] == ("Консолидированная финансовая отчетность за 2025 г. Скачать pdf, 1.4 МБ", "ifrs")
+    assert found["b.pdf"][1] is None and found["c.pdf"][1] is None
+
+
+def test_real_caption_wins_over_borrowed_one():
+    page = ('<p>Операционные результаты за 3 кв. 2026 г.</p><a href="/x.pdf">Скачать</a>'
+            '<p>Другой блок</p><a href="/x.pdf">Пресс-релиз pdf, 703 КБ</a>')
+    assert [l.title for l in links(page, "https://a.example/")] == ["Пресс-релиз pdf, 703 КБ"]
+
+
+def test_release_without_period_takes_it_from_heading():
+    page = ('<div>2026 год<br>6 месяцев</div><a href="/r.php?id=1" title="Пресс-релиз"></a>'
+            '<div>2025 год<br>12 месяцев и 4 квартал</div><a href="/r.php?id=2" title="Пресс-релиз"></a><a href="/q3_2026.pdf">Пресс-релиз</a>')
+    assert [l.title for l in links(page, "https://a.example/")] == [
+        "Пресс-релиз (2026 год 6 месяцев)", "Пресс-релиз (2025 год 12 месяцев и 4 квартал)", "Пресс-релиз"]
+
+
+def test_caption_check_does_not_hang_on_long_numbers():
+    """Страница чужая: подпись из сотни цифр не должна останавливать проверку."""
+    started = time.monotonic()
+    assert not BLANK.fullmatch("1" * 300 + " компания") and BLANK.fullmatch("Скачать PDF, 1,4 МБ")
+    assert time.monotonic() - started < 1

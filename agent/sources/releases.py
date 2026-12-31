@@ -32,6 +32,8 @@ def matches(link: Link, period: Period) -> bool:
     """Релиз о нужном периоде нужного года. Дата публикации в подписи («30.04.2026») годом отчёта не считается."""
     name = Path(unquote(urlsplit(link.url).path)).name
     text = re.sub(r"\d{2}\.\d{2}\.\d{4}", " ", f"{link.title} {name}").lower().replace("ё", "е")
+    text = re.sub(rf"(?!3[01] (?:марта|июня|сентября|декабря))\b\d{{1,2}} (?:{'|'.join(MONTHS)}) 20\d\d", " ", text)   # «31 августа 2026»
+    text = re.sub(r"(?<![a-zа-я\d])([1-4]q|q[1-4]_?)(\d\d)(?!\d)", r"\1 20\2", text)   # «2q26» → «2q 2026»
     if str(period.end.year) not in re.findall(r"20\d\d", text):
         return False
     return bool(re.search(TITLES[period.kind], text)) and not any(

@@ -13,17 +13,21 @@ from agent.checks import accounting
 from agent import db
 from agent.config import is_stock, line_items
 from agent.extract.llm import LLMError, Provider
-from agent.extract.excel import read_excel
+from agent.extract.excel import read_excel, year_ago
 from agent.extract.layout import NUMBER, label_totals, two_columns
-from agent.extract.pdf_text import Page, find_pages, flat, ocr, read_pdf
-from agent.extract.statements import ROW_END, Extracted, Rejected, extract, parse_number
+from agent.extract.pdf_text import NOTE_INTEREST, Page, find_pages, flat, ocr, read_pdf, tidy
+from agent.extract.statements import DEPRECIATION, ROW_END, Extracted, Rejected, extract, parse_number
 from agent.metrics.data import normalize_money
 
-MONTHS = {"марта": 3, "июня": 6, "сентября": 9, "декабря": 12}
+MONTHS = {"марта": 3, "июня": 6, "сентября": 9, "декабря": 12, "march": 3, "june": 6, "september": 9, "december": 12}
 KINDS = {3: "Q1", 6: "H1", 9: "9M", 12: "FY"}
 LAST_DAY = {3: 31, 6: 30, 9: 30, 12: 31}
-UNITS = {r"в тысячах|тыс\.? ?руб": "тыс. руб.", r"в миллионах|млн\.? ?руб": "млн руб."}
-FOREIGN = r"(?:в тысячах|в миллионах|тыс\.?|млн\.?) (?:долл|евро|юан)"
+# предлог не проверяем: на скане «(в миллионах» читается как «(8 миллионах»
+UNITS = {r"тысячах|тыс\.? ?руб|thousands of (?:russian )?rou?bles": "тыс. руб.", r"миллионах|млн\.? ?руб|millions of (?:russian )?rou?bles": "млн руб."}
+FOREIGN = r"(?:тысячах|миллионах|тыс\.?|млн\.?) (?:долл|евро|юан)|(?:thousands|millions) of (?:us |u\.s\. )?(?:dollar|euro|yuan)"
+# сокращённая версия отчёта для публикации: часть форм и строк компания вправе не показывать
+DISCLOSED = r"раскрываем\w+ (?:[\w-]+ ){0,3}консолидированн\w+ (?:[\w-]+ ){0,3}финансов\w+ отчетност"
+WIDE_DEPRECIATION = r"внеоборотных активов"   # вместе с контентом и прочим, что в EBITDA не прибавляется
 RETRY_DPI = 400   # повторное распознавание страницы скана, если равенство не сошлось
 
 
@@ -53,6 +57,7 @@ class Report:
     drivers: list[Driver] = field(default_factory=list)
     findings: list[disclosures.Finding] = field(default_factory=list)   # тревожные места в тексте
     pages: list[Page] = field(default_factory=list)   # текст отчёта: по нему ищутся сегменты и описание бизнеса
+    year_ago: dict[str, Decimal] = field(default_factory=dict)   # остатки на ту же дату прошлого года: есть только в таблицах Excel
 
     @property
     def kind(self) -> str:
@@ -66,7 +71,7 @@ class Report:
 def detect_end(pages: list[Page]) -> date:
     """Отчётная дата — первая полная дата конца квартала в начале документа либо «за 2025 год»."""
     text = flat(" ".join(p.text for p in pages[:6]))
-    dated = re.search(r"(30|31) (марта|июня|сентября|декабря) (20\d{2})", text)
+    dated = re.search(rf"(30|31) ({'|'.join(MONTHS)}) (20\d{{2}})", text)
     yearly = re.search(r"за (20\d{2}) год", text)
     if yearly and (not dated or yearly.start() < dated.start()):
         return date(int(yearly[1]), 12, 31)
@@ -95,7 +100,8 @@ def process(path: Path, provider: Provider) -> Report:
     end = detect_end(pages)
     forms = find_pages(pages)
     empty = [name for name in ("balance", "income", "cash_flow") if not forms[name]]
-    if empty:
+    # отчёта о движении денег может не быть только в сокращённой версии; иначе это ошибка чтения
+    if empty and not (empty == ["cash_flow"] and re.search(DISCLOSED, flat(" ".join(p.text for p in pages)))):
         raise ValueError(f"Не найдены формы: {', '.join(empty)}")
     forms = {name: prepare(name, group, end) for name, group in forms.items()}
     report = Report(path, end, detect_unit(forms["balance"]), {}, [], ocr=any(p.ocr for group in forms.values() for p in group))
@@ -109,25 +115,75 @@ def process(path: Path, provider: Provider) -> Report:
         report.rows |= {r.item_id: r for r in rows}
         report.rejected += rejected
         report.tokens += tokens
-    if "interest_expense" not in report.rows:
-        # итог в примечании бывает без подписи; та же сумма часто есть в корректировках ОДДС
+    # итог процентов в примечании бывает без подписи, но та же сумма часто есть в корректировках ОДДС;
+    # амортизация в сокращённых отчётах стоит не в ОДДС, а отдельной строкой в отчёте о прибылях
+    for item_id, source, words in (("interest_expense", "cash_flow", NOTE_INTEREST), ("d_and_a", "income", DEPRECIATION)):
+        if item_id in report.rows or not any(re.search(words, flat(p.text)) for p in forms[source]):
+            continue
         try:
-            rows, _, tokens = extract("cash_flow", forms["cash_flow"], provider, only={"interest_expense"})
+            rows, _, tokens = extract(source, forms[source], provider, only={item_id})
         except LLMError:
             rows, tokens = [], 0   # вопрос дополнительный: его сбой не должен останавливать отчёт
         report.rows |= {r.item_id: r for r in rows}
         report.tokens += tokens
+    report.rows |= named_depreciation(report, pages) | undivided(report, forms)
     if "interest_expense" not in report.rows and {"interest_expense_loans", "lease_interest_expense"} <= report.rows.keys():
         report.notes.append("Общего итога процентных расходов в отчёте нет: взята сумма процентов по займам и по аренде")
     if not forms["note_interest"] and "lease_interest_expense" not in report.rows:
         report.notes.append("В кратких формах нет примечания о процентах по аренде: показатели, где они нужны, не посчитаны")
     report.findings, report.pages = [] if excel else disclosures.find(pages), pages
+    if excel:   # та же строка того же листа: число на отчётную дату обязано совпасть с уже прочитанным
+        past, items = year_ago(path), line_items()
+        report.year_ago = {k: past[place][1] for k, r in report.rows.items() if is_stock(items[k])
+                           and (place := (r.page, r.line)) in past and past[place][0] == (r.current or 0)}
     report.checks = run_checks(report)
     if report.ocr:
         reread(report, forms, provider)
     report.drivers = profit_drivers(report, forms["income"])
     report.notes += fx_in_operating_profit(report, forms["income"]) + mixed_impairment(report, forms["income"])
     return report
+
+
+def undivided(report: Report, forms: dict[str, list[Page]]) -> dict[str, Extracted]:
+    """В форме нет доли других владельцев — значит, «Итого капитал» целиком принадлежит акционерам, и чистая прибыль тоже.
+    Таблицы Excel сокращены: отсутствие строки о прибыли других владельцев там ничего не доказывает."""
+    found = {}
+    for whole, own, form in (("equity_total", "equity_parent", "balance"), ("net_profit", "net_profit_parent", "income")):
+        if own in report.rows or whole not in report.rows or form == "income" and report.path.suffix.lower() == ".xlsx":
+            continue
+        if not any(re.search(r"неконтролир|меньшинств|non-controlling|minorit", flat(p.text)) for p in forms[form]):
+            found[own] = replace(report.rows[whole], item_id=own)
+    return found
+
+
+def named_depreciation(report: Report, pages: list[Page]) -> dict[str, Extracted]:
+    """«Амортизация внеоборотных активов» в ОДДС бывает шире нужной: в ней и контент, и лицензии. В EBITDA прибавляется амортизация основных
+    средств, нематериальных активов и прав пользования, поэтому берём строку, где они названы, если она в отчёте одна и та же везде."""
+    row = report.rows.get("d_and_a")
+    if row is None or row.current is None or row.previous is None or not re.search(WIDE_DEPRECIATION, flat(row.label)) or "основных средств" in flat(row.label):
+        return {}
+    found: dict[tuple[Decimal, Decimal], Extracted] = {}
+    for page in pages:
+        if "пользовани" not in page.text or "мортизаци" not in page.text:
+            continue
+        lines = two_columns(page, report.end, strict=False).text.splitlines()
+        for index, line in enumerate(lines):
+            if not re.match(r"[аa]мортизация основных средств", flat(line)):   # первая буква бывает латинской
+                continue
+            block = lines[index:index + 4]
+            numbers = next((n for text in block if len(n := [parse_number(x) for x in NUMBER.findall(text)]) >= 2), [])
+            label = " ".join(NUMBER.sub(" ", " ".join(block)).split())
+            named = re.match(r".*?нематериальн.*?прав\w* пользовани\w*", label, re.I)
+            if named and len(numbers) == 2 and None not in numbers:
+                now, before = (abs(n) for n in numbers)
+                found.setdefault((now, before), Extracted("d_and_a", page.number, named[0], now, before, index))
+    if len(found) != 1:
+        return {}
+    [((now, before), better)] = found.items()
+    if not (0 < now <= abs(row.current) and 0 < before <= abs(row.previous)):
+        return {}
+    print(f"  амортизация: взята строка «{better.label}» ({now}), а не «{row.label}» ({abs(row.current)})", flush=True)
+    return {"d_and_a": better}
 
 
 def prepare(source: str, group: list[Page], end: date) -> list[Page]:
@@ -150,7 +206,7 @@ def reread(report: Report, forms: dict[str, list[Page]], provider: Provider) -> 
         group = [p for p in forms[source] if p.ocr]
         if not wrong or not group:
             continue
-        again = [replace(p, text=ocr(report.path, p.number, RETRY_DPI)) for p in group]
+        again = [replace(p, text=tidy(ocr(report.path, p.number, RETRY_DPI), scan=True)) for p in group]
         rows, _, tokens = extract(source, prepare(source, again, report.end), provider)
         report.tokens += tokens
         trial = replace(report, rows=report.rows | {r.item_id: r for r in rows})
@@ -248,7 +304,8 @@ def columns(report: Report) -> dict[str, dict[str, Decimal | None]]:
         return abs(value) if value is not None and items[item_id]["sign"] == "outflow" else value
 
     return {"current": {k: normal(k, r.current) for k, r in report.rows.items()},
-            "previous": {k: normal(k, r.previous) for k, r in report.rows.items()}}
+            "previous": {k: normal(k, r.previous) for k, r in report.rows.items()},
+            **({"year_ago": {k: normal(k, v) for k, v in report.year_ago.items()}} if report.year_ago else {})}
 
 
 def run_checks(report: Report) -> list[tuple[str, accounting.CheckResult]]:
@@ -298,18 +355,18 @@ def save(conn: sqlite3.Connection, company_id: int, report: Report, *, url: str,
             "period_type, status, source, local_path) VALUES (?, ?, ?, ?, 'ifrs', 'IFRS', ?, ?, ?, 'extracted', ?, ?)",
             (company_id, url, sha, report.path.name, str(start), str(report.end), report.kind, source,
              report.path.name)).lastrowid
-        for column in ("current", "previous"):
+        for column in ("current", "previous", "year_ago"):
             statuses = _statuses(report, column)
             shift = 0 if column == "current" else 1
             for item_id, row in report.rows.items():
-                value = getattr(row, column)
-                if value is None and place == "стр.":
+                value = report.year_ago.get(item_id) if column == "year_ago" else getattr(row, column)
+                if value is None and place == "стр." and column != "year_ago":
                     value = Decimal("0")   # строка в отчёте есть, а вместо числа прочерк: суммы за этот период не было
                 if value is None or item_id in ("cash_opening", "cash_closing"):
                     continue   # остатки ОДДС нужны только для проверки движения денег
                 if is_stock(items[item_id]):
                     # сравнительная колонка баланса — всегда 31 декабря прошлого года
-                    begin, end, kind = None, report.end if not shift else date(year - 1, 12, 31), None
+                    begin, end, kind = None, {"current": report.end, "previous": date(year - 1, 12, 31)}.get(column) or report.end.replace(year=year - 1), None
                 else:
                     begin, end, kind = start.replace(year=year - shift), report.end.replace(year=year - shift), report.kind
                 conn.execute(

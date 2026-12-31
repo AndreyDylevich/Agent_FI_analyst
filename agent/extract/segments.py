@@ -38,6 +38,7 @@ SCHEMA: dict[str, Any] = {
 }
 PROFIT = (r"ebitda|oibda", r"операционн\w+ (?:прибыль|убыток|результат)", r"прибыль|результат")   # что считать прибылью сегмента, по порядку
 WHOLE = r"(?:итого|всего|общая) .{0,20}выручк|выручк\w*,? (?:итого|всего)"
+APART = r"^проч|между сегмент|межсегмент|исключ|корректировк|нераспредел|корпоративн\w+ центр"   # не сегменты
 OUTSIDE = r"внешн|сторонн"   # выручка от внешних покупателей, без продаж между сегментами
 
 
@@ -125,6 +126,13 @@ def _stems(name: str) -> list[str]:
     return [w[:5] for w in re.findall(r"[а-яa-z]+", flat(name)) if len(w) > 3]
 
 
+def _spots(name: str, line: str) -> list[int]:
+    """Где в строке шапки стоит название или его начало, перенесённое по слогам: «Пере-» для «Перекрёсток»."""
+    low = line.lower().replace("ё", "е")
+    torn = [m.start() for m in re.finditer(r"([а-яa-z]{3,})-(?=\s|$)", low) if any(w.startswith(m[1]) for w in re.findall(r"[а-яa-z]+", flat(name)))]
+    return torn + [m.start() for s in _stems(name) for m in re.finditer(re.escape(s), low)]
+
+
 def _named(name: str, text: str) -> bool:
     stems = _stems(name)
     return bool(stems) and sum(s in text for s in stems) >= 0.6 * len(stems)
@@ -164,12 +172,13 @@ def _by_columns(text: str, parts: list[dict], revenue: Decimal) -> tuple[list[Se
     mixed, _, _, group = min(found, key=lambda f: f[:3])
     top, place = lines[max(0, group[0].line - 30):group[0].line], -1
     for i in own:   # названия в шапке стоят в том же порядке, что и числа
-        spots = sorted(m.start() for line in top for s in _stems(parts[i]["name"]) for m in re.finditer(re.escape(s), line.lower().replace("ё", "е")))
+        spots = sorted(s for line in top for s in _spots(parts[i]["name"], line))
         place = next((p for p in spots if p > place), None)
         if place is None:
             return None
     below = [r for r in good if r.line > group[-1].line]
-    profit, turnover = _profit(below), next((r for r in below if re.search(WHOLE, r.label)), None)
+    # итог всей выручки — тоже выручка группы; иначе это строка другой таблицы, например за прошлый год
+    profit, turnover = _profit(below), next((r for r in below if re.search(WHOLE, r.label) and _close(r.cells[whole[0]], revenue, len(own))), None)
     sold = {i: sum((r.cells[i] for r in group), Decimal(0)) for i in own}
     # строка не разделяет внешних покупателей и другие сегменты — значит, это и есть вся выручка
     whole_sold = turnover.cells if turnover else sold if mixed else None
@@ -209,15 +218,47 @@ def _by_rows(text: str, parts: list[dict], revenue: Decimal) -> tuple[list[Segme
     return None
 
 
+def by_blocks(pages: list[Page], column: str, revenue: Decimal) -> Table | None:
+    """Название сегмента отдельной строкой, под ним «Выручка» и прибыль. Модель не нужна: устройство видно по самим строкам."""
+    for page in pages:
+        blocks: list[dict] = []
+        heading, current, profit_name = "", None, ""
+        for line in page.text.splitlines():
+            cells, text = _split(re.sub(r"(?<=\d) +\)", ")", line), None), re.sub(r"(?<=\w) -(?=\w)", "-", " ".join(line.split())).strip(" :")
+            if cells is None:
+                heading = f"{heading} {text}" if heading and text[:1].islower() else text or heading
+                continue
+            label, numbers = flat(line[:cells[0][0]]), tuple(parse_number(c) or Decimal(0) for *_, c in cells)
+            if heading and label.startswith("выручк"):
+                blocks.append(current := {"name": heading, "revenue": numbers, "result": None})
+            elif heading or current is None:
+                current = None   # другая таблица или строка итогов без своего блока
+            elif current["result"] is None and re.search("|".join(PROFIT), label):
+                current["result"], profit_name = numbers, profit_name or _title(label)
+            heading = ""
+        width = len(blocks[0]["revenue"]) if blocks else 0
+        own = [b for b in blocks if not re.match("итого|всего", flat(b["name"]))]
+        if len(own) < 2 or any(len(b["revenue"]) != width or b["result"] and len(b["result"]) != width for b in blocks) or len({b["name"] for b in own}) != len(own):
+            continue
+        place = next((c for c in range(width) if _close(sum((b["revenue"][c] for b in own), Decimal(0)), revenue, len(own))), None)
+        if place is None:
+            continue
+        lines = [Segment(b["name"], b["revenue"][place], b["revenue"][place], b["result"][place] if b["result"] else None,
+                         bool(re.search(APART, flat(b["name"])))) for b in own]
+        if sum(not s.other for s in lines) >= 2:
+            return Table(column, page.number, profit_name, tuple(lines))
+    return None
+
+
 def read(pages: list[Page], shape: dict, column: str, revenue: Decimal) -> Table | None:
     """Числа одной таблицы по её устройству. None — что-то не сошлось."""
-    parts = [p | {"name": re.sub(r"\s+", " ", p["name"]).strip(" ,:;")} for p in shape["parts"]]
+    parts = [p | {"name": re.sub(r"\s+", " ", p["name"]).strip(" ,:;«»\"")} for p in shape["parts"]]
     if sum(p["kind"] == "segment" for p in parts) < 2 or len({p["name"] for p in parts}) != len(parts):
         return None
     for page in pages:   # модель иногда путает строки и столбцы, а суммы — нет: пробуем оба чтения
         found = _by_columns(page.text, parts, revenue) or _by_rows(page.text, parts, revenue)
         if found:
-            return Table(column, page.number, found[1], tuple(found[0]))
+            return Table(column, page.number, found[1], tuple(s for s in found[0] if not s.other or s.revenue or s.turnover or s.result))   # пустой столбец не нужен
     return None
 
 
@@ -263,7 +304,7 @@ def find(pages: list[Page], end: date, revenue: tuple[Decimal | None, Decimal | 
         group = pages_for(pages, amount) if amount else []
         if not group:
             continue
-        table = read(group, shape, column, amount) if shape else None   # обе таблицы обычно устроены одинаково
+        table = by_blocks(group, column, amount) or (read(group, shape, column, amount) if shape else None)   # обе таблицы обычно устроены одинаково
         for page in group if table is None else ():
             try:
                 table, answer, spent = _ask(page, column, amount, provider)

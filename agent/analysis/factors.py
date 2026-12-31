@@ -67,6 +67,10 @@ def from_report(change: Change, engine: Engine, period: Period, drivers: list[Dr
         # капитал меняется на прибыль или убыток периода: годится, только если они дают не меньше половины изменения
         if profit is not None and profit * delta > 0 and abs(profit) >= abs(delta) / 2:
             return f"{'прибыль' if profit > 0 else 'убыток'} за {'12 месяцев' if same else 'период'} {bln(abs(profit))} ₽"
+        # капитал уменьшают и дивиденды: называем их, если выплачено не меньше половины снижения
+        paid = engine._resolve("dividends_paid", PeriodRule.LTM if same else PeriodRule.FLOW, period).value
+        if delta < 0 and paid is not None and paid >= -delta / 2:
+            return f"дивиденды, выплаченные за {'12 месяцев' if same else 'период'}, — {bln(paid)} ₽" + (f", прибыль за это время — {bln(profit)} ₽" if profit is not None and profit > 0 else "")
     if change.metric in ("debt_long_term", "debt_short_term"):
         other = "debt_short_term" if change.metric == "debt_long_term" else "debt_long_term"
         now, before = engine._stock(other, period.end).value, engine._stock(other, base_date(engine, period).end).value

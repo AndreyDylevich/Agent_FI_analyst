@@ -95,6 +95,58 @@ def test_wrong_segments_are_rejected(change):
     assert segments.read([Page(1, COLUMNS)], {"layout": "columns", "parts": parts}, "current", revenue) is None
 
 
+TWO_YEARS = """
+                                                             Прочие
+Год, закончившийся                      «Пере-
+31 декабря 2025 года     «Пятёрка»      кресток»            сегменты         Корректировки           Итого
+Выручка
+ (Примечание 24)            700            300                 100                 −                 1 100
+31 декабря 2024 года     «Пятёрка»      кресток»            сегменты         Корректировки           Итого
+Выручка
+ (Примечание 24)            600            250                  50                 −                   900
+"""
+
+
+def test_name_torn_in_header_and_other_year_is_not_turnover():
+    shape = {"layout": "columns", "parts": [{"name": n, "kind": k} for n, k in (
+        ("Пятёрка", "segment"), ("Перекресток", "segment"), ("Прочие сегменты", "other"), ("Корректировки", "other"), ("Итого", "total"))]}
+    table = segments.read([Page(21, TWO_YEARS)], shape, "current", Decimal(1100))
+    # вся выручка — не строка таблицы за 2024 год; пустой столбец «Корректировки» не показываем
+    assert [(s.name, s.revenue, s.turnover) for s in table.segments] == [("Пятёрка", 700, 700), ("Перекресток", 300, 300), ("Прочие сегменты", 100, 100)]
+    assert [s.revenue for s in segments.read([Page(21, TWO_YEARS)], shape, "previous", Decimal(900)).segments] == [600, 250, 50]
+
+
+BLOCKS = """
+                                        Три месяца                 Шесть месяцев
+                                    2026        2025            2026          2025
+Поиск и портал:
+  Выручка                            300         250             700           600
+  Скорректированный показатель EBITDA   100          90             240           200
+Электронная коммерция
+  Выручка                            250         200             500           400
+  Скорректированный показатель EBITDA   (20)        (30)            (40)          (50)
+Прочие сервисы:
+  Выручка                             10           5              20            10
+  Скорректированный показатель EBITDA    (5)          —             (12)           (9)
+Итого выручка сегментов:             560         455           1 220         1 010
+Межсегментные расчеты:
+  Выручка                            (60)        (55)           (120)         (110)
+Итого:
+  Выручка от третьих сторон          500         400           1 100           900
+"""
+
+
+def test_segments_in_blocks_need_no_model():
+    page = Page(12, BLOCKS + "Сегменты и ещё раз сегменты")
+    tables, tokens = segments.find([page], date(2026, 6, 30), (Decimal(1100), Decimal(900)), Model())
+    now, before = tables
+    assert tokens == 0 and now.result_name == "EBITDA" and sum(s.revenue for s in now.segments) == 1100
+    assert [(s.name, s.revenue, s.result, s.other) for s in now.segments] == [
+        ("Поиск и портал", 700, 240, False), ("Электронная коммерция", 500, -40, False), ("Прочие сервисы", 20, -12, True), ("Межсегментные расчеты", -120, None, True)]
+    assert [s.revenue for s in before.segments] == [600, 400, 10, -110]
+    assert segments.by_blocks([page], "current", Decimal(1200)) is None   # не выручка группы
+
+
 def test_torn_numbers_and_header_hint():
     assert [len(r.cells) for r in segments.rows_of("  EBITDA      270   860      35 047      (9)", 3)] == [3]
     assert segments.heads(COLUMNS) == ["Связь", "Банк", "Итого, отчетные сегменты", "Прочее", "Корпоративный центр и операции между сегментами", "Итого"]
@@ -142,6 +194,49 @@ def test_release_tables():
     found = {f.name: (f.value, f.unit) for f in operating.from_tables([Page(3, GOODS)], _metrics("fertilizers"))}
     assert found == {"Фосфорсодержащие удобрения и кормовые фосфаты": (Decimal("7019.5"), "тыс. тонн"),
                      "Итого агрохимической продукции": (Decimal("9154.7"), "тыс. тонн")}   # у азотных процент не совпал — строка не взята
+
+
+GOLD = """
+      Консолидированные производственные показатели за 1 полугодие 2026 года
+                                               1 п/г 26       1 п/г 25      Изм. за год     2 п/г 25     Изм. за п/г
+      Добыча руды, тыс. т                        45 356         38 945           16%          40 436          12%
+      Общий объем производства золота,          1 286,9        1 310,9           -2%         1 217,9           6%
+      тыс. унций2
+      Консолидированные финансовые показатели
+      $ млн (если не указано иное)             1 п/г 26       1 п/г 25      Изм. за год     2 п/г 25     Изм. за п/г
+      Производство золота (тыс. унций)2           1 287          1 311          (2%)           1 218           6%
+      Реализация золота (тыс. унций)                950          1 189         (20%)           1 346         (29%)
+      Выручка                                     4 674          3 688           27%           5 035          (7%)
+"""
+SPACE = """    ТОРГОВАЯ ПЛОЩАДЬ, КВ. М    30 СЕНТЯБРЯ 2026     31 ДЕКАБРЯ 2025     ИЗМ.     30 СЕНТЯБРЯ 2025     ИЗМ. Г-К-Г, %
+    Пятёрочка12                     10 073 405           9 859 131            2,2      9 667 083            4,2
+"""
+
+
+def test_units_come_from_the_row_itself():
+    """«тыс. унций» стоит в скобках или на следующей строке: единица соседней строки («тыс. т») не подходит, а деньги — не объёмы."""
+    found = {f.name: (f.metric, f.value, f.unit) for f in operating.from_tables([Page(1, GOLD)], _metrics("mining_metals"))}
+    assert found == {"Добыча руды": ("production_volume", 45356, "тыс. т"), "Общий объем производства золота": ("production_volume", Decimal("1286.9"), "тыс. унций"),
+                     "Реализация золота": ("sales_volume", 950, "тыс. унций")}
+
+
+def test_year_ago_is_not_december():
+    fact, = operating.from_tables([Page(4, SPACE)], _metrics("retail"))
+    assert (fact.name, fact.value, fact.before) == ("Пятёрочка", 10073405, 9667083)
+
+
+def test_excel_with_unit_column(tmp_path):
+    book = openpyxl.Workbook()
+    sheet = book.active
+    sheet.title = "Operating Results"
+    for row in (["Операционные показатели"], [None, "Ед. изм.", "3 кв. 2025", "3 кв. 2026"], ["Чистая розничная выручка"], ["Итого (3)", "млн руб.", 1143241, 1270000],
+                ["рост г-к-г,%", "%", 0.18, 0.122], [None], ["LFL - Итого"], ["Продажи", "%", 0.106, 0.074], ["Трафик", "%", 0.004, 0.023], [None],
+                ["Количество магазинов"], ["Итого (6)", "#", 29011, 30981], [None], ["Торговая площадь"], ["Итого (6)", "000 кв. м", 11718, 12272.5]):
+        sheet.append(row)
+    book.save(tmp_path / "t.xlsx")
+    facts, _ = operating.from_excel(tmp_path / "t.xlsx", _metrics("retail"), date(2026, 9, 30))
+    assert [(f.name, float(f.value), f.unit, float(f.before)) for f in facts] == [
+        ("LFL - Итого: Продажи", 7.4, "%", 10.6), ("Количество магазинов: Итого", 30981, "", 29011), ("Торговая площадь: Итого", 12272.5, "тыс. кв. м", 11718)]
 
 
 def test_release_lists_inherit_meaning():
@@ -236,7 +331,36 @@ def test_segment_conclusions():
     assert any("Быстрее всего растёт выручка сегмента «А»: +20,0%" in t for _, t in points)
     small = industry.Segments(found.period, "EBITDA", (*found.lines, line("Г", 1, 9, 1, 1)), "", "")
     assert any("Среди крупных сегментов сильнее всего снизилась выручка сегмента «Б»" in p.text for p in industry.points(small))   # «Г» упал сильнее, но он крохотный
+    # продажи сегментов друг другу вычитает отдельная строка; длинный перечень убыточных — одной фразой
+    apart = industry.Line("Межсегментные расчеты", True, *(Decimal(v) * 10 ** 9 for v in (-10, -5, -10, -5, 0, 0)))
+    group = industry.Segments(found.period, "EBITDA", (*found.lines, line("Д", 5, 5, -1, -2), line("Е", 5, 5, -3, -2), apart), "", "")
+    assert found.mixed is None and group.mixed is apart
+    losses = [p.text for p in industry.points(group) if p.tone == BAD]
+    assert losses == ["Убыточных сегментов — 3, EBITDA: «Б» −2,0 млрд ₽ (годом ранее 3,0 млрд ₽); «Д» −1,0 млрд ₽ (годом ранее −2,0 млрд ₽); "
+                      "«Е» −3,0 млрд ₽ (годом ранее −2,0 млрд ₽)."]
     assert industry.amount("146131", "тонн") == "146 131 тонн" and industry.amount("32.2", "%") == "32,2%" and industry.amount("355", "млн шт.") == "355 млн шт."
+
+
+def test_deposits_explain_change_of_net_debt():
+    period, billion = Period(date(2025, 1, 1), date(2025, 12, 31), "FY"), 10 ** 9
+    def ask(end, deposits):   # чистый долг на начало 200, поток и дивиденды его не меняют
+        return bridges._debt_point(bridges.Bridge("debt", "Чистый долг", period, ("net_debt", Decimal(200 * billion)), (), Decimal(end * billion)), Decimal(deposits * billion))
+    assert ask(240, 0) is None                                # 40 — меньше четверти долга
+    assert "Ещё на 120,0 млрд ₽ долг снизился" in ask(80, 0).text and "вложени" not in ask(80, 0).text
+    assert ask(80, -100) is None                              # вклады на 100 вернулись на счета: осталось 20
+    text = ask(80, -190).text
+    assert "Краткосрочные вложения уменьшились на 190,0 млрд ₽" in text and "Ещё на 70,0 млрд ₽ долг вырос" in text
+    assert "вложени" not in ask(80, 100).text                 # вклады выросли, а долг снизился: они тут ни при чём
+
+
+def test_heading_is_cut_from_activity():
+    from agent.extract import activity
+    text = ("ПАО «НОВАТЭК» Примечания к отчетности (в рублях [табличные значения в миллионах]) 1 ОРГАНИЗАЦИОННАЯ СТРУКТУРА И ОСНОВНЫЕ ВИДЫ ДЕЯТЕЛЬНОСТИ "
+            "ПАО «НОВАТЭК» и его дочерние общества являются независимой нефтегазовой компанией, занимающейся добычей газа")
+    assert activity._tidy(text) == "ПАО «НОВАТЭК» и его дочерние общества являются независимой нефтегазовой компанией, занимающейся добычей газа"
+    plain = "Основным видом деятельности Группы является управление магазинами розничной торговли продовольственными товарами"
+    assert activity._tidy(plain) == plain
+    assert industry.amount("9.00", "%") == "9,0%"
 
 
 def test_bridges(conn):  # noqa: F811
@@ -251,3 +375,35 @@ def test_bridges(conn):  # noqa: F811
     engine, period = dossier.engine_for(conn, "PHOR", config.industries())
     [point] = bridges.points(engine, period, bank=False)
     assert point.tone == ASK and "Ещё на 0,3 млрд ₽ он вырос не из-за прибыли и дивидендов" in point.text
+
+
+def test_activity_is_about_business_not_accounting():
+    """«Группа производит перерасчёт…» — это про учёт; описание бизнеса ищется дальше."""
+    accounting = "Группа производит перерасчет обязательства по аренде с использованием пересмотренной ставки дисконтирования на дату изменения."
+    business = "Описание деятельности Компания «Пример» – ведущая частная IT-компания, которая создает и развивает сервисы для людей и бизнеса."
+    assert activity.find([Page(9, accounting)]) is None
+    assert activity.find([Page(9, accounting), Page(12, business)]) == (
+        12, "Компания «Пример» – ведущая частная IT-компания, которая создает и развивает сервисы для людей и бизнеса")
+    oil = "ПАО «Пример» (далее «Компания») и его дочерние общества (далее совместно именуемые «Группа») является независимой нефтегазовой компанией, занимающейся разведкой недр."
+    assert activity.find([Page(12, oil)]) == (12, oil.rstrip("."))
+
+
+def test_segment_without_sales_has_no_margin():
+    """Выручки почти нет, а расходы большие: −4 800% ничего не говорит. Убыток меньше 0,05 млрд ₽ в выводы не идёт."""
+    def line(name, revenue, result):
+        return industry.Line(name, False, *(Decimal(v) * 10 ** 9 for v in (revenue, revenue, revenue, revenue, result, result)))
+    assert line("А", "0.5", "-24").margin is None and line("Б", 100, -20).margin == -20
+    found = industry.Segments(Period(date(2025, 1, 1), date(2025, 12, 31), "FY"), "EBITDA", (line("А", 60, 10), line("Б", 40, "-0.02")), "", "")
+    assert not any("убыточ" in p.text for p in industry.points(found))
+
+
+def test_plain_sentences_are_read_when_model_is_silent():
+    """GigaChat на некоторые тексты всегда отвечает пусто; простую фразу «добыча составила …» Python читает сам."""
+    text = ("За девять месяцев 2026 года добыча углеводородов составила 514,4 млн бнэ, в том числе 64,80 млрд куб. м природного газа и 10,71 млн тонн жидких углеводородов.\n"
+            "По сравнению с аналогичным периодом 2025 года добыча углеводородов выросла на 16,3 млн бнэ или на 3,3%.")
+    found = operating.from_text(text, _metrics("oil_gas"), "9M", Model(LLMError("пусто")))
+    assert [(f.name, str(f.value), f.unit, f.change) for f in found] == [
+        ("Добыча углеводородов", "514.4", "млн бнэ", Decimal("3.3")), ("В том числе природного газа", "64.80", "млрд куб. м", None),
+        ("В том числе жидких углеводородов", "10.71", "млн тонн", None)]
+    with pytest.raises(LLMError):   # прочитать нечего — релиз останется непрочитанным и будет спрошен снова
+        operating.from_text("Добыча газа выросла и достигла за период 64,80 млрд куб. м.", _metrics("oil_gas"), "9M", Model(LLMError("пусто")))

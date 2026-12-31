@@ -184,17 +184,24 @@ def _meaning(d: Dossier, metric: str, now: Decimal, before: Decimal | None) -> s
             if get_(m) is not None:
                 return f"{ratio(get_(m), 'x')} EBITDA" + (" с учётом аренды" if m != "net_debt_to_ebitda" else "")
         return "EBITDA отрицательная, нагрузку не измерить" if (get_("ebitda", d.period.ltm()) or 0) < 0 else ""
+    if metric == "total_debt":
+        return "остаток денег не раскрыт"
     if metric == "equity_total":
         part = get_("equity_ratio")
         return "обязательств больше, чем активов" if now < 0 else f"{ratio(part * 100, '%')} активов" if part is not None else ""
     return ""
 
 
+def debt_shown(d: Dossier) -> str:
+    """Чистый долг, а если остаток денег компания не раскрыла — сам долг."""
+    return "total_debt" if value(d.engine, "net_debt", d.period) is None else "net_debt"
+
+
 def key_table(d: Dossier) -> Table:
     """Последний период против сопоставимого прошлого: потоки — тот же период, остатки — та же дата."""
     columns = [Paragraph(t, s) for t, s in (("млрд ₽", CELL), ("формула", CELL_BOLD), (d.columns[-1][0], NUMBER_BOLD), ("годом ранее", NUMBER_BOLD), ("изменение", NUMBER_BOLD), ("что это значит", CELL_BOLD))]
     rows, items = [columns], line_items()
-    for metric in (*RESULT_CHARTS, "cfo", "capex", "fcf_simple", "net_debt", "equity_total"):
+    for metric in (*RESULT_CHARTS, "cfo", "capex", "fcf_simple", debt_shown(d), "equity_total"):
         if metric in REGISTRY and metric not in d.engine.allowed:
             continue
         stock = get(metric).result_period is PeriodRule.AT_DATE if metric in REGISTRY else is_stock(items[metric])
@@ -207,7 +214,7 @@ def key_table(d: Dossier) -> Table:
         else:
             now_shown, before_shown = now, before
         if stock:
-            title += f" на {d.period.end:%d.%m.%Y}"
+            title += f" на {d.period.end:%d.%m.%Y}" + ("" if d.base == d.period.shift_years(-1) else f" (сравнение — с {d.base.end:%d.%m.%Y})")
         rows.append([Paragraph(_text(title), CELL), Paragraph(_text(formula_of(metric)), FORMULA), Paragraph(shown(metric, now_shown), NUMBER_BOLD), Paragraph(shown(metric, before_shown), NUMBER),
                      Paragraph(_change(metric, now, before), NUMBER), Paragraph(_text(_meaning(d, metric, now, before)), CELL)])
     return _grid(rows, [36 * mm, 43 * mm, 17 * mm, 18 * mm, 21 * mm, WIDTH - 135 * mm])
@@ -274,19 +281,22 @@ def debt_charts(d: Dossier) -> list[Flowable]:
 def _tiles(d: Dossier) -> Table:
     """Четыре главных числа сверху первой страницы."""
     cells = []
-    for metric, title in (("revenue", "Выручка"), ("ebitda", "EBITDA"), ("net_profit", "Чистая прибыль"), ("net_debt", "Чистый долг")):
+    for metric, title in (("revenue", "Выручка"), ("ebitda", "EBITDA"), ("net_profit", "Чистая прибыль"), ("net_debt", "Чистый долг") if debt_shown(d) == "net_debt" else ("total_debt", "Долг")):
         if metric in REGISTRY and metric not in d.engine.allowed:
             continue
         now = value(d.engine, metric, d.period)
         if now is None:
             continue
-        before = value(d.engine, metric, d.base if metric == "net_debt" else d.period.shift_years(-1))
+        stock = metric in ("net_debt", "total_debt")
+        before = value(d.engine, metric, d.base if stock else d.period.shift_years(-1))
         name = LOSS_TITLES[metric] if now < 0 and metric in LOSS_TITLES else title
         change = _change(metric, now, before) if before is not None else DASH
-        if before is not None and now * before < 0:
-            change = f"годом ранее {bln(before)} ₽"
+        since = "за год" if not stock or d.base == d.period.shift_years(-1) else f"с {d.base.end:%d.%m.%Y}"
+        if before and (now * before < 0 or "%" not in change):   # знак сменился или прошлое число было близко к нулю
+            was = f"долг {bln(before)}" if metric == "net_debt" and before > 0 else bln(before)
+            change = f"{'годом ранее' if since == 'за год' else since.replace('с', 'на', 1)} {was} ₽"
         cells.append([Paragraph(name, NOTE), Paragraph(f"{bln(abs(now))} ₽", _style("tile", 14, 18, fontName=BOLD)),
-                      Paragraph(f"{change} за год" if "%" in change else change, NOTE)])
+                      Paragraph(_text(f"{change} {since}" if "%" in change else change), NOTE)])
     return Table([cells], colWidths=[WIDTH / len(cells)] * len(cells),
                  style=TableStyle([("BACKGROUND", (0, 0), (-1, -1), SOFT), ("VALIGN", (0, 0), (-1, -1), "TOP"), ("LEFTPADDING", (0, 0), (-1, -1), 8),
                                    ("TOPPADDING", (0, 0), (-1, -1), 7), ("BOTTOMPADDING", (0, 0), (-1, -1), 5)]))
@@ -370,10 +380,14 @@ def _segments_table(d: Dossier) -> list[Flowable]:
     sums = [shown("revenue", sum(v, Decimal(0)) if None not in v else None) for v in known]
     rows.append([Paragraph("Группа", CELL_BOLD), *(Paragraph(c, NUMBER_BOLD) for c in [*sums[:2], "100%", *([*sums[2:], ""] if profit else [])])])
     widths = [WIDTH - 118 * mm, 19 * mm, 20 * mm, 16 * mm, 19 * mm, 20 * mm, 24 * mm] if profit else [WIDTH - 65 * mm, 22 * mm, 23 * mm, 20 * mm]
-    note = ("Выручка — от внешних покупателей. Доля = выручка сегмента / выручка группы × 100%. "
-            + (f"Рентабельность = {found.result_name} сегмента / вся его выручка вместе с продажами другим сегментам × 100%. " if profit else ""))
+    kind = (f"Выручка сегментов — вместе с продажами друг другу; их вычитает строка «{found.mixed.name}», поэтому доли сегментов в сумме больше 100%. "
+            if found.mixed else "Выручка — от внешних покупателей. ")
+    note = (kind + "Доля = выручка сегмента / выручка группы × 100%. "
+            + (f"Рентабельность = {found.result_name} сегмента / вся его выручка{'' if found.mixed else ' вместе с продажами другим сегментам'} × 100%. " if profit else ""))
     chart = charts.bars([(line.name, line.revenue, line.result) for line in found.lines], ("Выручка, млрд ₽", f"{found.result_name}, млрд ₽" if profit else ""), WIDTH, (FONT, BOLD))
-    return [Paragraph(f"Сегменты за {period_name(found.period)}", SUB), chart, Spacer(1, 8), CondPageBreak(30 * mm), _grid(rows, widths), Spacer(1, 3),
+    return [Paragraph(f"Сегменты за {period_name(found.period)}", SUB), chart, Spacer(1, 8), CondPageBreak(30 * mm),
+            _grid(rows, widths, extra=(("NOSPLIT", (0, -3), (-1, -1)),)), Spacer(1, 3),   # строка «Группа» не остаётся одна на новой странице
+           
             Paragraph(_text(note) + f"Источник — {_link(found.url, found.title)}.", NOTE)]
 
 
@@ -481,7 +495,9 @@ def _not_checked(d: Dossier) -> str:
 
 def risks(d: Dossier) -> list[Flowable]:
     good, bad, ask = (_listed(d.points, tone) for tone in (GOOD, BAD, ASK))
-    story: list[Flowable] = [Paragraph("Тревожные сигналы", SUB_LONG)]
+    # заголовок держится у таблицы: первая строка с цитатой из отчёта бывает высокой
+    title = [CondPageBreak(75 * mm if any(a.quote for a in d.alerts[:1]) else 0), Paragraph("9. Риски и положительные факторы", HEAD)]
+    story: list[Flowable] = [*title, Paragraph("Тревожные сигналы", SUB_LONG)]
     story.append(_signals(d.alerts, ALARM) if d.alerts else Paragraph("По показателям, которые удалось рассчитать, тревожных сигналов нет.", TEXT))
     if d.unchecked:
         story += [Spacer(1, 3), Paragraph(_text(_not_checked(d)), NOTE)]
@@ -556,7 +572,7 @@ def build(d: Dossier, path: Path, today: date | None = None) -> Path:
         CondPageBreak(90 * mm), Paragraph("6. Финансовая устойчивость", HEAD), *debt_charts(d), *_items(d.points, "debt"), Spacer(1, 4), *ratios_table(d, DEBT),
         CondPageBreak(60 * mm), Paragraph("7. Рыночная оценка", HEAD), *market(d),
         CondPageBreak(40 * mm), Paragraph("8. Сравнение с аналогами", HEAD), *peers_section(d),
-        CondPageBreak(60 * mm), Paragraph("9. Риски и положительные факторы", HEAD), *risks(d),
+        CondPageBreak(60 * mm), *risks(d),
         CondPageBreak(60 * mm), Paragraph("10. Итоговое резюме", HEAD), *summary(d),
         CondPageBreak(50 * mm), Paragraph("11. Источники", HEAD), *sources(d), *appendix(d)]
     document = BaseDocTemplate(str(path), pagesize=A4, leftMargin=18 * mm, rightMargin=18 * mm, topMargin=16 * mm, bottomMargin=14 * mm,

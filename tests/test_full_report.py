@@ -10,6 +10,7 @@ from pypdf import PdfReader
 from agent import config, db
 from agent.analysis import dynamics, peers
 from agent.analysis.dynamics import ASK, BAD, GOOD
+from agent.metrics.engine import Period
 from agent.metrics.registry import REGISTRY
 from agent.report import charts, dossier, formulas, full_report, workbook
 from agent.sources import moex
@@ -72,7 +73,7 @@ def test_growth_and_margin_words(conn):
     assert "Выручка за 2025 год — 1,1 млрд ₽, на 10,0% больше, чем за 2024 год." in texts
     # EBITDA 200 → 235: 20,0% → 21,4%
     assert "Рентабельность EBITDA за 2025 год — 21,4% против 20,0% годом ранее (+1,4 п.п.)." in texts
-    assert "EBITDA выросла на 17,5%, выручка выросла на 10,0%: расходы росли медленнее выручки." in texts
+    assert "EBITDA выросла на 17,5%, выручка выросла на 10,0%: прибыль росла быстрее продаж — расходы росли медленнее выручки или помогли разовые доходы." in texts
 
 
 def test_reasons_name_report_lines(conn):
@@ -187,3 +188,29 @@ def test_peers_median_excludes_company_itself():
     [(title, _, middle)] = peers.compare("A", values, {t: t for t in values}).rows
     assert title == "P/E" and middle == 6
     assert peers.compare("A", {"A": {}, "B": {}}, {"A": "A", "B": "Б"}).rows == []
+
+
+def test_debt_is_shown_when_cash_is_not_disclosed(conn, tmp_path):
+    """Остаток денег не раскрыт: чистый долг не посчитать, но о росте самого долга (300 → 400) молчать нельзя."""
+    from agent.report import short
+    conn.execute("DELETE FROM source_values WHERE item_id = 'cash_and_equivalents'")
+    d = dossier.collect(conn, "PHOR")
+    text = short.build("Альфа", d.engine, d.period, notes=[])
+    assert "Долг (кредиты, займы, облигации):\n2025: 0,4 млрд ₽\n2024: 0,3 млрд ₽\n(+33,3%)\nЧто это значит: Кредитов и облигаций стало больше на 0,1 млрд ₽." in text
+    assert "Чистый долг" not in text
+    [point] = [p for p in d.points if p.topic == "debt" and "за год вырос на 0,1 млрд ₽ (+33,3%)" in p.text]
+    assert point.tone == BAD and "чистый долг не посчитать" in point.text
+    pages = "\n".join(p.extract_text() for p in PdfReader(full_report.build(d, tmp_path / "a.pdf")).pages)
+    assert "остаток денег не раскрыт" in " ".join(pages.split())
+
+
+def test_interest_burden_says_when_the_trend_turned(conn, monkeypatch):
+    """6,9x → 4,1x за годы, но 6,1x за последние 12 месяцев: «забирают всё большую часть» было бы неправдой."""
+    engine, half = dossier.collect(conn, "PHOR").engine, Period(date(2026, 1, 1), date(2026, 6, 30), "H1")
+    years = {2023: Decimal("6.9"), 2024: Decimal("3.3"), 2025: Decimal("4.1")}
+    monkeypatch.setattr(dynamics, "history", lambda e, metric, p: years if metric == "ebitda_interest_coverage" else {})
+    def ask(fresh):
+        monkeypatch.setattr(dynamics, "value", lambda e, metric, p: Decimal(fresh) if metric == "ebitda_interest_coverage" else None)
+        return dynamics.debt(engine, half, False)[-1].text
+    assert "За 12 месяцев до 30.06.2026 — 6,10x: платить проценты снова легче." in ask("6.1")
+    assert ask("4.2").endswith("Проценты забирают всё большую часть заработанного.") and ask("3.0").endswith("всё большую часть заработанного.")

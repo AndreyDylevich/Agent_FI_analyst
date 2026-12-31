@@ -6,8 +6,8 @@ from decimal import Decimal as D
 import pytest
 
 from agent.extract.layout import LayoutError, label_totals, section_of, two_columns
-from agent.extract.pdf_text import Page
-from agent.extract.statements import Extracted, fix_cash_closing, split_interest, sum_cost_of_sales
+from agent.extract.pdf_text import Page, find_pages, tidy
+from agent.extract.statements import Extracted, fix_cash_closing, fix_equity_total, split_interest, sum_cost_of_sales
 from agent.pipeline import detect_unit
 
 
@@ -38,6 +38,15 @@ def test_unclear_columns_give_no_numbers():
     assert cut("2026   2025   2026   2025\nВыручка   10 000   20 000   30 000   40 000", date(2026, 9, 30))[1] == "Выручка"
     with pytest.raises(LayoutError):
         two_columns(Page(1, "Выручка   10 000   20 000   30 000\n" * 5), date(2025, 12, 31))
+
+
+@pytest.mark.parametrize("head", [
+    "             На 31 декабря          На 31 декабря           На 1 января\nПрим.       2024 года               2023 года               2023 года",
+    "             31 декабря 2024 года       31 декабря 2023 года       1 января 2023 года"])
+def test_opening_balance_column_is_skipped(head):
+    """При пересчёте прошлых лет в баланс добавляют третью колонку — на 1 января прошлого года."""
+    page = two_columns(Page(8, f"{head}\nОсновные средства      16        230 107         141 953         88 723"), date(2024, 12, 31))
+    assert page.text.splitlines()[-1].split("    ")[-2:] == ["230 107", "141 953"]
 
 
 def test_two_column_page_is_unchanged():
@@ -114,3 +123,46 @@ def test_groups_of_different_width():
     head = ("   За девять месяцев,   За три месяца,\n   закончившихся   закончившихся\n"
             "   30.09.2026  30.09.2025   30.09.2026  30.06.2026  30.09.2025\n")
     assert cut(head + "Выручка   61 399   68 326   23 415   20 547   23 491", date(2026, 9, 30))[-1] == "Выручка 61 399 68 326"
+
+
+@pytest.mark.parametrize("raw,scan,expected", [
+    ("Выручка  816'587  (153'487)", False, "Выручка  816 587  (153 487)"), ("ПАО «Х»: д'Артаньян, 5'12", False, "ПАО «Х»: д'Артаньян, 5'12"),
+    ("Итого активы   1 917 820    1925 482", True, "Итого активы   1 917 820    1 925 482"), ("Себестоимость  (1710 253)", True, "Себестоимость  (1 710 253)"),
+    ("Итого   1 925.482   1 843 135", True, "Итого   1 925 482   1 843 135"), ("Капитал   2 907 269    2 828'67 1", True, "Капитал   2 907 269    2 828 671"),
+    ("Запасы   1925 482", False, "Запасы   1925 482"), ("1 января 2025 312 тыс.", True, "1 января 2025 312 тыс.")])
+def test_thousands_separators(raw, scan, expected):
+    """Апостроф — обычный разделитель; потерянный пробел восстанавливается только на скане и только однозначно."""
+    assert tidy(raw, scan=scan) == expected
+
+
+def test_forms_are_found_despite_logo_and_unusual_note_title():
+    rows = "\n".join(f"Строка {i}     {i} 000     {i} 111" for i in range(1, 8))
+    logo = Page(5, f"ПАО\nсокращенный консолидированный отчет о\nХБ     финансовом положении\n{rows}", ocr=True)
+    note = Page(9, "Примечания к отчетности\n9. ФИНАНСОВЫЕ РАСХОДЫ\nПроценты по кредитам и займам      71 200     64 855\n"
+                   "Проценты по обязательствам по аренде      939      942")
+    found = find_pages([logo, note, Page(10, "Примечания к отчетности\nПроценты по кредитам капитализируются.")])
+    assert found["balance"] == [logo] and found["note_interest"] == [note]
+
+
+def test_equity_total_is_the_one_that_reconciles():
+    page = Page(3, "Итого капитал, относящийся к акционерам     900     800\nИтого капитал     920     815\nИтого капитал и обязательства     1 500     1 400")
+    rows = [Extracted(k, 3, k, D(a), D(b)) for k, a, b in (("equity_total", "900", "800"), ("non_current_liabilities", "300", "285"),
+                                                          ("current_liabilities", "280", "300"), ("total_equity_and_liabilities", "1500", "1400"))]
+    assert next(r for r in fix_equity_total(rows, [page]) if r.item_id == "equity_total").current == D("920")
+
+
+def test_lost_equity_total_is_added_from_its_parts():
+    parts = (("equity_parent", "900", "800"), ("non_controlling_interests", "20", "15"), ("non_current_liabilities", "300", "285"),
+             ("current_liabilities", "280", "300"), ("total_equity_and_liabilities", "1500", "1400"))
+    rows = [Extracted(k, 3, k, D(a), D(b)) for k, a, b in parts]
+    for start in (rows, [*rows, Extracted("equity_total", 3, "Итого капитал", D(900), D(800))]):   # строки нет или взята чужая
+        total = next(r for r in fix_equity_total(start, []) if r.item_id == "equity_total")
+        assert (total.current, total.previous, total.label) == (D("920"), D("815"), "equity_parent + non_controlling_interests")
+    wrong = [r if r.item_id != "non_controlling_interests" else Extracted(r.item_id, 3, r.label, D(50), D(15)) for r in rows]
+    assert not [r for r in fix_equity_total(wrong, []) if r.item_id == "equity_total"]   # с балансом не сошлось — не складываем
+
+
+def test_spoiled_closing_row_is_restored_by_movement():
+    page = Page(7, "енежные сре   и их эквиваленты на конец периода      125     55")
+    rows = [Extracted(k, 7, k, D(a), D(b)) for k, a, b in (("cash_opening", "178", "67"), ("cfo", "142", "107"), ("cfi", "-96", "-61"), ("cff", "-99", "-58"))]
+    assert next(r for r in fix_cash_closing(rows, [page]) if r.item_id == "cash_closing").current == D("125")

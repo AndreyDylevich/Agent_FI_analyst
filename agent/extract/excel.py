@@ -3,6 +3,7 @@
 Компании публикуют формы МСФО и в виде таблиц со многими кварталами. Берутся только листы с балансом, ОПУ и ОДДС
 и только две колонки: последняя отчётная дата и прошлый год (для баланса — 31 декабря). Если ОПУ дан по кварталам,
 показатель с начала года складывает Python: 9 месяцев = 1 кв. + 2 кв. + 3 кв. Дальше работает общий путь.
+Остатки на ту же дату прошлого года, если колонка есть, отдаёт year_ago: в отчёте остатки сравниваются именно с ней.
 """
 
 import re
@@ -49,15 +50,21 @@ def _value(row: tuple, columns: dict[Column, int], kind: str, year: int, month: 
     return sum(values, Decimal("0")) if values and None not in values else None
 
 
+def _whole(value: Decimal) -> Decimal:
+    """Целые единицы отчёта: доли в таблицах — остаток от сведения кварталов."""
+    return value.quantize(Decimal("1"), rounding=ROUND_HALF_UP)
+
+
 def _shown(value: Decimal | None) -> str:
-    """Как в отчёте: целые единицы, расход в скобках. Доли в таблицах — остаток от сведения кварталов."""
+    """Как в отчёте: целые единицы, расход в скобках."""
     if value is None or value == 0:
         return "-"
-    text = f"{abs(value).quantize(Decimal('1'), rounding=ROUND_HALF_UP):,}".replace(",", " ")
+    text = f"{abs(_whole(value)):,}".replace(",", " ")
     return f"({text})" if value < 0 else text
 
 
-def _page(number: int, rows: list[tuple]) -> Page | None:
+def _table(rows: list[tuple]) -> tuple[list[str], dict[int, tuple[Decimal, Decimal]]] | None:
+    """Строки формы текстом и остатки по номеру строки: (на отчётную дату, на ту же дату прошлого года)."""
     head = flat(" ".join(str(c) for r in rows[:4] for c in r if isinstance(c, str)))
     if not any(re.search(p, head) for p in FORMS.values()):
         return None
@@ -68,7 +75,7 @@ def _page(number: int, rows: list[tuple]) -> Page | None:
     kind = "stock" if any(k == "stock" for k, _, _ in columns) else "ytd"
     year, month = max((y, m * 3 if k == "quarter" else m) for k, y, m in columns)
     before = (year - 1, 12) if kind == "stock" else (year - 1, month)
-    first = min(columns.values())
+    first, past = min(columns.values()), {}
     lines = [str(c).strip() for r in rows[:top + 1] for c in r[:first] if isinstance(c, str) and c.strip()]
     lines.append("   ".join(["", *(f"{LAST_DAY[m]} {MONTH_NAMES[m]} {y}" for y, m in ((year, month), before))]))
     for row in rows[top + 1:]:
@@ -80,15 +87,27 @@ def _page(number: int, rows: list[tuple]) -> Page | None:
             lines.append(label)   # заголовок раздела
         # доли единицы — рентабельность и прибыль на акцию, а не суммы отчёта
         elif max(abs(now or 0), abs(old or 0)) >= 1 or not (now or old):
+            if kind == "stock" and month != 12 and (ago := _value(row, columns, kind, year - 1, month)) is not None:
+                past[len(lines)] = _whole(now or Decimal(0)), _whole(ago)
             lines.append(f"{label}    {_shown(now)}    {_shown(old)}")
-    return Page(number, "\n".join(lines))
+    return lines, past
 
 
-def read_excel(path: Path) -> list[Page]:
-    """Номер страницы = номер листа книги, с единицы."""
+def _forms(path: Path) -> dict[int, tuple[list[str], dict[int, tuple[Decimal, Decimal]]]]:
+    """Листы с формами отчётности: номер листа книги (с единицы) → таблица."""
     book = openpyxl.load_workbook(path, data_only=True, read_only=True)
     try:
         sheets = [list(sheet.iter_rows(values_only=True)) for sheet in book]
     finally:
         book.close()
-    return [page for n, rows in enumerate(sheets, 1) if (page := _page(n, rows))]
+    return {n: table for n, rows in enumerate(sheets, 1) if (table := _table(rows))}
+
+
+def read_excel(path: Path) -> list[Page]:
+    """Номер страницы = номер листа книги."""
+    return [Page(n, "\n".join(lines)) for n, (lines, _) in _forms(path).items()]
+
+
+def year_ago(path: Path) -> dict[tuple[int, int], tuple[Decimal, Decimal]]:
+    """Остатки на ту же дату прошлого года: (лист, номер строки) → (на отчётную дату, год назад). Пусто — такой колонки нет."""
+    return {(n, line): pair for n, (_, past) in _forms(path).items() for line, pair in past.items()}

@@ -11,7 +11,7 @@ from decimal import Decimal
 from typing import Any
 
 from agent.config import line_items
-from agent.extract.llm import LLMError, Provider
+from agent.extract.llm import Answer, LLMBlocked, LLMError, Provider
 from agent.extract.layout import NUMBER, section_of
 from agent.extract.pdf_text import Page, flat
 
@@ -40,7 +40,10 @@ def schema(item_ids: list[str]) -> dict[str, Any]:
 
 
 # строка таблицы заканчивается отдельной колонкой — числом или прочерком после двух и более пробелов
-ROW_END = re.compile(r"\s{2,}(\(?\d[\d ,.]*\)?|[-−–])\s*$")
+ROW_END = re.compile(r"\s{2,}(\(?\d[\d ,.]*\)?|[-−–—])\s*$")
+
+
+DEPRECIATION = r"амортиз|износ|истощени|depreciation|amorti[sz]ation"
 
 
 @dataclass(frozen=True)
@@ -95,6 +98,12 @@ def _by_label(found: Extracted) -> Extracted | Rejected:
     if (found.item_id in ("goodwill", "intangible_assets") and re.search(r"гудвил|goodwill", label)
             and re.search(r"нематериальн|intangible", label) and not re.search(r"без гудвил|кроме гудвил|excluding", label)):
         return Rejected(found.item_id, "строка объединяет гудвил и другие нематериальные активы")
+    if found.item_id == "inventories" and re.search(r"\bи (прочие|другие)|\band other", label):
+        return Rejected(found.item_id, "строка смешанная: кроме запасов в ней другие активы")
+    if found.item_id == "d_and_a" and not re.search(DEPRECIATION, label):
+        return Rejected(found.item_id, "это не амортизация")
+    if found.item_id == "operating_profit" and re.search(r"до (?:уплаты )?налог|before (?:income )?tax", label):
+        return Rejected(found.item_id, "это прибыль до налогообложения, а не операционная")
     if found.item_id == "gross_profit" and not re.search(r"валов|gross", label):
         return Rejected(found.item_id, "это не валовая прибыль")
     both = re.search(r"основных средств|property", label) and re.search(r"нематериальных|intangible", label)
@@ -153,6 +162,38 @@ def fix_net_profit(rows: list[Extracted], pages: list[Page]) -> list[Extracted]:
     return rows
 
 
+def fix_equity_total(rows: list[Extracted], pages: list[Page]) -> list[Extracted]:
+    """«Итого капитал» бывает двумя строками: доля акционеров и вместе с неконтролирующими долями. Нужна та, с которой
+    сходится пассив в обеих колонках: капитал + долгосрочные + краткосрочные обязательства."""
+    found = {r.item_id: r for r in rows}
+    if not {"total_equity_and_liabilities", "non_current_liabilities", "current_liabilities"} <= found.keys():
+        return rows
+    total, long, short = (found[k] for k in ("total_equity_and_liabilities", "non_current_liabilities", "current_liabilities"))
+    equity, rest = found.get("equity_total"), [r for r in rows if r.item_id != "equity_total"]
+    if None in (total.current, total.previous, long.current, long.previous, short.current, short.previous):
+        return rows
+    expected = [total.current - long.current - short.current, total.previous - long.previous - short.previous]
+
+    def fits(values: list[Decimal | None]) -> bool:
+        return all(v is not None and abs(v - e) <= 2 for v, e in zip(values, expected))   # допуск на округление
+
+    if equity and fits([equity.current, equity.previous]):
+        return rows
+    for page in pages:
+        for index, line in enumerate(page.text.splitlines()):
+            numbers = [parse_number(n) for n in NUMBER.findall(line)][-2:]
+            if len(numbers) == 2 and fits(numbers) and re.search(r"капитал|equity", flat(line)):
+                label = " ".join(NUMBER.sub(" ", line).split())
+                return [*rest, Extracted("equity_total", page.number, label, numbers[0], numbers[1], index)]
+    # на скане строка «Итого капитал» могла потеряться: складываем две её части, если с ними сходится пассив
+    parent, minority = found.get("equity_parent"), found.get("non_controlling_interests")
+    if parent and minority and None not in (parent.current, parent.previous, minority.current, minority.previous):
+        sums = [parent.current + minority.current, parent.previous + minority.previous]
+        if fits(sums):
+            return [*rest, Extracted("equity_total", parent.page, f"{parent.label} + {minority.label}", sums[0], sums[1], parent.line)]
+    return rows
+
+
 def fix_impairment_sign(rows: list[Extracted], pages: list[Page]) -> list[Extracted]:
     """Обесценение: расход > 0, восстановление < 0. Если расходы в отчёте пишут в скобках (видно по себестоимости),
     то «(7 557)» — расход, а число без скобок — восстановление; знак меняем на наш."""
@@ -173,7 +214,7 @@ def fix_cash_closing(rows: list[Extracted], pages: list[Page]) -> list[Extracted
     """Остатков на конец бывает два (с деньгами в активах для продажи и без них). Нужен тот, что сходится
     с движением денег в обеих колонках: начало + CFO + CFI + CFF + влияние курсов."""
     found = {r.item_id: r for r in rows}
-    if not {"cash_opening", "cfo", "cfi", "cff", "cash_closing"} <= found.keys():
+    if not {"cash_opening", "cfo", "cfi", "cff"} <= found.keys():
         return rows
     parts = [found[k] for k in ("cash_opening", "cfo", "cfi", "cff", "fx_effect_on_cash") if k in found]
     expected = [sum(getattr(p, c) or Decimal("0") for p in parts) for c in ("current", "previous")]
@@ -181,8 +222,8 @@ def fix_cash_closing(rows: list[Extracted], pages: list[Page]) -> list[Extracted
     def fits(values: list[Decimal | None]) -> bool:
         return all(v is not None and abs(v - e) <= 3 for v, e in zip(values, expected))   # допуск на округление
 
-    closing = found["cash_closing"]
-    if fits([closing.current, closing.previous]):
+    closing = found.get("cash_closing")   # на скане подпись последней строки бывает испорчена печатью или подписью
+    if closing and fits([closing.current, closing.previous]):
         return rows
     for page in pages:
         for index, line in enumerate(page.text.splitlines()):
@@ -190,7 +231,7 @@ def fix_cash_closing(rows: list[Extracted], pages: list[Page]) -> list[Extracted
             if len(numbers) == 2 and fits(numbers):
                 label = " ".join(NUMBER.sub(" ", line).split())
                 better = Extracted("cash_closing", page.number, label, numbers[0], numbers[1], index)
-                return [better if r.item_id == "cash_closing" else r for r in rows]
+                return [r for r in rows if r.item_id != "cash_closing"] + [better]
     return rows
 
 
@@ -283,6 +324,23 @@ def prompt(source: str, pages: list[Page], items: dict[str, dict]) -> str:
     return "\n".join(lines)
 
 
+def _ask(source: str, pages: list[Page], items: dict[str, dict], provider: Provider, tail: str) -> Answer:
+    """Вопрос о статьях. Модель иногда стабильно отдаёт пустой ответ на длинный список — тогда спрашиваем две половины отдельно."""
+    def ask(part: dict[str, dict]) -> Answer:
+        return provider.ask_json(SYSTEM, prompt(source, pages, part) + tail, schema(list(part)))
+    try:
+        return ask(items)
+    except LLMBlocked:
+        raise
+    except LLMError:
+        if tail or len(items) < 4:   # уточняющий вопрос не делим: принятое уже есть
+            raise
+        print(f"  {source}: ответа нет, вопрос делится на две части", flush=True)
+        names = list(items)
+        halves = [ask({k: items[k] for k in part}) for part in (names[:len(names) // 2], names[len(names) // 2:])]
+        return Answer({"rows": [row for h in halves for row in h.data.get("rows", [])]}, sum(h.tokens for h in halves))
+
+
 def extract(source: str, pages: list[Page], provider: Provider,
             only: set[str] | None = None) -> tuple[list[Extracted], list[Rejected], int]:
     """Один запрос по форме + один повтор только для отклонённых и пропущенных статей."""
@@ -290,12 +348,12 @@ def extract(source: str, pages: list[Page], provider: Provider,
     by_number, accepted, rejected, tokens = {p.number: p for p in pages}, {}, {}, 0
     wanted = dict(items)
     for _attempt in range(2):
-        text = prompt(source, pages, wanted)
+        tail = ""
         if rejected:
-            text += "\n\nПрошлый ответ не прошёл проверку, найди другую строку или пропусти статью: " + "; ".join(
+            tail = "\n\nПрошлый ответ не прошёл проверку, найди другую строку или пропусти статью: " + "; ".join(
                 f"{r.item_id} — {r.reason}" for r in rejected.values())
         try:
-            answer = provider.ask_json(SYSTEM, text, schema(list(wanted)))
+            answer = _ask(source, pages, wanted, provider, tail)
         except LLMError:
             if not accepted:
                 raise
@@ -316,5 +374,5 @@ def extract(source: str, pages: list[Page], provider: Provider,
                   if k not in accepted and (k in rejected or v.get("core"))}
         if not wanted:
             break
-    rows = sum_cost_of_sales(fix_tax_sign(fix_net_profit(list(accepted.values()), pages)), pages)
+    rows = sum_cost_of_sales(fix_tax_sign(fix_net_profit(fix_equity_total(list(accepted.values()), pages), pages)), pages)
     return split_interest(fix_cash_closing(fix_impairment_sign(rows, pages), pages)), list(rejected.values()), tokens

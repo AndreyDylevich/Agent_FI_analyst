@@ -90,7 +90,8 @@ def _explain_ratio(metric: str, value: Decimal) -> list[str]:
         return []
     text = next(b["text"] for b in texts["bands"] if "below" not in b or value < Decimal(b["below"]))
     percent = (value * 100).quantize(Decimal(1), rounding=ROUND_HALF_UP)
-    return [f"Что это значит: {text.format(v=_short(value), p=percent)}."]
+    shown = ratio(value, "%").removesuffix("%") if get(metric).unit == "%" else _short(value)   # то же число, что строкой выше
+    return [f"Что это значит: {text.format(v=shown, p=percent)}."]
 
 
 def _short(value: Decimal) -> str:
@@ -108,7 +109,7 @@ def _labels(period: Period, last: date) -> tuple[str, str]:
 
 def _sum(metric: str, engine: Engine, period: Period, change: Change | None, factor: list[str], mark: str) -> list[str]:
     items = line_items()
-    stock = metric == "net_debt" or (metric in items and is_stock(items[metric]))
+    stock = metric in ("net_debt", "total_debt") or (metric in items and is_stock(items[metric]))
     if stock:
         last = base_date(engine, period).end
         now, before = engine._stock(metric, period.end).value, engine._stock(metric, last).value
@@ -118,7 +119,7 @@ def _sum(metric: str, engine: Engine, period: Period, change: Change | None, fac
         labels, day = _labels(period, period.shift_years(-1).end), ""
     if now is None:
         return []
-    title, shown_now, shown_before, percent = ALL_TITLES[metric], now, before, None
+    title, shown_now, shown_before, percent = ALL_TITLES.get(metric, "Долг (кредиты, займы, облигации)"), now, before, None
     if before is not None:
         percent = change_percent(now, before)
         if now < 0 and before < 0 and metric in LOSS_TITLES:
@@ -216,6 +217,8 @@ def build(name: str, engine: Engine, period: Period, notes: list[str], *, bank: 
     explained = set()
     for section, (always, if_sharp) in SECTIONS.items():
         body = []
+        if always == ("net_debt",) and engine._stock("net_debt", period.end).value is None:
+            always = ("total_debt",)   # остаток денег не раскрыт: показываем сам долг, а не молчим о нём
         for metric in [*always, *(m for m in if_sharp if m in sharp)]:
             factor = _factor(sharp[metric], background, engine, period, drivers, unit) if metric in sharp else []
             body += _sum(metric, engine, period, sharp.get(metric), factor, star(metric))

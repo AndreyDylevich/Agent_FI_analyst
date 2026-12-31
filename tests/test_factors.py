@@ -35,3 +35,18 @@ def test_label_reads_as_part_of_sentence():
     assert lines("net_profit", 10, 30, Driver("ИТОГО ВЫРУЧКА", D(100000), D(120000))) == "выручка: 120,0 → 100,0 млрд ₽"
     loss = Driver("Убыток от обесценения активов, нетто", D(-7600), D(-31800))
     assert lines("net_profit", 60, 40, loss) == "убыток от обесценения активов, нетто: 31,8 → 7,6 млрд ₽"
+
+
+def test_dividends_explain_smaller_equity():
+    """Капитал снизился, хотя прибыль была: столько же ушло на дивиденды."""
+    from datetime import date
+    from types import SimpleNamespace
+    period = Period(date(2026, 1, 1), date(2026, 9, 30), "9M")
+    def ask(profit, paid, now=90, before=170):
+        flows = {"net_profit": profit, "dividends_paid": paid}
+        engine = SimpleNamespace(_resolve=lambda name, rule, p: SimpleNamespace(value=None if flows[name] is None else D(flows[name]) * 10 ** 9),
+                                 _stock=lambda name, day: SimpleNamespace(value=D(1)))
+        return from_report(Change("equity_parent", D(now) * 10 ** 9, D(before) * 10 ** 9, True), engine, period, [], "млн руб.")
+    assert ask(60, 140) == "дивиденды, выплаченные за 12 месяцев, — 140,0 млрд ₽, прибыль за это время — 60,0 млрд ₽"
+    assert ask(60, 30) is None and ask(60, None) is None      # выплачено мало или неизвестно сколько
+    assert ask(-70, 0) == "убыток за 12 месяцев 70,0 млрд ₽"

@@ -1,5 +1,5 @@
 # Список наблюдения. Компаний может быть сколько угодно: добавление = новая запись, код не меняется.
-# Первые три — тестовые: на них проверяется общий механизм.
+# Первые пять — на них проверялся общий механизм; дальше — голубые фишки Мосбиржи.
 #
 # ir_pages — страницы, которые агент проверяет раз в 3 часа: и отчётность, и пресс-релизы о результатах.
 #   Тип документа определяется по подписи ссылки одинаково для всех (agent/sources/ir_pages.py).
@@ -73,4 +73,55 @@ companies:
       - url: https://nornickel.ru/investors/reports-and-results/current-results/
         allowed_hosts: [nornickel.ru, nornik-upload.storage.yandexcloud.net]
     industry: {id: mining_metals, confirmed: true}
+    consolidated_bank: false
+
+  - ticker: NVTK
+    name: НОВАТЭК
+    news_names: [НОВАТЭК, Новатэк]
+    legal_name: ПАО «НОВАТЭК»
+    inn: null
+    ir_pages:
+      - url: https://www.novatek.ru/ru/investors/results/   # отчётность и пресс-релизы; отчёты сокращённые («раскрываемые»)
+        allowed_hosts: [www.novatek.ru]
+      - url: https://www.novatek.ru/ru/press/releases/   # релизы о добыче и продажах
+        allowed_hosts: [www.novatek.ru]
+    industry: {id: oil_gas, confirmed: true}
+    consolidated_bank: false
+
+  - ticker: YDEX
+    name: Яндекс
+    news_names: [Яндекс]
+    news_exclude: [Яндекс Банк, Яндекс Банка, Яндекс Маркет, Яндекс Такси]   # сервисы группы с похожим названием
+    legal_name: МКПАО «Яндекс»
+    inn: null
+    ir_pages:
+      - url: https://ir.yandex.ru/MKPAO/financials
+        allowed_hosts: [ir.yandex.ru, yastatic.net]
+      - url: https://ir.yandex.ru/financial-releases   # пресс-релизы о результатах
+        allowed_hosts: [ir.yandex.ru, yastatic.net]
+    industry: {id: it_software, confirmed: true}
+    consolidated_bank: true   # Яндекс Банк внутри группы: вклады и кредиты клиентов искажают ликвидность и CFO
+
+  - ticker: PLZL
+    name: Полюс
+    news_names: [Полюс, «Полюс»]
+    legal_name: ПАО «Полюс»
+    inn: null
+    ir_pages:
+      - url: https://polyus.com/ru/investors/results-and-reports/   # прошлые годы — та же страница с ?year=2025
+        allowed_hosts: [polyus.com]
+    industry: {id: mining_metals, confirmed: true}
+    consolidated_bank: false
+
+  - ticker: X5
+    name: X5
+    news_names: [X5, Х5, ИКС 5]
+    legal_name: ПАО «Корпоративный центр ИКС 5»
+    inn: null
+    ir_pages:
+      - url: https://www.x5.ru/ru/investors/financial-statements/
+        allowed_hosts: [www.x5.ru]
+      - url: https://www.x5.ru/ru/investors/financial-and-operational-results/   # пресс-релизы и таблицы Excel
+        allowed_hosts: [www.x5.ru]
+    industry: {id: retail, confirmed: true}
     consolidated_bank: false

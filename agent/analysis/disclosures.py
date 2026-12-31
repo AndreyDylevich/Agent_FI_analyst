@@ -52,21 +52,34 @@ def _covenant(sentence: str) -> bool:
                 and re.search(BREACH, low) and not re.search(NO_BREACH, low))
 
 
-def _opinion(text: str) -> str | None:
-    """Первое предложение раздела «Основание для выражения мнения с оговоркой» — в нём причина."""
-    found = re.search(r"Основани[ея] для (?:выражения )?(?:(?:мнения|вывода) с оговоркой|отрицательного (?:мнения|вывода)|"
-                      r"отказа от выражения (?:мнения|вывода))\s+(?=[А-Я])(.{40,900}?\.)(?=\s+[А-Я]|\s*$)", text)
-    return found[1] if found else None
+FAILED = r"не удалось|не име\w+ возможност|не смог|не раскры|не представ|не предостав|отсутству|не получ"   # чего аудитору не хватило
+OPINION = (r"Основани[ея] для (?:выражения )?(?:(?:мнения|вывода) с оговоркой|отрицательного (?:мнения|вывода)|"
+           r"отказа от выражения (?:мнения|вывода))\s+(?=[А-Я])")
+
+
+def _opinion(text: str, after: str) -> tuple[str, bool] | None:
+    """Причина из раздела «Основание для выражения мнения с оговоркой»: фраза, где сказано, чего аудитору не хватило; нет такой — первая.
+    Раздел часто переходит на следующую страницу (after); второе значение — фраза стоит уже там."""
+    head = re.search(OPINION, text)
+    if head is None:
+        return None
+    here = re.sub(r"\s+\d{1,3}\s*$", "", text[head.end():])   # номер внизу страницы
+    whole = f"{here} {after}"
+    sentences = [s.strip() for s in re.findall(r"(.{40,}?\.)(?=\s+[А-Я]|\s*$)", whole)[:3] if len(s) <= 900]
+    if not sentences:
+        return None
+    reason = next((s for s in sentences if re.search(FAILED, s.lower())), sentences[0])
+    return reason, whole.find(reason) >= len(here)
 
 
 def find(pages: list[Page]) -> list[Finding]:
     """По одному месту на каждый вид сигнала — первое в документе."""
     found: dict[str, Finding] = {}
-    for page in pages:
+    for index, page in enumerate(pages):
         text = _text(page)
-        reason = _opinion(text) if page.number <= OPINION_PAGES else None
-        if reason:
-            found.setdefault("modified_audit_opinion", Finding("modified_audit_opinion", page.number, _short(reason)))
+        if page.number <= OPINION_PAGES and (opinion := _opinion(text, _text(pages[index + 1]) if index + 1 < len(pages) else "")):
+            reason, later = opinion
+            found.setdefault("modified_audit_opinion", Finding("modified_audit_opinion", page.number + later, _short(reason)))
         for sentence in _sentences(text):
             for signal, test in (("going_concern", _going_concern), ("covenant_breach", _covenant)):
                 if signal not in found and test(sentence):

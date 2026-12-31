@@ -1,7 +1,8 @@
 """История: годовые отчёты прошлых лет с сайта компании → база. Нужна, чтобы знать обычные колебания показателей.
 
-Запуск:  .venv/bin/python -m agent.tools.backfill ТИКЕР часть_адреса [часть_адреса ...]
-Адреса берутся только из ссылок, которые мониторинг уже нашёл на страницах компании. Сообщения не отправляются.
+Запуск:  .venv/bin/python -m agent.tools.backfill ТИКЕР часть_адреса|https://… [ещё ...]
+Часть адреса ищется среди ссылок, которые мониторинг уже нашёл на страницах компании. Полный адрес нужен для архивов, которых
+на этих страницах нет; скачивается только с адресов компании из config/watchlist.yaml. Сообщения не отправляются.
 """
 
 import sys
@@ -31,12 +32,13 @@ def main(argv: list[str], db_path: Path = db.DB_PATH, provider: Provider | None 
     provider, failed = provider or GigaChatProvider(), 0
     company_id = company_id_of(conn, ticker, company["name"])
     hosts = {p["url"]: p["allowed_hosts"] for p in company["ir_pages"]}
+    everywhere = sorted({host for allowed in hosts.values() for host in allowed})
     for part in parts:
         try:
-            url, page = find_link(conn, company_id, part)
+            url, page = (part, None) if part.startswith("https://") else find_link(conn, company_id, part)
             with tempfile.TemporaryDirectory() as folder:
                 path = Path(folder) / Path(unquote(urlsplit(url).path)).name
-                path.write_bytes(download(url, hosts[page]))
+                path.write_bytes(download(url, hosts[page] if page else everywhere))
                 report = ingest(conn, company_id, path, provider, url=url, source="ir_page")
             for column, r in report.checks:
                 if r.status == accounting.MISMATCH:

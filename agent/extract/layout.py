@@ -12,18 +12,18 @@ from datetime import date
 from agent.extract.pdf_text import Page, flat
 
 NUMBER = re.compile(r"(?<![\w.,])\(?[-−–]?\d{1,3}(?:[ ,\u00a0]\d{3})+\)?(?![\w%])|(?<![\w.,])\(?\d+\)?(?![\w.,%])"
-                    r"|(?<=\s)[-−–](?=\s|$)")
+                    r"|(?<=\s)[-−–—](?=\s|$)")
 # ячейка таблицы: число или прочерк, отделённые двумя и более пробелами
-CELL = re.compile(r"(?<=\s\s)(\([-−–]?\d(?:[ \u00a0,.]?\d)*\)|[-−–]?\d(?:[ \u00a0,.]?\d)*|[-−–])(?=\s\s|\s*$)")
+CELL = re.compile(r"(?<=\s\s)(\([-−–]?\d(?:[ \u00a0,.]?\d)*\)|[-−–]?\d(?:[ \u00a0,.]?\d)*|[-−–—])(?=\s\s|\s*$)")
 YEAR_CELL = re.compile(r"(?:.*\s)?(?:\d{2}\.\d{2}\.)?(20\d{2})(?:\s?г(?:\.|ода?)?)?")
 DURATIONS = {"три": 3, "шесть": 6, "девять": 9, "двенадцать": 12, "3": 3, "6": 6, "9": 9, "12": 12}
 DURATION = re.compile(r"\b(три|шесть|девять|двенадцать|3|6|9|12) месяц")
 SECTIONS = {
     "non_current_assets": r"внеоборотные активы|долгосрочные активы|non-current assets",
-    "current_assets": r"оборотные активы|краткосрочные активы|current assets",
+    "current_assets": r"оборотные активы|краткосрочные активы|текущие активы|current assets",
     "equity": r"капитал(?: и резервы)?|собственный капитал|equity|capital and reserves",
     "non_current_liabilities": r"долгосрочные обязательства|non-current liabilities",
-    "current_liabilities": r"краткосрочные обязательства|current liabilities",
+    "current_liabilities": r"краткосрочные обязательства|текущие обязательства|current liabilities",
 }
 
 
@@ -47,10 +47,23 @@ def header_years(line: str) -> list[int]:
     return [int(m[1]) for m in cells if m]
 
 
+DAY = re.compile(r"\b(\d{1,2}) (январ|феврал|март|апрел|ма[йя]|июн|июл|август|сентябр|октябр|ноябр|декабр|january|march|june|september|december)", re.I)
+
+
+def _opening(above: list[str], cells: list[str], count: int) -> set[int]:
+    """Колонки на 1 января: третья колонка баланса с начальным остатком, её добавляют при пересчёте прошлых лет."""
+    for line in ("   ".join(cells), *reversed(above)):   # даты стоят в самой строке с годами или строкой выше
+        days = DAY.findall(flat(line))
+        if len(days) == count:
+            return {i for i, (day, month) in enumerate(days) if day in ("1", "01") and month.startswith(("январ", "january"))}
+    return set()
+
+
 def choose_columns(years: list[int], above: list[str], end: date, cells: list[str] = ()) -> tuple[int, int] | None:
     """Номера колонок с начала года до отчётной даты: текущий год и прошлый. None — определить нельзя."""
-    now = [i for i, y in enumerate(years) if y == end.year]
-    before = [i for i, y in enumerate(years) if y == end.year - 1]
+    skip = _opening(above, list(cells), len(years))
+    now = [i for i, y in enumerate(years) if y == end.year and i not in skip]
+    before = [i for i, y in enumerate(years) if y == end.year - 1 and i not in skip]
     if len(now) == 1 and len(before) == 1:
         return now[0], before[0]
     if not now or not before:

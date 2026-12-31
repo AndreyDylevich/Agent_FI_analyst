@@ -60,11 +60,35 @@ def _attribute(tag: str, name: str) -> str:
     return html.unescape(found[1] or found[2] or "").strip() if found else ""
 
 
-def links(page: str, base: str) -> list[Link]:
-    """Все ссылки страницы с подписями, без повторов. Подпись: текст ссылки → title → name; для данных JSON — поле name."""
-    found: dict[str, str] = {}
+# подпись, по которой не понять, что за документ: «Скачать PDF, 1,4 МБ», «Отчёт», «13.08.2026»
+BLANK = re.compile(r"(?:скачать|открыть|смотреть|download|документ|файл|отч[её]т(?:ность)?|pdf|xlsx?|[кмkm][бb]|[\W\d_])*", re.I)
+# период, названный рядом со ссылкой: «2026 год, 6 месяцев», «за I полугодие 2026», «за 2025 год»
+SPAN = r"(?:(?:\d{1,2}|i{1,3}|iv|перв\w+|втор\w+|трет\w+|четв[её]рт\w+|девять) ?(?:мес|кв|полугод)\w*)"
+PERIOD = re.compile(rf"20\d\d(?: ?г(?:од\w*|\.))?[ ,]{{0,3}}{SPAN}(?: и {SPAN})?|{SPAN}[ ,]{{0,3}}20\d\d|за 20\d\d год", re.I)
+NAMED = re.compile(r"\dq|q\d|(?<!\d)(?:3|6|9|12) ?[mм]\b|квартал|\d ?кв|мес(?:\b|яц)|полугод|п/?г\b|\bfy|за 20\d\d", re.I)   # период уже есть в подписи
+BEFORE = 2000   # на сколько символов разметки выше ссылки ищем период
+NEARBY = 1500, 200   # сколько разметки перед ссылкой просматриваем и сколько текста из неё берём
 
-    def add(address: str, title: str) -> None:
+
+def _nearby(page: str, start: int) -> str:
+    """Название документа, если оно стоит не в ссылке, а перед ней: текст от предыдущей ссылки или начала строки таблицы."""
+    before = page[max(0, start - NEARBY[0]):start]
+    before = before[max(before.rfind("</a>"), before.rfind("<tr"), before.find(">") + 1):]   # не с середины тега
+    return _text(before)[-NEARBY[1]:]
+
+
+def links(page: str, base: str) -> list[Link]:
+    """Все ссылки страницы с подписями, без повторов. Подпись: текст ссылки → title → name; для данных JSON — поле name.
+
+    Если подпись файла пустая по смыслу («Скачать PDF»), к ней добавляется текст, стоящий перед ссылкой. Тот же файл может стоять
+    на странице ещё раз с настоящей подписью — тогда действует она.
+    """
+    found: dict[str, str] = {}
+    borrowed: dict[str, str] = {}   # подписи, взятые из текста перед ссылкой
+
+    spots: dict[str, int] = {}      # где на странице стоит ссылка
+
+    def add(address: str, title: str, nearby: str = "", start: int | None = None) -> None:
         url = urljoin(base, html.unescape(address).strip())
         if urlsplit(url).scheme != "https":
             return
@@ -72,18 +96,35 @@ def links(page: str, base: str) -> list[Link]:
         url = parts._replace(path=quote(unquote(parts.path), safe="/%:@!$&'()*+,;=~"), fragment="").geturl()
         if len(title) > len(found.get(url, "")) or url not in found:
             found[url] = title[:300]
+        if nearby:
+            borrowed.setdefault(url, f"{nearby} {title}"[:300])
+        if start is not None:
+            spots.setdefault(url, start)
 
     # любая разметка с адресом: <a href>, <z-link href>, <z-filelist-item name href>
     for tag in re.finditer(r"<([\w-]+)\b[^>]*?\shref\s*=[^>]*>", page):
         inner = re.match(rf"(?s)(.{{0,3000}}?)</{tag[1]}>", page[tag.end():])
         name = _attribute(tag[0], "title") or _attribute(tag[0], "name")
         if tag[1] not in ("link", "use"):
-            add(_attribute(tag[0], "href"), " ".join(dict.fromkeys(filter(None, [_text(inner[1]) if inner else "", name]))))
+            address, title = _attribute(tag[0], "href"), " ".join(dict.fromkeys(filter(None, [_text(inner[1]) if inner else "", name])))
+            if re.search(r"\.(?:pdf|xlsx)(?:\?|$)", address.lower()) and BLANK.fullmatch(title):
+                add(address, title, _nearby(page, tag.start()), tag.start())
+            else:
+                add(address, title, start=tag.start())
     # часть сайтов кладёт список в данные страницы: {"name": "…", "detailPageUrl": "…"}
     data = re.sub(r"\\u([0-9a-fA-F]{4})", lambda m: chr(int(m[1], 16)), page.replace("&quot;", '"')).replace("\\/", "/")
     for item in re.finditer(r'"name":"([^"]{10,300})"[^{}]{0,300}?"(?:detailPageUrl|link|url)":"([^"]+)"', data):
         add(item[2], _text(item[1]))
-    return [Link(url, title) for url, title in found.items()]
+    result = [Link(url, borrowed[url] if url in borrowed and BLANK.fullmatch(title) else title) for url, title in found.items()]
+    return [_with_period(link, page, spots.get(link.url)) for link in result]
+
+
+def _with_period(link: Link, page: str, start: int | None) -> Link:
+    """Релиз без периода в подписи («Пресс-релиз»): период берётся из ближайшего заголовка выше на странице."""
+    if start is None or kind_of(link) != "release" or NAMED.search(f"{link.title} {Path(unquote(urlsplit(link.url).path)).name}"):
+        return link
+    named = list(PERIOD.finditer(_text(re.sub(r"^[^<]*>", "", page[max(0, start - BEFORE):start]))))
+    return Link(link.url, f"{link.title} ({named[-1][0]})") if named else link
 
 
 def kind_of(link: Link) -> str | None:
@@ -93,12 +134,12 @@ def kind_of(link: Link) -> str | None:
     if re.search(r"\bras\b|_ras_|рсбу|rsbu|\busd\b|_usd|в долларах|xbrl|производствен", text):
         return None
     if suffix == ".xlsx":
-        return "databook" if re.search(r"databook|финансов\w+ и операционн|операционн\w+ и финансов|summary ?financials", text) else None
+        return "databook" if re.search(r"(?<!esg_)databook|финансов\w+ и операционн|операционн\w+ и финансов|summary ?financials", text) else None
     if re.search(r"презентац|presentation|\bppt\b|транскрипт|обзор|брошюр", text):
         return None
-    if suffix == ".pdf" and re.search(r"консолидированн\w+ .{0,60}отчетност|ifrs|мсфо", text) and not re.search(r"пресс-релиз|объявляет", text):
+    if suffix == ".pdf" and re.search(r"консолидированн\w+ .{0,60}отчетност|отчетност\w+ в (?:российских )?рублях|ifrs|мсфо", text) and not re.search(r"пресс-релиз|объявляет", text):
         return "ifrs"
-    if suffix in (".pdf", "", ".html") and re.search(
+    if suffix in (".pdf", "", ".html", ".php") and re.search(
             r"пресс-?релиз|press.?release|финансов\w+ результат|\bpr\b.*(?:20\d\d|fy)|\dq20\d\d|20\d\d_q\d", text):
         return "release"
     return None
