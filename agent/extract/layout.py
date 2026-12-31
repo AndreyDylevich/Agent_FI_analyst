@@ -15,9 +15,12 @@ NUMBER = re.compile(r"(?<![\w.,])\(?[-−–]?\d{1,3}(?:[ ,\u00a0]\d{3})+\)?(?![
                     r"|(?<=\s)[-−–—](?=\s|$)")
 # ячейка таблицы: число или прочерк, отделённые двумя и более пробелами
 CELL = re.compile(r"(?<=\s\s)(\([-−–]?\d(?:[ \u00a0,.]?\d)*\)|[-−–]?\d(?:[ \u00a0,.]?\d)*|[-−–—])(?=\s\s|\s*$)")
-YEAR_CELL = re.compile(r"(?:.*\s)?(?:\d{2}\.\d{2}\.)?(20\d{2})(?:\s?г(?:\.|ода?)?)?")
+YEAR_CELL = re.compile(r"(?:.*\s)?(?:\d{2}\.\d{2}\.)?(20\d{2})(?:\s?г(?:\.|ода?)?)?\*{0,3}")   # звёздочка — сноска «данные изменены»
 DURATIONS = {"три": 3, "шесть": 6, "девять": 9, "двенадцать": 12, "3": 3, "6": 6, "9": 9, "12": 12}
 DURATION = re.compile(r"\b(три|шесть|девять|двенадцать|3|6|9|12) месяц")
+SPLIT_DURATION = re.compile(r"(?:за ?(?:три|шесть|девять|двенадцать)\s*){2,}")   # «За девять   За три», а «месяцев» — строкой ниже
+TENTH = re.compile(r"(?<![\d,.])(\d{1,3}(?:[ \u00a0]\d{3})+|\d+),(\d)(?![\d,]|\s?%)")          # «1 698,6»
+TENTH_POINT = re.compile(r"(?<![\d,.])(\d{1,3}(?:[ ,\u00a0]\d{3})+|\d+)\.(\d)(?![\d.]|\s?%)")   # «1,698.6» в английском отчёте; так же читается запятая на скане
 SECTIONS = {
     "non_current_assets": r"внеоборотные активы|долгосрочные активы|non-current assets",
     "current_assets": r"оборотные активы|краткосрочные активы|текущие активы|current assets",
@@ -29,6 +32,23 @@ SECTIONS = {
 
 class LayoutError(ValueError):
     pass
+
+
+def in_tenths(pages: list[Page]) -> bool:
+    """Суммы в формах напечатаны с одним знаком после запятой: «1 698,6 млрд», «67 133,2 млн»."""
+    text = "\n".join(p.text for p in pages)
+    return len(TENTH.findall(text)) + len(TENTH_POINT.findall(text)) >= 20
+
+
+def to_tenths(page: Page) -> Page:
+    """«1 698,6» → «16 986»: дальше всё считается в целых десятых долях единицы отчёта, а обратно делит pipeline.
+    Число без десятых («1 000» среди «1 000,0») непонятно, поэтому становится недоступным."""
+    def whole(found: re.Match) -> str:
+        return f"{int(re.sub(r'[^0-9]', '', found[1]) + found[2]):,}".replace(",", " ")
+    text = re.sub(r"(?<=\s\s)[-−–(]?\d{1,3}(?: \d{3})*(?:[.,]\d+)?\s?%\)?(?=\s\s|\s*$)", "", page.text, flags=re.M)   # колонка «Изменение, %»
+    text = re.sub(r"(?<![\d,.])\d{1,3}(?: \d{3})+(?![\d,.]|\s?%| \d{3})", "?", text)
+    text = TENTH.sub(whole, text)
+    return replace(page, text=TENTH_POINT.sub(whole, text))
 
 
 def _groups(cells: list[str]) -> list[int]:
@@ -59,6 +79,13 @@ def _opening(above: list[str], cells: list[str], count: int) -> set[int]:
     return set()
 
 
+def _spans(line: str) -> list[int]:
+    """Длительности над колонками: «За девять месяцев   За три месяца» → [9, 3]. Слово «месяцев» бывает перенесено на строку ниже."""
+    text = flat(line)
+    named = re.findall(r"за ?(три|шесть|девять|двенадцать)", text) if SPLIT_DURATION.fullmatch(text) else DURATION.findall(text)
+    return [DURATIONS[d] for d in named]
+
+
 def choose_columns(years: list[int], above: list[str], end: date, cells: list[str] = ()) -> tuple[int, int] | None:
     """Номера колонок с начала года до отчётной даты: текущий год и прошлый. None — определить нельзя."""
     skip = _opening(above, list(cells), len(years))
@@ -72,7 +99,7 @@ def choose_columns(years: list[int], above: list[str], end: date, cells: list[st
         return _by_groups(years, above, end, cells)
     # годы повторяются — выбираем группу по длительности: «девять месяцев | три месяца»
     for line in reversed(above):
-        spans = [DURATIONS[d] for d in DURATION.findall(flat(line))]
+        spans = _spans(line)
         if len(spans) < 2:
             continue
         if len(spans) == len(years):   # длительность указана над каждой колонкой
@@ -89,7 +116,7 @@ def _by_groups(years: list[int], above: list[str], end: date, cells: list[str]) 
     """Группы разной ширины: «девять месяцев» — 2 колонки, «три месяца» — 3. Длительностей должно быть столько же, сколько групп."""
     groups = _groups(cells)
     for line in reversed(above):
-        spans = [DURATIONS[d] for d in DURATION.findall(flat(line))]
+        spans = _spans(line)
         if len(spans) < 2:
             continue
         if not groups or len(spans) != groups[-1] + 1 or spans.count(end.month) != 1:

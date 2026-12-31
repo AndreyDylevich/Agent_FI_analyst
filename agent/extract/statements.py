@@ -43,6 +43,7 @@ def schema(item_ids: list[str]) -> dict[str, Any]:
 ROW_END = re.compile(r"\s{2,}(\(?\d[\d ,.]*\)?|[-−–—])\s*$")
 
 
+OTHER_OWNERS = r"еконтрол\w+ дол"   # первая буква на скане теряется
 DEPRECIATION = r"амортиз|износ|истощени|depreciation|amorti[sz]ation"
 
 
@@ -80,6 +81,8 @@ def _label_near(label: str, lines: list[str], index: int) -> bool:
     while first > max(0, index - 4) and not ROW_END.search(lines[first - 1]):
         first -= 1   # строка выше не заканчивается числом — значит, это начало той же подписи
     nearby = flat(" ".join(lines[first:index + 1]))
+    if re.search(OTHER_OWNERS, flat(label)) and re.search(OTHER_OWNERS, nearby):
+        return True   # «неконтролирующие» и «неконтрольные доли» — одно и то же, модель их путает
     return bool(words) and sum(w in nearby for w in words) >= 0.7 * len(words)
 
 
@@ -104,6 +107,10 @@ def _by_label(found: Extracted) -> Extracted | Rejected:
         return Rejected(found.item_id, "это не амортизация")
     if found.item_id == "operating_profit" and re.search(r"до (?:уплаты )?налог|before (?:income )?tax", label):
         return Rejected(found.item_id, "это прибыль до налогообложения, а не операционная")
+    if found.item_id == "dividends_paid" and re.search(r"получен|received", label):
+        return Rejected(found.item_id, "это полученные дивиденды, а нужны выплаченные")
+    if found.item_id == "customer_accounts" and re.search(r"физическ|корпоратив|юридическ|individual|corporate", label):
+        return Rejected(found.item_id, "это только часть клиентов: нужна общая строка")
     if found.item_id == "gross_profit" and not re.search(r"валов|gross", label):
         return Rejected(found.item_id, "это не валовая прибыль")
     both = re.search(r"основных средств|property", label) and re.search(r"нематериальных|intangible", label)
@@ -285,6 +292,11 @@ def sum_cost_of_sales(rows: list[Extracted], pages: list[Page]) -> list[Extracte
     return [r for r in rows if r.item_id != "cost_of_sales"] + [total]
 
 
+def _is_note(number: Decimal | None) -> bool:
+    """Похоже на номер примечания: небольшое целое без минуса."""
+    return number is not None and number == number.to_integral_value() and 0 < number < 100
+
+
 def verify(row: dict[str, Any], pages: dict[int, Page], items: dict[str, dict]) -> Extracted | Rejected:
     """Проверяет ответ модели по исходному тексту."""
     item = items.get(row["item_id"])
@@ -300,6 +312,8 @@ def verify(row: dict[str, Any], pages: dict[int, Page], items: dict[str, dict]) 
     reason = "таких двух чисел рядом нет на странице"
     for index, line in enumerate(lines):
         numbers = [parse_number(n) for n in NUMBER.findall(line)]
+        if len(numbers) == 3 and numbers[:2] == [current, previous] and _is_note(numbers[0]) and _label_near(row["label"], lines, index):
+            current, previous = numbers[1:]   # модель приняла номер примечания за первую колонку: в строке только он и две суммы
         if numbers[-2:] != [current, previous]:
             continue
         if not _label_near(row["label"], lines, index):

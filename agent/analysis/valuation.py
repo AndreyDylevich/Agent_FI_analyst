@@ -31,3 +31,11 @@ def calculate(engine: Engine, quote: Quote | None, period: Period) -> dict[str, 
     """Мультипликаторы, применимые к отрасли. Без цены считается только доля прибыли на дивиденды."""
     market = MarketEngine(engine, quote, period.end) if quote else engine
     return {m: market.calculate(m, period) for m in MULTIPLES if m in engine.allowed and (quote or m == "dividend_payout")}
+
+
+def issue_note(issued: date | None, quote: Quote, period_end: date) -> str:
+    """Допэмиссия между балансом и ценой: акций уже больше, а денег за них в капитале ещё нет. С новым балансом оговорка исчезает сама."""
+    if issued is None or not period_end < issued <= quote.day:
+        return ""
+    return (f"{issued:%d.%m.%Y} компания завершила допэмиссию. Новые акции уже входят в число акций, а деньги за них в капитал "
+            f"на {period_end:%d.%m.%Y} ещё не вошли, поэтому P/B здесь немного завышен.")

@@ -32,14 +32,13 @@ def main(argv: list[str], db_path: Path = db.DB_PATH, provider: Provider | None 
     provider, failed = provider or GigaChatProvider(), 0
     company_id = company_id_of(conn, ticker, company["name"])
     hosts = {p["url"]: p["allowed_hosts"] for p in company["ir_pages"]}
-    everywhere = sorted({host for allowed in hosts.values() for host in allowed})
     for part in parts:
         try:
             url, page = (part, None) if part.startswith("https://") else find_link(conn, company_id, part)
             with tempfile.TemporaryDirectory() as folder:
                 path = Path(folder) / Path(unquote(urlsplit(url).path)).name
-                path.write_bytes(download(url, hosts[page] if page else everywhere))
-                report = ingest(conn, company_id, path, provider, url=url, source="ir_page")
+                path.write_bytes(download(url, hosts[page] if page else config.hosts_of(company)))
+                report = ingest(conn, company_id, path, provider, url=url, source="ir_page", accounts=config.accounts_of(company))
             for column, r in report.checks:
                 if r.status == accounting.MISMATCH:
                     print(f"  не сошлось ({column}): {r.rule.name}, разница {r.difference}", flush=True)

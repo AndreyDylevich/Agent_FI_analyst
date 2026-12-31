@@ -150,3 +150,21 @@ def test_similar_rows_are_not_confused(item_id, label, fits):
     page = Page(1, f"Оборотные активы\n{label}      463 248      405 585")
     row = dict(item_id=item_id, page=1, label=label, current="463 248", previous="405 585")
     assert isinstance(verify(row, {1: page}, line_items()), Extracted) == fits
+
+
+def test_note_number_taken_for_the_first_column():
+    """Модель ответила «11 и 3 482»: 11 — номер примечания. В строке ровно три числа, поэтому настоящие суммы — два последних."""
+    page = Page(5, "Денежные средства и их эквиваленты        11     3 482     2 960\nСредства в банках        12     2 700     2 615     1 900\n")
+    ask = lambda label, a, b: verify(dict(item_id="cash_and_equivalents", page=5, label=label, current=a, previous=b), {5: page}, line_items())
+    got = ask("Денежные средства и их эквиваленты", "11", "3 482")
+    assert (got.current, got.previous) == (3482, 2960)
+    assert isinstance(ask("Денежные средства и их эквиваленты", "12", "3 482"), Rejected)   # такого номера в строке нет
+    assert isinstance(ask("Средства в банках", "12", "2 700"), Rejected)                    # четыре числа: где суммы, неясно
+
+
+def test_part_of_client_money_is_not_the_total():
+    page = Page(5, "Средства физических лиц        12     4 700     4 500\nДивиденды полученные        9     30     20\n")
+    ask = lambda item, label, a, b: verify(dict(item_id=item, page=5, label=label, current=a, previous=b), {5: page}, line_items())
+    assert isinstance(ask("customer_accounts", "Средства физических лиц", "4 700", "4 500"), Rejected)
+    assert isinstance(ask("customer_accounts_retail", "Средства физических лиц", "4 700", "4 500"), Extracted)
+    assert isinstance(ask("dividends_paid", "Дивиденды полученные", "30", "20"), Rejected)

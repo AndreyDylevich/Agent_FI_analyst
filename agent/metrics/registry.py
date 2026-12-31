@@ -190,7 +190,7 @@ MILLION = Decimal("1000000")
 
 
 def input_unit(name: str) -> str:
-    """Единица входа: у показателя — его единица; статьи отчётности сейчас все денежные."""
+    """Единица входа: у показателя — его единица; статьи отчётности денежные, другая единица задаётся в input_units."""
     if name in REGISTRY:
         return REGISTRY[name].unit
     return MONEY_UNIT

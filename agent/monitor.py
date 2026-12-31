@@ -27,6 +27,7 @@ from agent.tools.analyze import company_id_of, compose, ingest, remarks
 
 ATTEMPTS = 3            # столько проверок подряд пробуем обработать файл, потом сообщаем и прекращаем
 PAGE_SILENCE = 2        # дней страница недоступна — предупреждаем в Telegram
+RELEASES = frozenset({"release"})   # пресс-релизы скачивать отдельно не нужно: их находит анализ отчёта
 HEARTBEAT = 7           # дней между отметками «проверено»: GitHub выключает расписание без активности 60 дней
 
 
@@ -49,8 +50,13 @@ def outdated(link: Link, year: int) -> bool:
     return bool(years) and max(years) < year - 1
 
 
-def check_page(conn: sqlite3.Connection, company_id: int, page: dict) -> list[str]:
-    """Записывает новые ссылки страницы. Возвращает предупреждения для пользователя."""
+def unread_kinds(company: dict) -> frozenset[str]:
+    """Что скачивать отдельно не нужно. Релизы находит анализ отчёта. Таблицы Excel банков и бирж сокращены: расходы из них не собрать, ждём полный отчёт."""
+    return RELEASES | {"databook"} if config.accounts_of(company) == "financial" else RELEASES
+
+
+def check_page(conn: sqlite3.Connection, company_id: int, page: dict, unread: frozenset[str] = RELEASES) -> list[str]:
+    """Записывает новые ссылки страницы; unread — виды документов, которые не разбираются. Возвращает предупреждения для пользователя."""
     row = conn.execute("SELECT * FROM ir_pages WHERE company_id = ? AND url = ?", (company_id, page["url"])).fetchone()
     host = urlsplit(page["url"]).hostname
     try:
@@ -70,8 +76,7 @@ def check_page(conn: sqlite3.Connection, company_id: int, page: dict) -> list[st
         first = row is None or row["initialized_at"] is None
         fresh = [(kind, link) for kind, link in found if link.url not in known]
         for kind, link in fresh:
-            # релизы скачивать отдельно не нужно: их находит анализ отчёта
-            waiting = not first and kind != "release" and not outdated(link, datetime.now().year)
+            waiting = not first and kind not in unread and not outdated(link, datetime.now().year)
             conn.execute("INSERT INTO ir_links (page_id, url, title, first_seen_at, last_seen_at, state) VALUES (?, ?, ?, ?, ?, ?)",
                          (page_id, link.url, link.title, now(), now(), "pending" if waiting else "baseline"))
             if not first:
@@ -117,7 +122,7 @@ def handle(conn: sqlite3.Connection, company_id: int, company: dict, link: sqlit
         return f"отчёт за {KINDS[end.month]} {end.year} уже разобран"
     if newest and str(end) < newest:
         return f"отчёт за {end} старше последнего разобранного ({newest})"
-    report = ingest(conn, company_id, path, provider, url=link["url"], source="ir_page")
+    report = ingest(conn, company_id, path, provider, url=link["url"], source="ir_page", accounts=config.accounts_of(company))
     text = compose(conn, company_id, company, report, remarks(report, latest=True), provider)
     send("🆕 Вышел новый отчёт\n" + text)
     db.save_report(conn, company_id, str(end), KINDS[end.month], text)
@@ -169,7 +174,7 @@ def main(argv: list[str]) -> int:
         print(f"{company['name']}", flush=True)
         try:
             company_id = company_id_of(conn, ticker, company["name"])
-            warnings = [w for page in company["ir_pages"] for w in check_page(conn, company_id, page)]
+            warnings = [w for page in company["ir_pages"] for w in check_page(conn, company_id, page, unread_kinds(company))]
             if dry:
                 continue
             if warnings:

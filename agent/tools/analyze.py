@@ -11,8 +11,8 @@ from pathlib import Path
 
 import agent.metrics  # noqa: F401
 from agent import config, db
-from agent.analysis import disclosures
-from agent.analysis.background import collect, sharp_changes
+from agent.analysis import disclosures, restated
+from agent.analysis.background import base_date, collect, sharp_changes
 from agent.checks import accounting
 from agent.extract.llm import GigaChatProvider, Provider
 from agent.metrics.data import load_facts
@@ -32,9 +32,9 @@ def company_id_of(conn, ticker: str, name: str) -> int:
     return conn.execute("SELECT id FROM companies WHERE ticker = ?", (ticker,)).fetchone()["id"]
 
 
-def ingest(conn, company_id: int, path: Path, provider: Provider, *, url: str, source: str) -> Report:
-    """Один файл: извлечение, проверки, запись в базу."""
-    report = process(path, provider)
+def ingest(conn, company_id: int, path: Path, provider: Provider, *, url: str, source: str, accounts: str = "corporate") -> Report:
+    """Один файл: извлечение, проверки, запись в базу. accounts — вид отчётности по отрасли (config.accounts_of)."""
+    report = process(path, provider, accounts)
     document_id = save(conn, company_id, report, url=url, source=source)
     disclosures.save(conn, company_id, document_id, report.findings)
     enrich.add(conn, company_id, document_id, path, report.pages, provider)
@@ -87,14 +87,16 @@ def compose(conn, company_id: int, company: dict, latest: Report, notes: list[st
     background, changes = None, sharp_changes(engine, period)
     if with_news:
         background = collect(company["news_names"], changes, period, provider, date.today(),
-                             company.get("news_exclude", []), releases.find(company, period, date.today()))
+                             company.get("news_exclude", []), releases.find(company, period, date.today()), company.get("news_skip", ""))
         for metric in background.unchecked:
             print(f"  фактор не проверен (модель не ответила): {metric}", flush=True)
-    return build(company["name"], engine, period, list(dict.fromkeys(notes)), bank=bool(company.get("consolidated_bank")),
+    base = base_date(engine, period)
+    notes = [*dict.fromkeys(notes), *restated.shifted_note(restated.shifted_items(conn, company_id, period, base), base)]
+    return build(company["name"], engine, period, notes, bank=bool(company.get("consolidated_bank")),
                  industry=industries[company["industry"]["id"]], extra_metrics=tuple(company.get("extra_metrics", ())),
                  drivers=latest.drivers, unit=latest.unit, background=background, changes=changes,
                  sources=source_links(conn, company_id, period),
-                 disclosures=disclosures.current(conn, company_id, str(latest.end)))
+                 disclosures=disclosures.current(conn, company_id, str(latest.end)), newer_balance=company.get("newer_balance", ""))
 
 
 def main(argv: list[str], db_path: Path = db.DB_PATH) -> int:
@@ -102,7 +104,7 @@ def main(argv: list[str], db_path: Path = db.DB_PATH) -> int:
     ticker, *paths = [a for a in argv if a not in flags]
     company, conn, provider = config.companies()[ticker], db.init_db(db_path), GigaChatProvider()
     company_id = company_id_of(conn, ticker, company["name"])
-    reports = [ingest(conn, company_id, Path(p), provider, url=Path(p).name, source="inbox") for p in paths]
+    reports = [ingest(conn, company_id, Path(p), provider, url=Path(p).name, source="inbox", accounts=config.accounts_of(company)) for p in paths]
     latest = max(reports, key=lambda r: r.end)
     notes = [n for r in reports for n in remarks(r, latest=r is latest)]
     text = compose(conn, company_id, company, latest, notes, provider, with_news="--no-news" not in flags)

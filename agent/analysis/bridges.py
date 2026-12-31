@@ -10,11 +10,12 @@
 from dataclasses import dataclass
 from decimal import Decimal
 
+from agent.analysis.background import flow_base
 from agent.analysis.dynamics import ASK, Point, fiscal, last_year, period_name, value
 from agent.metrics.engine import Engine, Period
 from agent.numbers import bln
 
-NOTABLE_EQUITY = Decimal("0.10")   # «прочее» в капитале — от 10% активов
+NOTABLE_EQUITY = Decimal("0.10")   # «прочее» в капитале — от 10% активов, у банков и бирж — от 10% капитала
 NOTABLE_DEBT = Decimal("0.25")     # в чистом долге — от четверти долга на начало
 
 
@@ -75,14 +76,18 @@ def points(engine: Engine, period: Period, *, bank: bool) -> list[Point]:
     """Крупные изменения капитала и долга, которых не объясняют прибыль и денежный поток."""
     found = []
     for p in dict.fromkeys((period, fiscal(last_year(period)))):
-        equity, assets = bridge(engine, "equity", p), value(engine, "total_assets", fiscal(p.end.year - 1))
-        if equity and assets and abs(equity.other) >= assets * NOTABLE_EQUITY:
+        equity = bridge(engine, "equity", p)
+        # у банка капитал — малая часть активов, поэтому «прочее» соразмеряется с самим капиталом
+        scale = value(engine, "total_assets" if flow_base(engine) == "revenue" else "equity_total", fiscal(p.end.year - 1))
+        if equity and scale and abs(equity.other) >= scale * NOTABLE_EQUITY:
             profit, way = value(engine, "net_profit", p), "вырос" if equity.other > 0 else "уменьшился"
             result = f"{'прибыль' if profit >= 0 else 'убыток'} {bln(abs(profit))} ₽"
+            paid = any(n == "dividends_paid" for n, _, _ in equity.moves)   # сколько выплачено, видно не во всех отчётах
+            known, usual = "прибыли и дивидендов" if paid else "прибыли", "дивиденды (их суммы в формах отчёта нет), " if not paid and equity.other < 0 else ""
             found.append(Point("debt", ASK, f"Капитал за {period_name(p)}: было {bln(equity.start[1])} ₽, стало {bln(equity.end)} ₽, при этом {result}. "
-                               f"Ещё на {bln(abs(equity.other))} ₽ он {way} не из-за прибыли и дивидендов. Обычно это выпуск или выкуп акций, обмен долга на акции или переоценка; "
+                               f"Ещё на {bln(abs(equity.other))} ₽ он {way} не из-за {known}. Обычно это {usual}выпуск или выкуп акций, обмен долга на акции или переоценка; "
                                "причина — в отчёте об изменениях капитала.", False,
-                               f"за счёт чего капитал {way} на {bln(abs(equity.other))} ₽ сверх прибыли и дивидендов за {period_name(p)}?"))
+                               f"за счёт чего капитал {way} на {bln(abs(equity.other))} ₽ сверх {known} за {period_name(p)}?"))
         load = None if bank else bridge(engine, "debt", p)   # у группы с банком поток состоит в основном из вкладов клиентов
         if load and load.start[1] > 0:
             placed = [value(engine, "short_term_investments", when) for when in (fiscal(p.end.year - 1), p)]

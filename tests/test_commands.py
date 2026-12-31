@@ -122,3 +122,15 @@ def test_menu_lists_every_company(base, tmp_path, monkeypatch, capsys):
     menu = json.loads(params["commands"])
     assert method == "setMyCommands" and menu[0] == {"command": "mtss", "description": "МТС"} and menu[-1]["command"] == "check"
     assert "777" not in path.read_text(encoding="utf-8") + capsys.readouterr().out
+
+
+def test_company_whose_site_is_closed_is_named_honestly(base, monkeypatch):
+    base.execute("INSERT INTO companies (id, ticker, name) VALUES (3, 'SBER', 'Сбер')")
+    base.commit()
+    db.save_report(base, 3, "2026-06-30", "H1", "отчёт")
+    monkeypatch.setattr(commands.monitor, "main", lambda tickers: 0)
+    text = commands.answer("проверь Сбер")
+    assert text.startswith("Проверить не могу.\n• Сбер: последний отчёт — 1 полугодие 2026")
+    assert "Сбер: страница отчётности закрыта от программ" in text and "прямая ссылка" in text and "новых отчётов нет" not in text
+    everything = commands.answer("проверь")
+    assert everything.startswith("Проверил, новых отчётов нет.") and everything.count("закрыта от программ") == 1

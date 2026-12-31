@@ -51,7 +51,7 @@ def main(argv: list[str]) -> int:
     conn, provider = db.init_db(), GigaChatProvider()
     for ticker in argv:
         company = config.companies()[ticker]
-        hosts = [h for page in company["ir_pages"] for h in page["allowed_hosts"]]
+        hosts = config.hosts_of(company)
         rows = conn.execute("SELECT d.* FROM documents d JOIN companies c ON c.id = d.company_id WHERE c.ticker = ? AND d.doc_type = 'ifrs' "
                             "AND d.status = 'extracted' AND d.url LIKE 'https://%' ORDER BY d.period_end DESC, d.id DESC", (ticker,)).fetchall()
         yearly = next((r for r in rows if r["period_type"] == "FY"), None)

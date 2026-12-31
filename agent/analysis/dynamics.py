@@ -11,11 +11,11 @@ from dataclasses import dataclass
 from datetime import date
 from decimal import Decimal
 
-from agent.analysis.background import base_date
+from agent.analysis.background import base_date, by_end
 from agent.config import is_stock, line_items
 from agent.metrics.engine import Engine, Period
 from agent.metrics.registry import REGISTRY, PeriodRule, get
-from agent.numbers import bln, change_percent, ratio, signed
+from agent.numbers import bln, change_percent, ratio, signed, whole
 
 GOOD, BAD, PLAIN, ASK = "good", "bad", "plain", "ask"   # хорошо, плохо, просто факт, вопрос для проверки
 PACE = Decimal(3)      # ускорение или замедление роста заметно от 3 п.п.
@@ -159,14 +159,19 @@ def margins(engine: Engine, period: Period) -> list[Point]:
                "расходы росли быстрее выручки" if sales >= 0 else
                "расходы сократились сильнее выручки" if better else "расходы сократились слабее выручки")
         points.append(Point("margin", GOOD if better else BAD, f"EBITDA {_moved(profit)}, выручка {_moved(sales)}: {why}."))
-    now, before = value(engine, "net_profit", period), value(engine, "net_profit", before_period)
-    if now is not None and before is not None:
-        kind = "Чистая прибыль" if now >= 0 else "Чистый убыток"
-        past = "прибыль" if before >= 0 else "убыток"
-        points.append(Point("margin", GOOD if now > before else BAD if now < before else PLAIN,
-                            f"{kind} — {bln(abs(now))} ₽, годом ранее {past} {bln(abs(before))} ₽.", True,
-                            f"{kind.lower()} {bln(abs(now))} ₽ против {f'{bln(before)} ₽' if now * before >= 0 and before >= 0 else f'убытка {bln(abs(before))} ₽' if before < 0 and now >= 0 else f'прибыли {bln(before)} ₽' if before >= 0 else f'{bln(-before)} ₽'} годом ранее", charted=True))
-    return points
+    return points + profit_point(engine, period)
+
+
+def profit_point(engine: Engine, period: Period) -> list[Point]:
+    """Чистая прибыль или убыток против прошлого года."""
+    now, before = value(engine, "net_profit", period), value(engine, "net_profit", period.shift_years(-1))
+    if None in (now, before):
+        return []
+    kind = "Чистая прибыль" if now >= 0 else "Чистый убыток"
+    past = "прибыль" if before >= 0 else "убыток"
+    return [Point("margin", GOOD if now > before else BAD if now < before else PLAIN,
+                  f"{kind} — {bln(abs(now))} ₽, годом ранее {past} {bln(abs(before))} ₽.", True,
+                  f"{kind.lower()} {bln(abs(now))} ₽ против {f'{bln(before)} ₽' if now * before >= 0 and before >= 0 else f'убытка {bln(abs(before))} ₽' if before < 0 and now >= 0 else f'прибыли {bln(before)} ₽' if before >= 0 else f'{bln(-before)} ₽'} годом ранее", charted=True)]
 
 
 def returns(engine: Engine, period: Period) -> list[Point]:
@@ -177,6 +182,8 @@ def returns(engine: Engine, period: Period) -> list[Point]:
         now, before = value(engine, metric, period), value(engine, metric, base_date(engine, period))
         if now is None:
             continue
+        if before is not None and by_end(engine, metric, period) != by_end(engine, metric, base_date(engine, period)):
+            before = None   # одно по среднему остатку, другое по остатку на конец: не сравниваем
         if abs(now) > NO_MEANING:
             points.append(Point("returns", PLAIN, f"{name} показывать нет смысла: капитал близок к нулю."))
             continue
@@ -199,16 +206,16 @@ def cash(engine: Engine, period: Period, bank: bool) -> list[Point]:
     if None not in (cfo, profit):
         if profit > 0:
             share = cfo / profit * 100
-            text = f"На 100 ₽ чистой прибыли {span} пришлось {ratio(share, '')[:-3]} ₽ операционного денежного потока ({bln(cfo)} ₽ против {bln(profit)} ₽)"
+            text = f"На 100 ₽ чистой прибыли {span} пришлось {whole(share)} ₽ операционного денежного потока ({bln(cfo)} ₽ против {bln(profit)} ₽)"
             if cfo <= 0:
                 text, tone = f"Прибыль {bln(profit)} ₽ {span} деньгами не подтверждена: операционный денежный поток отрицательный ({bln(cfo)} ₽)", BAD
                 short = "прибыль не подтверждена деньгами: операционный поток отрицательный"
             elif share < 80:
                 text, tone = text + ": прибыль подтверждена деньгами не полностью", BAD
-                short = f"прибыль подтверждена деньгами не полностью: на 100 ₽ прибыли — {ratio(share, '')[:-3]} ₽ операционного потока"
+                short = f"прибыль подтверждена деньгами не полностью: на 100 ₽ прибыли — {whole(share)} ₽ операционного потока"
             else:
                 text, tone = text + ": прибыль подтверждена деньгами", GOOD
-                short = f"прибыль подтверждена деньгами: на 100 ₽ прибыли — {ratio(share, '')[:-3]} ₽ операционного потока"
+                short = f"прибыль подтверждена деньгами: на 100 ₽ прибыли — {whole(share)} ₽ операционного потока"
         elif cfo > 0:
             text, tone = f"При чистом убытке {bln(-profit)} ₽ {span} операционный денежный поток положительный: {bln(cfo)} ₽. Часть расходов — неденежные", PLAIN
             short = f"несмотря на убыток, операционный поток положительный: {bln(cfo)} ₽ за 12 месяцев"

@@ -16,13 +16,13 @@ from agent.analysis import bridges
 from agent.analysis.industry import movement
 from agent.analysis.dynamics import fiscal, period_name, readable, value
 from agent.checks import accounting
-from agent.config import line_items
+from agent.config import is_stock, line_items
 from agent.metrics.data import UNIT_MULTIPLIERS
 from agent.metrics.engine import Calculation, Period, Prepared
 from agent.metrics.registry import MONEY_UNIT, REGISTRY, PeriodRule, get
 from agent.report.dossier import Dossier, why_not
 from agent.report.formulas import FROM_REPORT, formula_of
-from agent.report.full_report import MARGINS, name_of, unit_of
+from agent.report.full_report import CAPITAL, FIN_MARGINS, MARGINS, name_of, unit_of
 from agent.report.names import report_title
 
 MILLION = Decimal(10) ** 6
@@ -33,7 +33,20 @@ CASH = ("cfo", "capex", "fcf_simple", "fcf_to_equity", "dividends_paid", "cash_c
 DEBT = ("total_debt", "debt_short_term", "cash_and_equivalents", "net_debt", "net_debt_incl_leases", "equity_total", "net_debt_to_ebitda",
         "net_debt_incl_leases_to_ebitda", "ebitda_interest_coverage", "ebitda_cash_interest_coverage", "debt_to_equity", "equity_ratio",
         "short_term_debt_share", "current_ratio", "quick_ratio", "cash_to_short_term_debt")
+# разделы листа «Показатели»: у банков и бирж свои
+SECTIONS = (("Результаты", RESULTS), ("Прибыльность и эффективность", ("revenue_yoy", *MARGINS)), ("Денежные потоки", CASH), ("Долг и ликвидность", DEBT))
+FIN_SECTIONS = (
+    ("Результаты", ("interest_income", "interest_cost", "net_interest_income", "fee_income", "fee_cost", "net_fee_income", "total_income", "credit_losses", "other_provisions", "operating_expenses",
+                    "profit_before_tax", "income_tax", "net_profit", "net_profit_parent")),
+    ("Прибыльность и эффективность", ("total_income_yoy", *FIN_MARGINS)),
+    ("Кредиты и средства клиентов", ("loans_to_customers", "client_funds", "loans_to_deposits", "due_from_banks", "due_to_banks", "cash_and_equivalents", "total_assets", "dividends_paid")),
+    ("Капитал", ("equity_total", "equity_parent", "equity_to_assets", *CAPITAL)))
 CLOSE = Decimal("1e-9")   # относительная погрешность при сверке формулы с расчётом агента
+
+
+def _factor(unit: str) -> Decimal:
+    """Во сколько раз умножить число отчёта, чтобы получить млн ₽. Проценты (нормативы капитала) остаются процентами."""
+    return Decimal(1) if unit == "%" else UNIT_MULTIPLIERS[unit] / MILLION
 
 
 def _mln(number: Decimal, unit: str) -> Decimal:
@@ -66,7 +79,7 @@ class Workbook:
     def sources(self) -> None:
         sheet, f = self.sheets[SOURCE], self.formats
         sheet.write(0, 0, "Исходные цифры из отчётности", f["title"])
-        sheet.write(1, 0, "Синим — перенесено из отчёта как есть. «млн ₽» считает формула: расходы и выплаты здесь без минуса.", f["text"])
+        sheet.write(1, 0, "Синим — перенесено из отчёта как есть. «млн ₽» считает формула: расходы и выплаты здесь без минуса." + (" Нормативы капитала — в процентах." if self.d.financial else ""), f["text"])
         heads = ("статья", "как названа в отчёте", "с", "по", "значение в отчёте", "единица", "множитель", "млн ₽", "документ", "место", "проверка", "№ в базе")
         for c, head in enumerate(heads):
             sheet.write(3, c, head, f["head"])
@@ -74,7 +87,7 @@ class Workbook:
         rows = sorted(self.d.rows, key=lambda r: (order.get(r["item_id"], 999), r["period_end"], r["period_start"] or "", r["id"]))
         for n, row in enumerate(rows, 4):
             item, raw = self.items[row["item_id"]], Decimal(row["value"])
-            factor = UNIT_MULTIPLIERS[row["unit"]] / MILLION
+            factor = _factor(row["unit"])
             number = (abs(raw) if item["sign"] == "outflow" else raw) * factor
             sheet.write_string(n, 0, item["name"], f["text"])
             sheet.write_string(n, 1, row["original_name"] or "", f["text"])
@@ -246,7 +259,7 @@ class Workbook:
         sheet.set_column(0, 0, 46)
         sheet.set_column(1, len(columns), 13)
         sheet.set_column(len(columns) + 1, len(columns) + 1, 80)   # формула словами: справа, чтобы не мешать смотреть годы подряд
-        for title, metrics in (("Результаты", RESULTS), ("Прибыльность и эффективность", ("revenue_yoy", *MARGINS)), ("Денежные потоки", CASH), ("Долг и ликвидность", DEBT)):
+        for title, metrics in FIN_SECTIONS if d.financial else SECTIONS:
             sheet.write(row, 0, title, f["head"])
             for c, (label, _) in enumerate(columns, 1):
                 sheet.write(row, c, label, f["year"])
@@ -344,7 +357,8 @@ class Workbook:
                     sheet.write_url(n, 6, fact["url"] + (f"#page={page}" if page else ""), f["link"], "открыть" + (f", {fact['location']}" if page else ""))
                 sheet.write_string(n, 7, fact["quote"], f["text"])
         if not found and not facts:
-            sheet.write(row, 0, "Компания не раскрывает сегменты, а операционных показателей в её последних релизах не нашлось.", f["text"])
+            sheet.write(row, 0, "Прибыль по сегментам банков и бирж агент пока не разбирает, а операционных показателей в последних релизах компании не нашлось." if d.financial else
+                        "Компания не раскрывает сегменты, а операционных показателей в её последних релизах не нашлось.", f["text"])
         for c, width in enumerate((48, 20, 16, 14, 16, 18, 18, 18, 18, 16, 14)):
             sheet.set_column(c, c, width)
 
@@ -358,17 +372,22 @@ class Workbook:
         for c, head in enumerate(("равенство", "период", "слева, млн ₽", "справа, млн ₽", "разница", "допуск", "итог")):
             sheet.write(3, c, head, f["head"])
         row = 4
-        steps = {r["id"]: UNIT_MULTIPLIERS[r["unit"]] / MILLION for r in d.rows}
-        for rules, flow in ((accounting.BALANCE_RULES, False), (accounting.FLOW_RULES, True)):
+        # до чего округлён отчёт: до единицы или, если суммы напечатаны с десятыми, до десятой
+        tenths = {r["document_id"] for r in d.rows if r["unit"] != "%" and "." in r["value"]}
+        steps = {r["id"]: _factor(r["unit"]) / (10 if r["document_id"] in tenths else 1) for r in d.rows}
+        own = [(accounting.FINANCIAL_RULES, None)] if d.financial else [(accounting.BALANCE_RULES, False), (accounting.FLOW_RULES, True)]
+        for rules, flow in [((rule,), is_flow if is_flow is not None else not is_stock(self.items[rule.total])) for group, is_flow in own for rule in group]:
             for rule in rules:
                 if "cash_opening" in [n for _, n in rule.terms]:
                     continue   # остатки денег из отчёта о движении средств проверяются при чтении отчёта и в базе не хранятся
                 for label, p in d.columns:
                     parts = {n: self._direct(n, p) for n in (*[n for _, n in rule.terms], rule.total)}
+                    parts = {n: cell for n, cell in parts.items() if cell or n not in rule.optional}   # такой строки у большинства компаний нет
+                    terms = [(sign, n) for sign, n in rule.terms if n in parts]
                     if None in parts.values():
                         continue
-                    left = "".join(f"{'+' if sign > 0 else '-'}{parts[n][0]}" for sign, n in rule.terms)
-                    total = sum((sign * parts[n][1] for sign, n in rule.terms), Decimal(0))
+                    left = "".join(f"{'+' if sign > 0 else '-'}{parts[n][0]}" for sign, n in terms)
+                    total = sum((sign * parts[n][1] for sign, n in terms), Decimal(0))
                     ids = [i for n in parts for i in (d.engine._flow(n, p) if flow else d.engine._stock(n, p.end)).source_ids]
                     allowed = max(steps[i] for i in ids) * len(parts) / 2
                     sheet.write_string(row, 0, rule.name, f["text"])

@@ -31,6 +31,15 @@ def test_unit_must_be_unambiguous():
         detect_unit([Page(1, "в миллионах и в тысячах")])
 
 
+def test_unit_damaged_on_one_scan_is_read_from_the_next_form():
+    assert detect_unit([Page(1, "(в миллиардах российских рублей)")]) == "млрд руб."
+    assert detect_unit([Page(1, "(в миллиарлах российских рублей)")], [Page(2, "(в миллиардах российских рублей)")]) == "млрд руб."
+    with pytest.raises(ValueError):
+        detect_unit([Page(1, "(в миллиарлах российских рублей)")], [Page(2, "без единицы")])
+    with pytest.raises(ValueError):
+        detect_unit([Page(1, "(в миллиардах российских рублей)")], [Page(2, "(в миллиардах долларов США)")])
+
+
 def make(tmp_path, *, ocr=False, total="100", rejected=()):
     path = Path(tmp_path) / "a.pdf"
     path.write_bytes(b"x")

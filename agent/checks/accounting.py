@@ -53,6 +53,16 @@ FLOW_RULES = (
          optional=("fx_effect_on_cash",)),
 )
 
+_BY_ID = {rule.id: rule for rule in BALANCE_RULES + FLOW_RULES}
+FINANCIAL_RULES = (   # банки и биржи: активы не делятся на долгосрочные и краткосрочные
+    _BY_ID["balance_sides"],
+    Rule("liabilities_total", "Обязательства + капитал = итог пассива",
+         ((1, "total_liabilities"), (1, "equity_total")), "total_equity_and_liabilities"),
+    _BY_ID["equity_split"],
+    Rule("net_profit", "Прибыль до налога − налог + результат компаний для перепродажи = чистая прибыль",
+         ((1, "profit_before_tax"), (-1, "income_tax"), (1, "held_for_resale_result")), "net_profit", optional=("held_for_resale_result",)),
+)
+
 
 def check(rule: Rule, values: Mapping[str, Decimal | None], step: Decimal = Decimal("1")) -> CheckResult:
     """Проверяет одно равенство. step — единица округления отчёта (1 для «млн руб.» без дробей)."""

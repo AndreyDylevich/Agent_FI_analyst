@@ -8,12 +8,18 @@
 # rsbu_codes — строки форм РСБУ (Приказ Минфина №66н); пусто — отдельной строки нет
 # core       — true: без статьи отчёт считается неполным, агент сообщает о пропуске
 # hint       — уточнение для модели, чтобы не спутать похожие строки
+# accounts   — в чьей отчётности бывает статья: corporate — обычные компании, financial — банки и биржи (accounts в industries.yaml);
+#              не указано — только corporate
+# find       — для отчёта о прибылях банков и бирж: по каким словам строки складываются в статью. Строки читает и складывает Python,
+#              если сумма всего отчёта сошлась с чистой прибылью (agent/extract/lines.py)
+# unit       — единица, если это не деньги
 # Отсутствующая статья — None, не 0.
 
 items:
   # ---------- Баланс ----------
   - id: total_assets
     name: "Итого активы"
+    accounts: [corporate, financial]
     statement: balance
     source: balance
     value_kind: stock
@@ -123,22 +129,24 @@ items:
 
   - id: cash_and_equivalents
     name: "Денежные средства и эквиваленты"
+    accounts: [corporate, financial]
     statement: balance
     source: balance
     value_kind: stock
     sign: natural
-    ru: ["Денежные средства и их эквиваленты"]
+    ru: ["Денежные средства и их эквиваленты", "Денежные средства и краткосрочные активы"]
     en: ["Cash and cash equivalents"]
     rsbu_codes: ["1250"]
     core: true
 
   - id: equity_total
     name: "Итого капитал"
+    accounts: [corporate, financial]
     statement: balance
     source: balance
     value_kind: stock
     sign: natural
-    ru: ["Итого капитал", "Итого собственный капитал", "Дефицит капитала"]
+    ru: ["Итого капитал", "Итого собственный капитал", "Дефицит капитала", "Итого собственных средств"]
     en: ["Total equity"]
     rsbu_codes: ["1300"]
     core: true
@@ -146,16 +154,18 @@ items:
 
   - id: equity_parent
     name: "Капитал акционеров материнской компании"
+    accounts: [corporate, financial]
     statement: balance
     source: balance
     value_kind: stock
     sign: natural
-    ru: ["Капитал, относящийся к акционерам компании", "Капитал акционеров Компании"]
+    ru: ["Капитал, относящийся к акционерам компании", "Капитал акционеров Компании", "Собственные средства, принадлежащие акционерам банка"]
     en: ["Equity attributable to owners of the parent"]
     rsbu_codes: []
 
   - id: non_controlling_interests
     name: "Неконтролирующие доли"
+    accounts: [corporate, financial]
     statement: balance
     source: balance
     value_kind: stock
@@ -250,11 +260,12 @@ items:
 
   - id: total_equity_and_liabilities
     name: "Итого капитал и обязательства"
+    accounts: [corporate, financial]
     statement: balance
     source: balance
     value_kind: stock
     sign: natural
-    ru: ["Итого капитал и обязательства"]
+    ru: ["Итого капитал и обязательства", "Итого обязательств и собственных средств"]
     en: ["Total equity and liabilities"]
     rsbu_codes: ["1700"]
     core: true
@@ -318,6 +329,7 @@ items:
 
   - id: profit_before_tax
     name: "Прибыль до налогообложения"
+    accounts: [corporate, financial]
     statement: income
     source: income
     value_kind: flow
@@ -329,6 +341,7 @@ items:
 
   - id: income_tax
     name: "Расход по налогу на прибыль"
+    accounts: [corporate, financial]
     statement: income
     source: income
     value_kind: flow
@@ -340,6 +353,7 @@ items:
 
   - id: net_profit
     name: "Чистая прибыль"
+    accounts: [corporate, financial]
     statement: income
     source: income
     value_kind: flow
@@ -352,6 +366,7 @@ items:
 
   - id: net_profit_parent
     name: "Чистая прибыль акционеров материнской компании"
+    accounts: [corporate, financial]
     statement: income
     source: income
     value_kind: flow
@@ -464,6 +479,7 @@ items:
 
   - id: dividends_paid
     name: "Дивиденды выплаченные"
+    accounts: [corporate, financial]
     statement: cash_flow
     source: cash_flow
     value_kind: flow
@@ -537,6 +553,262 @@ items:
     en: ["Interest on lease liabilities"]
     rsbu_codes: []
     hint: "Часть процентных расходов; к итогу не прибавлять."
+
+  # ---------- Банки и биржи: баланс ----------
+  - id: loans_to_customers
+    name: "Кредиты клиентам"
+    accounts: [financial]
+    statement: balance
+    source: balance
+    value_kind: stock
+    sign: natural
+    ru: ["Кредиты и авансы клиентам", "Кредиты, предоставленные клиентам", "Кредиты клиентам"]
+    en: ["Loans and advances to customers"]
+    rsbu_codes: []
+    hint: "Итоговая строка после вычета резерва, вместе с заложенными по договорам репо. У биржи такой строки нет."
+
+  - id: due_from_banks
+    name: "Средства в банках"
+    accounts: [financial]
+    statement: balance
+    source: balance
+    value_kind: stock
+    sign: natural
+    ru: ["Средства в банках", "Средства в других банках", "Средства в финансовых организациях"]
+    en: ["Due from banks"]
+    rsbu_codes: []
+    hint: "Из активов. Не «Средства банков» — это обязательство."
+
+  - id: due_to_banks
+    name: "Средства банков"
+    accounts: [financial]
+    statement: balance
+    source: balance
+    value_kind: stock
+    sign: natural
+    ru: ["Средства банков", "Средства других банков", "Средства финансовых организаций"]
+    en: ["Due to banks"]
+    rsbu_codes: []
+    hint: "Из обязательств. Не «Средства в банках» — это актив."
+
+  - id: customer_accounts
+    name: "Средства клиентов"
+    accounts: [financial]
+    statement: balance
+    source: balance
+    value_kind: stock
+    sign: natural
+    ru: ["Средства клиентов"]
+    en: ["Customer accounts", "Due to customers"]
+    rsbu_codes: []
+    hint: "Общая строка вкладов и счетов клиентов. Если в балансе только отдельно физические лица и компании — не складывать, вернуть отсутствие."
+
+  - id: customer_accounts_retail
+    name: "Средства физических лиц"
+    accounts: [financial]
+    statement: balance
+    source: balance
+    value_kind: stock
+    sign: natural
+    ru: ["Средства физических лиц"]
+    en: ["Due to individuals"]
+    rsbu_codes: []
+    hint: "Только если в балансе это отдельная строка."
+
+  - id: customer_accounts_corporate
+    name: "Средства корпоративных клиентов"
+    accounts: [financial]
+    statement: balance
+    source: balance
+    value_kind: stock
+    sign: natural
+    ru: ["Средства корпоративных клиентов", "Средства юридических лиц"]
+    en: ["Due to corporate customers"]
+    rsbu_codes: []
+    hint: "Только если в балансе это отдельная строка."
+
+  - id: total_liabilities
+    name: "Итого обязательства"
+    accounts: [financial]
+    statement: balance
+    source: balance
+    value_kind: stock
+    sign: natural
+    ru: ["Итого обязательства", "Итого обязательств"]
+    en: ["Total liabilities"]
+    rsbu_codes: []
+    core: true
+    hint: "Все обязательства вместе с субординированными. Не «Итого обязательства и капитал» и не «до субординированной задолженности»."
+
+  # ---------- Банки и биржи: отчёт о прибылях (строки складывает Python) ----------
+  - id: interest_income
+    name: "Процентные доходы"
+    accounts: [financial]
+    statement: income
+    source: income_lines
+    value_kind: flow
+    sign: natural
+    ru: ["Процентные доходы", "Процентная выручка"]
+    en: ["Interest income"]
+    rsbu_codes: []
+    find: "^(?:прочие )?процентн\\w+ (?:доход|выручк)|^(?:other )?interest income"
+
+  - id: interest_cost
+    name: "Процентные расходы и страхование вкладов"
+    accounts: [financial]
+    statement: income
+    source: income_lines
+    value_kind: flow
+    sign: natural
+    ru: ["Процентные расходы", "Расходы по страхованию вкладов"]
+    en: ["Interest expense", "Deposit insurance expenses"]
+    rsbu_codes: []
+    find: "^(?:прочие )?процентн\\w+ расход|страховани\\w+ вкладов|^(?:other )?interest expense|deposit insurance"
+
+  - id: net_interest_income
+    name: "Чистый процентный доход"
+    accounts: [financial]
+    statement: income
+    source: income_lines
+    value_kind: flow
+    sign: natural
+    ru: ["Чистые процентные доходы"]
+    en: ["Net interest income"]
+    rsbu_codes: []
+    core: true
+    hint: "Процентные доходы − процентные расходы − страхование вкладов, до резервов. Нет готовой строки — складывает Python."
+
+  - id: fee_income
+    name: "Комиссионные доходы"
+    accounts: [financial]
+    statement: income
+    source: income_lines
+    value_kind: flow
+    sign: natural
+    ru: ["Комиссионные доходы", "Выручка от оказания услуг"]
+    en: ["Fee and commission income"]
+    rsbu_codes: []
+    find: "^комиссионн\\w+ доход|^выручка от оказания услуг|^fee and commission income"
+
+  - id: fee_cost
+    name: "Комиссионные расходы"
+    accounts: [financial]
+    statement: income
+    source: income_lines
+    value_kind: flow
+    sign: natural
+    ru: ["Комиссионные расходы", "Расходы, напрямую связанные с оказанием услуг"]
+    en: ["Fee and commission expense"]
+    rsbu_codes: []
+    find: "^комиссионн\\w+ (?:и прочие прямые )?расход|расходы,? напрямую связанные с оказанием услуг|^fee and commission expense"
+
+  - id: net_fee_income
+    name: "Чистый комиссионный доход"
+    accounts: [financial]
+    statement: income
+    source: income_lines
+    value_kind: flow
+    sign: natural
+    ru: ["Чистые комиссионные доходы"]
+    en: ["Net fee and commission income"]
+    rsbu_codes: []
+    find: "^чист\\w+ комиссионн\\w+ доход|^net fee and commission income"
+    core: true
+    hint: "Комиссионные доходы − комиссионные расходы. Нет готовой строки — складывает Python."
+
+  - id: credit_losses
+    name: "Расходы на резервы по кредитам"
+    accounts: [financial]
+    statement: income
+    source: income_lines
+    value_kind: flow
+    sign: natural
+    ru: ["Создание резерва под кредитные убытки"]
+    en: ["Credit loss allowance charge"]
+    rsbu_codes: []
+    core: true
+    find: "резерв\\w*.*кредитн\\w+ убытк|кредитн\\w+ убытк.*резерв|credit loss allowance"
+    hint: "Резерв по кредитам и другим долговым активам: создание — плюс, восстановление — минус."
+
+  - id: other_provisions
+    name: "Прочие резервы"
+    accounts: [financial]
+    statement: income
+    source: income_lines
+    value_kind: flow
+    sign: natural
+    ru: ["Прочие резервы"]
+    en: ["Other provisions"]
+    rsbu_codes: []
+    find: "резерв|provisions"
+    hint: "Резервы по гарантиям, искам и прочим активам: всё, что не вошло в резервы по кредитам. Создание — плюс, восстановление — минус."
+
+  - id: operating_expenses
+    name: "Операционные расходы"
+    accounts: [financial]
+    statement: income
+    source: income_lines
+    value_kind: flow
+    sign: natural
+    ru: ["Расходы на содержание персонала и административные расходы"]
+    en: ["Staff and administrative expenses"]
+    rsbu_codes: []
+    core: true
+    find: "расход.*(?:персонал|административн|привлечени\\w+ клиент|разработк|обслуживани\\w+ клиент)|административн\\w+ (?:и прочие операционные )?расход|маркетинг|staff and administrative"
+    hint: "Персонал, административные расходы, маркетинг, разработка и обслуживание клиентов вместе."
+
+  - id: held_for_resale_result
+    name: "Результат компаний, купленных для перепродажи"
+    accounts: [financial]
+    statement: income
+    source: income_lines
+    value_kind: flow
+    sign: natural
+    ru: ["Убыток от дочерних компаний, приобретенных исключительно для перепродажи", "Прекращенная деятельность"]
+    en: ["Discontinued operations"]
+    rsbu_codes: []
+    find: "исключительно для (?:целей )?(?:перепродажи|продажи)|прекращенн\\w+ деятельност|discontinued"
+    hint: "Стоит между налогом и чистой прибылью."
+
+  # ---------- Банки: норматив капитала из примечаний ----------
+  - id: capital_ratio_group
+    name: "Норматив достаточности капитала группы (Н20.0)"
+    accounts: [financial]
+    statement: capital
+    source: note_capital
+    value_kind: stock
+    sign: natural
+    unit: "%"
+    ru: ["Норматив достаточности собственных средств банковской группы (Н20.0)"]
+    en: []
+    rsbu_codes: []
+    hint: "Только напечатанное в отчёте число, сами не считаем."
+
+  - id: capital_ratio_basel
+    name: "Достаточность капитала группы по Базелю III"
+    accounts: [financial]
+    statement: capital
+    source: note_capital
+    value_kind: stock
+    sign: natural
+    unit: "%"
+    ru: ["Коэффициент достаточности общего капитала"]
+    en: ["Total capital adequacy ratio"]
+    rsbu_codes: []
+    hint: "Только напечатанное в отчёте число."
+
+  - id: capital_ratio_bank
+    name: "Норматив достаточности капитала банка (Н1.0)"
+    accounts: [financial]
+    statement: capital
+    source: note_capital
+    value_kind: stock
+    sign: natural
+    unit: "%"
+    ru: ["Норматив достаточности собственных средств банка (Н1.0)"]
+    en: []
+    rsbu_codes: []
+    hint: "Только напечатанное в отчёте число. Относится к банку, а не ко всей группе."
 
   - id: market_cap
     name: "Рыночная капитализация"

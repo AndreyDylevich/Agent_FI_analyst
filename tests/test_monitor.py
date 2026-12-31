@@ -5,12 +5,12 @@ from datetime import date
 
 import pytest
 
-from agent import db, monitor
+from agent import config, db, monitor
 from agent.sources import ir_pages
 from agent.sources.ir_pages import BLANK, Link, SourceError, kind_of, links
 
 PAGE = {"url": "https://a.example/ir", "allowed_hosts": ["a.example"]}
-COMPANY = {"name": "Альфа", "ir_pages": [PAGE]}
+COMPANY = {"name": "Альфа", "ir_pages": [PAGE], "industry": {"id": "telecom"}}
 OLD = Link("https://a.example/h1.pdf", "Консолидированная финансовая отчетность за 6 месяцев 2026 года")
 NEW = Link("https://a.example/9m.pdf", "Консолидированная финансовая отчетность за 9 месяцев 2026 года")
 
@@ -43,6 +43,18 @@ def test_first_check_is_baseline_and_new_link_waits(world):
                       Link("https://a.example/old.pdf", "Консолидированная финансовая отчетность за 2019 год")]
     monitor.check_page(conn, 1, PAGE)
     assert states(conn) == {OLD.url: "baseline", NEW.url: "pending", "https://a.example/old.pdf": "baseline"}
+
+
+def test_abridged_tables_of_a_bank_do_not_become_a_report(world):
+    """В таблицах Excel биржи нет общей суммы расходов: ждём полный отчёт в PDF. У обычной компании такие таблицы разбираются."""
+    conn, state = world
+    companies = config.companies()
+    monitor.check_page(conn, 1, PAGE)
+    book = Link("https://a.example/ifrs-databook-3q-2026.xlsx", "Финансовый датабук")
+    state["links"] = [OLD, NEW, book]
+    monitor.check_page(conn, 1, PAGE, monitor.unread_kinds(companies["MOEX"]))
+    assert states(conn) == {OLD.url: "baseline", NEW.url: "pending", book.url: "baseline"}
+    assert monitor.unread_kinds(companies["MTSS"]) == {"release"}
 
 
 def test_quiet_check_does_not_touch_database(world):
@@ -131,6 +143,9 @@ def test_links_are_read_from_any_markup():
     ("Пресс-релиз", "МТС 3 кв. 2026 Пресс-релиз.pdf", "release"),
     ("Компания публикует операционные и финансовые результаты за 9 месяцев 2025 г.", "a.pdf", "release"),
     ("31 августа 2026 Финансовая отчетность в российских рублях", "a.pdf", "ifrs"), ("ESG-данные", "esg_databook_2025.xlsx", None),
+    ("Консолидированная финансовая отчетность за 2025 год (англ.)", "a.pdf", None), ("IFRS 2025", "ifrs_2025_en.pdf", None),
+    ("Расшифровка звонка о финансовых результатах за 9 месяцев", "a.pdf", None),
+    ("Пресс‑релиз о финансовых результатах", "a.pdf", "release"),   # неразрывный дефис
     ("Итоги производственной деятельности за 9М 2026", "", None)])
 def test_document_kind(title, name, kind):
     assert kind_of(Link(f"https://a.example/{name}", title)) == kind
@@ -144,6 +159,19 @@ def test_download_refuses_foreign_host(monkeypatch):
     monkeypatch.setattr(ir_pages.requests, "get", lambda *_, **__: Answer())
     with pytest.raises(SourceError):
         ir_pages.download("https://a.example/a.pdf", ["a.example"])
+
+
+def test_site_with_ministry_certificate_is_opened_with_it(monkeypatch):
+    """Обычная проверка сертификата не прошла — проверяем по сертификату Минцифры. Без проверки сайт не открывается."""
+    tried = []
+    def get(url, verify=True, **_):
+        tried.append(verify)
+        if verify is True:
+            raise ir_pages.requests.exceptions.SSLError()
+        return "ответ"
+    monkeypatch.setattr(ir_pages.requests, "get", get)
+    assert ir_pages._open("https://a.example/") == "ответ"
+    assert tried[0] is True and tried[1].endswith("russian_trusted_root_ca.cer") and False not in tried
 
 
 def test_empty_caption_is_taken_from_the_text_before():

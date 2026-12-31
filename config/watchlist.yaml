@@ -5,6 +5,10 @@
 #   Тип документа определяется по подписи ссылки одинаково для всех (agent/sources/ir_pages.py).
 #   allowed_hosts — с каких адресов можно скачивать файлы.
 # news_names — как компанию называют в новостях; первое имя идёт в поиск.
+# news_skip — о чём новости не нужны, хотя компания в заголовке названа (слова через «|», строчными буквами).
+# file_hosts — откуда ещё можно скачивать файлы, если ссылку на отчёт дают вручную.
+# newer_balance — что написать рядом с датой баланса, если более свежий есть или может быть, а в отчёте его нет.
+# share_issue — день, когда закончилась допэмиссия: пока баланса после неё нет, в рыночной оценке стоит оговорка.
 # inn: null — ещё не найден; по памяти не вписывать, подтверждает пользователь.
 # industry.confirmed: true — отрасль предложена, но не подтверждена пользователем.
 
@@ -125,3 +129,49 @@ companies:
         allowed_hosts: [www.x5.ru]
     industry: {id: retail, confirmed: true}
     consolidated_bank: false
+
+  - ticker: VTBR
+    name: ВТБ
+    news_names: [ВТБ]
+    news_exclude: [ВТБ Капитал, ВТБ Лизинг, ВТБ Страхование, ВТБ Арена, ВТБ-Арена]   # дочерние компании и стадион с похожим названием
+    legal_name: Банк ВТБ (ПАО)
+    inn: null
+    ir_pages:
+      - url: https://www.vtb.ru/ir/statements/results/   # отчётность и пресс-релизы; месячные таблицы Excel сюда не входят
+        allowed_hosts: [www.vtb.ru]
+    newer_balance: Позже банк публикует только краткие таблицы за месяц, здесь они не использованы
+    share_issue: 2026-12-25   # rbc.ru/quote/25/12/2026/6b2e38201e4b866ed7b1caf1; новые акции биржа уже учла
+    industry: {id: banks, confirmed: true}
+
+  - ticker: MOEX
+    name: Мосбиржа
+    news_names: [Мосбиржа, Московская биржа, Мосбиржи, Московской биржи]
+    news_skip: "делистинг|(?:прекра|приостан|возобнов)\\w* торг|исключ\\w* (?:акци|бумаг|облигац)|индекс\\w* мос|рын\\w* акций|курс\\w* (?:доллар|юан|евро|валют)"   # новости о чужих бумагах и ходе торгов
+    legal_name: ПАО Московская Биржа
+    inn: null
+    ir_pages:
+      - url: https://www.moex.com/o-birzhe/finansovaya-otchetnost/msfo
+        allowed_hosts: [www.moex.com, fs.moex.com]
+    industry: {id: exchanges, confirmed: true}
+
+  - ticker: SBER
+    name: Сбер
+    news_names: [Сбер, Сбербанк]
+    news_exclude: [СберМаркет, СберМегаМаркет, Сбер Здоровье, СберЗдоровье, СберСтрахование]   # сервисы группы с похожим названием
+    legal_name: ПАО Сбербанк
+    inn: null
+    # страница отчётности закрыта от программ, поэтому новые отчёты сами не находятся: ссылку на PDF нужно дать вручную (backfill)
+    ir_pages: []
+    file_hosts: [www.sberbank.com]
+    newer_balance: Страница отчётности Сбера закрыта от программ, поэтому более свежий отчёт мог уже выйти
+    industry: {id: banks, confirmed: true}
+
+  - ticker: T
+    name: Т-Технологии
+    news_names: [Т-Технологии, Т-Технологий, ТКС Холдинг, Т-Банк]
+    legal_name: МКПАО «Т-Технологии»
+    inn: null
+    ir_pages:
+      - url: https://cfg.tbank.ru/documents/public/api/platform/v1/getFolderTree?section=tcs-holding-results&lang=ru-RU&path=Quarterly%20Results   # список файлов для страницы инвесторов
+        allowed_hosts: [cfg.tbank.ru, cdn.t-static.ru]
+    industry: {id: banks, confirmed: true}

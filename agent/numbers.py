@@ -32,6 +32,11 @@ def bln(value: Decimal) -> str:
     return "0" if value == 0 else format_number(value / 1000, MONEY_UNIT) + " млрд"
 
 
+def whole(value: Decimal) -> str:
+    """До целого: «на 100 ₽ вкладов выдано 87 ₽ кредитов»."""
+    return f"{value.quantize(Decimal(1), rounding=ROUND_HALF_UP) + 0:f}".replace("-", "−")
+
+
 def ratio(value: Decimal, unit: str) -> str:
     """«35,6%», «1,82x», «45 дн.»."""
     digits = {"дн.": "1", "%": "0.1"}.get(unit, "0.01")

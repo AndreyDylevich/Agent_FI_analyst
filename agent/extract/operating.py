@@ -24,6 +24,7 @@ from agent.extract.llm import LLMError, Provider
 from agent.extract.pdf_text import Page, flat, read_pdf
 from agent.metrics.engine import Period
 from agent.report.names import NAMES
+from agent.extract import ratios
 from agent.sources.ir_pages import Link, download, kind_of, read_page
 from agent.sources.releases import matches, paragraphs
 
@@ -385,14 +386,33 @@ def read_release(link: Link, hosts: list[str]) -> tuple[list[Page], str]:
     return [Page(1, _html(raw))], link.url
 
 
+def _percent(metric: dict, now: Decimal, before: Decimal | None, quote: str, page: int) -> Fact:
+    return Fact(metric["id"], metric["name"], now, "%", before, None, quote, page)
+
+
+def read_table(link: Link, hosts: list[str], metrics: list[dict], end: date) -> list[Fact]:
+    """Таблица Excel к презентации: показатели, которые компания считает сама."""
+    with tempfile.TemporaryDirectory() as directory:
+        path = Path(directory) / "table.xlsx"
+        path.write_bytes(download(link.url, hosts))
+        return [_percent(*row) for row in ratios.from_book(path, metrics, end)]
+
+
 def facts_of(pages: list[Page], metrics: list[dict], kind: str, provider: Callable[[], Provider]) -> list[Fact]:
     """Таблица точнее фраз; к модели обращаемся, только если таблиц нет."""
     found = from_tables(pages, metrics)
+    known = {f.metric for f in found}
+    found += [_percent(*row) for row in ratios.from_pages(pages, metrics, kind) if row[0]["id"] not in known]
     if not found:
         text = "\n".join(paragraphs(p.text) if "  " in p.text else p.text for p in pages)
         if bullets(text, metrics) or candidates(text, metrics, kind):
             found = from_text(text, metrics, kind, provider())
     return found
+
+
+def is_table(link: Link) -> bool:
+    """«Приложение к презентации» в Excel. Таблицы с формами отчётности (databook) читаются отдельно, при разборе отчёта."""
+    return urlsplit(link.url).path.lower().endswith(".xlsx") and bool(re.search(r"приложени\w+ к презентац|supplement|data ?pack", f"{link.title} {link.url}".lower()))
 
 
 def _quarters(period: Period, today: date) -> list[Period]:
@@ -416,7 +436,7 @@ def refresh(conn: sqlite3.Connection, company_id: int, company: dict, metrics: l
     for page in company["ir_pages"]:
         try:
             links += [(link, page["allowed_hosts"]) for link in read_page(page["url"], page["allowed_hosts"])
-                      if OPERATING.search(flat(link.title)) or kind_of(link) == "release"]
+                      if OPERATING.search(flat(link.title)) or kind_of(link) == "release" or is_table(link)]
         except Exception as error:   # чужой сайт может быть любым
             print(f"  операционные данные: {urlsplit(page['url']).hostname}: {type(error).__name__}", flush=True)
     links.sort(key=lambda pair: not re.search("производствен", flat(pair[0].title)))   # отдельный релиз о производстве подробнее
@@ -426,8 +446,11 @@ def refresh(conn: sqlite3.Connection, company_id: int, company: dict, metrics: l
             if link.url in read:
                 continue
             try:
-                pages, url = read_release(link, hosts)
-                found = facts_of(pages, metrics, p.kind, provider)
+                if is_table(link):
+                    found, url = read_table(link, hosts, metrics, p.end), link.url
+                else:
+                    pages, url = read_release(link, hosts)
+                    found = facts_of(pages, metrics, p.kind, provider)
             except LLMError as error:
                 print(f"  операционные данные: {error}", flush=True)
                 return   # модель не ответила: этот релиз прочитаем в следующий раз

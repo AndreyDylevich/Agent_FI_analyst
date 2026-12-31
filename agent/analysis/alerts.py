@@ -3,7 +3,7 @@
 from dataclasses import dataclass
 from decimal import ROUND_HALF_UP, Decimal
 
-from agent.analysis.background import Change, base_date
+from agent.analysis.background import Change, base_date, flow_base
 from agent.config import is_stock, line_items, load
 from agent.metrics.engine import Engine, Period
 from agent.metrics.registry import MONEY_UNIT, REGISTRY, PeriodRule, format_number
@@ -39,14 +39,25 @@ def _value(engine: Engine, name: str, period: Period) -> Decimal | None:
     if name not in REGISTRY:
         return engine._stock(name, period.end).value
     flow = REGISTRY[name].result_period is PeriodRule.FLOW
+    if flow_base(engine) != "revenue" and REGISTRY[name].unit == "%":
+        flow = False   # у банков и бирж доли и ставки — с начала года: так же, как они показаны в отчёте
     return engine.calculate(name, period.ltm() if flow and period.kind != "FY" else period).result.value
+
+
+def _concerns(signal: dict, engine: Engine) -> bool:
+    """Сигнал для этой отрасли: у банка нет EBITDA, у завода — норматива капитала."""
+    if signal["metric"] in REGISTRY and signal["metric"] not in engine.allowed:
+        return False
+    return signal.get("only") != "financial" or flow_base(engine) != "revenue"
 
 
 def find_alerts(engine: Engine, period: Period) -> tuple[list[Alert], list[str]]:
     """Возвращает сигналы и названия порогов, которые проверить не удалось: молчание не означает «всё хорошо»."""
-    alerts, unchecked = [], []
+    alerts, unchecked, checked = [], [], set()
     for signal in load("thresholds")["quantitative"]:
         name, condition = signal["metric"], CONDITIONS.get(signal["condition"])
+        if not _concerns(signal, engine):
+            continue
         value = _value(engine, name, period)
         if signal["condition"] == "increase_gt":   # рост к прошлому году
             start = _value(engine, name, base_date(engine, period))
@@ -57,15 +68,18 @@ def find_alerts(engine: Engine, period: Period) -> tuple[list[Alert], list[str]]
             if value is not None and (before is None or before >= Decimal(signal["threshold"])):
                 value = None if before is None else before
         if value is None:
-            unchecked.append(signal["message"])
-        elif condition(value, Decimal(signal["threshold"])):
+            unchecked.append((signal["message"], signal.get("one_of")))
+            continue
+        checked.add(signal.get("one_of"))
+        if condition(value, Decimal(signal["threshold"])):
             alerts.append(Alert(signal["severity"], signal["message"], value, name, _means(signal, value),
                                 signal.get("leads_to", "")))
     # если по показателю уже есть критический сигнал, более мягкий по нему же не повторяем
     critical = {a.metric for a in alerts if a.severity == "critical"}
     alerts = [a for a in alerts if a.severity == "critical" or a.metric not in critical]
     alerts.sort(key=lambda a: a.severity != "critical")
-    return alerts, unchecked
+    # one_of — разные нормативы капитала об одном и том же: проверен хотя бы один, значит, вопрос закрыт
+    return alerts, [message for message, group in unchecked if group is None or group not in checked]
 
 
 def _improved(engine: Engine, signal: dict, period: Period, changes: dict[str, Change]) -> Decimal | None:
@@ -87,10 +101,10 @@ def _improved(engine: Engine, signal: dict, period: Period, changes: dict[str, C
         values = [engine._flow(name, p).value for p in (period, period.shift_years(-1))]
         return min(values) if None not in values and min(values) > limit else None
     value = _value(engine, name, period)
-    if condition == "decrease_gt":   # снижение к той же дате прошлого года
+    if condition in ("decrease_gt", "increase_ge"):   # снижение или рост к той же дате прошлого года
         start = _value(engine, name, base_date(engine, period))
-        value = None if None in (value, start) else start - value
-        return value if value is not None and value > limit else None
+        value = None if None in (value, start) else start - value if condition == "decrease_gt" else value - start
+        return value if value is not None and (value > limit if condition == "decrease_gt" else value >= limit) else None
     return value if value is not None and CONDITIONS[condition](value, limit) else None
 
 
@@ -98,7 +112,7 @@ def find_positive(engine: Engine, period: Period, changes: list[Change] = ()) ->
     """Позитивные сигналы: только выполненные условия, по одному на показатель (первый в конфиге важнее)."""
     found, sharp = {}, {c.metric: c for c in changes}
     for signal in load("thresholds")["positive"]:
-        value = _improved(engine, signal, period, sharp)
+        value = _improved(engine, signal, period, sharp) if _concerns(signal, engine) else None
         if value is not None:
             found.setdefault(signal["metric"], Alert("positive", signal["message"], value, signal["metric"],
                                                      _means(signal, value), signal.get("leads_to", "")))

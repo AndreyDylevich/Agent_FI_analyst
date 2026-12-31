@@ -13,9 +13,9 @@ import requests
 
 import agent.metrics  # noqa: F401
 from agent import config, db
-from agent.analysis import bridges, disclosures, dynamics, industry as sector, peers, valuation
+from agent.analysis import bridges, disclosures, dynamics, financial, industry as sector, peers, restated, valuation
 from agent.analysis.alerts import Alert, find_alerts, find_positive
-from agent.analysis.background import base_date, sharp_changes
+from agent.analysis.background import base_date, flow_base, sharp_changes
 from agent.analysis.dynamics import Point, fiscal, last_year, value
 from agent.metrics.data import load_facts
 from agent.metrics.engine import Calculation, Engine, Period, Prepared
@@ -56,10 +56,17 @@ class Dossier:
     documents: list[Document]
     sector: sector.Industry    # сегменты, операционные показатели, описание бизнеса
     rows: list[sqlite3.Row] = field(default_factory=list)   # исходные значения
+    mixed: frozenset[str] = frozenset()   # статьи, по которым «12 месяцев» сложились бы из старых и пересчитанных цифр
+    shifted: dict[str, Decimal] = field(default_factory=dict)   # остатки, с которыми прошлогоднее сравнение примерное: статья → поправка, %
 
     @property
     def bank(self) -> bool:
         return bool(self.company.get("consolidated_bank"))
+
+    @property
+    def financial(self) -> bool:
+        """Банк или биржа: свои показатели и разделы отчёта."""
+        return flow_base(self.engine) != "revenue"
 
     @property
     def base(self) -> Period:
@@ -71,7 +78,7 @@ class Dossier:
         """Колонки таблиц: до пяти лет, затем прошлогодний и нынешний промежуточный период."""
         end = last_year(self.period)
         years = [fiscal(y) for y in range(end - YEARS + 1, end + 1)]
-        while len(years) > 1 and value(self.engine, "revenue", years[0]) is None:
+        while len(years) > 1 and value(self.engine, flow_base(self.engine), years[0]) is None:
             years = years[1:]   # истории меньше пяти лет — пустых колонок не показываем
         found = [(str(p.end.year), p) for p in years]
         if self.period.kind != "FY":
@@ -137,8 +144,11 @@ def documents(conn: sqlite3.Connection, company_id: int, period: Period) -> list
 
 
 def headline(engine: Engine, period: Period, quote: moex.Quote | None) -> dict[str, Decimal | None]:
-    """Показатели одной компании для сравнения с аналогами — за 12 месяцев."""
+    """Показатели одной компании для сравнения с аналогами — за 12 месяцев; у банков доли и стоимость риска — с начала года."""
     multiples, year = valuation.calculate(engine, quote, period), period.ltm()
+    if flow_base(engine) != "revenue":
+        found = {m: value(engine, m, period) for m in ("total_assets", "total_income_yoy", "roe", "cost_to_income", "fee_share", "cost_of_risk", "loans_to_deposits", "equity_to_assets")}
+        return found | {m: multiples[m].result.value for m in ("pe", "pb") if m in multiples}
     revenue, free = (engine._resolve(n, PeriodRule.LTM, period).value for n in ("revenue", "fcf_to_equity"))
     ebitda = engine._resolve("ebitda", PeriodRule.LTM, period).value if "ebitda" in engine.allowed else None
 
@@ -151,13 +161,14 @@ def headline(engine: Engine, period: Period, quote: moex.Quote | None) -> dict[s
 
 
 def compare(conn: sqlite3.Connection, ticker: str, engine: Engine, period: Period, quote, industries: dict) -> tuple[peers.Peers, dict]:
-    companies, values = config.companies(), {ticker: headline(engine, period, quote)}
+    companies, values, ends = config.companies(), {ticker: headline(engine, period, quote)}, {ticker: period.end}
     for other in peers.similar(ticker, companies):
         ready = engine_for(conn, other, industries)
         if ready:
+            ends[other] = ready[1].end
             values[other] = headline(*ready, price(conn, ready[0].company_id, other)[0])
     names = {t: c["name"] for t, c in companies.items()}
-    return peers.compare(ticker, values, names), names
+    return peers.compare(ticker, values, names, ends), names
 
 
 def collect(conn: sqlite3.Connection, ticker: str) -> Dossier:
@@ -180,10 +191,12 @@ def collect(conn: sqlite3.Connection, ticker: str) -> Dossier:
     about = sector.collect(conn, engine.company_id, industry, period.end)
     return Dossier(
         ticker, company, industry, engine, period, quote, note, valuation.calculate(engine, quote, period),
-        dynamics.analyse(engine, period, bank=bank, leases_matter=bool(industry.get("leases_matter"))) + sector.points(about.segments)
+        (financial.analyse(engine, period) if flow_base(engine) != "revenue" else
+         dynamics.analyse(engine, period, bank=bank, leases_matter=bool(industry.get("leases_matter")))) + sector.points(about.segments)
         + bridges.points(engine, period, bank=bank),
         alerts, [a for a in find_positive(engine, period, changes) if not (bank and a.metric in BANK_DISTORTED)], unchecked,
-        compared, names, documents(conn, engine.company_id, period), about, rows)
+        compared, names, documents(conn, engine.company_id, period), about, rows, restated.mixed_items(conn, engine.company_id, period),
+        restated.shifted_items(conn, engine.company_id, period, base_date(engine, period)))
 
 
 # ---------- Почему показателя нет ----------

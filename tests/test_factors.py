@@ -43,7 +43,7 @@ def test_dividends_explain_smaller_equity():
     from types import SimpleNamespace
     period = Period(date(2026, 1, 1), date(2026, 9, 30), "9M")
     def ask(profit, paid, now=90, before=170):
-        flows = {"net_profit": profit, "dividends_paid": paid}
+        flows = {"net_profit": 999, "net_profit_parent": profit, "dividends_paid": paid}   # капитал акционеров — их часть прибыли
         engine = SimpleNamespace(_resolve=lambda name, rule, p: SimpleNamespace(value=None if flows[name] is None else D(flows[name]) * 10 ** 9),
                                  _stock=lambda name, day: SimpleNamespace(value=D(1)))
         return from_report(Change("equity_parent", D(now) * 10 ** 9, D(before) * 10 ** 9, True), engine, period, [], "млн руб.")

@@ -90,7 +90,7 @@ def test_price_is_not_used_for_other_dates_and_does_not_leak():
 
 
 def test_banks_have_no_enterprise_value():
-    assert set(valuation.calculate(engine("banks", **FULL), QUOTE, YEAR)) == {"pe", "pb", "ps", "dividend_yield", "dividend_payout"}
+    assert set(valuation.calculate(engine("banks", **FULL), QUOTE, YEAR)) == {"pe", "pb", "dividend_yield", "dividend_payout"}
 
 
 @pytest.mark.parametrize("answers,trusted", [
@@ -142,3 +142,12 @@ def test_prices_are_saved_in_advance_once_a_day(tmp_path, monkeypatch):
         raise moex.Unreachable("нет связи")
     monkeypatch.setattr(moex, "fetch", silent)
     assert moex.refresh(conn, date(2027, 1, 5)) == 0 and asked == ["AAA"]   # связи нет — остальных не ждём
+
+
+def test_share_issue_between_balance_and_price_is_explained():
+    quote = moex.Quote((moex.Share("common", Decimal("52"), Decimal("100"), date(2026, 12, 29)),))
+    note = valuation.issue_note(date(2026, 12, 25), quote, date(2026, 9, 30))
+    assert "25.12.2026" in note and "капитал на 30.09.2026" in note and "P/B" in note
+    assert valuation.issue_note(date(2026, 12, 25), quote, date(2026, 12, 31)) == ""   # вышел баланс после допэмиссии
+    assert valuation.issue_note(date(2026, 12, 30), quote, date(2026, 9, 30)) == ""    # цена ещё до неё
+    assert valuation.issue_note(None, quote, date(2026, 9, 30)) == ""

@@ -9,6 +9,7 @@ from agent.analysis import alerts as signals
 from agent.analysis.alerts import find_alerts, find_positive
 from agent.analysis.background import Change
 from agent.metrics.engine import Period
+from agent.metrics.registry import REGISTRY
 from agent.report.short import _explain_ratio, build
 from agent.tools import reference
 
@@ -82,7 +83,7 @@ def test_explanations_cover_any_value():
 class Numbers:
     """Показатель → (в этом году, в прошлом)."""
     def __init__(self, **values):
-        self.values = values
+        self.values, self.allowed = values, set(REGISTRY) - {"total_income"}   # обычная компания, не банк
 
     def _pick(self, name, year):
         pair = self.values.get(name)

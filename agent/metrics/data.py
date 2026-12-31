@@ -7,7 +7,8 @@ from decimal import Decimal
 from agent.config import is_stock
 from agent.metrics.engine import Fact, Period
 
-UNIT_MULTIPLIERS = {"руб.": Decimal("1"), "тыс. руб.": Decimal("1000"), "млн руб.": Decimal("1000000")}
+UNIT_MULTIPLIERS = {"руб.": Decimal("1"), "тыс. руб.": Decimal("1000"), "млн руб.": Decimal("1000000"), "млрд руб.": Decimal("1000000000"),
+                    "%": Decimal("1")}   # нормативы капитала: проценты хранятся как напечатаны
 
 
 def normalize_money(value: str, unit: str, sign: str) -> Decimal:

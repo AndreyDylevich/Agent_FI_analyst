@@ -52,5 +52,6 @@ def test_same_date_last_year_is_kept_apart(tmp_path):
 
 def test_period_headers():
     assert column_of("9M 2026") == column_of("9М 2026") == column_of("9 мес. 2026") == ("ytd", 2026, 9)
+    assert column_of("9М'26") == column_of("9M’26") == ("ytd", 2026, 9)
     assert column_of("Q3 2026") == column_of("3 кв. 26") == ("quarter", 2026, 3)
     assert column_of("Изм. % г/г") is None and column_of(2025) == ("ytd", 2025, 12)

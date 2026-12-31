@@ -19,6 +19,8 @@ NINE = Period(date(2026, 1, 1), date(2026, 9, 30), "9M")
     ("Результаты за 9 месяцев 2026 г.", "", True), ("Результаты за 9 месяцев 2025 г.", "", False),
     ("Релиз", "3Q26_Press Release_RUS_2b94.pdf", True), ("Релиз", "2Q26_Press Release_RUS_8066.pdf", False),
     ("14 ноября 2026 Пресс-релиз (9 месяцев 2025)", "x.pdf", False), ("14 ноября 2026 Пресс-релиз (9 месяцев 2026)", "x.pdf", True),
+    ("Результаты по МСФО за III кв. 2026 года", "", True), ("Результаты по МСФО за II кв. 2026 года", "", False),
+    ("Приложение к презентации", "financial_data_supplement_0926_rus.xlsx", True), ("Приложение к презентации", "financial_data_supplement_0626_rus.xlsx", False),
     ("Пресс-релиз 2026_Q2_SGZH.pdf", "x.pdf", False), ("Результаты за 2025 год 30.04.2026", "", False)])
 def test_release_of_the_same_period(title, name, fits):
     assert matches(Link(f"https://a.example/{name}", title), NINE) == fits

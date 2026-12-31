@@ -9,22 +9,47 @@
 #                    signed — значение само бывает отрицательным; why — почему он важен.
 # why              — почему для отрасли важны рассчитываемые показатели из key_metrics (раздел 3 полного отчёта).
 # key_metrics     — что показывать в отчёте сверх общих сумм и долга; не задано — рентабельность EBITDA;
+# accounts        — вид отчётности: financial — банки и биржи (нет выручки, EBITDA и чистого долга; статьи с accounts: [financial]
+#                   в line_items.yaml); не задано — обычная компания.
+# means           — что это за сумма, если без пояснения её легко понять неверно.
+# sections        — категории краткого отчёта, если обычные (результаты, рентабельность, долг) не подходят: always — суммы, которые есть
+#                   всегда; if_sharp — только при сильном изменении; ratios — коэффициенты (вложенный список — варианты: берётся первый найденный).
 # leases_matter   — нагрузка показывается с арендой: без неё картина отрасли неполная.
 #
 # Добавление отрасли = новая запись здесь (+ модуль с отраслевыми показателями).
 
-all_common_groups: [growth, profitability, cash_flow, leverage, liquidity, turnover, market]
+all_common_groups: [growth, profitability, cash_flow, leverage, liquidity, turnover, market, financial]
 
 industries:
   - id: banks
     name: Банки
+    accounts: financial
+    sections:
+      - {title: Результаты, always: [net_interest_income, net_fee_income, total_income, credit_losses, operating_expenses, net_profit], if_sharp: [other_provisions, income_tax]}
+      - {title: Рентабельность и расходы, ratios: [roe, cost_to_income]}
+      - {title: Кредиты и вклады, always: [loans_to_customers, client_funds], if_sharp: [cash_and_equivalents, due_from_banks, due_to_banks], ratios: [cost_of_risk, loans_to_deposits]}
+      - {title: Капитал, always: [equity_parent], if_sharp: [dividends_paid], ratios: [[capital_adequacy_group, capital_adequacy_basel, capital_adequacy_bank]]}
+    key_metrics: [roe, cost_to_income, cost_of_risk, loans_to_deposits, capital_adequacy_group, capital_adequacy_basel, capital_adequacy_bank]
+    means:
+      cash_and_equivalents: "Это деньги банка на счетах, в том числе в Банке России. Остаток меняется, когда клиенты приносят или забирают вклады и когда банк вкладывает свободные деньги"
+    why:
+      roe: "Главный показатель банка: сколько он зарабатывает на деньги акционеров. Если меньше ставки по вкладам, держать капитал в банке невыгодно"
+      cost_to_income: "Показывает, насколько дёшево банк работает: чем меньше уходит на персонал и офисы, тем больше остаётся на резервы и прибыль"
+      cost_of_risk: "Показывает, сколько съедают плохие кредиты: в кризис именно резервы превращают прибыль банка в убыток"
+      loans_to_deposits: "Показывает, хватает ли вкладов на выдачу кредитов. Если нет, банку нужны свой капитал и займы, а они дороже"
+      capital_adequacy_group: "Чем больше запас капитала над минимумом Банка России, тем свободнее банк выдаёт кредиты и платит дивиденды"
+      capital_adequacy_basel: "Чем больше запас капитала, тем свободнее банк выдаёт кредиты и платит дивиденды"
+      capital_adequacy_bank: "Тот же запас, но для самого банка без дочерних компаний: дивиденды акционерам платит он"
     detect:
       okved: ["64.19", "64.1"]
       keywords: [банк, кредитная организация, чистый процентный доход, лицензия Банка России]
-    common_groups: [growth, profitability, market]
-    exclude_metrics: [roic, invested_capital, ebitda_margin, ebitda, ebitda_after_leases, net_debt, net_debt_incl_leases, net_debt_to_ebitda, ev_to_ebitda, ev_incl_leases_to_ebitda, ev_to_ebit, enterprise_value, enterprise_value_incl_leases, fcf_yield, current_ratio]
+    common_groups: [profitability, market, financial]
+    exclude_metrics: &no_revenue [revenue_yoy, revenue_cagr_3y, revenue_cagr_5y, gross_margin, operating_margin, net_margin, effective_tax_rate, nominal_tax_rate, ps, roic, invested_capital, ebitda_margin, ebitda, ebitda_after_leases, net_debt, net_debt_incl_leases, net_debt_to_ebitda, ev_to_ebitda, ev_incl_leases_to_ebitda, ev_to_ebit, enterprise_value, enterprise_value_incl_leases, fcf_yield, current_ratio]
     notes: Нормативы достаточности капитала — только из регуляторных данных (Н1.0 и т.д.).
-    metrics: []  # TODO: NIM, ЧПД, ЧКД, CoR, NPL, покрытие резервами, Н1.0, CIR
+    metrics:
+      - {id: nim, name: Чистая процентная маржа (NIM), words: "чист\\w+ процентн\\w+ марж|\\bnim\\b", unit: "%", signed: true, why: "Разница между тем, под сколько банк выдаёт кредиты и под сколько привлекает деньги: главный источник дохода"}
+      - {id: npl_share, name: Доля неработающих кредитов (NPL), words: "\\bnpl\\b|неработающ\\w+ кредит", unit: "%", why: "Кредиты, по которым перестали платить: будущие резервы и списания"}
+      - {id: npl_coverage, name: Покрытие неработающих кредитов резервами, words: "покрыти\\w+.*(?:неработающ|npl|резерв)", unit: "%", why: "Если резервов больше, чем плохих кредитов, списания уже не ударят по прибыли"}
 
   - id: insurance
     name: Страховые компании
@@ -32,7 +57,7 @@ industries:
       okved: ["65"]
       keywords: [страхов, страховые премии, страховые выплаты, перестрахование]
     common_groups: [growth, profitability, market]
-    exclude_metrics: [roic, invested_capital, ebitda_margin, ebitda, ebitda_after_leases, net_debt, net_debt_incl_leases, net_debt_to_ebitda, ev_to_ebitda, ev_incl_leases_to_ebitda, ev_to_ebit, enterprise_value, enterprise_value_incl_leases, fcf_yield, current_ratio]
+    exclude_metrics: *no_revenue
     metrics: []  # TODO: премии, выплаты, убыточность, расходы, комбинированный коэффициент
 
   - id: oil_gas
@@ -195,17 +220,30 @@ industries:
       okved: ["66.12"]
       keywords: [брокерск, инвестиционный банк, клиентские активы]
     common_groups: [growth, profitability, market]
-    exclude_metrics: [roic, invested_capital, ebitda_margin, ebitda, ebitda_after_leases, net_debt, net_debt_incl_leases, net_debt_to_ebitda, ev_to_ebitda, ev_incl_leases_to_ebitda, ev_to_ebit, enterprise_value, enterprise_value_incl_leases, fcf_yield, current_ratio]
+    exclude_metrics: *no_revenue
     metrics: []  # TODO: комиссионные и процентные доходы, клиенты, регуляторные нормативы
 
   - id: exchanges
     name: Биржи и финансовая инфраструктура
+    accounts: financial
+    sections:
+      - {title: Результаты, always: [net_fee_income, net_interest_income, total_income, operating_expenses, net_profit], if_sharp: [credit_losses, other_provisions, income_tax]}
+      - {title: Рентабельность и расходы, ratios: [roe, cost_to_income, fee_share]}
+      - {title: Баланс, always: [equity_parent], if_sharp: [cash_and_equivalents, dividends_paid]}
+    key_metrics: [roe, cost_to_income, fee_share]
+    means:
+      cash_and_equivalents: "Это в основном деньги участников торгов, а не самой биржи. Они приходят и уходят каждый день, поэтому об устойчивости биржи этот остаток не говорит"
+    why:
+      roe: "Бирже не нужно много капитала, поэтому показатель обычно высокий: видно, сколько она зарабатывает на деньги акционеров"
+      cost_to_income: "Расходы биржи почти не зависят от оборота: растут доходы — доля расходов падает"
+      fee_share: "Комиссии зависят от активности торгов, а проценты с денег клиентов — от ставки: чем выше доля комиссий, тем меньше прибыль зависит от Банка России"
     detect:
       okved: ["66.11"]
       keywords: [биржа, клиринг, депозитарий, объём торгов]
-    common_groups: [growth, profitability, market]
-    exclude_metrics: [roic, invested_capital, ebitda_margin, ebitda, ebitda_after_leases, net_debt, net_debt_incl_leases, net_debt_to_ebitda, ev_to_ebitda, ev_incl_leases_to_ebitda, ev_to_ebit, enterprise_value, enterprise_value_incl_leases, fcf_yield, current_ratio]
-    metrics: []  # TODO: объём торгов, комиссионные доходы, доля процентных доходов
+    common_groups: [profitability, market, financial]
+    exclude_metrics: *no_revenue
+    metrics:
+      - {id: trading_volume, name: Объём торгов, words: "объ[её]м\\w* торгов|оборот\\w* торгов", unit: "руб", why: "Комиссии берутся с оборота: чем больше торгуют, тем больше комиссионный доход"}
 
   - id: marketplaces
     name: Маркетплейсы и электронная коммерция

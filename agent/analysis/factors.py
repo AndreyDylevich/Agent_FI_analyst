@@ -4,6 +4,7 @@ import re
 from decimal import Decimal
 
 from agent.analysis.background import Change, base_date
+from agent.metrics.data import UNIT_MULTIPLIERS
 from agent.metrics.engine import Engine, Period
 from agent.metrics.registry import PeriodRule
 from agent.numbers import bln
@@ -13,7 +14,11 @@ SHARE = Decimal("0.2")   # строка заметна, если дала не �
 # из чего складывается показатель: (часть, название, знак в формуле)
 PARTS = {"fcf_simple": (("cfo", "операционный денежный поток", 1), ("capex", "капитальные затраты", -1)),
          "net_debt": (("debt_long_term", "долгосрочный долг", 1), ("debt_short_term", "краткосрочный долг", 1),
-                      ("cash_and_equivalents", "денежные средства", -1))}
+                      ("cash_and_equivalents", "денежные средства", -1)),
+         # у банков и бирж: полученное минус уплаченное, поэтому видно, какая сторона сдвинула разницу
+         "net_interest_income": (("interest_income", "процентные доходы", 1), ("interest_cost", "проценты к уплате", -1)),
+         "net_fee_income": (("fee_income", "комиссии полученные", 1), ("fee_cost", "комиссии уплаченные", -1)),
+         "total_income": (("net_interest_income", "чистый процентный доход", 1), ("net_fee_income", "чистый комиссионный доход", 1))}
 
 
 def _moved(title: str, before: Decimal, now: Decimal) -> str:
@@ -29,7 +34,7 @@ def _label(text: str) -> str:
 
 def _lines(change: Change, drivers: list[Driver], unit: str) -> str | None:
     """Строки ОПУ, которые сдвинули прибыль в ту же сторону. Для операционной прибыли — только стоящие выше неё."""
-    scale = Decimal("1000000") if unit == "млн руб." else Decimal("1000")
+    scale = UNIT_MULTIPLIERS[unit]
     delta = change.now - change.before
     found = [d for d in drivers if (d.now - d.before) * delta > 0 and abs(d.now - d.before) * scale >= SHARE * abs(delta)
              and (change.metric == "net_profit" or d.operating)
@@ -63,7 +68,9 @@ def from_report(change: Change, engine: Engine, period: Period, drivers: list[Dr
     if change.metric == "equity_parent":
         base = base_date(engine, period)
         same = base.end == period.shift_years(-1).end   # между датами ровно год — нужна прибыль за 12 месяцев
-        profit = engine._resolve("net_profit", PeriodRule.LTM if same else PeriodRule.FLOW, period).value
+        rule = PeriodRule.LTM if same else PeriodRule.FLOW
+        profit = engine._resolve("net_profit_parent", rule, period).value   # капитал акционеров растёт на их часть прибыли
+        profit = engine._resolve("net_profit", rule, period).value if profit is None else profit
         # капитал меняется на прибыль или убыток периода: годится, только если они дают не меньше половины изменения
         if profit is not None and profit * delta > 0 and abs(profit) >= abs(delta) / 2:
             return f"{'прибыль' if profit > 0 else 'убыток'} за {'12 месяцев' if same else 'период'} {bln(abs(profit))} ₽"

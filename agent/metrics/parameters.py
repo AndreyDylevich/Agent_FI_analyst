@@ -47,4 +47,11 @@ def nominal_profit_tax_rate(on_date: date) -> Parameter:
     return Parameter(value, (note,))
 
 
-PROVIDERS: dict[str, Callable[[date], Parameter]] = {'nominal_profit_tax_rate': nominal_profit_tax_rate}
+def year_factor(start: date, end: date) -> Parameter:
+    """12 / число месяцев периода: доход за девять месяцев приводится к году умножением на 12/9, за двенадцать месяцев — не меняется."""
+    months = (end.year - start.year) * 12 + end.month - start.month + 1
+    return Parameter(Decimal(12) / Decimal(months), (f"Поток приведён к году: × 12/{months}",))
+
+
+# имя → число для периода с такими началом и концом
+PROVIDERS: dict[str, Callable[[date, date], Parameter]] = {'nominal_profit_tax_rate': lambda start, end: nominal_profit_tax_rate(end), 'year_factor': year_factor}

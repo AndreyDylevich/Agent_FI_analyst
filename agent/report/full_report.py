@@ -19,12 +19,13 @@ from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.platypus import BaseDocTemplate, CondPageBreak, Flowable, Frame, PageTemplate, Paragraph, Spacer, Table, TableStyle
 
+from agent.analysis import restated, valuation
 from agent.analysis.alerts import Alert
-from agent.analysis.background import ALL_TITLES
+from agent.analysis.background import ALL_TITLES, by_end, is_balance
 from agent.analysis.industry import amount, movement
 from agent.analysis.dynamics import ASK, BAD, GOOD, NO_MEANING, Point, period_name, value
 from agent.analysis.peers import FORMULAS
-from agent.config import ROOT, is_stock, line_items
+from agent.config import ROOT, line_items
 from agent.metrics.engine import Period
 from agent.metrics.registry import MONEY_UNIT, REGISTRY, PeriodRule, format_number, get
 from agent.numbers import bln, change_percent, ratio, signed
@@ -39,6 +40,7 @@ INK, MUTED, ACCENT, RULE, SOFT = (HexColor(c) for c in ("#191919", "#5c5c5c", "#
 WIDTH = A4[0] - 36 * mm
 HALF, CHART = WIDTH / 2 - 4 * mm, 33 * mm   # график: два в ряд, между ними просвет
 DASH = "—"
+ROUGH = "* Остатка на начало периода в отчётах нет, поэтому взят остаток на конец, а не средний: с другими столбцами такое число не сравнивайте."
 
 
 def _style(name: str, size: float, lead: float, **more) -> ParagraphStyle:
@@ -71,7 +73,22 @@ CASH = ("fcf_simple", "fcf_to_equity", "cash_conversion", "capex_to_revenue")
 DEBT = ("total_debt", "net_debt", "net_debt_to_ebitda", "net_debt_incl_leases_to_ebitda", "ebitda_interest_coverage", "ebitda_cash_interest_coverage",
         "short_term_debt_share", "cash_to_short_term_debt", "current_ratio", "quick_ratio", "debt_to_equity")
 EXPLAINED_ABSENCE = (*MARGINS, "capex", *CASH, *DEBT[:2], "net_debt_incl_leases", *DEBT[2:], "equity_ratio")
+KEY = (*RESULT_CHARTS, "cfo", "capex", "fcf_simple", "net_debt", "equity_total")
+TILES = (("revenue", "Выручка"), ("ebitda", "EBITDA"), ("net_profit", "Чистая прибыль"), ("net_debt", "Чистый долг"))
+
+# банки и биржи: выручки, EBITDA и чистого долга нет, у каждого раздела свои показатели
+CAPITAL = ("capital_adequacy_group", "capital_adequacy_basel", "capital_adequacy_bank")
+FIN_KEY = ("net_interest_income", "net_fee_income", "total_income", "credit_losses", "operating_expenses", "net_profit", "loans_to_customers", "client_funds", "total_assets", "equity_total")
+FIN_TILES = (("total_income", "Операционные доходы"), ("net_profit", "Чистая прибыль"), ("loans_to_customers", "Кредиты клиентам"), ("equity_total", "Капитал"), ("net_fee_income", "Комиссионный доход"))
+FIN_RESULT_CHARTS = ("total_income", "net_interest_income", "net_fee_income", "net_profit")
+FIN_MARGIN_CHARTS = ("roe", "cost_to_income", "cost_of_risk", "net_interest_to_assets", "fee_share", "roa")
+FIN_MARGINS = ("roe", "roa", "cost_to_income", "fee_share", "cost_of_risk", "net_interest_to_assets")
+CLIENT_CHARTS = ("loans_to_customers", "client_funds", "loans_to_deposits", "dividends_paid", "total_assets")
+CLIENTS = ("client_funds", "loans_to_deposits")
+CAPITAL_CHARTS = ("equity_total", "equity_to_assets", *CAPITAL, "cash_and_equivalents")
+CAPITAL_TABLE = ("equity_to_assets", *CAPITAL)
 FEW = 3     # до стольких строк приложение пишется коротко
+SPAN = {"Q1": "3 мес.", "H1": "6 мес.", "9M": "9 мес."}
 YEARS = 3   # сколько последних лет в таблицах: остальные годы на графиках
 
 
@@ -85,7 +102,8 @@ def _fonts() -> None:
 # короткие названия для узкой колонки; остальные — из реестра и словаря статей
 SHORT = {"equity_total": "Капитал", "total_debt": "Долг без аренды", "fcf_to_equity": "Свободный поток для акционеров", "equity_ratio": "Капитал / активы",
          "cash_conversion": "Операционный поток / EBITDA", "roic": "ROIC", "roe": "ROE", "roa": "ROA", "inventory_days": "Оборот запасов",
-         "receivables_days": "Оплата от покупателей", "payables_days": "Оплата поставщикам", "dividends_paid": "Выплаченные дивиденды"}
+         "receivables_days": "Оплата от покупателей", "payables_days": "Оплата поставщикам", "dividends_paid": "Выплаченные дивиденды",
+         "total_assets": "Активы", "total_income": "Операционные доходы до резервов", "cost_to_income": "Расходы / доходы", "net_interest_to_assets": "Процентный доход / активы"}
 
 
 def name_of(metric: str) -> str:
@@ -106,7 +124,7 @@ def shown(metric: str, number: Decimal | None) -> str:
 
 def _text(value: str) -> str:
     """Сумма не разрывается между строками: «1 055,9 млрд ₽» держится вместе."""
-    return escape(re.sub(r"(?<=\d) (?=\d{3}\b|млрд|млн|мес\.)|(?<=млрд) (?=₽)|(?<=×) (?=100%)", "\u00a0", value), quote=False)
+    return escape(re.sub(r"(?<=\d) (?=\d{3}\b|млрд|млн|мес\.|п\.п\.)|(?<=млрд) (?=₽)|(?<=×) (?=100%)", "\u00a0", value), quote=False)
 
 
 def _cap(text: str) -> str:
@@ -135,18 +153,27 @@ def ratios_table(d: Dossier, metrics: tuple[str, ...], note: str = "") -> list[F
     """Расчётные показатели: формула и последние периоды. Строка без единого числа не показывается."""
     yearly = [c for c in d.columns if c[1].kind == "FY"]
     columns = yearly[-YEARS if d.period.kind != "FY" else -5:] + [c for c in d.columns if c[1].kind != "FY"]
-    name, cell = 43 * mm, 14 * mm
+    name, cell, starred = 43 * mm, 14 * mm, False
     rows = [[Paragraph("показатель", CELL_BOLD), Paragraph("формула", CELL_BOLD), *(Paragraph(label, NUMBER_BOLD) for label, _ in columns)]]
     for metric in metrics:
         if metric in REGISTRY and metric not in d.engine.allowed:
             continue
         cells = [shown(metric, value(d.engine, metric, p)) for _, p in columns]
         if any(c != DASH for c in cells):
+            rough = [by_end(d.engine, metric, p) for _, p in columns]
+            if not all(rough):   # на начало периода баланса нет: посчитано по остатку на конец, с соседними числами не сравнить
+                cells = [c + "*" if r and c != DASH else c for c, r in zip(cells, rough)]
+                starred = starred or any(c.endswith("*") for c in cells)
             title = name_of(metric) + (", млрд ₽" if unit_of(metric) == MONEY_UNIT else "")
             rows.append([Paragraph(_text(title), CELL), Paragraph(_text(formula_of(metric)), FORMULA), *(Paragraph(c, NUMBER) for c in cells)])
     if len(rows) == 1:
         return []
-    return [*([Paragraph(_text(note), NOTE)] if note else []), _grid(rows, [name, WIDTH - name - cell * len(columns), *[cell] * len(columns)])]
+    extra: tuple = ()
+    if starred:   # сноска — последняя строка самой таблицы: на следующую страницу она одна не уйдёт
+        rows.append([Paragraph(ROUGH, NOTE), *[""] * (len(columns) + 1)])
+        extra = (("SPAN", (0, -1), (-1, -1)), ("NOSPLIT", (0, -2), (-1, -1)), ("LINEBELOW", (0, -1), (-1, -1), 0.4, HexColor("#FFFFFF")))
+    return [CondPageBreak(min(len(rows), 4) * 11 * mm), *([Paragraph(_text(note), NOTE)] if note else []),   # одна строка таблицы внизу страницы не остаётся
+            _grid(rows, [name, WIDTH - name - cell * len(columns), *[cell] * len(columns)], extra=extra)]
 
 
 def _change(metric: str, now: Decimal, before: Decimal | None) -> str:
@@ -165,7 +192,7 @@ def _meaning(d: Dossier, metric: str, now: Decimal, before: Decimal | None) -> s
     """Короткое пояснение к строке главной таблицы — из других рассчитанных чисел."""
     def get_(name: str, period: Period = d.period) -> Decimal | None:
         return value(d.engine, name, period)
-    share = {"ebitda": "ebitda_margin", "operating_profit": "operating_margin", "net_profit": "net_margin"}.get(metric)
+    share = None if d.financial else {"ebitda": "ebitda_margin", "operating_profit": "operating_margin", "net_profit": "net_margin"}.get(metric)
     if share:
         percent = get_(share)
         return "" if percent is None else f"{ratio(percent, '%')} выручки" if percent >= 0 else "отрицательная" if metric == "ebitda" else "убыток"
@@ -186,6 +213,22 @@ def _meaning(d: Dossier, metric: str, now: Decimal, before: Decimal | None) -> s
         return "EBITDA отрицательная, нагрузку не измерить" if (get_("ebitda", d.period.ltm()) or 0) < 0 else ""
     if metric == "total_debt":
         return "остаток денег не раскрыт"
+    earned = get_("total_income")
+    if earned and earned > 0:   # банк или биржа: всё соразмеряется с доходами до резервов
+        part = ratio(abs(now) / earned * 100, "%")
+        words = {"net_interest_income": f"{part} доходов", "net_fee_income": f"{part} доходов", "operating_expenses": f"забрали {part} доходов", "net_profit": f"осталось {part} доходов",
+                 "credit_losses": f"забрали {part} доходов" if now > 0 else "резервы вернулись в прибыль", "total_income": "до резервов, расходов и налога"}
+        if metric in words:
+            return words[metric] if metric != "net_profit" or now >= 0 else "убыток"
+    if metric == "loans_to_customers":
+        part = get_("loans_to_deposits")
+        return f"{ratio(part, '%')} средств клиентов" if part is not None else ""
+    if metric == "client_funds":
+        owed = get_("total_liabilities")
+        return f"{ratio(now / owed * 100, '%')} обязательств" if owed else ""
+    if metric == "equity_total" and d.financial:
+        part = get_("equity_to_assets")
+        return "обязательств больше, чем активов" if now < 0 else f"{ratio(part, '%')} активов" if part is not None else ""
     if metric == "equity_total":
         part = get_("equity_ratio")
         return "обязательств больше, чем активов" if now < 0 else f"{ratio(part * 100, '%')} активов" if part is not None else ""
@@ -200,11 +243,11 @@ def debt_shown(d: Dossier) -> str:
 def key_table(d: Dossier) -> Table:
     """Последний период против сопоставимого прошлого: потоки — тот же период, остатки — та же дата."""
     columns = [Paragraph(t, s) for t, s in (("млрд ₽", CELL), ("формула", CELL_BOLD), (d.columns[-1][0], NUMBER_BOLD), ("годом ранее", NUMBER_BOLD), ("изменение", NUMBER_BOLD), ("что это значит", CELL_BOLD))]
-    rows, items = [columns], line_items()
-    for metric in (*RESULT_CHARTS, "cfo", "capex", "fcf_simple", debt_shown(d), "equity_total"):
+    rows = [columns]
+    for metric in FIN_KEY if d.financial else [debt_shown(d) if m == "net_debt" else m for m in KEY]:
         if metric in REGISTRY and metric not in d.engine.allowed:
             continue
-        stock = get(metric).result_period is PeriodRule.AT_DATE if metric in REGISTRY else is_stock(items[metric])
+        stock = is_balance(metric)
         now, before = value(d.engine, metric, d.period), value(d.engine, metric, d.base if stock else d.period.shift_years(-1))
         if now is None:
             continue
@@ -220,31 +263,56 @@ def key_table(d: Dossier) -> Table:
     return _grid(rows, [36 * mm, 43 * mm, 17 * mm, 18 * mm, 21 * mm, WIDTH - 135 * mm])
 
 
+def _lines(metric: str) -> set[str]:
+    """Статьи отчёта, из которых складывается показатель."""
+    return {metric} if metric not in REGISTRY else {leaf for name in (*get(metric).inputs, *get(metric).optional_inputs) if name not in get(metric).parameter_inputs
+                                                    for leaf in _lines(get(metric).input_items.get(name, name))}
+
+
 def _series(d: Dossier, metric: str) -> charts.Points:
-    """Значения по годам и за 12 месяцев до отчётной даты; остатки и нагрузка — на саму дату."""
+    """Значения по годам и за 12 месяцев до отчётной даты; остатки и нагрузка — на саму дату.
+
+    У банков и бирж доли и ставки — с начала года, как в таблицах; сумма за 12 месяцев не показывается, если прошлый год и вычитаемый период
+    посчитаны по разным правилам (Dossier.mixed)."""
     found = [(label, value(d.engine, metric, p)) for label, p in d.columns if p.kind == "FY"]
     if d.period.kind != "FY":
-        at_date = get(metric).result_period is PeriodRule.AT_DATE if metric in REGISTRY else is_stock(line_items()[metric])
-        if at_date:
+        if is_balance(metric):
             found.append((f"{d.period.end:%m.%y}", value(d.engine, metric, d.period)))
         elif metric in REGISTRY and get(metric).result_period is PeriodRule.LTM:
             found.append(("12 мес.", value(d.engine, metric, d.period)))   # такой показатель и так считается за 12 месяцев
+        elif d.financial and unit_of(metric) == "%":
+            found.append((SPAN[d.period.kind], value(d.engine, metric, d.period)))
+        elif d.financial and _lines(metric) & d.mixed:
+            pass
         elif metric in REGISTRY:
             found.append(("12 мес.", value(d.engine, metric, d.period.ltm())))
         else:
             found.append(("12 мес.", d.engine._resolve(metric, PeriodRule.LTM, d.period).value))
-    return [(label, None if v is not None and metric in ("roe", "roic", "roa") and abs(v) > NO_MEANING else v) for label, v in found]
+    shown = {label: p for label, p in d.columns if p.kind == "FY"} | ({} if d.period.kind == "FY" else {"12 мес.": d.period if metric in REGISTRY and get(metric).result_period is PeriodRule.LTM
+                                                                                                     else d.period.ltm(), SPAN[d.period.kind]: d.period})
+    shown = {label: shown[label] for label, _ in found if label in shown}
+    rough = {label for label, p in shown.items() if by_end(d.engine, metric, p)} if metric in REGISTRY else set()
+    rough = rough if len(rough) < len(shown) else set()   # все столбцы посчитаны одинаково — сравнивать можно
+    return [(label + "*" * (label in rough and v is not None), None if v is not None and metric in ("roe", "roic", "roa") and abs(v) > NO_MEANING else v) for label, v in found]
+
+
+def _picked(d: Dossier, metrics: tuple[str, ...], limit: int = CHARTS) -> dict[str, charts.Points]:
+    """Какие показатели попадут на графики: первые из списка, у которых хватает значений."""
+    found = {}
+    for metric in metrics:
+        if (metric not in REGISTRY or metric in d.engine.allowed) and len(found) < limit:
+            points = _series(d, metric)
+            if sum(v is not None for _, v in points) >= min(KNOWN, len(points)):
+                found[metric] = points
+    return found
 
 
 def _drawings(d: Dossier, metrics: tuple[str, ...], limit: int = CHARTS) -> list[Drawing]:
     drawings = []
-    for metric in metrics:
-        if metric in REGISTRY and metric not in d.engine.allowed or len(drawings) == limit:
-            continue
-        points, unit = _series(d, metric), unit_of(metric)
-        if sum(v is not None for _, v in points) >= min(KNOWN, len(points)):
-            title = {"net_debt_to_ebitda": "Чистый долг / EBITDA", "net_debt_incl_leases_to_ebitda": "Чистый долг с арендой / EBITDA"}.get(metric) or name_of(metric)
-            drawings.append(charts.columns(title + (", млрд ₽" if unit == MONEY_UNIT else ""), points, HALF, CHART, (FONT, BOLD), unit))
+    for metric, points in _picked(d, metrics, limit).items():
+        unit = unit_of(metric)
+        title = {"net_debt_to_ebitda": "Чистый долг / EBITDA", "net_debt_incl_leases_to_ebitda": "Чистый долг с арендой / EBITDA"}.get(metric) or name_of(metric)
+        drawings.append(charts.columns(title + (", млрд ₽" if unit == MONEY_UNIT else ""), points, HALF, CHART, (FONT, BOLD), unit))
     return drawings
 
 
@@ -257,10 +325,17 @@ def _pairs_of(drawings: list[Drawing]) -> list[Flowable]:
 
 def result_charts(d: Dossier) -> list[Flowable]:
     """Результаты по годам и пояснение, как читать все графики отчёта."""
-    drawings = _drawings(d, RESULT_CHARTS)
-    shown_here = [_series(d, m) for m in (*RESULT_CHARTS, *MARGIN_CHARTS[:3], *CASH_CHARTS) if m not in REGISTRY or m in d.engine.allowed]
-    notes = [f"«12 мес.» — двенадцать месяцев до {d.period.end:%d.%m.%Y}"] * (d.period.kind != "FY")
-    notes += ["«нет» — в отчётах не хватает строк для расчёта"] * any(v is None for points in shown_here for _, v in points)
+    results, others = (FIN_RESULT_CHARTS, FIN_MARGIN_CHARTS[:3]) if d.financial else (RESULT_CHARTS, (*MARGIN_CHARTS[:3], *CASH_CHARTS))
+    drawings = _drawings(d, results)
+    shown_here = [_series(d, m) for m in (*results, *others) if m not in REGISTRY or m in d.engine.allowed]
+    labels = {label for points in shown_here for label, _ in points}
+    notes = [f"«12 мес.» — двенадцать месяцев до {d.period.end:%d.%m.%Y}"] * ("12 мес." in labels)
+    if d.financial and (span := SPAN.get(d.period.kind)) in labels:
+        notes.append(f"«{span}» — с начала {d.period.end.year} года, ставки приведены к году")
+    if any(_lines(m) & d.mixed for m in results if d.financial):
+        notes.append("суммы за 12 месяцев есть не везде: часть цифр прошлого года компания пересчитала, а год целиком — нет")
+    notes += ["звёздочка — остатка на начало этого срока в отчётах нет, взят остаток на конец"] * any(label.endswith("*") for label in labels)
+    notes += ["«нет» — посчитать нельзя: не хватает строк отчёта или делить не на что"] * any(v is None for points in shown_here for _, v in points)
     return [*_pairs_of(drawings), *([Paragraph("На всех графиках: " + "; ".join(notes) + ".", NOTE)] if drawings and notes else [])]
 
 
@@ -281,13 +356,13 @@ def debt_charts(d: Dossier) -> list[Flowable]:
 def _tiles(d: Dossier) -> Table:
     """Четыре главных числа сверху первой страницы."""
     cells = []
-    for metric, title in (("revenue", "Выручка"), ("ebitda", "EBITDA"), ("net_profit", "Чистая прибыль"), ("net_debt", "Чистый долг") if debt_shown(d) == "net_debt" else ("total_debt", "Долг")):
-        if metric in REGISTRY and metric not in d.engine.allowed:
+    for metric, title in FIN_TILES if d.financial else [("total_debt", "Долг") if m == "net_debt" and debt_shown(d) != m else (m, t) for m, t in TILES]:
+        if metric in REGISTRY and metric not in d.engine.allowed or len(cells) == 4:
             continue
         now = value(d.engine, metric, d.period)
         if now is None:
             continue
-        stock = metric in ("net_debt", "total_debt")
+        stock = is_balance(metric)
         before = value(d.engine, metric, d.base if stock else d.period.shift_years(-1))
         name = LOSS_TITLES[metric] if now < 0 and metric in LOSS_TITLES else title
         change = _change(metric, now, before) if before is not None else DASH
@@ -320,7 +395,7 @@ def profile(d: Dossier) -> list[Flowable]:
         rows.append(("Сегменты", _text("; ".join(s.name for s in d.sector.segments.lines if not s.other))))
     rows += [
             ("Отчётность", "МСФО, консолидированная отчётность группы, рубли"),
-            ("Последний период", _text(f"{period_name(d.period)}; баланс на {d.period.end:%d.%m.%Y}")),
+            ("Последний период", _text(". ".join([f"{period_name(d.period)}; баланс на {d.period.end:%d.%m.%Y}", *([d.company["newer_balance"]] if d.company.get("newer_balance") else [])]))),
             ("История в отчёте", _text(f"{d.columns[0][1].end.year}–{[p for _, p in d.columns if p.kind == 'FY'][-1].end.year} годы и промежуточные периоды"
                                        if d.period.kind != "FY" else f"{d.columns[0][1].end.year}–{d.period.end.year} годы"))]
     if d.bank:
@@ -334,7 +409,8 @@ def _sector_table(d: Dossier) -> list[Flowable]:
     for metric in d.industry.get("key_metrics", ("ebitda_margin",)):
         now = value(d.engine, metric, d.period) if metric in d.engine.allowed else None
         if now is not None:
-            before = value(d.engine, metric, d.period.shift_years(-1))
+            past = d.period.shift_years(-1)
+            before = value(d.engine, metric, past) if by_end(d.engine, metric, past) == by_end(d.engine, metric, d.period) else None   # иначе числа посчитаны по-разному
             rows.append([Paragraph(_text(name_of(metric)), CELL), Paragraph(_text(formula_of(metric)), FORMULA), Paragraph(shown(metric, now), NUMBER_BOLD), Paragraph(shown(metric, before), NUMBER),
                          Paragraph(_text(why.get(metric) or get(metric).meaning), CELL)])
     head = [Paragraph(t, s) for t, s in (("показатель", CELL_BOLD), ("формула", CELL_BOLD), (d.columns[-1][0], NUMBER_BOLD), ("годом ранее", NUMBER_BOLD), ("почему это важно", CELL_BOLD))]
@@ -397,7 +473,7 @@ def industry_section(d: Dossier) -> list[Flowable]:
     if d.sector.missing:
         absent.append("в последних релизах и таблицах компании не нашлись: " + ", ".join(_low(m) for m in d.sector.missing))
     if not d.sector.segments:
-        absent.append("выручку по сегментам компания в отчётах не раскрывает")
+        absent.append("прибыль по сегментам агент у банков и бирж пока не разбирает, она есть в примечаниях к отчёту" if d.financial else "выручку по сегментам компания в отчётах не раскрывает")
     if absent:
         story.append(Paragraph(_text(_cap("; ".join(absent)) + "."), NOTE))
     return story
@@ -409,13 +485,20 @@ def _leases(d: Dossier) -> Decimal | None:
     return None if None in (full, plain) else full - plain
 
 
+def _no_multiples(d: Dossier) -> tuple[list[str], str]:
+    """Мультипликаторы без числа и причина, если она у всех одна: её проще назвать сразу, без приложения."""
+    lost = [m for m, c in d.multiples.items() if c.result.value is None]
+    reasons = {reason for name, reason in not_calculated(d, ()) if name in {get(m).name for m in lost}}
+    return lost, reasons.pop() if len(reasons) == 1 else ""
+
+
 def market(d: Dossier) -> list[Flowable]:
     if d.quote is None:
         return [Paragraph(_text(d.quote_note), TEXT)]
     shares = "; ".join(f"{'обыкновенные' if s.kind == 'common' else 'привилегированные'}: {format_number(s.price, '')} ₽ × "
                        f"{f'{s.count:,.0f}'.replace(',', ' ')} шт." for s in d.quote.shares)
     story = [Paragraph(f"Капитализация на {d.quote.day:%d.%m.%Y} — <b>{bln(d.quote.market_cap)} ₽</b> ({shares}). Цена закрытия Мосбиржи. "
-                       f"Прибыль, выручка и EBITDA — за 12 месяцев до {d.period.end:%d.%m.%Y}, долг и капитал — на эту же дату.", TEXT)]
+                       f"{'Прибыль' if d.financial else 'Прибыль, выручка и EBITDA'} — за 12 месяцев до {d.period.end:%d.%m.%Y}, {'капитал' if d.financial else 'долг и капитал'} — на эту же дату.", TEXT)]
     if d.quote_note:
         story.append(Paragraph(_text(d.quote_note), NOTE))
     rows = [[Paragraph(t, NUMBER_BOLD if t == "значение" else CELL_BOLD) for t in ("показатель", "формула", "значение", "что показывает")]]
@@ -428,13 +511,16 @@ def market(d: Dossier) -> list[Flowable]:
         story += [charts.split("Кому принадлежит бизнес: акционерам и кредиторам, млрд ₽", [(n, v) for n, v in parts if v], WIDTH, (FONT, BOLD)), Spacer(1, 8)]
     if len(rows) > 1:
         story += [CondPageBreak(40 * mm), _grid(rows, [38 * mm, 58 * mm, 18 * mm, WIDTH - 114 * mm])]
-    lost = [get(m).name for m, c in d.multiples.items() if c.result.value is None]
+    lost, reason = _no_multiples(d)
     if lost:
-        story += [Spacer(1, 4), Paragraph(_text(f"Не показаны: {', '.join(lost)}. Причины — в приложении."), NOTE)]
+        names = "; ".join(_low(get(m).name) for m in lost)
+        story += [Spacer(1, 4), Paragraph(_text(f"Не показаны: {names}. " + (f"Причина: {reason}." if reason else "Причины — в приложении.")), NOTE)]
     if any("EV" in get(m).formula for m, c in d.multiples.items() if c.result.value is not None):
         story += [Spacer(1, 4), Paragraph("EV — стоимость всего бизнеса: капитализация + чистый долг + доли других акционеров в дочерних компаниях; «с арендой» — ещё и аренда.", NOTE)]
-    limits = ["Мультипликатор сам по себе не говорит, дорогая компания или дешёвая: важны рост, рентабельность, долг и качество денежного потока.",
+    limits = ["Мультипликатор сам по себе не говорит, дорогая компания или дешёвая: важны " + (("рост, рентабельность и запас капитала" + (", качество кредитов." if value(d.engine, "loans_to_customers", d.period) is not None else ".")) if d.financial else "рост, рентабельность, долг и качество денежного потока."),
               "Число акций — все выпущенные, вместе с теми, что компания выкупила у рынка."]
+    if issued := valuation.issue_note(d.company.get("share_issue"), d.quote, d.period.end):
+        limits.insert(0, issued)
     if d.bank:
         limits.append("В денежном потоке есть вклады клиентов банка группы, поэтому доходность FCF здесь ненадёжна.")
     return story + [Spacer(1, 4), *(Paragraph(_text(t), ITEM, bulletText="•") for t in limits)]
@@ -449,20 +535,22 @@ def peers_section(d: Dossier) -> list[Flowable]:
     first, second = 34 * mm, 48 * mm
     width = (WIDTH - first - second) / (len(tickers) + 1)
     rows = [[Paragraph("показатель", CELL_BOLD), Paragraph("формула", CELL_BOLD), *(Paragraph(_text(d.peer_names[t]), NUMBER_BOLD) for t in tickers), Paragraph("медиана аналогов", NUMBER_BOLD)]]
-    units = {"Выручка за 12 месяцев": MONEY_UNIT, "Чистый долг / EBITDA": "x", "EV/EBITDA": "x", "P/E": "x"}
+    units = {"Выручка за 12 месяцев": MONEY_UNIT, "Активы": MONEY_UNIT, "P/B": "x", "Чистый долг / EBITDA": "x", "EV/EBITDA": "x", "P/E": "x"}
     for title, numbers, middle in d.peers.rows:
         def cell(v, unit=units.get(title, "%")):
             return DASH if v is None else f"{bln(v)} ₽" if unit == MONEY_UNIT else ratio(v, unit)
         rows.append([Paragraph(_text(title), CELL), Paragraph(_text(FORMULAS[title]), FORMULA), *(Paragraph(cell(numbers[t]), NUMBER) for t in tickers), Paragraph(cell(middle), NUMBER_BOLD)])
+    later = [f"{d.peer_names[t]} — {end:%d.%m.%Y}" for t, end in d.peers.ends.items() if t in tickers and end != d.period.end]
+    dates = f"Последний отчёт у компаний на разные даты: {d.peer_names[d.ticker]} — {d.period.end:%d.%m.%Y}, {', '.join(later)}. " if later else ""
     return [_grid(rows, [first, second, *[width] * (len(tickers) + 1)]), Spacer(1, 4),
-            Paragraph("Медиана считается без самой компании. У компаний одного сектора могут различаться масштаб, продукты и доля экспорта, поэтому сравнение — ориентир, а не оценка.", NOTE)]
+            Paragraph(_text(dates) + "Медиана считается без самой компании. У компаний одного сектора могут различаться масштаб, продукты и рынки, поэтому сравнение — ориентир, а не оценка.", NOTE)]
 
 
 def _signals(alerts: list[Alert], tint: HexColor) -> Table:
     """Сигнал, его смысл и последствие для инвестора — в одной строке таблицы."""
     rows = [[Paragraph(t, CELL_BOLD) for t in ("сигнал", "что это значит", "для инвестора")]]
     for a in alerts:
-        middle = [Paragraph(_text(a.means) + ".", CELL)] if a.means else []
+        middle = [Paragraph(_text(a.means.rstrip(".")) + ".", CELL)] if a.means else []
         if a.source:
             link = _link(a.source[1], a.source[0])
             middle.append(Paragraph(f"В отчёте: «{_text(a.quote)}» — {link}" if a.quote else link, CELL))
@@ -519,6 +607,7 @@ def summary(d: Dossier) -> list[Flowable]:
 
     critical, other = ([_low(a.message) for a in d.alerts if (a.severity == "critical") == flag] for flag in (True, False))
     parts = [("Результаты", prose("growth", "margin")), ("Сегменты", prose("segments")), ("Деньги", prose("cash", "capex", "dividends")), ("Долг", prose("debt")),
+             ("Кредиты и вклады", prose("clients")), ("Капитал", prose("capital")),
              ("Главные риски", "; ".join(critical)), ("На что обратить внимание", "; ".join(other))]
     story = [Paragraph(f"<b>{title}.</b> {_text(_cap(text))}" + ("" if text[-1] in "?." else "."), TEXT) for title, text in parts if text]
     if not d.alerts:
@@ -527,24 +616,58 @@ def summary(d: Dossier) -> list[Flowable]:
 
 
 def sources(d: Dossier) -> list[Flowable]:
-    rows = [[Paragraph(t, CELL_BOLD) for t in ("документ", "на сайте с", "где взяты цифры")]]
+    dated = any(doc.published for doc in d.documents)   # не каждый сайт сообщает дату файла; ни одной нет — столбец не нужен
+    rows = [[Paragraph(t, CELL_BOLD) for t in ("документ", *(["на сайте с"] if dated else []), "где взяты цифры")]]
     for doc in d.documents:
         title = _link(doc.url, doc.title)
         day = f"{date.fromisoformat(doc.published):%d.%m.%Y}" if doc.published else DASH
-        rows.append([Paragraph(title, CELL), Paragraph(day, CELL), Paragraph(_text(", ".join(doc.pages).replace(", стр. ", ", ").replace(", лист ", ", ")), CELL)])
-    notes = ["«На сайте с» — дата файла на сайте компании: отдельно дату публикации сайты не указывают."]
+        rows.append([Paragraph(title, CELL), *([Paragraph(day, CELL)] if dated else []), Paragraph(_text(", ".join(doc.pages).replace(", стр. ", ", ").replace(", лист ", ", ")), CELL)])
+    notes = ["«На сайте с» — дата файла на сайте компании."] if dated else []
     if d.quote:
         notes.append(f"Цена и число акций — Московская биржа, режим TQBR, {d.quote.day:%d.%m.%Y}.")
     notes.append("Исходные цифры со страницами отчётов и расчёт каждого показателя — в файле Excel, который приходит вместе с этим отчётом.")
-    return [_grid(rows, [82 * mm, 24 * mm, WIDTH - 106 * mm]), Spacer(1, 4), Paragraph(" ".join(notes), NOTE)]
+    return [_grid(rows, [82 * mm, 24 * mm, WIDTH - 106 * mm] if dated else [82 * mm, WIDTH - 82 * mm]), Spacer(1, 4), Paragraph(" ".join(notes), NOTE)]
 
 
 def appendix(d: Dossier) -> list[Flowable]:
     """Чего нет в отчёте и почему. Пара строк не занимает отдельную страницу: они идут под источниками мелким шрифтом."""
-    lost, title = not_calculated(d, EXPLAINED_ABSENCE), "Приложение. Что не рассчитано и почему"
+    known = any(m in d.engine.allowed and value(d.engine, m, d.period) is not None for m in CAPITAL)   # нормативов три вида, компании раскрывают не все
+    listed = (*FIN_MARGINS, *CLIENTS, "equity_to_assets", *(() if known else CAPITAL[:1])) if d.financial else EXPLAINED_ABSENCE
+    lost, title = not_calculated(d, listed), "Приложение. Что не рассчитано и почему"
+    explained, reason = _no_multiples(d)
+    if reason:   # об этих уже сказано в разделе 7
+        lost = [(name, why) for name, why in lost if name not in {get(m).name for m in explained}]
     if len(lost) <= FEW:
         return [Paragraph(title, SUB), *(Paragraph(f"{_text(name)}: {_text(reason)}.", NOTE) for name, reason in lost)] if lost else []
     return [Paragraph(title, HEAD), _pairs([(name, _text(reason)) for name, reason in lost], 62 * mm)]
+
+
+def _table_note(d: Dossier) -> str:
+    return "В таблицах — последние годы, остальные — на графиках и в файле Excel." + (
+        " Показатели «за 12 мес.» в столбцах неполного года посчитаны за двенадцать месяцев до его конца." if d.period.kind != "FY" else "")
+
+
+def business_sections(d: Dossier) -> list[Flowable]:
+    """Разделы 4–6 обычной компании."""
+    return [
+        CondPageBreak(90 * mm), Paragraph("4. Прибыльность и эффективность", HEAD), *_pairs_of(_drawings(d, MARGIN_CHARTS)), *_items(d.points, "margin", "returns"), Spacer(1, 4),
+        *ratios_table(d, MARGINS, _table_note(d)),
+        CondPageBreak(90 * mm), Paragraph("5. Денежные потоки", HEAD), *_pairs_of(_drawings(d, CASH_CHARTS)), *_items(d.points, "cash", "capex", "dividends", "working"), Spacer(1, 4), *ratios_table(d, CASH),
+        CondPageBreak(90 * mm), Paragraph("6. Финансовая устойчивость", HEAD), *debt_charts(d), *_items(d.points, "debt"), Spacer(1, 4), *ratios_table(d, DEBT)]
+
+
+def financial_sections(d: Dossier) -> list[Flowable]:
+    """Разделы 4–6 банка или биржи: вместо денежного потока — кредиты, вклады и дивиденды, вместо долга — капитал."""
+    lends = value(d.engine, "loans_to_customers", d.period) is not None
+    means = d.industry.get("means", {}).get("cash_and_equivalents")
+    cash = [Paragraph(_text(f"Денежные средства: {_low(means)}."), NOTE)] if means and "cash_and_equivalents" in _picked(d, CAPITAL_CHARTS) else []
+    return [
+        CondPageBreak(90 * mm), Paragraph("4. Прибыльность и эффективность", HEAD), *_pairs_of(_drawings(d, FIN_MARGIN_CHARTS)), *_items(d.points, "margin", "returns"), Spacer(1, 4),
+        *ratios_table(d, FIN_MARGINS, _table_note(d)),
+        CondPageBreak(90 * mm), Paragraph("5. Кредиты, вклады и дивиденды" if lends else "5. Баланс и дивиденды", HEAD), *_pairs_of(_drawings(d, CLIENT_CHARTS)), *_items(d.points, "clients", "dividends"),
+        Spacer(1, 4), *ratios_table(d, CLIENTS), Spacer(1, 3),
+        Paragraph("Денежный поток здесь не разбирается: у банков и бирж он состоит в основном из денег клиентов и о качестве прибыли не говорит.", NOTE),
+        CondPageBreak(90 * mm), Paragraph("6. Финансовая устойчивость", HEAD), *_pairs_of(_drawings(d, CAPITAL_CHARTS)), *cash, *_items(d.points, "capital", "debt"), Spacer(1, 4), *ratios_table(d, CAPITAL_TABLE)]
 
 
 def build(d: Dossier, path: Path, today: date | None = None) -> Path:
@@ -563,13 +686,10 @@ def build(d: Dossier, path: Path, today: date | None = None) -> Path:
         Paragraph(_text(d.company["name"]), TITLE), Paragraph(_text(f"{d.industry['name']} · МСФО за {period_name(d.period)} · отчёт собран {today:%d.%m.%Y}"), LEAD),
         Spacer(1, 8), _tiles(d),
         Paragraph("1. Профиль компании", HEAD), *profile(d),
-        Paragraph("2. Ключевые финансовые результаты", HEAD), key_table(d), Spacer(1, 6),
+        Paragraph("2. Ключевые финансовые результаты", HEAD), key_table(d), Spacer(1, 6), *(Paragraph(_text(t) + ".", NOTE) for t in restated.shifted_note(d.shifted, d.base)),
         *_items(d.points, "growth", "one_off"), Spacer(1, 6), *result_charts(d),
         CondPageBreak(60 * mm), Paragraph("3. Отраслевая аналитика", HEAD), *industry_section(d),
-        CondPageBreak(90 * mm), Paragraph("4. Прибыльность и эффективность", HEAD), *_pairs_of(_drawings(d, MARGIN_CHARTS)), *_items(d.points, "margin", "returns"), Spacer(1, 4),
-        *ratios_table(d, MARGINS, "В таблицах — последние годы, остальные — на графиках и в файле Excel." + (" Показатели «за 12 мес.» в столбцах неполного года посчитаны за двенадцать месяцев до его конца." if d.period.kind != "FY" else "")),
-        CondPageBreak(90 * mm), Paragraph("5. Денежные потоки", HEAD), *_pairs_of(_drawings(d, CASH_CHARTS)), *_items(d.points, "cash", "capex", "dividends", "working"), Spacer(1, 4), *ratios_table(d, CASH),
-        CondPageBreak(90 * mm), Paragraph("6. Финансовая устойчивость", HEAD), *debt_charts(d), *_items(d.points, "debt"), Spacer(1, 4), *ratios_table(d, DEBT),
+        *(financial_sections(d) if d.financial else business_sections(d)),
         CondPageBreak(60 * mm), Paragraph("7. Рыночная оценка", HEAD), *market(d),
         CondPageBreak(40 * mm), Paragraph("8. Сравнение с аналогами", HEAD), *peers_section(d),
         CondPageBreak(60 * mm), *risks(d),

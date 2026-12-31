@@ -8,9 +8,9 @@ from decimal import ROUND_HALF_UP, Decimal
 from html import escape
 
 from agent.analysis.alerts import Alert, find_alerts, find_positive
-from agent.analysis.background import ALL_TITLES, Background, Change, base_date, quarter_only
+from agent.analysis.background import ALL_TITLES, Background, Change, base_date, by_end, is_balance, quarter_only
 from agent.analysis.factors import from_report
-from agent.config import is_stock, line_items, load
+from agent.config import load
 from agent.metrics.engine import Engine, Period
 from agent.metrics.registry import PeriodRule, get
 from agent.numbers import bln, change_percent, ratio
@@ -19,7 +19,8 @@ from agent.pipeline import Driver
 from agent.report.names import NAMES
 
 MONTHS = {3: "марта", 6: "июня", 9: "сентября", 12: "декабря"}
-# Категория → суммы, которые показываются всегда, и строки отчёта, которые показываются только при сильном изменении
+# Категория → суммы, которые показываются всегда, и строки отчёта, которые показываются только при сильном изменении.
+# У банков и бирж свои категории: sections в config/industries.yaml
 SECTIONS = {
     "Результаты": (("revenue", "ebitda", "operating_profit", "net_profit"),
                    ("cost_of_sales", "impairment_noncurrent", "interest_total", "income_tax")),
@@ -35,7 +36,9 @@ DEBT_RATIOS = ("short_term_debt_share", "cash_to_short_term_debt", "current_rati
 # обе цифры отрицательные: называем прямо убытком или оттоком и пишем без минуса, тогда «−30%» значит «убыток меньше»
 LOSS_TITLES = {"net_profit": "Чистый убыток", "operating_profit": "Операционный убыток", "ebitda": "Отрицательная EBITDA",
                "cfo": "Отток денег от операционной деятельности", "fcf_simple": "Отрицательный свободный денежный поток",
-               "equity_parent": "Дефицит капитала", "income_tax": "Налоговый доход", "net_debt": "Чистый запас денег"}
+               "equity_parent": "Дефицит капитала", "income_tax": "Налоговый доход", "net_debt": "Чистый запас денег",
+               "credit_losses": "Восстановление резервов по кредитам", "other_provisions": "Восстановление прочих резервов"}
+INCOME_IF_NEGATIVE = {"income_tax", "credit_losses", "other_provisions"}   # расход, который бывает и доходом
 # Если в группе есть банк, вклады и кредиты клиентов попадают в эти показатели и искажают их
 BANK_DISTORTED = {"cfo", "fcf_simple", "current_ratio", "cash_to_short_term_debt"}
 SHARP = "🔸 "   # значок сильного изменения
@@ -107,9 +110,9 @@ def _labels(period: Period, last: date) -> tuple[str, str]:
     return f"{period.end:%d.%m.%Y}", f"{last:%d.%m.%Y}"
 
 
-def _sum(metric: str, engine: Engine, period: Period, change: Change | None, factor: list[str], mark: str) -> list[str]:
-    items = line_items()
-    stock = metric in ("net_debt", "total_debt") or (metric in items and is_stock(items[metric]))
+def _sum(metric: str, engine: Engine, period: Period, change: Change | None, factor: list[str], mark: str, means: str = "") -> list[str]:
+    """means — что это за остаток, если без пояснения его легко понять неверно (means в config/industries.yaml)."""
+    stock = is_balance(metric)
     if stock:
         last = base_date(engine, period).end
         now, before = engine._stock(metric, period.end).value, engine._stock(metric, last).value
@@ -125,10 +128,10 @@ def _sum(metric: str, engine: Engine, period: Period, change: Change | None, fac
         if now < 0 and before < 0 and metric in LOSS_TITLES:
             title, shown_now, shown_before = LOSS_TITLES[metric], -now, -before
     def money(value: Decimal) -> str:
-        return bln(value) + " ₽" + (" (доход)" if metric == "income_tax" and value < 0 else "")
+        return bln(value) + " ₽" + (" (доход)" if metric in INCOME_IF_NEGATIVE and value < 0 else "")
     return [*_block(title, (labels[0], money(shown_now)), (labels[1], money(shown_before)) if before is not None else None,
                     _signed(percent, "%") if percent is not None else "", bold=change is not None, mark=mark),
-            *factor, *([] if mark else _explain_sum(metric, now, before, day)), ""]
+            *factor, *([f"Что это значит: {means}."] if means else [] if mark else _explain_sum(metric, now, before, day)), ""]
 
 
 def _ratio(metric: str, engine: Engine, period: Period, mark: str) -> list[str]:
@@ -139,11 +142,13 @@ def _ratio(metric: str, engine: Engine, period: Period, mark: str) -> list[str]:
     if now is None:
         return []
     # одно значение по среднему остатку, другое только по остатку на конец — такие числа не сравниваем
-    ends_only = [any("использован конец" in n for n in engine.calculate(metric, p).result.notes) for p in (period, last)]
-    if ends_only[0] != ends_only[1]:
+    if by_end(engine, metric, period) != by_end(engine, metric, last):
         before = None
     labels = _labels(period, last.end)
-    name = d.name + (" (за 12 месяцев)" if d.result_period is PeriodRule.LTM and period.kind != "FY" else "")
+    details = ["за 12 месяцев"] * (d.result_period is PeriodRule.LTM and period.kind != "FY")
+    if by_end(engine, metric, period):   # баланса на начало срока в базе нет: делим не на средний остаток, и читатель должен это знать
+        details.append("по остатку на конец периода, а не среднему")
+    name = d.name + (f" ({', '.join(details)})" if details else "")
 
     change = ""
     if before is not None:
@@ -168,6 +173,22 @@ def _debt_ratios(engine: Engine, period: Period, leases_matter: bool) -> list[st
             *(m for m in DEBT_RATIOS if m in engine.allowed)]
 
 
+def _sections(industry: dict, engine: Engine, period: Period, chosen: list[str]) -> list[tuple[str, tuple, tuple, list[str]]]:
+    """Категории отчёта: название, суммы всегда, суммы при сильном изменении, коэффициенты."""
+    if "sections" not in industry:
+        debt = _debt_ratios(engine, period, industry.get("leases_matter", False))
+        return [(title, always, if_sharp, debt if title == "Долг и ликвидность" else [m for m in chosen if GROUPS.get(get(m).group) == title])
+                for title, (always, if_sharp) in SECTIONS.items()]
+    found = []
+    for s in industry["sections"]:
+        ratios = []
+        for metric in s.get("ratios", []):   # список внутри списка — варианты одного показателя: берётся первый, который есть в отчёте
+            options = metric if isinstance(metric, list) else [metric]
+            ratios += [m for m in options if m in engine.allowed and engine.calculate(m, period).result.value is not None][:1]
+        found.append((s["title"], tuple(s.get("always", ())), tuple(s.get("if_sharp", ())), ratios))
+    return found
+
+
 def _news(background: Background, period: Period, today: date) -> list[str]:
     lines, inside = [], []
     for article in [*background.context, *(c.article for c in background.related)]:
@@ -188,7 +209,7 @@ def _signals(title: str, alerts: list[Alert], explained: set[str], bank: bool) -
     for a in alerts:
         lines.append(f"<b>{escape(a.message)}</b>")
         if a.means and a.metric not in explained:   # иначе то же самое уже сказано выше, под показателем
-            lines.append(f"Что это значит: {escape(a.means, quote=False)}.")
+            lines.append(f"Что это значит: {escape(a.means.rstrip('.'), quote=False)}.")
         if a.source:
             link = f'<a href="{escape(a.source[1], quote=True)}">{escape(a.source[0])}</a>'
             lines.append(f"В отчёте сказано: «{escape(a.quote, quote=False)}» — {link}" if a.quote else f"Где это написано: {link}")
@@ -199,8 +220,9 @@ def _signals(title: str, alerts: list[Alert], explained: set[str], bank: bool) -
 def build(name: str, engine: Engine, period: Period, notes: list[str], *, bank: bool = False, industry: dict | None = None,
           extra_metrics: tuple[str, ...] = (), drivers: list[Driver] = (), unit: str = "млн руб.",
           background: Background | None = None, changes: list[Change] = (), sources: list[tuple[str, str]] = (),
-          disclosures: list[Alert] = (), today: date | None = None) -> str:
-    """industry — запись из config/industries.yaml; sources — (название отчёта, ссылка); disclosures — сигналы из текста отчёта."""
+          disclosures: list[Alert] = (), today: date | None = None, newer_balance: str = "") -> str:
+    """industry — запись из config/industries.yaml; sources — (название отчёта, ссылка); disclosures — сигналы из текста отчёта;
+    newer_balance — оговорка о более свежем балансе (config/watchlist.yaml), если он есть или может быть."""
     industry, sharp = industry or {}, {c.metric: c for c in changes}
     chosen = [m for m in dict.fromkeys([*industry.get("key_metrics", ["ebitda_margin"]), *extra_metrics]) if m in engine.allowed]
 
@@ -212,25 +234,26 @@ def build(name: str, engine: Engine, period: Period, notes: list[str], *, bank: 
     if period.kind != "FY":
         lines.append(f"{period.end.year} и {period.end.year - 1} — {NAMES[period.kind]} каждого года")
     if base_date(engine, period) == period.shift_years(-1):
-        lines.append(f"Долг, ликвидность и баланс — на {period.end.day} {MONTHS[period.end.month]} каждого года")
+        what = "Баланс и капитал" if "sections" in industry else "Долг, ликвидность и баланс"
+        lines.append(f"{what} — на {period.end.day} {MONTHS[period.end.month]} каждого года")
     lines.append("")
-    explained = set()
-    for section, (always, if_sharp) in SECTIONS.items():
+    explained, fresh_shown = set(), False
+    for section, always, if_sharp, ratios in _sections(industry, engine, period, chosen):
         body = []
         if always == ("net_debt",) and engine._stock("net_debt", period.end).value is None:
             always = ("total_debt",)   # остаток денег не раскрыт: показываем сам долг, а не молчим о нём
         for metric in [*always, *(m for m in if_sharp if m in sharp)]:
             factor = _factor(sharp[metric], background, engine, period, drivers, unit) if metric in sharp else []
-            body += _sum(metric, engine, period, sharp.get(metric), factor, star(metric))
-        ratios = _debt_ratios(engine, period, industry.get("leases_matter", False)) if section == "Долг и ликвидность" else [
-            m for m in chosen if GROUPS.get(get(m).group) == section]
+            body += _sum(metric, engine, period, sharp.get(metric), factor, star(metric), industry.get("means", {}).get(metric, ""))
         for metric in ratios:
             block = _ratio(metric, engine, period, star(metric))
             explained |= {metric} if block else set()
             body += block
         if body:
-            fresh = ([f"Последний опубликованный баланс — на {period.end:%d.%m.%Y}, более свежего компания ещё не раскрыла"]
-                     if section == "Долг и ликвидность" else [])
+            dated = section == "Долг и ликвидность" or not fresh_shown and any(is_balance(m) for m in always if "sections" in industry)
+            fresh = [f"Баланс — на {period.end:%d.%m.%Y}. {escape(newer_balance, quote=False)}" if newer_balance else
+                     f"Последний опубликованный баланс — на {period.end:%d.%m.%Y}, более свежего компания ещё не раскрыла"] if dated else []
+            fresh_shown = fresh_shown or dated
             lines += [f"<b>{section.upper()}</b>", *fresh, "", *body]
     lines += _signals("ТРЕВОЖНЫЕ СИГНАЛЫ", [*disclosures, *find_alerts(engine, period)[0]], explained, bank)
     lines += _signals("ПОЗИТИВНЫЕ СИГНАЛЫ", find_positive(engine, period, changes), explained, bank)

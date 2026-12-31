@@ -11,20 +11,21 @@ from pathlib import Path
 from agent.analysis import disclosures
 from agent.checks import accounting
 from agent import db
-from agent.config import is_stock, line_items
+from agent.config import is_stock, items_for, line_items
+from agent.extract import financial
 from agent.extract.llm import LLMError, Provider
 from agent.extract.excel import read_excel, year_ago
-from agent.extract.layout import NUMBER, label_totals, two_columns
+from agent.extract.layout import NUMBER, in_tenths, label_totals, to_tenths, two_columns
 from agent.extract.pdf_text import NOTE_INTEREST, Page, find_pages, flat, ocr, read_pdf, tidy
 from agent.extract.statements import DEPRECIATION, ROW_END, Extracted, Rejected, extract, parse_number
-from agent.metrics.data import normalize_money
+from agent.metrics.data import UNIT_MULTIPLIERS, normalize_money
 
 MONTHS = {"марта": 3, "июня": 6, "сентября": 9, "декабря": 12, "march": 3, "june": 6, "september": 9, "december": 12}
 KINDS = {3: "Q1", 6: "H1", 9: "9M", 12: "FY"}
 LAST_DAY = {3: 31, 6: 30, 9: 30, 12: 31}
 # предлог не проверяем: на скане «(в миллионах» читается как «(8 миллионах»
-UNITS = {r"тысячах|тыс\.? ?руб|thousands of (?:russian )?rou?bles": "тыс. руб.", r"миллионах|млн\.? ?руб|millions of (?:russian )?rou?bles": "млн руб."}
-FOREIGN = r"(?:тысячах|миллионах|тыс\.?|млн\.?) (?:долл|евро|юан)|(?:thousands|millions) of (?:us |u\.s\. )?(?:dollar|euro|yuan)"
+UNITS = {r"миллиардах|млрд\.? ?руб|billions of (?:russian )?rou?bles": "млрд руб.", r"тысячах|тыс\.? ?руб|thousands of (?:russian )?rou?bles": "тыс. руб.", r"миллионах|млн\.? ?руб|millions of (?:russian )?rou?bles": "млн руб."}
+FOREIGN = r"(?:тысячах|миллионах|миллиардах|тыс\.?|млн\.?|млрд\.?) (?:долл|евро|юан)|(?:thousands|millions|billions) of (?:us |u\.s\. )?(?:dollar|euro|yuan)"
 # сокращённая версия отчёта для публикации: часть форм и строк компания вправе не показывать
 DISCLOSED = r"раскрываем\w+ (?:[\w-]+ ){0,3}консолидированн\w+ (?:[\w-]+ ){0,3}финансов\w+ отчетност"
 WIDE_DEPRECIATION = r"внеоборотных активов"   # вместе с контентом и прочим, что в EBITDA не прибавляется
@@ -58,6 +59,8 @@ class Report:
     findings: list[disclosures.Finding] = field(default_factory=list)   # тревожные места в тексте
     pages: list[Page] = field(default_factory=list)   # текст отчёта: по нему ищутся сегменты и описание бизнеса
     year_ago: dict[str, Decimal] = field(default_factory=dict)   # остатки на ту же дату прошлого года: есть только в таблицах Excel
+    accounts: str = "corporate"   # чья отчётность: обычной компании или финансовой (банк, биржа)
+    step: Decimal = Decimal("1")  # до чего округлены суммы: до единицы отчёта или до её десятой доли («1 698,6 млрд»)
 
     @property
     def kind(self) -> str:
@@ -65,7 +68,7 @@ class Report:
 
     @property
     def missing_core(self) -> list[str]:
-        return [k for k, v in line_items().items() if v.get("core") and k not in self.rows]
+        return [k for k, v in items_for(self.accounts).items() if v.get("core") and k not in self.rows]
 
 
 def detect_end(pages: list[Page]) -> date:
@@ -84,27 +87,32 @@ def detect_end(pages: list[Page]) -> date:
     return date(int(dated[3]), month, LAST_DAY[month])
 
 
-def detect_unit(pages: list[Page]) -> str:
-    text = flat(" ".join(p.text for p in pages))
-    if re.search(FOREIGN, text):
+def detect_unit(*forms: list[Page]) -> str:
+    """Единица — из первой формы, где она читается: в скане слово бывает испорчено («миллиарлах»), а в соседней форме цело."""
+    texts = [flat(" ".join(p.text for p in pages)) for pages in forms]
+    if any(re.search(FOREIGN, text) for text in texts):
         raise ValueError("Отчёт не в рублях — нужна рублёвая версия")
-    found = {unit for pattern, unit in UNITS.items() if re.search(pattern, text)}
+    found = next((units for text in texts if (units := {unit for pattern, unit in UNITS.items() if re.search(pattern, text)})), set())
     if len(found) != 1:
         raise ValueError(f"Не удалось однозначно определить единицу измерения: {found or 'не указана'}")
     return found.pop()
 
 
-def process(path: Path, provider: Provider) -> Report:
+def process(path: Path, provider: Provider, accounts: str = "corporate") -> Report:
+    """accounts — вид отчётности по отрасли компании (config.accounts_of): у банков и бирж свои статьи и свой разбор прибыли."""
     excel = path.suffix.lower() == ".xlsx"
     pages = read_excel(path) if excel else read_pdf(path)
     end = detect_end(pages)
     forms = find_pages(pages)
     empty = [name for name in ("balance", "income", "cash_flow") if not forms[name]]
-    # отчёта о движении денег может не быть только в сокращённой версии; иначе это ошибка чтения
-    if empty and not (empty == ["cash_flow"] and re.search(DISCLOSED, flat(" ".join(p.text for p in pages)))):
+    # отчёта о движении денег может не быть только в сокращённой версии; иначе это ошибка чтения. У банков из него нужны одни дивиденды
+    if empty and not (empty == ["cash_flow"] and (accounts == "financial" or re.search(DISCLOSED, flat(" ".join(p.text for p in pages))))):
         raise ValueError(f"Не найдены формы: {', '.join(empty)}")
-    forms = {name: prepare(name, group, end) for name, group in forms.items()}
-    report = Report(path, end, detect_unit(forms["balance"]), {}, [], ocr=any(p.ocr for group in forms.values() for p in group))
+    unit, tenths = detect_unit(forms["balance"], forms["income"]), in_tenths([*forms["balance"], *forms["income"]])
+    forms = {name: prepare(name, group, end, tenths=tenths) for name, group in forms.items()}
+    report = Report(path, end, unit, {}, [], ocr=any(p.ocr for group in forms.values() for p in group), accounts=accounts)
+    if accounts == "financial":
+        return process_financial(report, pages, forms, provider, tenths)
     if excel:
         report.notes.append("Источник — официальные таблицы компании в Excel, а не полный отчёт с примечаниями; "
                             "кварталы ОПУ сложены с начала года")
@@ -140,8 +148,54 @@ def process(path: Path, provider: Provider) -> Report:
     if report.ocr:
         reread(report, forms, provider)
     report.drivers = profit_drivers(report, forms["income"])
-    report.notes += fx_in_operating_profit(report, forms["income"]) + mixed_impairment(report, forms["income"])
+    if not tenths:   # эти оговорки берут суммы прямо со страницы
+        report.notes += fx_in_operating_profit(report, forms["income"]) + mixed_impairment(report, forms["income"])
+    return in_units(report) if tenths else report
+
+
+def in_units(report: Report) -> Report:
+    """Суммы с десятыми («1 698,6 млрд») читались и проверялись в целых десятых долях. Здесь они возвращаются к единице отчёта."""
+    ten, printed = Decimal(10), line_items()
+
+    def back(value: Decimal | None) -> Decimal | None:
+        return None if value is None else value / ten
+    report.rows = {k: r if printed[k].get("unit") else replace(r, current=back(r.current), previous=back(r.previous)) for k, r in report.rows.items()}
+    report.drivers = [replace(d, now=d.now / ten, before=d.before / ten) for d in report.drivers]
+    report.checks = [(column, replace(r, difference=back(r.difference))) for column, r in report.checks]
+    report.step = 1 / ten
     return report
+
+
+def process_financial(report: Report, pages: list[Page], forms: dict[str, list[Page]], provider: Provider, tenths: bool) -> Report:
+    """Банк или биржа: баланс выбирает модель, отчёт о прибылях складывает Python, если сумма строк дала чистую прибыль."""
+    items = items_for("financial")
+    income = financial.read_income(forms["income"])
+    if income is None:   # разобрать строки не удалось: хотя бы прибыль и налог, расходы и резервы попадут в список ненайденных
+        print("  отчёт о прибылях: сумма строк не дала чистую прибыль, расходы и резервы не сложены", flush=True)
+    asked = {"balance": {k for k, v in items.items() if v["source"] == "balance"}}
+    if income is None:
+        asked["income"] = {k for k, v in items.items() if v["source"] == "income"}
+    if forms["cash_flow"]:
+        asked["cash_flow"] = {k for k, v in items.items() if v["source"] == "cash_flow"}
+    for source, wanted in asked.items():
+        try:
+            rows, rejected, tokens = extract(source, forms[source], provider, only=wanted)
+        except LLMError:
+            if source != "cash_flow":
+                raise
+            continue   # из движения денег нужны только дивиденды: без них отчёт остаётся полным
+        report.rows |= {r.item_id: r for r in rows}
+        report.rejected += rejected
+        report.tokens += tokens
+    report.rows |= income.rows if income else {}
+    report.rows |= undivided(report, forms)
+    report.rows |= financial.capital_ratios(pages, report.end)
+    report.findings, report.pages, report.checks = disclosures.find(pages), pages, run_checks(report)
+    if report.ocr:
+        reread(report, forms, provider, tenths=tenths)
+    if income:
+        report.drivers = _strongest([Driver(*part) for part in income.parts if not re.search(financial.TAX, flat(part[0]))], report.rows["net_profit"])
+    return in_units(report) if tenths else report
 
 
 def undivided(report: Report, forms: dict[str, list[Page]]) -> dict[str, Extracted]:
@@ -186,13 +240,13 @@ def named_depreciation(report: Report, pages: list[Page]) -> dict[str, Extracted
     return {"d_and_a": better}
 
 
-def prepare(source: str, group: list[Page], end: date) -> list[Page]:
-    """Две колонки нужных периодов; в балансе — подписи у безымянных итогов разделов."""
-    pages = [two_columns(page, end, strict=not source.startswith("note")) for page in group]
+def prepare(source: str, group: list[Page], end: date, *, tenths: bool = False) -> list[Page]:
+    """Две колонки нужных периодов; в балансе — подписи у безымянных итогов разделов. tenths — суммы напечатаны с десятыми."""
+    pages = [two_columns(to_tenths(page) if tenths else page, end, strict=not source.startswith("note")) for page in group]
     return [label_totals(page) for page in pages] if source == "balance" else pages
 
 
-def reread(report: Report, forms: dict[str, list[Page]], provider: Provider) -> None:
+def reread(report: Report, forms: dict[str, list[Page]], provider: Provider, *, tenths: bool = False) -> None:
     """Скан: равенство не сошлось — распознаём страницы этой формы заново в другом разрешении.
 
     Числа не подбираются: новое чтение принимается, только если расхождений стало меньше."""
@@ -207,7 +261,8 @@ def reread(report: Report, forms: dict[str, list[Page]], provider: Provider) -> 
         if not wrong or not group:
             continue
         again = [replace(p, text=tidy(ocr(report.path, p.number, RETRY_DPI), scan=True)) for p in group]
-        rows, _, tokens = extract(source, prepare(source, again, report.end), provider)
+        wanted = {k for k, v in items_for(report.accounts).items() if v["source"] == source}
+        rows, _, tokens = extract(source, prepare(source, again, report.end, tenths=tenths), provider, only=wanted)
         report.tokens += tokens
         trial = replace(report, rows=report.rows | {r.item_id: r for r in rows})
         trial.checks = run_checks(trial)
@@ -255,6 +310,11 @@ def profit_drivers(report: Report, pages: list[Page]) -> list[Driver]:
     for column, total in (("now", profit.current), ("before", profit.previous)):
         if abs(sum(getattr(d, column) for d in found) - total) > Decimal(len(found) + 1) / 2:
             return []
+    return _strongest(found, profit)
+
+
+def _strongest(found: list[Driver], profit: Extracted) -> list[Driver]:
+    """Не больше трёх строк, давших хотя бы пятую часть изменения чистой прибыли."""
     least = abs(profit.current - profit.previous) / 5
     # налог — следствие прибыли, а не причина
     found = [d for d in found if abs(d.now - d.before) >= least and "налог на прибыль" not in flat(d.label)
@@ -309,7 +369,7 @@ def columns(report: Report) -> dict[str, dict[str, Decimal | None]]:
 
 
 def run_checks(report: Report) -> list[tuple[str, accounting.CheckResult]]:
-    rules = accounting.BALANCE_RULES + accounting.FLOW_RULES
+    rules = accounting.FINANCIAL_RULES if report.accounts == "financial" else accounting.BALANCE_RULES + accounting.FLOW_RULES
     return [(column, r) for column, values in columns(report).items() for r in accounting.check_all(rules, values)]
 
 
@@ -359,6 +419,7 @@ def save(conn: sqlite3.Connection, company_id: int, report: Report, *, url: str,
             statuses = _statuses(report, column)
             shift = 0 if column == "current" else 1
             for item_id, row in report.rows.items():
+                unit = items[item_id].get("unit", report.unit)
                 value = report.year_ago.get(item_id) if column == "year_ago" else getattr(row, column)
                 if value is None and place == "стр." and column != "year_ago":
                     value = Decimal("0")   # строка в отчёте есть, а вместо числа прочерк: суммы за этот период не было
@@ -374,25 +435,41 @@ def save(conn: sqlite3.Connection, company_id: int, report: Report, *, url: str,
                     "cash_flow_section, period_start, period_end, period_type, standard, scope, document_id, source, "
                     "location, extracted_by, check_status) VALUES (?, ?, ?, ?, ?, ?, 'RUB', ?, ?, ?, ?, 'IFRS', "
                     "'group', ?, ?, ?, 'gigachat', ?)",
-                    (company_id, item_id, row.label, str(value), report.unit,
-                     str(normalize_money(str(value), report.unit, items[item_id]["sign"])), _cash_section(report, row),
+                    (company_id, item_id, row.label, str(value), unit,
+                     str(normalize_money(str(value), unit, items[item_id]["sign"])), _cash_section(report, row),
                      str(begin) if begin else None, str(end), kind, document_id, source, f"{place} {row.page}",
                      statuses[item_id]))
-    restated = settle(conn, document_id, report.unit)
-    if restated:
-        names = ", ".join(dict.fromkeys(items[k]["name"] for k in restated))
-        report.notes.append(f"Компания пересчитала прошлые данные, взяты новые: {names}")
+    settle(conn, document_id, report.unit, report.step)
+    report.notes += restated_note(conn, document_id)
     return document_id
 
 
-def settle(conn: sqlite3.Connection, document_id: int, unit: str) -> list[str]:
+FEW_NAMES = 5   # столько пересчитанных строк перечисляем в отчёте целиком
+
+
+def restated_note(conn: sqlite3.Connection, document_id: int) -> list[str]:
+    """Оговорка для отчёта: какие прошлые цифры компания изменила. Читается из базы, поэтому доступна и после загрузки."""
+    items = line_items()
+    rows = conn.execute("SELECT DISTINCT item_id FROM source_values WHERE document_id = ? AND is_restated = 1 AND scope = 'group'", (document_id,)).fetchall()
+    changed = {r["item_id"] for r in rows}
+    names = [_low(v["name"]) for k, v in items.items() if k in changed]
+    listed = ", ".join(names if len(names) <= FEW_NAMES else [*names[:FEW_NAMES - 1], f"и другие, всего строк: {len(names)}"])
+    return [f"Компания пересчитала прошлые данные, взяты новые: {listed}"] if names else []
+
+
+def _low(text: str) -> str:
+    return text[:1].lower() + text[1:] if text[1:2].islower() else text
+
+
+def settle(conn: sqlite3.Connection, document_id: int, unit: str, step: Decimal = Decimal("1")) -> list[str]:
     """Одно и то же значение из двух документов с разными числами: действует более поздний отчёт.
 
     Старая строка остаётся в базе со ссылкой на новую. Значение с несошедшимся равенством проверенное не заменяет.
+    Новый отчёт округлён сильнее («125,8 млрд» вместо «125 789 млн»), а разница только в округлении — остаётся точная цифра.
     Возвращает статьи, которые компания пересчитала (разница больше округления)."""
     restated = []
     pairs = conn.execute(
-        "SELECT n.id AS new, o.id AS old, n.item_id, n.value_norm AS now, o.value_norm AS before, "
+        "SELECT n.id AS new, o.id AS old, n.item_id, n.value_norm AS now, o.value_norm AS before, n.unit AS new_unit, o.unit AS old_unit, "
         "n.check_status = 'расхождение' AS new_bad, o.check_status = 'расхождение' AS old_bad, "
         "dn.period_end >= do.period_end AS later FROM source_values n "
         "JOIN source_values o ON o.company_id = n.company_id AND o.item_id = n.item_id AND o.id <> n.id "
@@ -406,12 +483,15 @@ def settle(conn: sqlite3.Connection, document_id: int, unit: str) -> list[str]:
     for row in pairs:
         if row["new"] in gone:
             continue
+        rounding = normalize_money(str(2 * step), unit, "natural")
+        close = abs(Decimal(row["now"]) - Decimal(row["before"])) <= rounding
         wins = row["old_bad"] and not row["new_bad"] or (row["old_bad"] == row["new_bad"] and row["later"])
+        if close and not row["old_bad"] and UNIT_MULTIPLIERS[row["old_unit"]] < UNIT_MULTIPLIERS[row["new_unit"]]:
+            wins = False
         old, new = (row["old"], row["new"]) if wins else (row["new"], row["old"])
         db.supersede(conn, old, new)
         gone.add(old)
-        rounding = normalize_money("2", unit, "natural")
-        if wins and abs(Decimal(row["now"]) - Decimal(row["before"])) > rounding:
+        if wins and not close:
             with conn:
                 conn.execute("UPDATE source_values SET is_restated = 1 WHERE id = ?", (new,))
             restated.append(row["item_id"])

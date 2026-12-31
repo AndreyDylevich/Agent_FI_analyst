@@ -59,19 +59,24 @@ def run_check(tickers: list[str]) -> str:
     conn = db.init_db()
     before = conn.execute("SELECT coalesce(max(id), 0) FROM reports").fetchone()[0]
     fine = monitor.main(tickers) == 0
-    fresh, lines, silent = [], [], []
+    fresh, lines, silent, closed = [], [], [], []
     for ticker in tickers:
         company, report = config.companies()[ticker], db.last_report(conn, ticker)
         if report and report["id"] > before:
             fresh.append(f"🆕 <b>{escape(company['name'])}</b>: новый отчёт за {_period(report)}, он в сообщении выше")
         else:
             lines.append(f"• {escape(company['name'])}: последний отчёт — {_period(report) if report else 'ещё не разобран'}")
+        closed += [] if company["ir_pages"] else [escape(company["name"])]
         silent += [urlsplit(page["url"]).hostname for page in company["ir_pages"] if conn.execute(
             "SELECT 1 FROM ir_pages p JOIN companies c ON c.id = p.company_id "
             "WHERE c.ticker = ? AND p.url = ? AND p.last_error IS NOT NULL", (ticker, page["url"])).fetchone()]
     parts = ["\n".join(fresh)] if fresh else []
     if lines:
-        parts.append(("Больше нового нет:\n" if fresh else "Проверил, новых отчётов нет.\n") + "\n".join(lines))
+        title = "Больше нового нет:" if fresh else "Проверил, новых отчётов нет." if len(closed) < len(tickers) else "Проверить не могу."
+        parts.append(title + "\n" + "\n".join(lines))
+    if closed:
+        parts.append(f"⚠️ {', '.join(closed)}: страница отчётности закрыта от программ, новый отчёт там я сам не увижу. "
+                     "Чтобы его разобрать, нужна прямая ссылка на файл.")
     if silent:
         parts.append("⚠️ Не открылись страницы: " + ", ".join(dict.fromkeys(silent)) + ". Новое на них сейчас не видно.")
     if not fine:

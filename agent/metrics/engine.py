@@ -197,7 +197,7 @@ class Engine:
         except ValueError:
             return Prepared(None, reason=f"период со сдвигом {offset} лет выходит за календарный диапазон")
         if name in definition.parameter_inputs:
-            parameter = PROVIDERS[definition.parameter_inputs[name]](shifted.end)
+            parameter = PROVIDERS[definition.parameter_inputs[name]](shifted.start, shifted.end)
             prepared = Prepared(parameter.value, notes=parameter.notes, reason=parameter.reason,
                                 absent=parameter.value is None)
         else:

@@ -14,6 +14,7 @@ from decimal import Decimal
 from agent.config import is_stock, line_items, load
 from agent.extract.llm import LLMBlocked, LLMError, Provider
 from agent.metrics.engine import Engine, Period
+from agent.metrics.registry import REGISTRY, PeriodRule
 from agent.sources import news
 from agent.sources.news import Article
 
@@ -99,9 +100,26 @@ class Background:
     has_release: bool = False           # пресс-релиз компании за период найден
 
 
+def is_balance(metric: str) -> bool:
+    """Остаток на дату, а не сумма за период."""
+    items = line_items()
+    return is_stock(items[metric]) if metric in items else REGISTRY[metric].result_period is PeriodRule.AT_DATE
+
+
+def flow_base(engine: Engine) -> str:
+    """С чем соразмеряются потоки: выручка, а у банков и бирж, где её нет, — операционные доходы до резервов."""
+    return "total_income" if "total_income" in engine.allowed else "revenue"
+
+
+def by_end(engine: Engine, metric: str, period: Period) -> bool:
+    """Остатка на начало периода нет, поэтому показатель посчитан по остатку на конец, а не по среднему.
+    С числом по среднему остатку его сравнивать нельзя: разница получится из-за формулы."""
+    return metric in REGISTRY and any("использован конец" in n for n in engine.calculate(metric, period).result.notes)
+
+
 def _history(engine: Engine, metric: str, stock: bool, last_year: int) -> list[Decimal]:
     """Изменения показателя в прошлые годы в долях выручки или активов: |стало − было| / база того же года."""
-    base, found = "total_assets" if stock else "revenue", []
+    base, found = "total_assets" if stock else flow_base(engine), []
 
     def value(name: str, year: int) -> Decimal | None:
         if stock:
@@ -133,16 +151,16 @@ def sharp_changes(engine: Engine, period: Period) -> list[Change]:
     """Изменения, которые сильнее обычных для этой компании, и скачки: рост вдвое, падение больше чем наполовину.
 
     Потоки сравниваются с тем же периодом прошлого года, остатки — с той же датой (base_date). Размер изменения = |стало − было| / база,
-    база — выручка (потоки) или активы (остатки). Он должен быть больше, чем в history_share процентах прошлых лет,
+    база — выручка или операционные доходы (потоки), активы (остатки). Он должен быть больше, чем в history_share процентах прошлых лет,
     и не меньше material_percent. Скачок (_leap) прошлыми годами не проверяется, но material_percent нужен и ему.
     Истории мало — запасное правило sharp_change_percent или смена знака."""
-    settings, items, found = load("news"), line_items(), []
+    settings, found = load("news"), []
     limit, least = Decimal(settings["sharp_change_percent"]) / 100, Decimal(settings["material_percent"]) / 100
     share = Decimal(settings["history_share"]) / 100
     before_period, base_day = period.shift_years(-1), base_date(engine, period).end
-    revenue, assets = engine._flow("revenue", period).value, engine._stock("total_assets", period.end).value
+    revenue, assets = engine._flow(flow_base(engine), period).value, engine._stock("total_assets", period.end).value
     for metric in ALL_TITLES:
-        stock = metric == "net_debt" or (metric in items and is_stock(items[metric]))
+        stock = is_balance(metric)
         if stock:
             now, before = engine._stock(metric, period.end).value, engine._stock(metric, base_day).value
         else:
@@ -163,9 +181,12 @@ def _plain(text: str) -> str:
     return " ".join(re.sub(r"[^\w%]+", " ", text.lower().replace("ё", "е")).split())
 
 
-def mentions(article: Article, names: list[str], exclude: list[str] = ()) -> bool:
-    """В заголовке — сама компания, а не только её «дочка» с похожим названием."""
+def mentions(article: Article, names: list[str], exclude: list[str] = (), skip: str = "") -> bool:
+    """В заголовке — сама компания, а не только её «дочка» с похожим названием. skip — о чём новости не нужны, хотя компания в них названа:
+    биржа, например, упоминается в каждой новости о торгах чужими акциями."""
     title = _plain(article.title)
+    if skip and re.search(skip, title):
+        return False
     for name in exclude:
         title = title.replace(_plain(name), " ")
     return any(re.search(rf"\b{re.escape(_plain(n))}", title) for n in names)
@@ -407,7 +428,7 @@ def _windows(since: date, until: date, days: int = 91) -> list[tuple[date, date]
 
 
 def collect(names: list[str], changes: list[Change], period: Period, provider: Provider, today: date,
-            exclude: list[str] = (), releases: list[Article] = ()) -> Background:
+            exclude: list[str] = (), releases: list[Article] = (), skip: str = "") -> Background:
     """releases — пресс-релизы самой компании: причина в них ищется раньше, чем в новостях."""
     settings, seen = load("news"), {}
     queries = [f'"{names[0]}" {settings["topics"][c.metric]["query"]}' for c in changes]
@@ -419,7 +440,7 @@ def collect(names: list[str], changes: list[Change], period: Period, provider: P
         answers = list(pool.map(lambda task: news.search(*task), tasks))
     for answer in answers:
         for article in answer:
-            if mentions(article, names, exclude):
+            if mentions(article, names, exclude, skip):
                 seen.setdefault(_plain(article.title), article)
     ordered = sorted((a for a in seen.values() if about_period(a, period)), key=lambda a: _rank(a, period))
     closed = [a for a in ordered if a.source in settings["titles_only"]]
