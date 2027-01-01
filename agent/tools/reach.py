@@ -14,6 +14,7 @@ from agent.sources.ir_pages import MAX_FILE, MAX_PAGE, Link, SourceError, downlo
 
 SHOWN = 4      # сколько ссылок назвать
 AT_ONCE = 8    # сколько сайтов проверять одновременно
+IN_NOTE = 8    # сколько сайтов в одной заметке
 ABOUT = r"мсфо|ifrs|отч[её]тност|финансов\w+ результат|financial.?(?:statement|result|report)"   # на что посмотреть, если отчёты не узнаны
 
 
@@ -55,10 +56,13 @@ def main(argv: list[str]) -> int:
     sites: dict[str, list[str]] = {}
     for url in argv:
         sites.setdefault(urlsplit(url).hostname or url, []).append(url)
+    told = []
     with ThreadPoolExecutor(AT_ONCE) as pool:
         for lines in pool.map(lambda urls: [look(url) for url in urls], sites.values()):
-            for line in lines:
-                print(f"::notice::{line}", flush=True)   # так строка видна в итогах прогона на GitHub
+            told += lines
+            print(*lines, sep="\n", flush=True)
+    for start in range(0, len(told), IN_NOTE):   # заметка видна в итогах прогона на GitHub; больше десяти за шаг он не показывает
+        print("::notice::" + "%0A".join(line.replace("%", "%25") for line in told[start:start + IN_NOTE]), flush=True)
     return 0
 
 

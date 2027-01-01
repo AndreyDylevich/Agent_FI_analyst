@@ -237,6 +237,15 @@ def test_reach_says_what_is_on_the_page(monkeypatch):
     assert reach.look("https://a.example/ir") == "a.example: не открылась (ConnectTimeout: a.example)"
 
 
+def test_reach_puts_many_sites_into_few_notes(monkeypatch, capsys):
+    """GitHub показывает не больше десяти заметок за шаг: сайты собраны по восемь."""
+    from agent.tools import reach
+    monkeypatch.setattr(reach, "look", lambda url: f"{url}: 100%")
+    reach.main([f"https://s{number}.example/" for number in range(20)])
+    notes = [line for line in capsys.readouterr().out.splitlines() if line.startswith("::notice::")]
+    assert len(notes) == 3 and notes[0].count("%0A") == 7 and "https://s19.example/: 100%25" in notes[2]
+
+
 def test_links_follow_the_base_address_of_the_page():
     """<base href>: адреса ссылок считаются от него, а не от адреса страницы."""
     page = '<base href="https://a.example/"><a href="files/fs.pdf">Отчетность по МСФО за 2025 год</a>'
