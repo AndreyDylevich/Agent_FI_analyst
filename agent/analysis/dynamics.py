@@ -159,6 +159,13 @@ def margins(engine: Engine, period: Period) -> list[Point]:
                "расходы росли быстрее выручки" if sales >= 0 else
                "расходы сократились сильнее выручки" if better else "расходы сократились слабее выручки")
         points.append(Point("margin", GOOD if better else BAD, f"EBITDA {_moved(profit)}, выручка {_moved(sales)}: {why}."))
+    # амортизация в EBITDA не входит, поэтому при её скачке EBITDA и операционная прибыль расходятся
+    worn, result = (_growth(value(engine, name, period), value(engine, name, before_period)) for name in ("d_and_a", "operating_profit"))
+    if None not in (profit, worn, result) and abs(worn) >= 20 and abs(profit - result) >= PACE:
+        label = next((f.label for f in engine.facts if f.item_id == "d_and_a" and f.end == period.end), "")
+        what = "Амортизация вместе со списаниями (обесценением)" if re.search(r"обесценени|impairment", label.lower()) else "Амортизация"
+        points.append(Point("margin", PLAIN, f"{what} {_moved(worn)}. В EBITDA эта строка не входит, поэтому EBITDA {_moved(profit)}, "
+                            f"а операционная прибыль {_moved(result)}."))
     return points + profit_point(engine, period)
 
 

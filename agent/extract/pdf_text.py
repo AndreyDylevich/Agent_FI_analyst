@@ -48,12 +48,27 @@ def _recognize(path: Path, number: int, dpi: int) -> str:
         return result.stdout.translate(str.maketrans("{}[]|", "()() "))
 
 
+def _torn(texts: dict[int, str]) -> bool:
+    """Буквы в файле расставлены так, что слова и числа рвутся: «202  5 г.», «16   68  5» вместо «16 685». Видно по разорванным годам."""
+    return len(re.findall(r"(?<!\d)20(?: {1,4}\d ?\d|\d {1,4}\d) ?г(?:\.|од)", "\n".join(texts.values()))) >= 3
+
+
+def _poppler(path: Path) -> dict[int, str]:
+    """Тот же текст, прочитанный другой программой (pdftotext): она собирает разорванные числа по расстояниям между буквами."""
+    if not shutil.which("pdftotext"):
+        return {}
+    done = subprocess.run(["pdftotext", "-layout", str(path), "-"], check=True, capture_output=True, timeout=60)
+    return dict(enumerate(done.stdout.decode("utf-8", "replace").split("\f"), 1))
+
+
 def read_pdf(path: Path, limit: int | None = None) -> list[Page]:
     """limit — прочитать только первые страницы: распознавание длинного скана занимает минуты."""
     reader = PdfReader(path)
     if reader.is_encrypted and not reader.decrypt(""):
         raise ValueError("PDF защищён паролем")
     texts = {n: p.extract_text(extraction_mode="layout") or "" for n, p in enumerate(reader.pages[:limit], 1)}
+    if _torn(texts):
+        texts |= {n: text for n, text in _poppler(path).items() if n in texts and text.strip()}
     scanned = [n for n, text in texts.items() if len(re.sub(r"\s", "", text)) < 30]
     if _cyrillic("".join(texts.values())) > 0.5:
         # в русском отчёте страница из латиницы — испорченный текст под картинкой («Bblpy4Ka» вместо «Выручка»)
@@ -72,6 +87,9 @@ def _glued(text: str) -> str:
     """Скан: распознавание теряет или добавляет пробел внутри числа. Исправляется, только если прочитать можно одним способом:
     «1925 482» → «1 925 482» (в первой группе не бывает четырёх цифр), «1 925.482» → «1 925 482», «828'67 1» → «828'671» (после апострофа всегда три цифры)."""
     text = re.sub(r"(?<![\w.,'’])(?<!\d )(\d)(\d{3}) (\d{3})(?= \d{3}(?!\d)|\)|\s{2}|\s*$)", r"\1 \2 \3", text, flags=re.M)
+    # «23932 879» → «23 932 879»: пять цифр не могут быть продолжением числа, значит, с них начинается новое
+    text = re.sub(r"(?<![\w.,'’])(\(?)(\d{2})(\d{3}) (\d{3})(?= \d{3}(?!\d)|\)|\s{2}|\s*$)", r"\1\2 \3 \4", text, flags=re.M)
+    text = re.sub(r"(?<![\w.,'’])(\(?\d{1,3}(?: \d{3})*) (\d{3})(\d{3})(?=\)|\s\(?\d{1,3} \d{3}|\s{2}|\s*$)", r"\1 \2 \3", text, flags=re.M)   # «4 531986» → «4 531 986»
     text = re.sub(r"(?<=\d \d{3})[.,](?=\d{3}(?:\)|\s{2}|\s*$))", " ", text, flags=re.M)
     text = re.sub(r"(?<=\s\s)[=~](?=\s\s)", "-", text)   # прочерк в пустой ячейке читается как «=»
     return re.sub(r"(?<=\d)(['’‘`´])(\d) ?(\d) ?(\d)(?=\)|\s{2}|\s*$)", r"\1\2\3\4", text, flags=re.M)
@@ -89,10 +107,12 @@ def flat(text: str) -> str:
 
 
 FORMS = {
-    "balance": r"отчеты?(?: .{0,40}?)? о финансовом положении|statement of financial position",
+    "balance": r"отчеты?(?: .{0,40}?)? о финансовом положении|консолидированн\w+ (?:[\w-]+ )?баланс\b|statement of financial position",
     "income": r"отчеты?(?: .{0,40}?)? о прибылях (?:и|или) убытках|отчеты?(?: .{0,40}?)? о прибыли|statement of profit or loss|income statement",
     "cash_flow": r"отчеты?(?: .{0,40}?)? о движении денежных средств|statement of cash flows",
 }
+# прибыль и прочий совокупный доход бывают одним отчётом; если есть отдельный отчёт о прибылях, эта форма не нужна
+SINGLE_INCOME = r"отчеты?(?: .{0,40}?)? о совокупном доходе|statement of comprehensive income"
 NOTE_INTEREST = r"процентны[йе]\s+расход|расходы по процентам|interest expense"
 NOT_A_FORM = r"содержание|примечания к|заключение|notes to|table of contents"
 
@@ -115,6 +135,7 @@ def _interest_rows(page: Page) -> bool:
 def find_pages(pages: list[Page]) -> dict[str, list[Page]]:
     """Основные формы — по заголовку вверху страницы; примечание о процентах — по содержанию."""
     found: dict[str, list[Page]] = {name: [] for name in (*FORMS, "note_interest")}
+    single: list[Page] = []
     reserve = []   # примечания, где есть строка с процентами по аренде, но нет процентных доходов
     for page in pages:
         head, body = _head(page), flat(page.text)
@@ -124,6 +145,9 @@ def find_pages(pages: list[Page]) -> dict[str, list[Page]]:
                 if (re.search(pattern, head) or re.search(pattern.replace(" ", ""), head.replace(" ", ""))) and len(re.findall(r"\d[ ,]\d{3}\b", body)) >= 5:
                     found[name].append(page)
                     break
+            else:
+                if re.search(SINGLE_INCOME, head) and re.search(r"выручк|revenue|процентные доходы", body) and len(re.findall(r"\d[ ,]\d{3}\b", body)) >= 5:
+                    single.append(page)
         elif re.search(r"примечания к|notes to", head):
             # нужна таблица с процентами по аренде и по кредитам, а не простое упоминание
             if (re.search(NOTE_INTEREST, body) and re.search(r"аренд|lease", body)
@@ -136,5 +160,6 @@ def find_pages(pages: list[Page]) -> dict[str, list[Page]]:
                 reserve.append(page)
             elif _interest_rows(page):
                 reserve.append(page)
+    found["income"] = found["income"] or single
     found["note_interest"] = (found["note_interest"] or reserve)[:3]
     return found

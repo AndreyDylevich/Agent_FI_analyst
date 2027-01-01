@@ -407,3 +407,17 @@ def test_plain_sentences_are_read_when_model_is_silent():
         ("В том числе жидких углеводородов", "10.71", "млн тонн", None)]
     with pytest.raises(LLMError):   # прочитать нечего — релиз останется непрочитанным и будет спрошен снова
         operating.from_text("Добыча газа выросла и достигла за период 64,80 млрд куб. м.", _metrics("oil_gas"), "9M", Model(LLMError("пусто")))
+
+
+def test_old_segments_are_not_shown_as_fresh(tmp_path):
+    """Компания перестала раскрывать сегменты: выводы по отчёту пятилетней давности в свежий отчёт не попадают."""
+    conn = db.init_db(tmp_path / "a.db")
+    conn.execute("INSERT INTO companies (id, ticker, name) VALUES (1, 'AAA', 'А')")
+    conn.execute("INSERT INTO documents (id, company_id, url, doc_type, standard, period_type, period_end, status) "
+                 "VALUES (1, 1, 'https://a.example/a.pdf', 'ifrs', 'IFRS', 'FY', '2025-12-31', 'extracted')")
+    for name, value in (("А", "60"), ("Б", "40")):
+        conn.execute("INSERT INTO source_values (company_id, item_id, original_name, value, unit, value_norm, currency, period_start, period_end, period_type, standard, "
+                     "scope, segment_name, document_id, source, location, extracted_by) VALUES (1, 'revenue', 'сегмент', ?, 'млн руб.', ?, 'RUB', '2025-01-01', "
+                     "'2025-12-31', 'FY', 'IFRS', 'segment', ?, 1, 'ir_page', 'стр. 5', 'gigachat')", (value, value + "000000", name))
+    assert len(industry._segments(conn, 1, date(2026, 9, 30)).lines) == 2
+    assert industry._segments(conn, 1, date(2026, 12, 31)) is None

@@ -12,7 +12,7 @@ from agent.analysis import disclosures
 from agent.checks import accounting
 from agent import db
 from agent.config import is_stock, items_for, line_items
-from agent.extract import discontinued, financial
+from agent.extract import discontinued, financial, notes
 from agent.extract.llm import LLMError, Provider
 from agent.extract.excel import read_excel, year_ago
 from agent.extract.layout import NUMBER, in_tenths, label_totals, to_tenths, two_columns
@@ -27,7 +27,7 @@ LAST_DAY = {3: 31, 6: 30, 9: 30, 12: 31}
 UNITS = {r"миллиардах|млрд\.? ?руб|billions of (?:russian )?rou?bles": "млрд руб.", r"тысячах|тыс\.? ?руб|thousands of (?:russian )?rou?bles": "тыс. руб.", r"миллионах|млн\.? ?руб|millions of (?:russian )?rou?bles": "млн руб."}
 FOREIGN = r"(?:тысячах|миллионах|миллиардах|тыс\.?|млн\.?|млрд\.?) (?:долл|евро|юан)|(?:thousands|millions|billions) of (?:us |u\.s\. )?(?:dollar|euro|yuan)"
 # сокращённая версия отчёта для публикации: часть форм и строк компания вправе не показывать
-DISCLOSED = r"раскрываем\w+ (?:[\w-]+ ){0,3}консолидированн\w+ (?:[\w-]+ ){0,3}финансов\w+ отчетност"
+DISCLOSED = r"(?:раскрываем|обобщенн)\w+ (?:[\w-]+ ){0,3}консолидированн\w+ (?:[\w-]+ ){0,3}финансов\w+ отчетност"
 WIDE_DEPRECIATION = r"внеоборотных активов"   # вместе с контентом и прочим, что в EBITDA не прибавляется
 RETRY_DPI = 400   # повторное распознавание страницы скана, если равенство не сошлось
 
@@ -134,10 +134,12 @@ def process(path: Path, provider: Provider, accounts: str = "corporate") -> Repo
             rows, tokens = [], 0   # вопрос дополнительный: его сбой не должен останавливать отчёт
         report.rows |= {r.item_id: r for r in rows}
         report.tokens += tokens
+    report.rows |= notes.flow_depreciation(report.rows, pages, end) | notes.operating_impairment(report.rows, forms["income"], pages, end)
     report.rows |= named_depreciation(report, pages)
     if gone := discontinued.read(report.rows, forms["income"]):
         report.notes.append(discontinued.note(gone, report.rows.get("d_and_a"), end.year))
         report.rows |= gone
+    report.rows |= proven_rows(report, forms)
     report.rows |= undivided(report, forms)
     if "interest_expense" not in report.rows and {"interest_expense_loans", "lease_interest_expense"} <= report.rows.keys():
         report.notes.append("Общего итога процентных расходов в отчёте нет: взята сумма процентов по займам и по аренде")
@@ -153,7 +155,7 @@ def process(path: Path, provider: Provider, accounts: str = "corporate") -> Repo
         reread(report, forms, provider)
     report.drivers = profit_drivers(report, forms["income"])
     if not tenths:   # эти оговорки берут суммы прямо со страницы
-        report.notes += fx_in_operating_profit(report, forms["income"]) + mixed_impairment(report, forms["income"])
+        report.notes += fx_in_operating_profit(report, forms["income"]) + mixed_impairment(report, forms["income"]) + impairment_inside(report)
     return in_units(report) if tenths else report
 
 
@@ -202,10 +204,46 @@ def process_financial(report: Report, pages: list[Page], forms: dict[str, list[P
     return in_units(report) if tenths else report
 
 
+def proven_rows(report: Report, forms: dict[str, list[Page]]) -> dict[str, Extracted]:
+    """Модель пропустила одну строку равенства (например, денежный поток от финансовой деятельности). Остальные строки говорят, каким это
+    число должно быть; берём строку формы, где напечатаны именно такие числа в обеих колонках. Само число не вычисляется — только ищется."""
+    found: dict[str, Extracted] = {}
+
+    def search(item_id: str, wanted: list[Decimal]) -> bool:
+        taken = {(r.page, r.line) for r in (report.rows | found).values()}
+        for page in forms[line_items()[item_id]["source"]]:
+            same = [r for r in discontinued.rows_of(page) if (page.number, r[0]) not in taken and all(w and abs(v - w) <= 2 for v, w in zip(r[2:], wanted))]
+            if len(same) == 1:
+                index, label, now, before = same[0]
+                found[item_id] = Extracted(item_id, page.number, label, now, before, index)
+                return True
+        return False
+
+    before_tax, tax = report.rows.get("profit_before_tax"), report.rows.get("income_tax")
+    if "net_profit" not in report.rows and before_tax and tax and None not in (before_tax.current, before_tax.previous, tax.current, tax.previous):
+        for sign in (-1, 1):   # налог печатают и как «205», и как «(205)»: верный знак — тот, при котором строка прибыли нашлась
+            if search("net_profit", [before_tax.current + sign * tax.current, before_tax.previous + sign * tax.previous]):
+                found["income_tax"] = replace(tax, current=-sign * tax.current, previous=-sign * tax.previous)
+                break
+    for rule in (*accounting.BALANCE_RULES, *(r for r in accounting.FLOW_RULES if r.id == "cash_movement")):
+        rows = report.rows | found
+        names = [name for _, name in rule.terms] + [rule.total]
+        missing = [name for name in names if name not in rows]
+        if len(missing) != 1 or any(None in (rows[n].current, rows[n].previous) for n in names if n in rows):
+            continue
+        signs = {name: sign for sign, name in rule.terms} | {rule.total: -1}   # Σ (знак × строка) − итог = 0
+        wanted = [-signs[missing[0]] * sum(signs[n] * getattr(rows[n], column) for n in names if n in rows) for column in ("current", "previous")]
+        search(missing[0], wanted)
+    return found
+
+
 def undivided(report: Report, forms: dict[str, list[Page]]) -> dict[str, Extracted]:
     """В форме нет доли других владельцев — значит, «Итого капитал» целиком принадлежит акционерам, и чистая прибыль тоже.
     Таблицы Excel сокращены: отсутствие строки о прибыли других владельцев там ничего не доказывает."""
     found = {}
+    profit, share = report.rows.get("net_profit"), report.rows.get("net_profit_parent")
+    if share and (not profit or (profit.current, profit.previous) != (share.current, share.previous)):
+        return {}   # прибыль делится с другими владельцами — значит, и капитал тоже, даже если в кратком балансе об этом не сказано
     for whole, own, form in (("equity_total", "equity_parent", "balance"), ("net_profit", "net_profit_parent", "income")):
         if own in report.rows or whole not in report.rows or form == "income" and report.path.suffix.lower() == ".xlsx":
             continue
@@ -314,10 +352,13 @@ def profit_drivers(report: Report, pages: list[Page]) -> list[Driver]:
                                                   abs(sum(d.before for d in found[-n:]) - before) <= n for n in range(2, 7)):
             continue   # итог нескольких строк выше: сами строки уже учтены
         found.append(Driver(name, now, before, index < border))
-    for column, total in (("now", profit.current), ("before", profit.previous)):
-        if abs(sum(getattr(d, column) for d in found) - total) > Decimal(len(found) + 1) / 2:
-            return []
-    return _strongest(found, profit)
+    # расходы выше операционной прибыли бывают без скобок, а ниже неё — в скобках (Роснефть): тогда нижнюю часть читаем с обратным знаком
+    for turn in (1, -1):
+        rows = [d if d.operating else replace(d, now=d.now * turn, before=d.before * turn) for d in found]
+        if all(abs(sum(getattr(d, column) for d in rows) - total) <= Decimal(len(rows) + 1) / 2
+               for column, total in (("now", profit.current), ("before", profit.previous))):
+            return _strongest(rows, profit)
+    return []
 
 
 def _strongest(found: list[Driver], profit: Extracted) -> list[Driver]:
@@ -343,6 +384,21 @@ def mixed_impairment(report: Report, pages: list[Page]) -> list[str]:
                                 "и в EBITDA не возвращено: без него EBITDA была бы выше".replace(",", " ", 1)]
                     break
     return []
+
+
+def impairment_inside(report: Report) -> list[str]:
+    """Амортизация и обесценение одной строкой: списания попадают в EBITDA вместе с амортизацией. Говорим, если эта строка сильно изменилась:
+    иначе непонятно, почему EBITDA выросла намного больше операционной прибыли."""
+    row, profit = report.rows.get("d_and_a"), report.rows.get("operating_profit")
+    if not row or not profit or not re.search(r"обесценени|impairment", flat(row.label)) or None in (row.current, row.previous, profit.current, profit.previous):
+        return []
+    now, before = abs(row.current), abs(row.previous)
+    change, whole = now - before, now - before + profit.current - profit.previous
+    if not before or abs(change) < before / 5 or abs(change) < abs(whole) / 2:   # изменилась меньше чем на 20% или объясняет меньше половины
+        return []
+    said = [f"{v:,}".replace(",", " ") for v in (now, before)]
+    return [f"Обесценение активов и амортизация показаны в отчёте одной строкой: {said[0]} {report.unit} за этот период и {said[1]} {report.unit} "
+            f"за тот же период {report.end.year - 1} года. EBITDA считается до этой строки, поэтому изменилась не так, как операционная прибыль"]
 
 
 def fx_in_operating_profit(report: Report, pages: list[Page]) -> list[str]:

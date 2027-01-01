@@ -69,6 +69,7 @@ class Fact:
     cash_flow_section: str | None = None
     document_id: int | None = None
     source_issue: str | None = None
+    label: str = ""   # как строка названа в отчёте
 
     def __post_init__(self) -> None:
         if not isinstance(self.value, Decimal) or not self.value.is_finite():

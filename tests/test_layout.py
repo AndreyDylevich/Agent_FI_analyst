@@ -7,7 +7,7 @@ import pytest
 
 from agent.extract.layout import LayoutError, label_totals, section_of, two_columns
 from agent.extract.pdf_text import Page, find_pages, tidy
-from agent.extract.statements import Extracted, fix_cash_closing, fix_equity_total, split_interest, sum_cost_of_sales
+from agent.extract.statements import Extracted, _by_label, Rejected, fix_cash_closing, fix_equity_parent, fix_equity_total, split_interest, sum_cost_of_sales, sum_interest_paid
 from agent.pipeline import detect_unit
 
 
@@ -166,3 +166,75 @@ def test_spoiled_closing_row_is_restored_by_movement():
     page = Page(7, "енежные сре   и их эквиваленты на конец периода      125     55")
     rows = [Extracted(k, 7, k, D(a), D(b)) for k, a, b in (("cash_opening", "178", "67"), ("cfo", "142", "107"), ("cfi", "-96", "-61"), ("cff", "-99", "-58"))]
     assert next(r for r in fix_cash_closing(rows, [page]) if r.item_id == "cash_closing").current == D("125")
+
+
+def test_shareholders_subtotal_is_not_named_total_equity():
+    page = Page(1, "Капитал\n  Акции   10   10\n     160   150\nНеконтролирующая доля   9   8\nИтого капитал   169   158")
+    assert "Итого капитал акционеров    160   150" in label_totals(page).text
+    alone = Page(1, "Капитал\n  Акции   10   10\n     160   150\nОбязательства")
+    assert "Итого Капитал    160   150" in label_totals(alone).text   # другого итога нет
+
+
+def test_shareholders_equity_is_total_without_minority():
+    page = Page(1, "Нераспределенная прибыль   155   140\nИтого капитал акционеров   160   150\nНеконтролирующая доля   9   8\nИтого капитал   169   158")
+    row = lambda i, a, b, n: Extracted(i, 1, i, D(a), D(b), n)
+    rows = [row("equity_total", 169, 158, 3), row("non_controlling_interests", 9, 8, 2), row("equity_parent", 155, 140, 0)]
+    parent = {r.item_id: r for r in fix_equity_parent(rows, [page])}["equity_parent"]
+    assert (parent.current, parent.previous, parent.label) == (160, 150, "Итого капитал акционеров")
+    right = [*rows[:2], row("equity_parent", 160, 150, 1)]
+    assert fix_equity_parent(right, [page]) == right
+
+
+def test_interest_paid_in_two_places_is_summed():
+    page = Page(1, "Чистые деньги от операционной деятельности   900   800\nКапитализированные и уплаченные проценты   (50)   (40)\nУплаченные\n"
+                   "  проценты   (20)   (10)\n  в том числе проценты уплаченные по аренде   (3)   (2)")
+    row = lambda i, a, b, n: Extracted(i, 1, i, D(a), D(b), n)
+    rows = [row("cfo", 900, 800, 0), row("interest_paid", -20, -10, 3)]
+    assert [(r.current, r.previous) for r in sum_interest_paid(rows, [page]) if r.item_id == "interest_paid"] == [(-70, -50)]
+    inside = [row("cfo", 900, 800, 2), row("interest_paid", -20, -10, 3)]   # часть процентов стоит выше итога операционного потока
+    assert sum_interest_paid(inside, [page]) == inside
+
+
+def test_lease_row_must_mention_lease():
+    assert isinstance(_by_label(Extracted("lease_liabilities_short", 1, "Кредиторская задолженность", D(5), D(4), 1)), Rejected)
+
+
+@pytest.mark.parametrize("item, label", [
+    ("impairment_noncurrent", "Убыток от обесценения финансовых активов"), ("impairment_noncurrent", "Impairment loss on financial assets"),
+    ("cash_and_equivalents", "Оборотные активы"), ("debt_short_term", "Краткосрочные обязательства"), ("debt_long_term", "Долгосрочные обязательства"),
+    ("cost_of_sales", "Операционные расходы"), ("cost_of_sales", "Покупка природного газа и жидких углеводородов")])
+def test_similar_rows_are_not_taken(item, label):
+    assert isinstance(_by_label(Extracted(item, 1, label, D(5), D(4), 1)), Rejected)
+
+
+@pytest.mark.parametrize("item, label", [
+    ("impairment_noncurrent", "Убыток от обесценения нефинансовых активов, нетто"), ("impairment_noncurrent", "Impairment of non-financial assets"),
+    ("cost_of_sales", "Себестоимость продаж"), ("cost_of_sales", "Cost of sales"), ("debt_short_term", "Долговые обязательства")])
+def test_right_rows_are_taken(item, label):
+    assert isinstance(_by_label(Extracted(item, 1, label, D(5), D(4), 1)), Extracted)
+
+
+def test_single_income_statement_is_used_only_without_separate_one():
+    numbers = "Выручка   10 000   20 000\nРасходы   1 000   2 000\nПрибыль   9 000   8 000"
+    single, usual = Page(2, "Консолидированный отчет о совокупном доходе\n" + numbers), Page(1, "Консолидированный отчет о прибылях и убытках\n" + numbers)
+    assert [p.number for p in find_pages([single])["income"]] == [2]
+    assert [p.number for p in find_pages([usual, single])["income"]] == [1]
+    assert [p.number for p in find_pages([Page(3, "Консолидированный бухгалтерский баланс\n" + numbers)])["balance"]] == [3]
+
+
+@pytest.mark.parametrize("raw, fixed", [("Итого   4 971 895   4 531986", "4 531 986"), ("Оттоки   (9 051763)   1", "(9 051 763)"),
+                                        ("Активы   23932 879   21508 812", "23 932 879   21 508 812"), ("Выручка   8 541818 11673 950", "8 541 818 11 673 950")])
+def test_lost_space_before_last_group(raw, fixed):
+    assert fixed in tidy(raw, scan=True)
+
+
+def test_torn_numbers_are_read_by_another_program(monkeypatch, tmp_path):
+    from types import SimpleNamespace
+    from agent.extract import pdf_text
+    torn = "На 30 июня 202  5 г.   На 31 декабря 202   4 г.\nза 6 месяцев 202 5 г.\nИтого активы   20   30  4   20 682\n"
+    whole = "На 30 июня 2025 г.   На 31 декабря 2024 г.\nИтого активы   20 304   20 682\n"
+    pages = [SimpleNamespace(extract_text=lambda extraction_mode: torn)]
+    monkeypatch.setattr(pdf_text, "PdfReader", lambda path: SimpleNamespace(is_encrypted=False, pages=pages))
+    monkeypatch.setattr(pdf_text, "_poppler", lambda path: {1: whole})
+    assert "20 304" in pdf_text.read_pdf(tmp_path / "a.pdf")[0].text
+    assert not pdf_text._torn({1: "за 2025 год, на 31 декабря 2024 г., 20 304 20 682, в 2023 г."})

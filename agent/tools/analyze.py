@@ -96,7 +96,7 @@ def compose(conn, company_id: int, company: dict, latest: Report, notes: list[st
                  industry=industries[company["industry"]["id"]], extra_metrics=tuple(company.get("extra_metrics", ())),
                  drivers=latest.drivers, unit=latest.unit, background=background, changes=changes,
                  sources=source_links(conn, company_id, period),
-                 disclosures=disclosures.current(conn, company_id, str(latest.end)), newer_balance=company.get("newer_balance", ""))
+                 disclosures=disclosures.current(conn, company_id, str(latest.end)), newer_balance=config.newer_balance(company, latest.end))
 
 
 def main(argv: list[str], db_path: Path = db.DB_PATH) -> int:

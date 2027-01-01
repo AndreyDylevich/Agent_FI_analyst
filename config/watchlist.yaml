@@ -8,6 +8,7 @@
 # news_skip — о чём новости не нужны, хотя компания в заголовке названа (слова через «|», строчными буквами).
 # file_hosts — откуда ещё можно скачивать файлы, если ссылку на отчёт дают вручную.
 # newer_balance — что написать рядом с датой баланса, если более свежий есть или может быть, а в отчёте его нет.
+#   Вид {2026-09-30: текст} — известен баланс на эту дату: оговорка исчезнет сама, когда он попадёт в базу.
 # share_issue — день, когда закончилась допэмиссия: пока баланса после неё нет, в рыночной оценке стоит оговорка.
 # inn: null — ещё не найден; по памяти не вписывать, подтверждает пользователь.
 # industry.confirmed: true — отрасль предложена, но не подтверждена пользователем.
@@ -175,3 +176,15 @@ companies:
       - url: https://cfg.tbank.ru/documents/public/api/platform/v1/getFolderTree?section=tcs-holding-results&lang=ru-RU&path=Quarterly%20Results   # список файлов для страницы инвесторов
         allowed_hosts: [cfg.tbank.ru, cdn.t-static.ru]
     industry: {id: banks, confirmed: true}
+
+  - ticker: ROSN
+    name: Роснефть
+    news_names: [Роснефть]
+    legal_name: ПАО «НК «Роснефть»
+    inn: null
+    ir_pages:
+      - url: https://www.rosneft.ru/Investors/statements_and_presentations/Statements/   # с 2022 года отчёты сокращённые («обобщённые»): долг и деньги не показаны
+        allowed_hosts: [www.rosneft.ru]
+    newer_balance: {2026-09-30: "Отчёт за 9 месяцев 2026 года уже вышел, но сайт компании пока не открывается: агент пришлёт разбор, когда файл станет доступен"}
+    industry: {id: oil_gas, confirmed: true}
+    consolidated_bank: false

@@ -78,7 +78,9 @@ def test_loss_and_negative_equity_have_no_multiples():
 def test_whole_profit_is_used_when_not_split():
     values = {k: v for k, v in FULL.items() if k not in ("net_profit_parent", "equity_parent")} | {"equity_total": "500"}
     found = valuation.calculate(engine(**values), QUOTE, YEAR)
-    assert found["pe"].result.value == Decimal(1000) / Decimal(110) and found["pb"].result.value == 2
+    assert found["pe"].result.value == Decimal(1000) / Decimal(110)
+    # весь капитал группы вместо доли акционеров не берём: у Роснефти в нём и чужие доли, P/B вышел бы заниженным
+    assert found["pb"].result.value is None
 
 
 def test_price_is_not_used_for_other_dates_and_does_not_leak():

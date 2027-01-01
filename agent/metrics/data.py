@@ -65,6 +65,7 @@ def load_facts(
             segment_name=segment_name, currency=row["currency"], check_status=row["check_status"],
             cash_flow_section=section,
             document_id=row['document_id'],
+            label=row['original_name'] or '',
             source_issue=('Отрицательное обесценение требует подтверждения направления расхода/восстановления; '
                           'расчёт по модулю недопустим'
                           if row['item_id']=='impairment_noncurrent' and Decimal(row['value']) < 0 else None),

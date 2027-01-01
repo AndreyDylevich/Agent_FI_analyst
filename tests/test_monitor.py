@@ -202,3 +202,14 @@ def test_caption_check_does_not_hang_on_long_numbers():
     started = time.monotonic()
     assert not BLANK.fullmatch("1" * 300 + " компания") and BLANK.fullmatch("Скачать PDF, 1,4 МБ")
     assert time.monotonic() - started < 1
+
+
+def test_icons_in_table_take_name_from_first_cell():
+    """Роснефть: в строке таблицы только значки, период и стандарт — в первой ячейке."""
+    page = ("<table><tr><td>1 кв. 2026 г. по МСФО</td><td><a href='/press/releases/item/1/'><span></span></a></td><td><a href='/up/3m.pdf'></a></td></tr>"
+            "<tr><td>2 кв. 2026 г. по МСФО</td><td><a href='/press/releases/item/2/'><span></span></a></td><td><a href='/up/6m.pdf'><span></span></a></td>"
+            "<td><a href='/up/6m_MDA.pdf'></a></td></tr></table><a href='/up/x.pdf'></a>")
+    found = {link.url.split("site.ru")[1]: (link.title.strip(), ir_pages.kind_of(link)) for link in ir_pages.links(page, "https://site.ru/")}
+    assert found["/up/6m.pdf"] == ("2 кв. 2026 г. по МСФО", "ifrs") and found["/up/3m.pdf"][0] == "1 кв. 2026 г. по МСФО"
+    assert found["/press/releases/item/2/"] == ("Пресс-релиз: 2 кв. 2026 г. по МСФО", "release")
+    assert found["/up/6m_MDA.pdf"][1] is None and found["/up/x.pdf"] == ("", None)

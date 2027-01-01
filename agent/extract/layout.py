@@ -159,13 +159,16 @@ def two_columns(page: Page, end: date, *, strict: bool = True) -> Page:
 def label_totals(page: Page) -> Page:
     """Итог раздела баланса без подписи получает её по заголовку раздела: «Оборотные активы: … 653 688»
     → «Итого Оборотные активы 653 688». Правильность итога потом подтверждают бухгалтерские равенства."""
-    heading, result = None, []
-    for line in page.text.splitlines():
+    heading, result, lines = None, [], page.text.splitlines()
+    whole = next((i for i, line in enumerate(lines) if re.match(r"\s*(?:итого|всего) (?:собственн\w+ )?капитал\s", line, re.I) and NUMBER.search(line)), -1)
+    for index, line in enumerate(lines):
         text = flat(line).rstrip(":")
         if any(re.fullmatch(p, text) for p in SECTIONS.values()):
             heading = line.strip().rstrip(":")
         elif heading and not re.search(r"[^\W\d_]", line) and len(NUMBER.findall(line)) == 2:
-            line, heading = f"Итого {heading}    {line.strip()}", None
+            # общий итог капитала подписан ниже — значит, безымянная сумма перед ним относится к акционерам
+            name = "капитал акционеров" if index < whole and re.fullmatch(SECTIONS["equity"], flat(heading)) else heading
+            line, heading = f"Итого {name}    {line.strip()}", None
         result.append(line)
     return replace(page, text="\n".join(result))
 

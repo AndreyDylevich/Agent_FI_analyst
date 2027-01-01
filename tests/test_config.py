@@ -72,3 +72,10 @@ def test_sector_metrics_are_described():
         for metric in industry["metrics"]:
             assert metric["name"] and metric["words"] and metric["why"], f"{name}: {metric['id']}"
             re.compile(metric["words"])
+
+
+def test_note_about_newer_balance_disappears_when_it_is_loaded():
+    company = {"newer_balance": {date(2026, 9, 30): "Отчёт за 9 месяцев уже вышел"}}
+    assert config.newer_balance(company, date(2026, 6, 30)) == "Отчёт за 9 месяцев уже вышел"
+    assert config.newer_balance(company, date(2026, 9, 30)) == ""
+    assert config.newer_balance({"newer_balance": "Страница закрыта"}, date(2026, 9, 30)) == "Страница закрыта" and config.newer_balance({}, date(2026, 9, 30)) == ""

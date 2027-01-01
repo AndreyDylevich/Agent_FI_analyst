@@ -1,6 +1,7 @@
 """Чтение конфигов из каталога config/."""
 
 from copy import deepcopy
+from datetime import date
 from functools import lru_cache
 from pathlib import Path
 from typing import Any
@@ -51,6 +52,12 @@ def companies() -> dict[str, dict[str, Any]]:
 def hosts_of(company: dict[str, Any]) -> list[str]:
     """С каких адресов можно скачивать файлы компании: адреса её страниц и file_hosts (файлы, ссылки на которые дают вручную)."""
     return sorted({h for page in company["ir_pages"] for h in page["allowed_hosts"]} | set(company.get("file_hosts", [])))
+
+
+def newer_balance(company: dict[str, Any], end: date) -> str:
+    """Оговорка о более свежем балансе. Если в watchlist.yaml названа его дата, оговорка нужна, только пока в базе баланс старше."""
+    note = company.get("newer_balance", "")
+    return next((text for known, text in sorted(note.items()) if known > end), "") if isinstance(note, dict) else note
 
 
 def is_stock(item: dict[str, Any]) -> bool:

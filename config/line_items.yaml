@@ -407,7 +407,7 @@ items:
     source: cash_flow
     value_kind: flow
     sign: outflow
-    ru: ["Приобретение основных средств"]
+    ru: ["Приобретение основных средств", "Капитальные вложения", "Капитальные затраты"]
     en: ["Purchase of property, plant and equipment"]
     rsbu_codes: []
     hint: "Только если основные средства показаны отдельной строкой от НМА."

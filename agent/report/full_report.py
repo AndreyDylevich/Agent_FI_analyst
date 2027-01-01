@@ -25,7 +25,7 @@ from agent.analysis.background import ALL_TITLES, by_end, is_balance
 from agent.analysis.industry import amount, movement
 from agent.analysis.dynamics import ASK, BAD, GOOD, NO_MEANING, Point, period_name, value
 from agent.analysis.peers import FORMULAS
-from agent.config import ROOT, line_items
+from agent.config import ROOT, line_items, newer_balance
 from agent.metrics.engine import Period
 from agent.metrics.registry import MONEY_UNIT, REGISTRY, PeriodRule, format_number, get
 from agent.numbers import bln, change_percent, ratio, signed
@@ -395,7 +395,7 @@ def profile(d: Dossier) -> list[Flowable]:
         rows.append(("Сегменты", _text("; ".join(s.name for s in d.sector.segments.lines if not s.other))))
     rows += [
             ("Отчётность", "МСФО, консолидированная отчётность группы, рубли"),
-            ("Последний период", _text(". ".join([f"{period_name(d.period)}; баланс на {d.period.end:%d.%m.%Y}", *([d.company["newer_balance"]] if d.company.get("newer_balance") else [])]))),
+            ("Последний период", _text(". ".join([f"{period_name(d.period)}; баланс на {d.period.end:%d.%m.%Y}", *filter(None, [newer_balance(d.company, d.period.end)])]))),
             ("История в отчёте", _text(f"{d.columns[0][1].end.year}–{[p for _, p in d.columns if p.kind == 'FY'][-1].end.year} годы и промежуточные периоды"
                                        if d.period.kind != "FY" else f"{d.columns[0][1].end.year}–{d.period.end.year} годы"))]
     if d.bank:

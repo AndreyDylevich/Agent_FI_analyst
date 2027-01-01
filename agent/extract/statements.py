@@ -103,8 +103,14 @@ def _by_label(found: Extracted) -> Extracted | Rejected:
         return Rejected(found.item_id, "строка объединяет гудвил и другие нематериальные активы")
     if found.item_id == "inventories" and re.search(r"\bи (прочие|другие)|\band other", label):
         return Rejected(found.item_id, "строка смешанная: кроме запасов в ней другие активы")
+    if found.item_id in ("debt_long_term", "debt_short_term") and not re.search(r"кредит|займ|заем|облигац|долгов|borrow|loan|debt|bond", label):
+        return Rejected(found.item_id, "это не кредиты и займы")
+    if found.item_id == "cash_and_equivalents" and not re.search(r"денежн|cash", label):
+        return Rejected(found.item_id, "это не денежные средства")
     if found.item_id == "d_and_a" and not re.search(DEPRECIATION, label):
         return Rejected(found.item_id, "это не амортизация")
+    if found.item_id.startswith("lease_liabilities") and not re.search(r"аренд|lease", label):
+        return Rejected(found.item_id, "это не обязательства по аренде")
     if found.item_id == "operating_profit" and re.search(r"до (?:уплаты )?налог|before (?:income )?tax", label):
         return Rejected(found.item_id, "это прибыль до налогообложения, а не операционная")
     if found.item_id == "dividends_paid" and re.search(r"получен|received", label):
@@ -118,6 +124,11 @@ def _by_label(found: Extracted) -> Extracted | Rejected:
         return replace(found, item_id="capex_combined")   # одна строка на ОС и НМА вместе
     if found.item_id == "impairment_noncurrent" and re.search(r"\bи (другие|прочие)|\band other", label):
         return Rejected(found.item_id, "строка смешанная: кроме обесценения в ней другие расходы")
+    if found.item_id == "impairment_noncurrent" and re.search(r"\bфинансовых активов|(?<!non-)(?<!non )\bfinancial assets|дебиторск|receivable", label):
+        return Rejected(found.item_id, "это резервы по долгам покупателей и займам, а не обесценение внеоборотных активов")
+    # расходы по видам (Газпром, НОВАТЭК): общая сумма расходов или закупка газа — не себестоимость, по ним нельзя судить об оборачиваемости запасов
+    if found.item_id == "cost_of_sales" and not re.search(r"себестоимост|costs? of (?:sales|goods|revenue|products|services)", label):
+        return Rejected(found.item_id, "это не себестоимость")
     return found
 
 
@@ -199,6 +210,51 @@ def fix_equity_total(rows: list[Extracted], pages: list[Page]) -> list[Extracted
         if fits(sums):
             return [*rest, Extracted("equity_total", parent.page, f"{parent.label} + {minority.label}", sums[0], sums[1], parent.line)]
     return rows
+
+
+def fix_equity_parent(rows: list[Extracted], pages: list[Page]) -> list[Extracted]:
+    """Капитал акционеров = итого капитал − неконтролирующие доли. Если выбранная строка не сходится (например, взята нераспределённая
+    прибыль), ищем на той же странице строку, которая сходится в обеих колонках."""
+    found = {r.item_id: r for r in rows}
+    total, minority, parent = (found.get(k) for k in ("equity_total", "non_controlling_interests", "equity_parent"))
+    if not total or not minority or None in (total.current, total.previous, minority.current, minority.previous):
+        return rows
+    expected = total.current - minority.current, total.previous - minority.previous
+
+    def fits(values: tuple[Decimal | None, ...] | list[Decimal | None]) -> bool:
+        return all(v is not None and abs(v - e) <= 2 for v, e in zip(values, expected))   # допуск на округление
+
+    page = next((p for p in pages if p.number == total.page), None)
+    if page is None or parent and fits((parent.current, parent.previous)):
+        return rows
+    for index, line in enumerate(page.text.splitlines()):
+        numbers = [parse_number(n) for n in NUMBER.findall(line)][-2:]
+        if len(numbers) == 2 and fits(numbers):
+            better = Extracted("equity_parent", page.number, " ".join(NUMBER.sub(" ", line).split()) or "Капитал акционеров", numbers[0], numbers[1], index)
+            return [r for r in rows if r.item_id != "equity_parent"] + [better]
+    return rows
+
+
+def sum_interest_paid(rows: list[Extracted], pages: list[Page]) -> list[Extracted]:
+    """Проценты бывают уплачены двумя строками: в финансовой деятельности и «капитализированные» — в инвестиционной. Деньги ушли на обе.
+    Складываются, только если все строки стоят ниже операционного потока: иначе часть процентов уже внутри него."""
+    found = {r.item_id: r for r in rows}
+    paid, cfo = found.get("interest_paid"), found.get("cfo")
+    if not paid or not cfo or (paid.page, paid.line) < (cfo.page, cfo.line):
+        return rows
+    parts, above = [], ""
+    for page in pages:
+        for index, line in enumerate(page.text.splitlines()):
+            numbers, words = [parse_number(n) for n in NUMBER.findall(line)][-2:], " ".join(NUMBER.sub(" ", line).split())
+            label = flat(f"{above} {words}" if words[:1].islower() else words)
+            above = words if len(numbers) < 2 else ""
+            if len(numbers) == 2 and re.search(r"процент|interest", label) and re.search(r"уплач|выплач|paid", label) and not re.search(
+                    r"аренд|дивиденд|получен|в том числе|lease|received", label):
+                parts.append((page.number, index, label, *(n or Decimal("0") for n in numbers)))
+    if len(parts) < 2 or any(p[:2] < (cfo.page, cfo.line) or p[3] > 0 or p[4] > 0 for p in parts) or (paid.page, paid.line) not in {p[:2] for p in parts}:
+        return rows
+    total = replace(paid, label=" + ".join(p[2] for p in parts), current=sum(p[3] for p in parts), previous=sum(p[4] for p in parts))
+    return [total if r is paid else r for r in rows]
 
 
 def fix_impairment_sign(rows: list[Extracted], pages: list[Page]) -> list[Extracted]:
@@ -388,5 +444,5 @@ def extract(source: str, pages: list[Page], provider: Provider,
                   if k not in accepted and (k in rejected or v.get("core"))}
         if not wanted:
             break
-    rows = sum_cost_of_sales(fix_tax_sign(fix_net_profit(fix_equity_total(list(accepted.values()), pages), pages)), pages)
-    return split_interest(fix_cash_closing(fix_impairment_sign(rows, pages), pages)), list(rejected.values()), tokens
+    rows = sum_cost_of_sales(fix_tax_sign(fix_net_profit(fix_equity_parent(fix_equity_total(list(accepted.values()), pages), pages), pages)), pages)
+    return sum_interest_paid(split_interest(fix_cash_closing(fix_impairment_sign(rows, pages), pages)), pages), list(rejected.values()), tokens

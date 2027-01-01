@@ -83,10 +83,11 @@ class Industry:
 
 
 def _segments(conn: sqlite3.Connection, company_id: int, until: date) -> Segments | None:
-    """Самый свежий период, за который раскрыты сегменты, и тот же период прошлого года."""
+    """Самый свежий период, за который раскрыты сегменты, и тот же период прошлого года. Сегменты старше года не показываем: компания
+    перестала их раскрывать, и выводы о них читались бы как свежие (Роснефть — с 2022 года)."""
     last = conn.execute("SELECT v.period_end, v.period_type, v.document_id, v.location, d.url, d.period_type AS kind, d.period_end AS doc_end FROM source_values_current v "
-                        "JOIN documents d ON d.id = v.document_id WHERE v.company_id = ? AND v.scope = 'segment' AND v.item_id = 'revenue' AND v.period_end <= ? "
-                        "ORDER BY v.period_end DESC, d.period_end DESC, v.id", (company_id, str(until))).fetchone()
+                        "JOIN documents d ON d.id = v.document_id WHERE v.company_id = ? AND v.scope = 'segment' AND v.item_id = 'revenue' AND v.period_end <= ? AND v.period_end > ? "
+                        "ORDER BY v.period_end DESC, d.period_end DESC, v.id", (company_id, str(until), str(until.replace(year=until.year - 1)))).fetchone()
     if last is None:
         return None
     end = date.fromisoformat(last["period_end"])

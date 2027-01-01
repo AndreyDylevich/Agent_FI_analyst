@@ -88,6 +88,13 @@ def _nearby(page: str, start: int) -> str:
     return _text(before)[-NEARBY[1]:]
 
 
+def _row(page: str, start: int) -> str:
+    """Таблица «период — релиз — отчёт» с одними значками вместо подписей: название стоит в начале строки таблицы («2 кв. 2026 г. по МСФО»)."""
+    before = page[max(0, start - NEARBY[0]):start]
+    begin = before.rfind("<tr")
+    return _text(before[begin:])[:NEARBY[1]] if begin >= 0 and "</tr" not in before[begin:] else ""
+
+
 def links(page: str, base: str) -> list[Link]:
     """Все ссылки страницы с подписями, без повторов. Подпись: текст ссылки → title → name; для данных JSON — поле name.
 
@@ -119,7 +126,9 @@ def links(page: str, base: str) -> list[Link]:
         if tag[1] not in ("link", "use"):
             address, title = _attribute(tag[0], "href"), " ".join(dict.fromkeys(filter(None, [_text(inner[1]) if inner else "", name])))
             if re.search(r"\.(?:pdf|xlsx)(?:\?|$)", address.lower()) and BLANK.fullmatch(title):
-                add(address, title, _nearby(page, tag.start()), tag.start())
+                add(address, title, _nearby(page, tag.start()) or ("" if title else _row(page, tag.start())), tag.start())
+            elif not title and re.search(r"press[-_/]?releases?/", address.lower()) and (row := _row(page, tag.start())):
+                add(address, f"Пресс-релиз: {row}", start=tag.start())
             else:
                 add(address, title, start=tag.start())
     # часть сайтов кладёт список в данные страницы: {"name": "…", "detailPageUrl": "…"}
@@ -147,7 +156,7 @@ def kind_of(link: Link) -> str | None:
         return None
     if suffix == ".xlsx":
         return "databook" if re.search(r"(?<!esg_)databook|финансов\w+ и операционн|операционн\w+ и финансов|summary ?financials", text) else None
-    if re.search(r"презентац|presentation|\bppt\b|транскрипт|transcr|расшифровк|обзор|брошюр", text):
+    if re.search(r"презентац|presentation|\bppt\b|md&a|(?<![a-z0-9])mda(?![a-z])|транскрипт|transcr|расшифровк|обзор|брошюр", text):
         return None
     if suffix == ".pdf" and re.search(r"консолидированн\w+ .{0,60}отчетност|отчетност\w+ в (?:российских )?рублях|ifrs|мсфо", text) and not re.search(r"пресс-релиз|объявляет", text):
         return None if re.search(r"\(англ|[-_]eng?(?:[-_.]|$)", text) else "ifrs"   # рядом лежит русская версия

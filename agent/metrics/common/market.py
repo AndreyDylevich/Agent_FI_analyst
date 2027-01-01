@@ -38,15 +38,6 @@ def net_profit_total(x: Values) -> Decimal:
 
 
 @metric(
-    id="equity_group", name="Капитал группы", industry="common", group="market", standards=("IFRS",),
-    formula="Итого капитал", expression="{equity_total}", inputs={"equity_total": AT}, unit=MONEY_UNIT, result_period=AT,
-    missing_data_rule=_NO_DATA, meaning="Активы за вычетом всех обязательств, включая доли других владельцев.",
-    limitations="Нужен, когда в отчёте капитал не разделён между владельцами.", version=1)
-def equity_group(x: Values) -> Decimal:
-    return x["equity_total"]
-
-
-@metric(
     id="enterprise_value", name="Стоимость бизнеса (EV) без аренды", industry="common", group="market", standards=("IFRS",),
     formula="Капитализация + Чистый долг + Неконтролирующие доли",
     expression="{market_cap} + {net_debt} + {non_controlling_interests}", inputs={"market_cap": AT, "net_debt": AT},
@@ -81,10 +72,10 @@ def pe(x: Values) -> Decimal:
     id="pb", name="P/B", industry="common", group="market", standards=("IFRS",),
     formula="Капитализация / Капитал акционеров", expression="{market_cap} / {equity}",
     inputs={"market_cap": AT, "equity": AT}, input_items={"equity": "equity_parent"},
-    input_fallbacks={"equity": "equity_group"}, unit=RATIO_UNIT, result_period=AT,
+    unit=RATIO_UNIT, result_period=AT,
     missing_data_rule=_NO_DATA, applicable=_positive("equity", "капитал акционеров отрицательный, P/B смысла не имеет"),
     meaning="Сколько рынок платит за рубль капитала по балансу.",
-    limitations="Капитал по балансу — не рыночная стоимость активов; выкуп акций и дивиденды его уменьшают. " + _CAP, version=1)
+    limitations="Капитал по балансу — не рыночная стоимость активов; выкуп акций и дивиденды его уменьшают. " + _CAP, version=2)
 def pb(x: Values) -> Decimal:
     return x["market_cap"] / x["equity"]
 
