@@ -57,7 +57,7 @@ def remarks(report: Report, *, latest: bool) -> list[str]:
                 notes.append(f"Отчёт за {title}: {text}")
     if report.missing_core:
         print(f"  {title}: не найдены статьи: {', '.join(report.missing_core)}", flush=True)
-    keep = ("Обесценение", "Курсовые", "Компания пересчитала")
+    keep = ("Обесценение", "Курсовые", "Компания пересчитала", "Часть бизнеса выбыла")
     notes += [n if latest else f"{title}: {n}" for n in report.notes if n.startswith(keep) and (latest or not n.startswith("Курсовые"))]
     if report.ocr:
         notes.append(f"Отчёт за {title} — скан: цифры распознаны с картинки, ключевые сверьте с оригиналом")

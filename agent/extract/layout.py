@@ -176,12 +176,17 @@ def section_of(lines: list[str], index: int) -> str | None:
         text = flat(line).rstrip(":")
         return next((n for n, p in SECTIONS.items() if re.fullmatch(p, text)), None)
 
+    def total_of(line: str) -> str | None:
+        return name_of(re.sub(r"^\s*итого\s+", "", NUMBER.sub(" ", line), flags=re.I)) if NUMBER.search(line) else None
+
     for line in reversed(lines[:index]):
+        if re.match(r"\s*итого\s", line, re.I) and total_of(line):
+            break   # предыдущий раздел уже закрыт своим итогом, а заголовка у следующего нет
         if name := name_of(line):
             if name != "equity":
                 return name
             break   # после капитала идут обязательства; если их заголовков нет, смотрим на итоги ниже
     for line in lines[index + 1:]:
-        if NUMBER.search(line) and (name := name_of(re.sub(r"^\s*итого\s+", "", NUMBER.sub(" ", line), flags=re.I))):
+        if name := total_of(line):
             return name
     return None

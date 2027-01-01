@@ -758,8 +758,8 @@ items:
     hint: "Персонал, административные расходы, маркетинг, разработка и обслуживание клиентов вместе."
 
   - id: held_for_resale_result
-    name: "Результат компаний, купленных для перепродажи"
-    accounts: [financial]
+    name: "Результат прекращённой деятельности и компаний, купленных для перепродажи"
+    accounts: [corporate, financial]   # у обычных компаний — строка «Прибыль от прекращённой деятельности» (extract/discontinued.py)
     statement: income
     source: income_lines
     value_kind: flow

@@ -53,6 +53,8 @@ FLOW_RULES = (
          optional=("fx_effect_on_cash",)),
 )
 
+WITH_DISCONTINUED = Rule("net_profit", "Прибыль до налога − налог + прекращённая деятельность = чистая прибыль",
+                         ((1, "profit_before_tax"), (-1, "income_tax"), (1, "held_for_resale_result")), "net_profit")
 _BY_ID = {rule.id: rule for rule in BALANCE_RULES + FLOW_RULES}
 FINANCIAL_RULES = (   # банки и биржи: активы не делятся на долгосрочные и краткосрочные
     _BY_ID["balance_sides"],

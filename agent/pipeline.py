@@ -12,7 +12,7 @@ from agent.analysis import disclosures
 from agent.checks import accounting
 from agent import db
 from agent.config import is_stock, items_for, line_items
-from agent.extract import financial
+from agent.extract import discontinued, financial
 from agent.extract.llm import LLMError, Provider
 from agent.extract.excel import read_excel, year_ago
 from agent.extract.layout import NUMBER, in_tenths, label_totals, to_tenths, two_columns
@@ -134,7 +134,11 @@ def process(path: Path, provider: Provider, accounts: str = "corporate") -> Repo
             rows, tokens = [], 0   # вопрос дополнительный: его сбой не должен останавливать отчёт
         report.rows |= {r.item_id: r for r in rows}
         report.tokens += tokens
-    report.rows |= named_depreciation(report, pages) | undivided(report, forms)
+    report.rows |= named_depreciation(report, pages)
+    if gone := discontinued.read(report.rows, forms["income"]):
+        report.notes.append(discontinued.note(gone, report.rows.get("d_and_a"), end.year))
+        report.rows |= gone
+    report.rows |= undivided(report, forms)
     if "interest_expense" not in report.rows and {"interest_expense_loans", "lease_interest_expense"} <= report.rows.keys():
         report.notes.append("Общего итога процентных расходов в отчёте нет: взята сумма процентов по займам и по аренде")
     if not forms["note_interest"] and "lease_interest_expense" not in report.rows:
@@ -299,13 +303,16 @@ def profit_drivers(report: Report, pages: list[Page]) -> list[Driver]:
         # продолжение подписи начинается со строчной буквы или совсем короткое
         name = " ".join([*pending, words]) if words[:1].islower() or words[:1] == "«" or len(words) < 12 else words
         name, pending = re.sub(r"\b([ГПРД]) (?=[а-я]{4})", r"\1", name).strip(), []
-        if index in totals:
-            continue
+        if index in totals or re.search(discontinued.GOING, flat(name)) and not re.search(discontinued.GONE, flat(name)):
+            continue   # прибыль продолжающейся деятельности — промежуточный итог
         now, before = (n or Decimal("0") for n in numbers)
         if index != revenue.line:
             if sign is None:   # первая строка после выручки — себестоимость или расходы: по ней видно, как пишут расход
                 sign = -1 if (now or before) > 0 else 1
             now, before = now * sign, before * sign
+        if flat(name).startswith("итого") and any(len(found) > n and abs(sum(d.now for d in found[-n:]) - now) <= n and
+                                                  abs(sum(d.before for d in found[-n:]) - before) <= n for n in range(2, 7)):
+            continue   # итог нескольких строк выше: сами строки уже учтены
         found.append(Driver(name, now, before, index < border))
     for column, total in (("now", profit.current), ("before", profit.previous)):
         if abs(sum(getattr(d, column) for d in found) - total) > Decimal(len(found) + 1) / 2:
@@ -370,6 +377,8 @@ def columns(report: Report) -> dict[str, dict[str, Decimal | None]]:
 
 def run_checks(report: Report) -> list[tuple[str, accounting.CheckResult]]:
     rules = accounting.FINANCIAL_RULES if report.accounts == "financial" else accounting.BALANCE_RULES + accounting.FLOW_RULES
+    if report.accounts != "financial" and "held_for_resale_result" in report.rows:   # часть прибыли дал прекращённый бизнес
+        rules = tuple(accounting.WITH_DISCONTINUED if r.id == "net_profit" else r for r in rules)
     return [(column, r) for column, values in columns(report).items() for r in accounting.check_all(rules, values)]
 
 
