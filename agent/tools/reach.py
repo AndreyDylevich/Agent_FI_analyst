@@ -12,7 +12,7 @@ from urllib.parse import unquote, urlsplit
 
 from agent.sources.ir_pages import MAX_FILE, MAX_PAGE, Link, SourceError, download, kind_of, links
 
-SHOWN = 4      # сколько ссылок назвать
+SHOWN = 2      # сколько ссылок назвать: длинную заметку GitHub обрезает
 AT_ONCE = 8    # сколько сайтов проверять одновременно
 IN_NOTE = 8    # сколько сайтов в одной заметке
 ABOUT = r"мсфо|ifrs|отч[её]тност|финансов\w+ результат|financial.?(?:statement|result|report)"   # на что посмотреть, если отчёты не узнаны
@@ -44,6 +44,9 @@ def look(url: str) -> str:
     except (SourceError, ValueError) as error:
         return f"{host}: не открылась ({error})"
     found = links(page, url)
+    if not found:   # заглушка или проверка посетителя: по заголовку видно, что это
+        title = re.search(r"(?s)<title[^>]*>(.*?)</title>", page)
+        return f"{host}: вместо страницы пришла заглушка без ссылок ({len(page)} знаков{', «' + title[1].strip()[:60] + '»' if title else ''})"
     reports = sorted((link for link in found if kind_of(link) == "ifrs"), key=_year, reverse=True)   # при равных годах — порядок страницы
     line = f"{host}: открылась, ссылок {len(found)}, отчётов МСФО {len(reports)}"
     if reports:

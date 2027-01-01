@@ -230,6 +230,8 @@ def test_reach_says_what_is_on_the_page(monkeypatch):
 
     page = '<a href="/otchet">Финансовая отчетность</a><a href="/news">Новости</a>'
     assert reach.look("https://a.example/ir") == "a.example: открылась, ссылок 2, отчётов МСФО 0; похожие ссылки: Финансовая отчетность — /otchet"
+    page = "<title>Проверка безопасности</title>"
+    assert reach.look("https://a.example/ir") == "a.example: вместо страницы пришла заглушка без ссылок (36 знаков, «Проверка безопасности»)"
 
     def closed(url, hosts, limit):
         raise SourceError("ConnectTimeout: a.example")
