@@ -101,6 +101,8 @@ def links(page: str, base: str) -> list[Link]:
     Если подпись файла пустая по смыслу («Скачать PDF»), к ней добавляется текст, стоящий перед ссылкой. Тот же файл может стоять
     на странице ещё раз с настоящей подписью — тогда действует она.
     """
+    if declared := re.search(r"<base\b[^>]*>", page):   # страница сама назвала адрес, от которого считать ссылки (Аэрофлот, ТГК-1)
+        base = urljoin(base, _attribute(declared[0], "href"))
     found: dict[str, str] = {}
     borrowed: dict[str, str] = {}   # подписи, взятые из текста перед ссылкой
 
@@ -123,7 +125,7 @@ def links(page: str, base: str) -> list[Link]:
     for tag in re.finditer(r"<([\w-]+)\b[^>]*?\shref\s*=[^>]*>", page):
         inner = re.match(rf"(?s)(.{{0,3000}}?)</{tag[1]}>", page[tag.end():])
         name = _attribute(tag[0], "title") or _attribute(tag[0], "name")
-        if tag[1] not in ("link", "use"):
+        if tag[1] not in ("link", "use", "base"):
             address, title = _attribute(tag[0], "href"), " ".join(dict.fromkeys(filter(None, [_text(inner[1]) if inner else "", name])))
             if re.search(r"\.(?:pdf|xlsx)(?:\?|$)", address.lower()) and BLANK.fullmatch(title):
                 add(address, title, _nearby(page, tag.start()) or ("" if title else _row(page, tag.start())), tag.start())

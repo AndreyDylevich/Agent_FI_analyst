@@ -13,11 +13,46 @@ permissions:
 
 env:
   PAGES: >-
-    https://www.gazprom.ru/investors/disclosure/reports/2026/
-    https://www.gazprom.ru/investors/disclosure/reports/2025/
-    https://www.tatneft.ru/aktsioneram-i-investoram/raskritie-informatsii/konsolidirovannaya-finansovaya-otchetnost/?lang=ru
-    https://www.gazprom.ru/
-    https://www.tatneft.ru/
+    https://severstal.com/rus/ir/indicators-reporting/financial-results/
+    https://vk.company/ru/investors/
+    https://www.bspb.ru/investors/financial-statements/IFRS
+    https://group.ptsecurity.com/ru/investors/reports-and-results
+    https://www.mtsbank.ru/o-banke/raskritie-informacii/q-reports/2026/
+    https://novabev.com/investors/reporting-center/results/
+    https://seligdar.ru/investors/results-and-reports/
+    https://inarctica.com/investors/reports-and-results/financial-statements/
+    https://www.el5-energo.ru/investors/reporting/financial-statements/
+    https://www.tgc1.ru/ir/reports/
+    https://www.mcclinics.ru/investors/financial-reports/
+    https://ir.mkb.ru/investor-relations/reports/ifrs
+    https://ozonpharm.ru/investors/
+    https://unipro.energy/shareholders/reports/finance_reports/
+    https://investors.fix-price.ru/results_center/
+    https://ir.aeroflot.ru/ru/reporting/financial-results/ifrs/
+    https://www.company.rt.ru/ir/results_and_presentations/financials/IFRS/
+    https://xn--d1aqf.xn--p1ai/investors/reports/msfo/
+    https://www.alrosa.ru/investors/results-reports/finance/
+    https://ir.ciangroup.ru/ru/financials/reports-and-presentations/
+    https://investor.hh.ru/ru/shareholders-and-investors
+    https://russneft.ru/shareholders/financial_statements/
+    https://www.emcmos.ru/investors/
+    https://nlmk.com/ru/ir/results/
+    https://mmk.ru/ru/investor/
+    https://www.interrao.ru/investors/
+    https://mosenergo.gazprom.ru/investors/
+    https://astra.ru/investors/
+    https://sfiholding.ru/
+    https://www.rusagrogroup.ru/ru/investoram/
+    https://www.scf-group.ru/
+    https://www.pik.ru/investors
+    https://sovcombank.ru/about/investors
+    https://sistema.ru/investors/
+    https://rushydro.ru/investors/
+    https://www.transneft.ru/investors/
+    https://www.rosseti.ru/investors/
+    https://www.lsrgroup.ru/investors-and-shareholders/
+    https://invest.renins.ru/financial_statements
+    https://ir.vseinstrumenti.ru/otchetnost-i-rezultaty
 
 jobs:
   reach:

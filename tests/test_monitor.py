@@ -217,11 +217,28 @@ def test_icons_in_table_take_name_from_first_cell():
 
 def test_reach_says_what_is_on_the_page(monkeypatch):
     from agent.tools import reach
-    page = '<a href="/a.pdf">Консолидированная финансовая отчетность по МСФО за 2025 год</a><a href="/news">Новости</a>'
-    monkeypatch.setattr(reach, "download", lambda url, hosts, limit: page.encode())
-    assert reach.look("https://a.example/ir").startswith("a.example: открылась, ссылок 2, отчётов МСФО 1: Консолидированная")
+    page = ('<a href="/a.pdf">Консолидированная финансовая отчетность по МСФО за 2025 год</a><a href="/news">Новости</a>'
+            '<a href="/b.pdf">Консолидированная финансовая отчетность по МСФО за 6 месяцев 2026 года</a>')
+    asked = []
+
+    def answer(url, hosts, limit):
+        asked.append(url)
+        return b"%PDF-1.7" if url.endswith(".pdf") else page.encode()
+    monkeypatch.setattr(reach, "download", answer)
+    assert reach.look("https://a.example/ir").startswith("a.example: открылась, ссылок 3, отчётов МСФО 2, файл скачался, 0 КБ: Консолидированная")
+    assert asked == ["https://a.example/ir", "https://a.example/b.pdf"]   # пробно скачан самый свежий
+
+    page = '<a href="/otchet">Финансовая отчетность</a><a href="/news">Новости</a>'
+    assert reach.look("https://a.example/ir") == "a.example: открылась, ссылок 2, отчётов МСФО 0; похожие ссылки: Финансовая отчетность — /otchet"
 
     def closed(url, hosts, limit):
         raise SourceError("ConnectTimeout: a.example")
     monkeypatch.setattr(reach, "download", closed)
     assert reach.look("https://a.example/ir") == "a.example: не открылась (ConnectTimeout: a.example)"
+
+
+def test_links_follow_the_base_address_of_the_page():
+    """<base href>: адреса ссылок считаются от него, а не от адреса страницы."""
+    page = '<base href="https://a.example/"><a href="files/fs.pdf">Отчетность по МСФО за 2025 год</a>'
+    assert links(page, "https://a.example/ru/reports/")[0].url == "https://a.example/files/fs.pdf"
+    assert links(page.split(">", 1)[1], "https://a.example/ru/reports/")[0].url == "https://a.example/ru/reports/files/fs.pdf"
