@@ -40,9 +40,12 @@ def look(url: str) -> str:
     """Одна строка о странице: сколько ссылок, какие отчёты на ней видны и скачивается ли самый свежий."""
     host = urlsplit(url).hostname or url
     try:
-        page = download(url, [host], MAX_PAGE).decode("utf-8", "replace")
+        content = download(url, [host], MAX_PAGE)
     except (SourceError, ValueError) as error:
         return f"{host}: не открылась ({error})"
+    if content.startswith((b"%PDF", b"PK")):   # дали адрес самого файла
+        return f"{host}: файл скачался, {len(content) // 1024} КБ: {unquote(urlsplit(url).path)[-60:]}"
+    page = content.decode("utf-8", "replace")
     found = links(page, url)
     if not found:   # заглушка или проверка посетителя: по заголовку видно, что это
         title = re.search(r"(?s)<title[^>]*>(.*?)</title>", page)

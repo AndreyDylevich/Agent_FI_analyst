@@ -13,17 +13,12 @@ permissions:
 
 env:
   PAGES: >-
-    https://seligdar.ru/investors/results-and-reports/
-    https://inarctica.com/investors/reports-and-results/financial-statements/
-    https://ir.aeroflot.ru/ru/reporting/financial-results/ifrs/
-    https://xn--d1aqf.xn--p1ai/investors/reports/msfo/
-    https://rushydro.ru/investors/
-    https://www.transneft.ru/investors/
-    https://www.rosseti.ru/investors/
-    https://www.lsrgroup.ru/investors-and-shareholders/financial-statements/
-    https://emcinvestors.ru/
+    https://www.alrosa.ru/upload/iblock/dcf/m3895dzbbbcbmeqdwfdi4xa1yx18wh76/ALROSA%20IFRS%206%D0%9C2026%20RUS%20%D1%80%D0%B0%D1%81%D0%BA%D1%80%D1%8B%D0%B2%D0%B0%D0%B5%D0%BC%D0%B0%D1%8F%20%2826.08%29.pdf
+    https://www.company.rt.ru/upload/protected/iblock/5b9/2s400z07nz2hrfqcezj4hwygodkah1l5/Interim_consolidated_financial_statements_for_9m2026_RUS.zip
+    https://ozonpharm.ru/wp-content/uploads/2026/08/report2q2026.pdf
     https://ir.mkb.ru/file/b26d86e9-1b53-4893-a184-0db907da8992
-    https://unipro.energy/files/28608/
+    https://www.tgc1.ru/fileadmin/ir/default_user_upload/TGC-1_IFRS_FS_9_m_2026_RUS.pdf
+    https://ir.aeroflot.ru/ru/reporting/financial-results/ifrs/
 
 jobs:
   reach:
