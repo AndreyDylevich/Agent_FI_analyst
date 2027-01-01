@@ -213,3 +213,15 @@ def test_icons_in_table_take_name_from_first_cell():
     assert found["/up/6m.pdf"] == ("2 кв. 2026 г. по МСФО", "ifrs") and found["/up/3m.pdf"][0] == "1 кв. 2026 г. по МСФО"
     assert found["/press/releases/item/2/"] == ("Пресс-релиз: 2 кв. 2026 г. по МСФО", "release")
     assert found["/up/6m_MDA.pdf"][1] is None and found["/up/x.pdf"] == ("", None)
+
+
+def test_reach_says_what_is_on_the_page(monkeypatch):
+    from agent.tools import reach
+    page = '<a href="/a.pdf">Консолидированная финансовая отчетность по МСФО за 2025 год</a><a href="/news">Новости</a>'
+    monkeypatch.setattr(reach, "download", lambda url, hosts, limit: page.encode())
+    assert reach.look("https://a.example/ir").startswith("a.example: открылась, ссылок 2, отчётов МСФО 1: Консолидированная")
+
+    def closed(url, hosts, limit):
+        raise SourceError("ConnectTimeout: a.example")
+    monkeypatch.setattr(reach, "download", closed)
+    assert reach.look("https://a.example/ir") == "a.example: не открылась (ConnectTimeout: a.example)"

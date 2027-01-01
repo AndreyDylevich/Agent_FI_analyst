@@ -185,6 +185,5 @@ companies:
     ir_pages:
       - url: https://www.rosneft.ru/Investors/statements_and_presentations/Statements/   # с 2022 года отчёты сокращённые («обобщённые»): долг и деньги не показаны
         allowed_hosts: [www.rosneft.ru]
-    newer_balance: {2026-09-30: "Отчёт за 9 месяцев 2026 года уже вышел, но сайт компании пока не открывается: агент пришлёт разбор, когда файл станет доступен"}
     industry: {id: oil_gas, confirmed: true}
     consolidated_bank: false

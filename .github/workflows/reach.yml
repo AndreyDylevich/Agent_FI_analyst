@@ -1,0 +1,35 @@
+# Какие сайты с отчётами открываются с серверов GitHub. Запуск: после изменения списка ниже или вручную (Actions → «Доступность сайтов»).
+# Ключи не нужны и не передаются.
+name: Доступность сайтов
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [.github/workflows/reach.yml]
+
+permissions:
+  contents: read
+
+env:
+  PAGES: >-
+    https://www.gazprom.ru/investors/disclosure/reports/2026/
+    https://www.gazprom.ru/investors/disclosure/reports/2025/
+    https://www.tatneft.ru/aktsioneram-i-investoram/raskritie-informatsii/konsolidirovannaya-finansovaya-otchetnost/?lang=ru
+    https://www.gazprom.ru/
+    https://www.tatneft.ru/
+
+jobs:
+  reach:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Зависимости
+        run: pip install -q -r requirements.txt
+      - name: Страницы
+        run: python -m agent.tools.reach $PAGES
