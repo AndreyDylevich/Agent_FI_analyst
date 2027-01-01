@@ -155,18 +155,6 @@ companies:
         allowed_hosts: [www.moex.com, fs.moex.com]
     industry: {id: exchanges, confirmed: true}
 
-  - ticker: SBER
-    name: Сбер
-    news_names: [Сбер, Сбербанк]
-    news_exclude: [СберМаркет, СберМегаМаркет, Сбер Здоровье, СберЗдоровье, СберСтрахование]   # сервисы группы с похожим названием
-    legal_name: ПАО Сбербанк
-    inn: null
-    # страница отчётности закрыта от программ, поэтому новые отчёты сами не находятся: ссылку на PDF нужно дать вручную (backfill)
-    ir_pages: []
-    file_hosts: [www.sberbank.com]
-    newer_balance: Страница отчётности Сбера закрыта от программ, поэтому более свежий отчёт мог уже выйти
-    industry: {id: banks, confirmed: true}
-
   - ticker: T
     name: Т-Технологии
     news_names: [Т-Технологии, Т-Технологий, ТКС Холдинг, Т-Банк]

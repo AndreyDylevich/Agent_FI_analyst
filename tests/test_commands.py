@@ -125,12 +125,19 @@ def test_menu_lists_every_company(base, tmp_path, monkeypatch, capsys):
 
 
 def test_company_whose_site_is_closed_is_named_honestly(base, monkeypatch):
-    base.execute("INSERT INTO companies (id, ticker, name) VALUES (3, 'SBER', 'Сбер')")
+    known = commands.config.companies() | {"OMGA": {"ticker": "OMGA", "name": "Омега", "news_names": ["Омега"], "ir_pages": []}}
+    monkeypatch.setattr(commands.config, "companies", lambda: known)
+    base.execute("INSERT INTO companies (id, ticker, name) VALUES (3, 'OMGA', 'Омега')")
     base.commit()
     db.save_report(base, 3, "2026-06-30", "H1", "отчёт")
     monkeypatch.setattr(commands.monitor, "main", lambda tickers: 0)
-    text = commands.answer("проверь Сбер")
-    assert text.startswith("Проверить не могу.\n• Сбер: последний отчёт — 1 полугодие 2026")
-    assert "Сбер: страница отчётности закрыта от программ" in text and "прямая ссылка" in text and "новых отчётов нет" not in text
+    text = commands.answer("проверь Омега")
+    assert text.startswith("Проверить не могу.\n• Омега: последний отчёт — 1 полугодие 2026")
+    assert "Омега: страница отчётности закрыта от программ" in text and "прямая ссылка" in text and "новых отчётов нет" not in text
     everything = commands.answer("проверь")
     assert everything.startswith("Проверил, новых отчётов нет.") and everything.count("закрыта от программ") == 1
+
+
+def test_every_company_is_checked_automatically():
+    """Решение пользователя 01.01.2027: в списке только компании, чьи отчёты агент находит сам."""
+    assert all(company["ir_pages"] for company in commands.config.companies().values())
